@@ -1,0 +1,11 @@
+=== F-7 2026-10-25 08:18:39 UTC · A=run_c81b4cf · B=run_d54e50e
+run_c81b4cf rows 629d9d0978906d1c3ec3d71a85bdba38611a513f13a1b3de764115c28407c1bb · lines 30 · file 223355d950e1c195abe824ada516033b639bbc7f46542b2ee7753e400a704e1e
+run_d54e50e rows 629d9d0978906d1c3ec3d71a85bdba38611a513f13a1b3de764115c28407c1bb · lines 30 · file 223355d950e1c195abe824ada516033b639bbc7f46542b2ee7753e400a704e1e
+header keys only-A [] only-B [] value-diff []
+run_c81b4cf header git_head=='n/a' True · dirty==-1 True
+run_d54e50e header git_head=='n/a' True · dirty==-1 True
+FP_KEYS ['python', 'executable', 'numpy', 'scipy', 'dispatch_found', 'baseline', 'exp_f64', 'openblas', 'libc', 'sha_libm.so.6', 'sha_libc.so.6', 'machine', 'host_sha']
+run_c81b4cf venue 4 · fp intra-equal True
+run_d54e50e venue 4 · fp intra-equal True
+fp keys differing across runs (ทุกคู่ 4 x 4 ) ['host_sha']
+=== F-7 end exit=0

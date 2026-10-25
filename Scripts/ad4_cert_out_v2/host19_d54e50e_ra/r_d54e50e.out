@@ -1,0 +1,34 @@
+=== R-A start 2026-10-23 07:23:46 UTC
+libc6 installed=2.39-0ubuntu8.9 candidate=2.39-0ubuntu8.9
+=== preflight 2026-10-23 07:23:46
+[run] supervisor pid=3039224 ns=1792740226602746577 mode=preflight
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=preflight.1.log
+[run] label verdict=OK child_class=OK (rc=0) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+preflight exit=0
+=== regress 2026-10-23 07:24:16
+[run] supervisor pid=3039236 ns=1792740256953874639 mode=regress
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=regress.1.log
+[run] label verdict=OK child_class=OK (rc=0) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+regress exit=0
+=== rg14 2026-10-23 07:44:41
+[run] supervisor pid=3039332 ns=1792741481610034204 mode=rg14
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=rg14.1.log
+[run] label verdict=PASS child_class=PASS (rc=0) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+rg14 exit=0
+=== pilot 2026-10-23 13:10:54
+[run] supervisor pid=3039988 ns=1792761055091493664 mode=pilot
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=pilot.1.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0pilot_0_30.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+pilot exit=0
+=== kill-orphan sweep
+[kill-orphan] environ อ่านไม่ได้ (same uid · ไม่นับเป็นเป้า): [(3039032, 'systemd'), (3039033, '(sd-pam)')]
+[kill-orphan] ไม่มีเป้า
+sweep exit=0
+=== end lines
+pilot.1.log: [run] end rc=0 oom_kill=0 seq=106 cause=child-exit viol=- note=environ-unreadable=2
+preflight.1.log: [run] end rc=0 oom_kill=0 seq=103 cause=child-exit viol=- note=environ-unreadable=3
+regress.1.log: [run] end rc=0 oom_kill=0 seq=104 cause=child-exit viol=- note=environ-unreadable=3
+rg14.1.log: [run] end rc=0 oom_kill=0 seq=105 cause=child-exit viol=- note=environ-unreadable=3
+=== gates
+none
+=== R-A end 2026-10-23 14:47:17 UTC · driver exit=0

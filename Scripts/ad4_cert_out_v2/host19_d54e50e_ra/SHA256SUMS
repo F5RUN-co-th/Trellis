@@ -1,0 +1,34 @@
+# host19_d54e50e_ra = snapshot byte-exact ของ R-A บน 172.31.1.19 (S1 d54e50e · runner r15) · run dir run_d54e50e ณ seq 103–106 (preflight → regress → rg14 → pilot) · ดึงกลับ 2026-10-25 ผ่าน tar · sha คำนวณบน .19 ก่อนดึง
+# snapshot (ไม่ใช่ run dir ที่จบ): certify v2 รันต่อใน run_d54e50e เดิม (spec §13 D-5) → run/current และ run/ จะเปลี่ยน · archive นี้ไม่แก้ทีหลัง · ตอนจบ certify = archive เต็มชุดใหม่ host19_d54e50e/ (byte-exact ทั้ง run dir · blob ที่ซ้ำ git เก็บครั้งเดียว)
+# convention: sha256 ของ raw bytes = git blob (.gitattributes `Scripts/ad4_cert_out_v2/** -text`) · layout = <rundir> ของ host19_run.py (run/ + repo/Scripts/ad4_cert_out_v2/) + manifest.json + driver/out + accept out (code r15) + F-7 (f7_d54e50e.sh/.out · คำสั่งตามตัวอักษรของ spec + S.fp) · ห้ามวางไฟล์ใดเพิ่มใต้ run/
+# repo/Scripts/ad4_cert_out_v2/c1full/h0pilot_0_30.csv = chunk pilot (card :88 ห้ามลบ · RI-5 card :145: ห้ามคำสั่งที่แสดงเนื้อหาจนกว่า certify จบ) · เท่ากับ host19_c81b4cf ทุก byte (f7_d54e50e.out)
+a96b5cd9795b058ec1fa25b1dcd14fc4f62905191bb51aadf43aabb6251fbebb  accept_d54e50e.out
+7eafcbd87d4b98b2306fa80ffdb576b7347fc4502f6ea2435433c1c42b4d85b7  f7_d54e50e.out
+f873c61e3165d859ca4e1773c2c5e84dac0496f021b0d8376e557248b8803860  f7_d54e50e.sh
+144cb0491de3b514453a15024365dcee7a7c68fb75d317330f88b50db21ae2df  manifest.json
+29e3bbde63c4ef07cad9ea4dfbfbdf8b335740398e35d8496920795f0ca2f8d6  r_d54e50e.out
+1503f7b6558bb9982109bbbd422cd8da3564096e832f42a03f48f2b22ffa7427  r_d54e50e.sh
+223355d950e1c195abe824ada516033b639bbc7f46542b2ee7753e400a704e1e  repo/Scripts/ad4_cert_out_v2/c1full/h0pilot_0_30.csv
+0b1ad485a7b2099b42c3930f9112815fdb7ff8227cb449f4dbbe9a565f6a16f3  repo/Scripts/ad4_cert_out_v2/regress_receipt.json
+9bd34b7734194455d893453840ea6307e0df285b0fd3cc16f471ebf1fc0ce329  repo/Scripts/ad4_cert_out_v2/rg14/checkpoint_v6.json
+1bada5ea341f7f5a9aeedaba77147f3ca9c10f720d6f9749936d762e222266aa  run/current
+3c0d80d745d2f24f052617039ddb5264bad9f2ea5a304c62ad2191ca62746947  run/pilot.1.hb
+b6be059a1ed1cec605604df3d0eb7a443af0123d22562c6803dd705047270f35  run/pilot.1.log
+84fef821d8e3f98aa027c191eae06489ab10dacaec91538b5771aafd3517db61  run/preflight.1.hb
+b54deec015b6231ab4b0cac27bcdd5e75f8681deea39b0c4c00bc3e85eada79d  run/preflight.1.log
+d256da2ebb79cb38a02c69894e2ec4c7ccd223ee854d4d8af52efb10d67abfec  run/regress.1.hb
+0bab4d44cd6760ae5977081a8a43ba9992cb921e57829bc74327bab8f28c9411  run/regress.1.log
+ff644dd99ce811fb6ef4be3bd8d69ba905c62ba4d3dec2cbd55e0e36dfc19e83  run/rg14.1.hb
+44ef4c072efc8532ecb3032f549726c270ea8078705481ed9a2b41cda0cea998  run/rg14.1.log
+3e81bb0721667d2ea298ee798378085fc569fa1adfbeca584c313117738b0907  run/super.1792740226602746577.err
+3e81bb0721667d2ea298ee798378085fc569fa1adfbeca584c313117738b0907  run/super.1792740256953874639.err
+3e81bb0721667d2ea298ee798378085fc569fa1adfbeca584c313117738b0907  run/super.1792741481610034204.err
+1dfa10b225de9bac5e05506a3ba4fde5459285ec4fbd2bede0b0f5fb963af26a  run/super.1792761055091493664.err
+a1ddce8e19527ef52f3d2828c0fecd60f5932900835b98c678cfba2ba9b06899  run/venue.86f47de6-400c-4f8e-9c3a-e1ba9f92eaab.json
+2058a5c2544e1f78af35adc58371792f0e7e35442f171bb28ecec9b2168d2ed0  run/venue.86f47de6-400c-4f8e-9c3a-e1ba9f92eaab.out
+1fd16dbf5e3a51ab4ea741643c35dc53c70a6b04505d04b16301bfbfc965e2a2  run/venue.bb7e15f7-1ff1-4add-9c07-ea08b241a909.json
+2e4669e3fde5d6dd82a1b48ef3cafb9fac64448772dcd92d31f8a270797725b9  run/venue.bb7e15f7-1ff1-4add-9c07-ea08b241a909.out
+194ca54cb4045f33372f5a32c6351b7a3a18290b47dda80a8396c8e4cdfeb5ba  run/venue.d26a3ad0-439b-4da6-882a-42e76a6580c2.json
+e14fed3a4cabd3d8dbc62465deb72a8b9c60fce26939582713877c976a3c3f2a  run/venue.d26a3ad0-439b-4da6-882a-42e76a6580c2.out
+4a61d3cefd34064c19da1cca0be4cb0017bb33d2650b9ca005b5fedad59e20f2  run/venue.e7ae6e60-3164-430b-92f2-c25ff4ccbcb4.json
+d0db1c448f2e9931650d66fb2e7bf35fbb6bc947494ff550e4a6786f206046fa  run/venue.e7ae6e60-3164-430b-92f2-c25ff4ccbcb4.out
