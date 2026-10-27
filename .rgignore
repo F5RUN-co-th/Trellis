@@ -1,2 +1,5 @@
 # RI-5 (card :145 · spec host19_supervisor §13 r15): ripgrep/Grep ไม่ค้นเนื้อหา chunk h0pilot จนกว่า certify จบ
 Scripts/ad4_cert_out_v2/**/h0pilot_*.csv
+# §14 A1-7′: ripgrep/Grep ไม่ค้นเนื้อหา chunk/LOG ของ cert_v2 จนกว่า cert_report_v2 รัน (grep ด้วย path ตรงได้เฉพาะ ^\[cert_v2\] · ^\[run\] · Elapsed)
+Scripts/ad4_cert_out_v2/**/*.csv
+Scripts/ad4_cert_out_v2/**/cert_v2.*.log
