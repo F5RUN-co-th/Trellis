@@ -8,7 +8,7 @@
    - `Plan/TRELLIS-010_brain_research_workflow.md` ทั้งไฟล์ **รวม Progress Log ท้ายไฟล์**
    - `.claude/status/STATUS.md`
    - `CLAUDE.md` §⭐ Verify≠Self-grading + §กฎการทำงาน 8/8.1
-2. **รายงานสถานะก่อนเริ่ม:** ตอนนี้อยู่ Stage ไหน · Gate ล่าสุดผ่าน/ค้างอะไร · test budget ใช้ไป N/40 · lockbox 2024–26 ยังสะอาดไหม
+2. **รายงานสถานะก่อนเริ่ม:** ตอนนี้อยู่ Stage ไหน · Gate ล่าสุดผ่าน/ค้างอะไร · test budget ใช้ไป N/40 · lockbox 2024–26 ยังสะอาดไหม · STATUS มีบรรทัด "run ยาวที่กำลังรัน" → ตั้ง watch ตามที่บรรทัดนั้นชี้ (CronList ก่อน · ไม่ซ้ำ) แล้วรายงานผล check รอบแรก
 3. **Guardrails ที่ห้ามละเมิดตลอดการทำงาน:**
    - ทุก hypothesis: **ประกาศ prediction ก่อนรัน** · ผล falsify = บันทึกเป็นผลงาน
    - ทุกตัวเลขที่เขียนลงเอกสาร: รันสดจาก script + ติดป้ายสนามวัด (sim/tester)
@@ -23,5 +23,5 @@
 
 ## Argument (ถ้ามี)
 
-- `status` — รายงานสถานะ (ข้อ 2) อย่างเดียว ไม่เริ่มงาน
+- `status` — รายงานสถานะ (ข้อ 2) อย่างเดียว ไม่เริ่มงาน · run ยาว: รายงานว่ามี run + watch (CronList) หรือไม่ · ไม่ตั้ง watch
 - ว่าง — pre-flight แล้วทำงาน Stage ปัจจุบันต่อ

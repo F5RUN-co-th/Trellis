@@ -1,6 +1,6 @@
 # Trellis — Implementation Status
 
-**Last updated:** 2026-10-22
+**Last updated:** 2026-10-28
 
 > **build/stage เท่านั้น · ไม่มี result-metric** (ผลทั้งหมด → `Plan/TRELLIS-010_LEDGER.md` keyed by Claim-ID) · doctrine/mechanism → `Plan/TRELLIS-010_v3_offensive_reframe.md` · narrative ก่อน reframe → `Plan/TRELLIS-010_ARCHIVE_prereframe.md`
 > DoD (CLAUDE.md): commit ที่แตะ experiment → update CLAIM block + FRONTIER · `python Scripts/ledger_check.py` ต้องผ่าน
@@ -10,6 +10,7 @@
 - **สถานะล่าสุด (09-03):** **Card AD-4 fine-cadence — certify v1 = KNOWN-DEFECT (Engineer execution-review R1/R2 + Claude-Verify ×2: F1 null-retention 27.8% · F2 calib-world ≠ H0 · F7 main stub) → วินอนุมัติ B′: บันทึก v1 (card §6.1/§7.1) · ไม่ pin · ไม่จอง claim · ไม่ charge → design v4 (C1 circular-shift null + triple H0-cal/redundancy-probe/H1 + §1 non-redundant) → design v5 + Alt-G/Alt-2 · deep review 23 รอบ (09-08/09) — **สถานะสด = แถว pipeline AD-4 + Blockers ด้านล่าง** [E13 รอบ 21 · ~~รอ Engineer R7~~ stale]** — แผน = `Plan/TRELLIS-010_card_AD4_fine_cadence.md` · script `Scripts/ad4_card.py` (`FROZEN_CERT` ว่าง) · **pre-approved (Win 09-03): outcome v2 ทั้ง ESTIMATION (7/40) / FREE-KILL (exempt) · rule R6 ตัวอักษรเดิม** · ก่อนหน้า: AD-3 = STAGE-A KILL instrument-infeasible L1 budget-exempt [CLAIM-0021] · budget คง **6/40** family v3 · **adaptive frontier ปิด 3 แกน (smooth AD-1 · recency AD-2 · detector AD-3) — แกน 4 fine-cadence รอ A/B** · residual คง: fold2016 NOT-adjudicated · P≈3.5 underpowered · MONO · aperiodic
 - **หมายเหตุ governance (09-03):** session 07-24/25 จบโดยไม่ต่อท้าย Progress Log/STATUS (ละเมิดกฎปิด session `/trellis-010`) → AD-4 อยู่เป็น untracked file 40 วัน · STATUS นี้เคยค้าง "AD-3" + Blockers ค้าง 07-11 → แก้ 09-03 · **Gate 0 clock-fix = ปิดแล้ว 07-04 (Engineer PASS-conditional · Progress Log)** — ไม่ใช่ blocker ของ tester/demo
 - **frontier + open/eliminated hypotheses:** LEDGER `## CURRENT FRONTIER`
+- **run ยาวที่กำลังรัน (session ใหม่ต้องตั้ง watch ก่อนทำงานอื่น):** certify v2 A-1 (PRIMARY c1full · 1,150 draws) บน .19 · `run_d54e50e` · driver `c_d54e50e.sh` (sha256 `c1d29a14…`) · launch 2026-10-27 02:41:05 UTC · ETA = บรรทัดล่าสุดของ watch (ไม่เก็บเลขที่นี่) · **watch** (`Scripts/host19_watch.py` · คำสั่งเต็ม = A1-9) = status check อ่านอย่างเดียวผ่าน CronCreate ทุก 2 ชม. (spec `Plan/TRELLIS-010_host19_supervisor.md` §14 A1-9) · cron = session-only (ตายเมื่อปิด Claude · `--resume` คืน task ที่ยังไม่หมดอายุได้ตาม doc · A1-9) → session ใหม่ = ไม่มีใครเฝ้าจนกว่าจะตั้ง (CronList ก่อน) · exit ≠ 0 / STOP → รายงานวิน รอคำสั่ง (A1-3′ driver · D-6) · จบ A-1 → ลบบรรทัดนี้
 
 ## Research pipeline (✅ = จบ · ▶ = active — **status word อยู่ LEDGER ที่เดียว** · ดูสด = `/ledger status`)
 | ขั้น | pipeline | Claim |
