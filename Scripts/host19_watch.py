@@ -155,6 +155,8 @@ def selftest():
          ["ssh/timeout exit=124", "บรรทัด end-of-check", "บรรทัด a1mtime", "บรรทัด next_rc"], "!· chunk "),
         ("ขอบ: a1.out นิ่ง 600 s พอดี (ไม่เกิน)", sub(base[0], "now 2026-10-27 04:20:00 UTC", sub("next_rc=10", "next_rc=0", idle)), {}, []),
         ("ขอบ: chunk รัน 7,500 s พอดี (= เพดาน · ไม่เกิน)", sub(base[0], "now 2026-10-27 06:15:00 UTC"), {}, []),
+        ("บรรทัด start ของ flip มี cell (parse จากท้าย · n=25 · 7,200 s < 7,500 s)",
+         sub(base[7], "=== cert_v2 c1full flip 3 26 51 2026-10-27 04:10:00", sub(base[0], "now 2026-10-27 06:10:00 UTC")), {}, [], "chunk c1full flip 3 26 51"),
         ("ขอบ: ETA เลื่อน = เพดาน chunk 125 นาทีพอดี (ไม่เกิน)", base, near(125), []),
     ]
     ok = 0
@@ -215,6 +217,7 @@ MUTANTS = [  # (ชื่อ, ข้อความเดิมใน code, ข�
     ("stale >=", "now.timestamp() - mt > STALL_S", "now.timestamp() - mt >= STALL_S"),
     ("chunk age >=", "if age > lim:", "if age >= lim:"),
     ("ETA shift >=", "if shift > tol:", "if shift >= tol:"),
+    ("parse start จากหน้า", "k0, k1 = int(t[-4]), int(t[-3])", "k0, k1 = int(t[4]), int(t[5])"),
 ]  # end MUTANTS
 
 
