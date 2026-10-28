@@ -12,7 +12,8 @@ WARN ของ driver (c_d54e50e.sh:29 · driver ตัดสินเริ่�
 residual (ประกาศ): relaunch driver (`> a1.out`) → draws/ETA ใช้ไม่ได้จนกว่าจะแก้ watch ให้อ่านเฉพาะหลัง `A-1 start` ตัวล่าสุด + done เดิม (relaunch = หลัง STOP + คำสั่งวินเสมอ) ·
   driver ตายขณะ supervisor ยังรัน → รู้ช้าสุด 1 chunk (ไม่อ่าน process · CLAUDE.md:149) · เพดาน chunk ใช้ s/draw ของ chunk ก่อนโดยไม่แยก world ·
   ใช้ `ssh_rc=` บรรทัดสุดท้าย (ไม่มี case ที่มีหลายบรรทัด · คำสั่ง A1-9 พิมพ์ครั้งเดียว) · `next` 10 แต่ a1.out ไม่มี chunk ที่กำลังรัน = ไม่ alert (ไม่มี action รองรับ) ·
-  chunk ที่กำลังรัน = start ล่าสุดอยู่หลัง `[cert_v2]` ล่าสุดตามลำดับบรรทัด (driver c_d54e50e.sh:40 พิมพ์ก่อน spawn · :45 หลังจบ)
+  chunk ที่กำลังรัน = start ล่าสุดอยู่หลัง `[cert_v2]` ล่าสุดตามลำดับบรรทัด (driver c_d54e50e.sh:40 พิมพ์ก่อน spawn · :45 หลังจบ) ·
+  `cert_plan next` ที่ watch เรียกอาจตรงกับจังหวะที่ LOG ใหม่ยังไม่มี start line → ToolError (exit 2) → ALERT ที่ไม่จริง (เตือนเกิน · ปลอดภัย · Inferred)
 `python -I -B -X utf8 Scripts/host19_watch.py --selftest` = case ต่อเกณฑ์ + negative control (เทียบ alert ทั้งชุด · case ssh_rc=255 ครอบเกณฑ์ "เช็คไม่ครบ" ทั้งชุด · main() ผ่าน subprocess) · exit 0 ผ่าน / 1 ไม่ผ่าน
 `--mutation` = ทุก mutant ใน MUTANTS ต้องถูก --selftest จับ (FAIL · CRASHED/Traceback ไม่นับ) + control ผ่าน (หลักเดียวกับ cert_plan.py --mutation) · exit 0 / 1 รอดหรือ crash / 2 tool
 เกณฑ์แช่แข็ง (A1-9): เพิ่มเกณฑ์ใหม่ได้เมื่อมีความล้มเหลวที่เกิดจริงเท่านั้น"""

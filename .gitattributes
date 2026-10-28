@@ -1,7 +1,7 @@
 Scripts/ad4_cert_out_v2/** -text
-# RI-5 (card :145 · spec host19_supervisor §13 r15): chunk h0pilot = แหล่งของ q05_pilot · git diff/show ไม่แสดงเนื้อหา
+# RI-5 (card :145 · spec host19_supervisor §13 r15): chunk h0pilot = แหล่งของ q05_pilot · git diff/show ไม่แสดงเนื้อหา [2026-10-28 review #12 D-1: `-diff` กันเฉพาะ diff/`--stat` · `git show <rev>:<path>` ยังแสดงเต็ม = กันการเห็นโดยบังเอิญเท่านั้น]
 Scripts/ad4_cert_out_v2/**/h0pilot_*.csv -text -diff
-# RI ของ cert ระหว่าง A-1 (spec host19_supervisor §14 A1-7′): chunk + LOG ของ cert_v2 มี p/obs ราย draw · git diff/show ไม่แสดงเนื้อหาจนกว่า cert_report_v2 รัน
+# RI ของ cert ระหว่าง A-1 (spec host19_supervisor §14 A1-7′): chunk + LOG ของ cert_v2 มี p/obs ราย draw · git diff ไม่แสดงเนื้อหาจนกว่า cert_report_v2 รัน (`git show <rev>:<path>` ยังแสดง · ข้อจำกัดเดียวกับบรรทัดบน)
 Scripts/ad4_cert_out_v2/**/*.csv -text -diff
 Scripts/ad4_cert_out_v2/**/cert_v2.*.log -text -diff
 # cert_plan.py ถูก upload ไป .19 แบบ byte ดิบ (sha พิมพ์โดย driver · host19_supervisor §14) → working tree ต้องเป็น LF แม้ core.autocrlf=true
