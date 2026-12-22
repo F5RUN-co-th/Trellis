@@ -2,7 +2,7 @@
 
 - **เปิดโหมด:** วินสั่ง 2026-12-22 · **master plan:** `Plan/TRELLIS-010_brain_research_workflow.md` + LEDGER `CURRENT FRONTIER` · **profile เริ่มต้น:** `research-19`
 - **คำสั่งวินล่วงหน้า (2026-12-22 · ตอบคำถามก่อนเริ่ม 4 ข้อ · ถ้อยคำ = ตัวเลือกที่วินเลือก):**
-  1. AD-4: "สั่งครบทั้ง 4 ขั้น" = readout ครั้งที่ 2 · freeze-commit (7/40) · main บน real 2016–2020 · CLAIM · แต่ละขั้นต้องผ่าน SE + Claude Verify ก่อน ไม่ผ่าน = ไม่ทำขั้นนั้น
+  1. AD-4: "สั่งครบทั้ง 4 ขั้น" = readout ครั้งที่ 2 · freeze-commit (+1 ตามลำดับใน LEDGER) · main บน real 2016–2020 · CLAIM · แต่ละขั้นต้องผ่าน SE + Claude Verify ก่อน ไม่ผ่าน = ไม่ทำขั้นนั้น
   2. งบทดสอบ: "รันได้จนครบทุกทาง" = freeze + รัน card ใน §ข ได้ · ไม่เกิน 40 ใบ · pre-register ก่อนรัน · ผ่าน SE + Claude Verify · รายงานทุกใบ
   3. ข้อมูลใหม่: "เฉพาะข้อมูลฟรี" = หลังทดสอบข้อมูลในมือครบ · ไม่สมัครบัญชี ไม่จ่ายเงิน
   4. Git: "commit และ push" = ทุกขั้นที่ผ่านการตรวจ → origin/main · รวม CLAUDE.md · skill 2 ไฟล์ · agent ที่แก้ค้าง
@@ -18,7 +18,7 @@
 | A-3 | รัน comparators c1restr · blk7 (1,900 draws · ~91.8–98.2 ชม. serial ถ้าอัตราเท่า c1full) | research-19 | gate 77 ก่อน draw แรก (ใน `run_d54e50e`) → **ใช้ fallback ของแผน §1: run dir ใหม่** · วินสั่งรันขนาน → 8 ชุด (`cert_shards.py` · branch `a3-shards`) | §จ |
 | A-4 | commit A: SPEC lineage · chunk 39 ไฟล์ · `mode_main` · runner · test (แผน §3) | research-19 | **PASS · รวมเข้า main แล้ว (`5d9dceb`)** · A5 ไม่มีชุดล้ม · rg14 เต็ม STATE = PASS และเท่าชุดเดิม 50/50 | §ฉ |
 | A-5 | `cert_report_v2` ครั้งที่ 2 | research-19 | วินสั่งแล้ว (1) | รอ A-3 |
-| A-6 | commit B = freeze-commit (budget 7/40) | research-19 | วินสั่งแล้ว (1) | รอ A-4 · A-5 |
+| A-6 | commit B = freeze-commit (budget +1 ตามลำดับใน LEDGER) | research-19 | วินสั่งแล้ว (1) | รอ A-4 · A-5 |
 | A-7 | main → CLAIM | research-19 | วินสั่งแล้ว (1) | รอ A-6 |
 
 ## ข. ทางที่ยัง open ใน LEDGER (จัดลำดับหลัง A · แต่ละทาง = card ใหม่ที่ pre-register)
@@ -39,7 +39,7 @@
 | 22 ธ.ค. ถึง ~19:15 | seed A-3 | CE-1 · DE-1 สอบเทียบ + ขั้น 0 · NL-1/MG-1 selftest | SE ตรวจ NL-1 และ MG-1 |
 | ~19:15–~23:30 | seed A-3 | DE-1 test · NL-1/MG-1 ขั้น 0 และ test เมื่อผ่าน SE | SE + verify + CLAIM ของ CE-1, DE-1 |
 | ~23:40–~14:00 (23 ธ.ค.) | comparators 8 ชุด | งานเบาเท่านั้น (load1 < 12) | NL-1/MG-1 · ออกแบบ event-functional และ adaptive |
-| 23 ธ.ค. ~14:00–~15:00 | check · accept · readout ครั้งที่ 2 | ว่าง | SE + verify → freeze-commit 7/40 |
+| 23 ธ.ค. ~14:00–~15:00 | check · accept · readout ครั้งที่ 2 | ว่าง | SE + verify → freeze-commit (+1) |
 | ~15:00–~16:15 | preflight · regress · rg14 ของ closure ใหม่ | ใช้ core ที่เหลือ | เตรียม CLAIM |
 | ~16:15–~19:30 | main | ใช้ core ที่เหลือ | SE + verify → CLAIM |
 
@@ -320,6 +320,8 @@
 - **ลำดับต่อ:** `nl3.out` ต้อง `sum exit=0` → ขั้น `power` บน npz ของ DE-1 → บรรทัด NL1-FREEZE → `test` ครั้งเดียว · power ช่องใดตกแบบเฉียด = รายงานตามจริง ห้ามแก้เกณฑ์
 
 - **สอบเทียบ + `power` + `test` (22 ธ.ค. · 12:22–12:25 UTC):** `sum exit=0` · `power exit=0` · freeze `5e044d2` ก่อน `test` · `test` ครั้งเดียว exit 0 · หน่วย budget ที่ 8 · ผลอยู่ใน LEDGER CLAIM-0025 (ร่าง · `find-1` `b844099`) · SE กำลังตรวจ
+
+- **SE execution review = ผลการรัน PASS · claim PASS-with-changes → claude-verify PASS** · ข้อ 1–7 จริงทุกข้อ รับทั้งหมด (scope แคบลง: หลังหักตัวแปรเดี่ยว + คงที่ทั้งวัน) · Gate: PASS (แผนนิ่ง) · CLAIM-0023/0024/0025 เข้า main แล้ว · residual: ผลของคู่เฉพาะช่วงเวลา (ต้องมี card และ budget แยก)
 
 ## ฏ. MG-1 (ฝั่งหา · branch `mg1`)
 - **DRAFT 0 `a3d9f91`:** หาเงื่อนไขที่ผลเฉลี่ยสุทธิของ long และ short เป็นบวก (กำไรโดยไม่รู้ทิศ) บนข้อมูลของ DE-1 · 158 ช่อง · max t ด้านเดียว · **ไม่ใช่ card หาทิศ** ใช้เป็นตัวเลือกเวลาเทรดได้ถ้าพบ
