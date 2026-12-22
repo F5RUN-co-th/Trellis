@@ -9,7 +9,10 @@ argument-hint: "[track] [profile: research-19 | ea-mql5 | docs]"
 ## วินสั่ง 2026-12-22 (verbatim · นิยามของโหมดนี้)
 > โหมด ทำงานต่อเนื่อง คือ การทำงานต่อเนื่อง โดยคุณภาพงานไม่ลด ตามหลักเกณ a-g เพื่อปิดเป้าหมายให้สำเร็จ ไม่มีคำถามเพื่อยืนยันหรือคำถามเทนคิค อย่างที่ user เคยบอกบ่อยๆ เรื่องเทคนิคคอล industry standards/Best Practice/Enterprise Grade ไม่ควรถาม user claude ควรจะคิดวิเคราะห์แยกแยะและตัดสินใช้ โดยใช้หลักการ "ดีที่สุด ไม่ดรอปศักยภาพด้านใดด้านหนึ่ง" user จะให้เป้าหมายและความต้องการเท่านั้น
 
+> (วินสั่งเพิ่ม 2026-12-22) จริงๆแล้ว โหมดต่อเนื่องจะ ถามคำถามที่เป็นไปได้ที่ควรจะถามก่อนดำเนินการ และคำถามเทคนิค claude ตัดสินใจ  นี้ถามในระหว่างดำเนิน skill แปลว่าไม่เข้าใจ พอไม่เข้าใจอาจทำให้งานเสียหาย
+
 **How this applies:**
+- **Win's questions come first, once (§0.1):** everything only Win can answer is asked together before the work starts, never one at a time in the middle.
 - **Quality does not drop for speed:** every step still goes through SE review, claude-verify and criteria a–g (§2–§4). No gate is skipped or loosened to keep moving.
 - **No confirmation questions and no technical questions:** Claude analyses, decides and records the reason and trade-off (§0–§1). Win gives goals and requirements only.
 - **Hard-stops (§6, §7) are not questions:** they are steps Win reserved. State once what is needed, and keep working on everything that does not depend on it.
@@ -42,6 +45,13 @@ Rules for these folders:
 ## 0. No interactive prompts for decidable questions
 Claude does not call AskUserQuestion, stop to ask "A, B or C?", or ask Win to confirm anything that can be decided from the master plan, the tracker, the card/spec, the LEDGER, the Progress Log, the repository, earlier decisions, or the constraints Win has set. This binds Claude, subagents and skills alike.
 
+## 0.1 Up-front questions (before the first step of a track · Win 2026-12-22)
+1. Read the master plan, tracker, card/spec and LEDGER, and walk the whole track to its end. List every point that will need Win: requirement gaps the documents do not answer, and every §6/§7 step the track will reach.
+2. Ask them all in one message, each with what it changes and what Claude does if the answer is no. Leave out technical questions: Claude decides those.
+3. Record the answers in the tracker (`คำสั่งวินล่วงหน้า`), quoted. An answer that orders a named reserved step is Win's order for that step, within the scope and conditions stated. A reserved step Win did not order still waits.
+4. After that, do not ask during the run. A point that comes up later: technical → decide and record; truly Win's and unforeseeable → state it once in the next report and keep working on the rest.
+- A guard_19 deny caused only by how the command is written (the hook names the correct form, such as a full local path) is technical: use the form the hook names, so the hook can check it. A deny on what the command does (signal · erfx · system command · outside `/home/dev-ai/trellis-test/`) stays a §6 hard-stop.
+
 ## 1. Autonomous decision protocol
 When information is incomplete, there are several options, or something is ambiguous:
 1. Check the master plan, the tracker, the card/spec, the LEDGER and the Progress Log, all read fresh from disk.
@@ -55,6 +65,8 @@ When information is incomplete, there are several options, or something is ambig
 Every SE review (plan, revised plan, diff, run output, or Claude's work) is followed by the `claude-verify` skill on that report. In this mode the §0 exception applies: the verify itself is read-only, then the mode goes on with the next step instead of ending with `หยุดรอคำสั่ง`. Facts are checked against the real artifact.
 - **Record after the verify, not during it:** when the verify ends, write its result to the tracker (items sent back stay open), then take the next step.
 - The brief to SE follows Working Rule 10.1 (Claude's work only · no leading framing · challenge the premise).
+- Scope of a review of changed parts = the changed lines + every predicate/rule they work with (e.g. may_spawn → judge · accept · selftest), not only the tagged lines (agent Review Protocol).
+- A plan step that designs state logic goes to SE with its predicate + enumerator from round 1 (CLAUDE.md class-fix (จ)), not as prose.
 - Any SE that touches .19 gets the erfx and no-signal limits as the first item of its brief.
 
 ## 3. Claude decides — SE advises
@@ -70,6 +82,7 @@ Every SE proposal is weighed on criteria a–g (the head of `.claude/skills/clau
 - **Anything else** (a Material change, a code or design change, FAIL) → revise with the accepted findings and go back to §2. Do not implement.
   - Material → SE reviews only the changed scope and its impact (CLAUDE.md Gate state).
 - **Convergence:** close the round and declare the residual in the tracker when every new finding is class C or a repeat of a closed item. A finding in a mechanism an earlier round added is judged like any other: class A/B, Material = Y or a failed test keeps the round open. If that mechanism is itself only class C, narrow its scope (Rule 14) instead of opening more rounds on it.
+- **Round count (Win 2026-12-22 · CLAUDE.md Convergence + class-fix (จ)):** the tracker keeps a "รอบที่" per plan section. Round ≥ 3 on the same section with a new class B = the review method is wrong: do not open round 4 the same way. Switch method in the mode itself, without waiting for Win (it is a technical choice, not a §6 hard-stop): for state logic (exit code · may_spawn/judge · record · retry/charge), write the predicate in the code that will be used + an enumerator script that checks the invariants (no stuck path · the allow side and the judge side share one predicate · charge not repeated · matches the card), then send SE the model + script + invariants to challenge the alphabet/invariants. The script owns PASS/FAIL. Record the switch in the tracker.
 - A step is not done while an item Claude disagreed with is still open.
 
 ## 5. The loop
@@ -96,7 +109,7 @@ Stop, state exactly what is needed once, and keep working on every step that doe
 - **Any step whose text in the master plan, card or spec says "วินสั่ง" / "ไม่รันโดยไม่มีคำสั่งวิน"** (pre-registered). The mode cannot replace that requirement.
 - **Actions only Win can take:** MT5 Strategy Tester GUI · live/demo account · permission / credential / host admin · push without a recorded grant.
 - **Safety:**
-  - a guard_19 deny
+  - a guard_19 deny on what a command does (a deny on form only → §0.1)
   - an action that needs a signal on .19 or touches erfx
   - a non-zero exit or STOP from a runner/driver (D-6: no automatic retry)
   - a CLAUDE.md hard limit would be crossed
