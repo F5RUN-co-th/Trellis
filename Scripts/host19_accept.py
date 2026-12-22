@@ -532,6 +532,11 @@ MUTATIONS = [                                                               # (�
     ("M10 may_spawn ไม่เช็ค B-part", "host19_state.py", 'if i is None or atts[i]["mode"] != "rg14" or atts[i]["cls"] != "PASS":', "if i is None:"),
     ("M11 judge ไม่เช็ค overlap", "host19_state.py", 'if o: ok, why = False, why + f" (k ทับ {o})"', "pass"),
     ("M12 RETRYABLE ไม่มี CUT", "host19_state.py", 'RETRYABLE = ("INFRA", "ABORT", "CUT")', 'RETRYABLE = ("INFRA", "ABORT")'),
+    ("M-R1 root_of ไม่ดูชื่อ shard", "host19_state.py", "and SHARD_RE.match(p[-5]) and", "and"),
+    ("M-R2 root_of ไม่ดู BASE", "host19_state.py", ' and "/".join(p[:-5]) == BASE: return', ": return"),
+    ("M-R3 root_of คืน BASE เสมอ", "host19_state.py", 'return "/".join(p[:-4])', "return BASE"),
+    ("M-R4 other_root ไม่ยกเว้นชุดตัวเอง", "host19_state.py", "return d != ROOT and bool(", "return bool("),
+    ("M-R5 other_root รับ path ผิดรูป", "host19_state.py", "bool(RUNDIR_RE.match(n)) and (d == BASE", "(True or d == BASE"),
     ("M13 card_consts ไม่นับ binding", "host19_state.py", "if binds[nm] != 1 or len(tops[nm]) != 1:", "if len(tops[nm]) != 1:"),
 ]
 

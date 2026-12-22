@@ -2,13 +2,15 @@
 """cert_shards — comparators ของ certify v2 (c1restr · blk7) รันขนานบน .19 แบบ erfx ci/run-integration-shards.sh (freeze-commit plan §1 · วินสั่ง 2026-12-22)
 ชุดละ 1 ROOT = BASE/shard_NN (lock · seq · run dir · สำเนา repo ของตัวเอง) · R-A + pilot รันครั้งเดียวที่ shard_00 แล้วคัดลอกทั้ง run dir (= build ครั้งเดียว) ·
 แบ่งเป็น series เต็ม (variant, world, cell) ไม่ตัดกลาง k → กติกา continuity/overlap/may_spawn/key_ok เดิมใช้ต่อ · จำนวน draw และ seed (ต่อ tag) คงเดิม
-usage: cert_shards.py plan <W> | seed | fan <W> | work <NN> <W> | start <W> | status <W> | check <W> | --selftest
-ไม่ retry อัตโนมัติ (D-6) · worker หยุดเมื่อ next/runner/label ไม่ผ่าน · ไม่พิมพ์ p/obs · ไม่ส่ง signal · exit 0 ผ่าน / 1 ไม่ผ่าน / 2 tool"""
+shard_00 = seed อย่างเดียว · worker = 01.. · หนึ่งชุดถือ variant เดียว (variant หนึ่ง FAIL-loud ไม่หยุดอีก variant) · การแบ่งบันทึกที่ shards_out/plan.json ตอน fan
+usage: cert_shards.py plan <W> | seed | fan <W> | start | resume <NN> [--retry <key>] | replace <NN> | status | check <variant> | --selftest   (work = ภายใน)
+gate 76 (เครื่องแน่น · ไม่มี attempt) = กลับไปรอ · อื่นทั้งหมด = หยุด ไม่ retry เอง (D-6) · ไม่พิมพ์ p/obs · ไม่ส่ง signal · exit 0 ผ่าน / 1 ไม่ผ่าน / 2 tool"""
 import hashlib, io, json, os, shutil, subprocess, sys, time
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import cert_plan as CP
 BASE = "/home/dev-ai/trellis-test"; RUN = "run_a3"; PY = f"{BASE}/python/bin/python3.11"; OUT = f"{BASE}/shards_out"
+CHUNK = 5                                                                   # draws ต่อ chunk · ~195 s/draw ที่ 8 งานพร้อมกัน (probe_c2/bench2.out) → หลีกได้ภายใน ~16 นาที
 VARIANTS = ("c1restr", "blk7"); DRAWS = {"h0cal": 200, "h0val": 200, "stable": 200, "flip": 50}   # = S.post_n (ตรวจใน listed())
 REF = f"{BASE}/run_d54e50e/run/venue.0399a437-4c74-4e9d-b576-69c9339df428.json"; REF_SHA = "2528fca7f5a4fee425c4c1156f10706791fc57293d5505d8cab8b98332e414e3"   # env ของ Rec-4b
 
@@ -24,16 +26,34 @@ def listed():
 
 
 def assign(W):
-    """greedy LPT แบบ erfx integration-shards.py · deterministic (เรียง draws มาก→น้อย · ลำดับ listed) → [[(v, w, c)]] ต่อชุด"""
-    bins, load = [[] for _ in range(W)], [0] * W
-    for v, w, c, d in sorted(listed(), key=lambda t: -t[3]):
-        i = load.index(min(load)); bins[i].append((v, w, c)); load[i] += d
-    return bins, load
+    """W คู่ · ครึ่งละ variant · greedy LPT แบบ erfx integration-shards.py ภายใน variant · deterministic → {ชุด (1..W): [(v, w, c)]}"""
+    if W < 2 or W % 2: raise ValueError("W ต้องเป็นเลขคู่ ≥ 2")
+    out = {}
+    for j, v in enumerate(VARIANTS):
+        ids = list(range(1 + j * (W // 2), 1 + (j + 1) * (W // 2))); load = {i: 0 for i in ids}; out.update({i: [] for i in ids})
+        for _, w, c, d in sorted((t for t in listed() if t[0] == v), key=lambda t: -t[3]):
+            i = min(ids, key=lambda x: (load[x], x)); out[i].append((v, w, c)); load[i] += d
+    return out
+
+
+def draws(series): return sum(DRAWS[w] for _, w, _ in series)
+
+
+def plan_load():
+    """{ชุด: [(v, w, c)]} จาก plan.json ที่ fan/replace เขียน (ไม่คำนวณจาก W ซ้ำ)"""
+    return {int(i): [tuple(x) for x in xs] for i, xs in json.load(io.open(f"{OUT}/plan.json", encoding="utf-8"))["shards"].items()}
+
+
+def plan_save(sh, retired):
+    p = f"{OUT}/plan.json"
+    with io.open(p + ".tmp", "w", encoding="utf-8") as f: json.dump({"shards": sh, "retired": retired}, f)
+    os.replace(p + ".tmp", p)
 
 
 def restrict(series):
-    """PLANS ของ cert_plan เหลือเฉพาะ series ของชุดนี้ (ผลรวมตาม DRAWS) · variant ที่ชุดนี้ไม่มี = ไม่อยู่ใน PLANS → ถ้ามีผลโผล่ = "series นอกแผน" """
-    CP.PLANS = {v: ([(w, c) for v2, w, c in series if v2 == v], sum(DRAWS[w] for v2, w, c in series if v2 == v)) for v in VARIANTS if any(s[0] == v for s in series)}
+    """PLANS ของ cert_plan = เฉพาะ series ของชุดนี้ → series อื่นที่โผล่ = "series นอกแผน" · chunk ≤ CHUNK draws (หลีกให้ erfx ได้ทุก chunk)"""
+    v = series[0][0]; assert all(x[0] == v for x in series)
+    CP.PLANS = {v: ([(w, c) for _, w, c in series], draws(series))}; CP.N_MAX = CHUNK; return v
 
 
 def runner(i, *args):
@@ -49,14 +69,21 @@ def env_diff(i):
     return [k for k in S.fp_diff(S.read_json(REF), atts) if k != "host_sha"]
 
 
+def outcome(rc, lines):
+    """ผลของการเรียก runner 1 ครั้ง → OK | WAIT | STOP (ที่เดียว) · WAIT = gate resources (76) ก่อน venue/LOG = ไม่มี attempt ไม่มีการคำนวณ → เรียก key เดิมใหม่ไม่ใช่การรันซ้ำของ D-6"""
+    if rc == 0 and any(l.startswith(("[run] label verdict=OK ", "[run] label verdict=PASS ")) for l in lines): return "OK"
+    if rc == 76 and any(l.startswith("[run] gate rc=76 cause=resources ") for l in lines) and not any(l.startswith("[run] end") for l in lines): return "WAIT"
+    return "STOP"
+
+
 def step(i, args):
-    r = runner(i, *args); say(f"shard {i:02d} {' '.join(args)} rc={r.returncode}", " | ".join(l for l in r.stdout.splitlines() if l.startswith(("[run] end", "[run] label", "[run] GATE", "[run] gate"))))
-    return r.returncode == 0 and any(l.startswith("[run] label verdict=OK ") or l.startswith("[run] label verdict=PASS ") for l in r.stdout.splitlines())
+    r = runner(i, *args); L = r.stdout.splitlines(); o = outcome(r.returncode, L)
+    say(f"shard {i:02d} {' '.join(args)} rc={r.returncode} {o}", " | ".join(l for l in L if l.startswith(("[run] end", "[run] label", "[run] gate"))) + (r.stderr[-300:] if o == "STOP" else "")); return o
 
 
 def seed():
     for m in ("preflight", "regress", "rg14", "pilot"):
-        if not step(0, [m]): say(f"STOP seed {m}"); return 1
+        if step(0, [m]) != "OK": say(f"STOP seed {m}"); return 1
         if m == "preflight":
             d = env_diff(0); say("env เทียบ Rec-4b", d or "เท่ากัน (ยกเว้น host_sha)")
             if d: say("STOP env ต่างจาก Rec-4b → ต้องรัน 3 draw ใหม่ก่อน"); return 1
@@ -67,68 +94,104 @@ def tree(p):
     return {os.path.relpath(os.path.join(d, f), p): sha(os.path.join(d, f)) for d, _, fs in os.walk(p) for f in fs}
 
 
-def fan(W):
+def seed_ok():
     S = CP.load_state(rd(0)); atts = CP.attempts(rd(0), S)
-    if [(a["mode"], a["cls"]) for a in atts] != [("preflight", "OK"), ("regress", "OK"), ("rg14", "PASS"), ("pilot", "OK")] or CP.stale(rd(0), S): say("STOP shard_00 ไม่ใช่ R-A + pilot ที่ผ่านครบ"); return 1
-    t0 = tree(rd(0))
-    for i in range(1, W):
-        d = f"{BASE}/shard_{i:02d}"; os.mkdir(d); shutil.copytree(rd(0), rd(i), symlinks=True); shutil.copyfile(f"{BASE}/shard_00/seq", f"{d}/seq")
-        if tree(rd(i)) != t0: say(f"STOP shard {i:02d}: สำเนาไม่ตรง"); return 1
-    say(f"fan {W} ชุด · ไฟล์ต่อชุด {len(t0)}"); return 0
+    return [(a["mode"], a["cls"]) for a in atts] == [("preflight", "OK"), ("regress", "OK"), ("rg14", "PASS"), ("pilot", "OK")] and not CP.stale(rd(0), S)
+
+
+def clone(i):
+    """สำเนา seed ทั้ง run dir → ชุด i · tree sha เท่า · พร้อม seq"""
+    d = f"{BASE}/shard_{i:02d}"; os.mkdir(d); shutil.copytree(rd(0), rd(i), symlinks=True); shutil.copyfile(f"{BASE}/shard_00/seq", f"{d}/seq")
+    return tree(rd(i)) == tree(rd(0))
+
+
+def fan(W):
+    if os.path.exists(f"{OUT}/plan.json"): say("STOP fan แล้ว (plan.json)"); return 1
+    if not seed_ok(): say("STOP shard_00 ไม่ใช่ R-A + pilot ที่ผ่านครบ"); return 1
+    os.makedirs(OUT, exist_ok=True); sh = assign(W)
+    for i in sh:
+        if not clone(i): say(f"STOP shard {i:02d}: สำเนาไม่ตรง"); return 1
+    plan_save(sh, {}); say(f"fan {W} ชุด"); return 0
+
+
+def collapsed(i, S):
+    hist, _, bad = CP.series_view(CP.attempts(rd(i), S), S)
+    return [k for k, _ in bad if "RG12Collapse" in CP.exc_types(hist[k], S)]
+
+
+def replace(old):
+    """ชุดที่ไปต่อไม่ได้ (infra) → ชุดเลขใหม่จาก seed เดิม · series ทั้งหมดของชุดนั้นเริ่ม k=0 · ชุดเก่าเก็บไว้เป็นบันทึก ไม่เข้า report · RG12Collapse = ห้าม (แผน §1 (ข))"""
+    sh = plan_load(); raw = json.load(io.open(f"{OUT}/plan.json", encoding="utf-8"))["retired"]; S = CP.load_state(rd(old))
+    if old not in sh or not seed_ok(): say("STOP ไม่มีชุดนี้ในแผน หรือ seed ไม่ผ่าน"); return 1
+    if CP.stale(rd(old), S): say("STOP ชุดเก่ายังมี run ไม่ resolved"); return 1
+    c = collapsed(old, S)
+    if c: say(f"STOP RG12Collapse {c} → variant FAIL-loud · ห้ามรันใหม่"); return 1
+    new = max([*sh, *map(int, raw)]) + 1
+    if not clone(new): say("STOP สำเนาไม่ตรง"); return 1
+    sh[new] = sh.pop(old); raw[str(old)] = new; plan_save(sh, raw); say(f"ชุด {old:02d} → {new:02d} · สั่ง resume {new} เพื่อเริ่ม"); return 0
+
+
+def room(avail, load1, W): return avail >= 10240 and load1 < W + 4          # W+4: ชุดของเราเอง ≤ W · งานอื่นใช้เกิน ~4 core = หลีก (runner เองปฏิเสธที่ MemAvail < 8192 ∨ load1 ≥ 14)
 
 
 def wait_room(S, W):
-    """รอทรัพยากรก่อนเรียก runner (runner gate 76 ที่ MemAvail < 8192 · load1 ≥ 14) = หลีกให้ erfx ก่อน · ไม่เริ่ม chunk ใหม่ขณะเครื่องแน่น"""
     n = 0
-    while True:
-        avail, load1 = S.mem_load()
-        if avail >= 10240 and load1 < 13: return n
-        n += 1; time.sleep(60)
+    while not room(*S.mem_load(), W): n += 1; time.sleep(60)
+    return n
 
 
-def work(i, W):
-    series = assign(W)[0][i]; restrict(series); S = CP.load_state(rd(i))
+def work(i, retry=None):
+    sh = plan_load(); v = restrict(sh[i]); S = CP.load_state(rd(i)); W = len(sh)
     if env_diff(i): say(f"STOP shard {i:02d} env"); return 1
-    for v in [v for v in VARIANTS if v in CP.PLANS]:
-        while True:
-            st, msg, key = CP.plan_next(rd(i), variant=v)
-            if st == "DONE": break
-            if st != "KEY": say(f"STOP shard {i:02d} {v} {st} {msg}"); return 1
-            w = wait_room(S, W)
-            if w: say(f"shard {i:02d} รอเครื่องว่าง {w} นาที")
-            if not step(i, ["cert_v2"] + CP.cli_args(key)): say(f"STOP shard {i:02d} {key}"); return 1
-        ok, msgs = CP.plan_check(rd(i), v); say(f"shard {i:02d} check {v} {'PASS' if ok else 'FAIL'} {msgs}")
-        if not ok: return 1
-    say(f"shard {i:02d} end"); return 0
+    while True:
+        st, msg, key = CP.plan_next(rd(i), retry, v)
+        if st == "DONE": break
+        if st != "KEY": say(f"STOP shard {i:02d} {v} {st} {msg}"); return 1
+        n = wait_room(S, W)
+        if n: say(f"shard {i:02d} รอเครื่องว่าง {n} นาที")
+        o = step(i, ["cert_v2"] + CP.cli_args(key))
+        if o == "WAIT": time.sleep(60); continue
+        if o != "OK": say(f"STOP shard {i:02d} {key}"); return 1
+        retry = None
+    ok, msgs = CP.plan_check(rd(i), v); say(f"shard {i:02d} check {'PASS' if ok else 'FAIL'} {msgs}")
+    if ok: say(f"shard {i:02d} end")
+    return 0 if ok else 1
 
 
-def start(W):
-    os.makedirs(OUT, exist_ok=True)
-    if any(os.path.exists(f"{OUT}/work_{i:02d}.out") for i in range(W)): say("STOP มี work_*.out แล้ว (ไม่เริ่มซ้ำเอง)"); return 1
-    for i in range(W):
-        with open(f"{OUT}/work_{i:02d}.out", "x") as f:
-            subprocess.Popen(["/usr/bin/nice", "-n", "19", sys.executable, "-u", "-I", "-B", os.path.abspath(__file__), "work", str(i), str(W)], stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT, start_new_session=True, cwd=BASE)
-        time.sleep(3)
-    say(f"start {W} ชุด"); return 0
+def launch(i, extra=()):
+    n = 1
+    while os.path.exists(f"{OUT}/work_{i:02d}.{n}.out"): n += 1
+    with open(f"{OUT}/work_{i:02d}.{n}.out", "x") as f:
+        subprocess.Popen(["/usr/bin/nice", "-n", "19", sys.executable, "-u", "-I", "-B", os.path.abspath(__file__), "work", str(i), *extra], stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT, start_new_session=True, cwd=BASE)
 
 
-def progress(i, W, S=None):
-    S = S or CP.load_state(rd(i)); hist, ok, bad = CP.series_view(CP.attempts(rd(i), S), S)
-    return sum(k1 - k0 for sp in ok.values() for k0, k1, _ in sp), bad
+def start():
+    sh = plan_load()
+    if any(f.startswith("work_") for f in os.listdir(OUT)): say("STOP เริ่มไปแล้ว · ใช้ resume รายชุด"); return 1
+    for i in sh: launch(i); time.sleep(3)
+    say(f"start {len(sh)} ชุด"); return 0
 
 
-def status(W):
-    bins, load = assign(W); tot = 0
-    for i in range(W):
-        n, bad = progress(i, W); tot += n; p = f"{OUT}/work_{i:02d}.out"
-        last = ([l for l in open(p, encoding="utf-8").read().splitlines() if l.strip()] or ["-"])[-1] if os.path.exists(p) else "ยังไม่เริ่ม"
-        print(f"shard {i:02d} {n}/{load[i]} bad={bad} · {last[:170]}")
-    print(f"รวม {tot}/{sum(load)}"); return 0
+def resume(i, *extra):
+    """คนสั่งเท่านั้น (หลังบันทึก Progress Log) · worker ซ้ำในชุดเดียว → plan_next WAIT หรือ runner gate 75 → หยุดเอง"""
+    if i not in plan_load() or (extra and (len(extra) != 2 or extra[0] != "--retry")): say("STOP argument"); return 2
+    launch(i, extra); say(f"resume {i:02d} {extra}"); return 0
 
 
-def verify_union(per_shard):
-    """per_shard = [{(v, w, c): draws ที่ผ่าน}] · ต้องเท่ากับ listed ทุก series ครั้งเดียว (= "tests run == listed" ของ erfx) → [ข้อความผิด]"""
-    want = {(v, w, c): d for v, w, c, d in listed()}; msgs, seen = [], {}
+def status():
+    sh = plan_load(); tot = 0; sp = []
+    for i, series in sorted(sh.items()):
+        restrict(series); S = CP.load_state(rd(i)); atts = CP.attempts(rd(i), S); _, ok, bad = CP.series_view(atts, S)
+        n = sum(k1 - k0 for x in ok.values() for k0, k1, _ in x); tot += n; s = [CP.s_draw(a, S) for x in ok.values() for _, _, a in x]; m = sum(s) / len(s) if s else 0; sp += s
+        fs = sorted((f for f in os.listdir(OUT) if f.startswith(f"work_{i:02d}.")), key=lambda f: int(f.split(".")[1]))
+        last = ([l for l in io.open(f"{OUT}/{fs[-1]}", encoding="utf-8").read().splitlines() if l.strip()] or ["-"])[-1] if fs else "ยังไม่เริ่ม"
+        print(f"shard {i:02d} {series[0][0]} {n}/{draws(series)} · {m:.0f} s/draw · เหลือ {m * (draws(series) - n) / 3600:.1f} ชม. · bad={bad} · {last[:150]}")
+    print(f"รวม {tot}/{sum(map(draws, sh.values()))}"); return 0
+
+
+def verify_union(per_shard, variant):
+    """per_shard = [{(v, w, c): draws ที่ผ่าน}] · ต้องเท่ากับ listed ของ variant ทุก series ครั้งเดียว (= "tests run == listed" ของ erfx) → [ข้อความผิด]"""
+    want = {(v, w, c): d for v, w, c, d in listed() if v == variant}; msgs, seen = [], {}
     for i, got in enumerate(per_shard):
         for k, n in got.items():
             if k in seen: msgs.append(f"{k} ซ้ำในชุด {seen[k]} และ {i}")
@@ -137,51 +200,73 @@ def verify_union(per_shard):
     return msgs + [f"{k} ขาด" for k in want if k not in seen]
 
 
-def check(W):
-    bins, _ = assign(W); per, fps, closures, msgs, rows = [], [], set(), [], []
-    for i in range(W):
-        S = CP.load_state(rd(i)); restrict(bins[i]); atts = CP.attempts(rd(i), S); _, ok, _ = CP.series_view(atts, S)
-        for v in CP.PLANS:
-            good, m = CP.plan_check(rd(i), v)
-            if not good: msgs.append(f"shard {i:02d} {v}: {m}")
-        per.append({k: CP.covered_end(sp) for k, sp in ok.items()}); fps.append(json.dumps(S.fp(atts[0]), sort_keys=True)); msgs += [f"shard {i:02d} env {d}" for d in env_diff(i)]
-        for v in VARIANTS:
-            d = f"{rd(i)}/repo/Scripts/ad4_cert_out_v2/{v}"
-            for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
-                p = f"{d}/{f}"; h = json.loads(io.open(p, encoding="utf-8").readline()[2:]); closures.add((h["closure_sha"], h["SPEC_SHA"], h["card_sha_runtime"])); rows.append((sha(p), f"shard_{i:02d}", v, f))
-    msgs += verify_union(per)
-    if len(set(fps)) != 1: msgs.append(f"fingerprint ต่างกันระหว่างชุด {len(set(fps))} แบบ")
-    if len(closures) != 1: msgs.append(f"closure/SPEC ต่างกัน {closures}")
-    if len({(v, f) for _, _, v, f in rows}) != len(rows): msgs.append("ชื่อ chunk ซ้ำข้ามชุด")
-    say(f"check {'PASS' if not msgs else 'FAIL'} · draws {sum(sum(p.values()) for p in per)}/{sum(d for *_, d in listed())} · chunk {len(rows)}", msgs)
+def check(variant):
+    """variant เดียว: plan_check + accept + env ของทุกชุดที่ถือ · union = listed · fp/closure เดียว → report_inputs_<variant>.txt (sha · ชุด · ไฟล์)"""
+    per, fps, closures, msgs, rows = [], set(), set(), [], []
+    for i, series in sorted(plan_load().items()):
+        if series[0][0] != variant: continue
+        S = CP.load_state(rd(i)); restrict(series); atts = CP.attempts(rd(i), S); _, ok, _ = CP.series_view(atts, S)
+        good, m = CP.plan_check(rd(i), variant)
+        if not good: msgs.append(f"shard {i:02d}: {m}")
+        with open(f"{OUT}/accept_{i:02d}.out", "w") as f: rc = subprocess.run([PY, "-I", "-B", f"{rd(i)}/repo/Scripts/host19_accept.py", rd(i)], stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT).returncode
+        if rc: msgs.append(f"shard {i:02d}: accept rc={rc}")
+        per.append({k: CP.covered_end(sp) or 0 for k, sp in ok.items()}); fps.add(json.dumps(S.fp(atts[0]), sort_keys=True)); msgs += [f"shard {i:02d} env {d}" for d in env_diff(i)]
+        d = f"{rd(i)}/repo/Scripts/ad4_cert_out_v2/{variant}"
+        for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+            h = json.loads(io.open(f"{d}/{f}", encoding="utf-8").readline()[2:]); closures.add((h["closure_sha"], h["SPEC_SHA"], h["card_sha_runtime"])); rows.append((sha(f"{d}/{f}"), f"shard_{i:02d}", variant, f))
+    msgs += verify_union(per, variant)
+    if len(fps) != 1: msgs.append(f"fingerprint {len(fps)} แบบ")
+    if len(closures) != 1: msgs.append(f"closure/SPEC {closures}")
+    if len({f for *_, f in rows}) != len(rows): msgs.append("ชื่อ chunk ซ้ำข้ามชุด")
+    say(f"check {variant} {'PASS' if not msgs else 'FAIL'} · draws {sum(sum(p.values()) for p in per)}/{CP.COMP_TOTAL} · chunk {len(rows)}", msgs)
     if not msgs:
-        with open(f"{OUT}/report_inputs.txt", "x") as f: f.write("".join(" ".join(r) + "\n" for r in rows))
+        with open(f"{OUT}/report_inputs_{variant}.txt", "x") as f: f.write("".join(" ".join(r) + "\n" for r in rows))
     return 1 if msgs else 0
 
 
 def selftest():
-    bad = []; ok = lambda n, c: bad.append(n) if not c else None
+    bad = []; n = [0]
+    def ok(name, c):
+        n[0] += 1
+        if not c: bad.append(name)
     L = listed(); full = {(v, w, c): d for v, w, c, d in L}
-    ok("listed 1900", sum(full.values()) == 1900 and len(L) == 20 and all(sum(d for v, _, _, d in L if v == x) == CP.COMP_TOTAL for x in VARIANTS))
-    for W in range(1, 17):
-        b, load = assign(W); ok(f"union W={W}", sorted(map(str, sum(b, []))) == sorted(map(str, full))); ok(f"load W={W}", sum(load) == 1900 and (W > 20 or min(load) > 0)); ok(f"det W={W}", assign(W) == (b, load))
-    per = [{k: full[k] for k in s} for s in assign(8)[0]]; ok("union ok", verify_union(per) == [])
-    k0 = next(iter(per[0]))
-    a = [dict(x) for x in per]; a[0].pop(k0); ok("ขาด", verify_union(a) != [])
-    a = [dict(x) for x in per]; a[1][k0] = full[k0]; ok("ซ้ำ", verify_union(a) != [])
-    a = [dict(x) for x in per]; a[0][k0] -= 1; ok("ไม่ครบ", verify_union(a) != [])
-    a = [dict(x) for x in per]; a[0][("c1full", "h0cal", None)] = 200; ok("นอกแผน", verify_union(a) != [])
-    restrict(assign(8)[0][0]); ok("restrict", sum(n for _, n in CP.PLANS.values()) == assign(8)[1][0])
-    print(f"[cert_shards] selftest {'OK' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
+    ok("listed", sum(full.values()) == 1900 and len(L) == 20 and all(sum(d for v, _, _, d in L if v == x) == CP.COMP_TOTAL for x in VARIANTS))
+    for W in range(2, 17, 2):
+        sh = assign(W); ok(f"ครบ W={W}", sorted(map(str, sum(sh.values(), []))) == sorted(map(str, full)) and sorted(sh) == list(range(1, W + 1)))
+        ok(f"variant เดียว W={W}", all(len({x[0] for x in s}) == 1 for s in sh.values()) and assign(W) == sh)
+    ok("makespan", [max(map(draws, assign(W).values())) for W in (4, 6, 8, 10)] == [500, 350, 250, 200])
+    for W in (0, 1, 3):
+        try: assign(W); ok(f"W={W} ต้องไม่รับ", False)
+        except ValueError: ok("W ผิด", True)
+    for x in VARIANTS:
+        per = [{k: full[k] for k in s} for s in assign(8).values() if s[0][0] == x]; k0 = next(iter(per[0])); cp = lambda: [dict(y) for y in per]
+        ok("union", verify_union(per, x) == [])
+        a = cp(); a[0].pop(k0); ok("ขาด", verify_union(a, x) != [])
+        a = cp(); a[1][k0] = full[k0]; ok("ซ้ำ", verify_union(a, x) != [])
+        a = cp(); a[0][k0] -= 1; ok("ไม่ครบ", verify_union(a, x) != [])
+        a = cp(); a[0][("c1full", "h0cal", None)] = 200; ok("นอกแผน", verify_union(a, x) != [])
+    # outcome: ทุก rc × ทุกชุดบรรทัด · OK/WAIT ได้เฉพาะรูปเดียว
+    g = {"ok": "[run] label verdict=OK x", "pass": "[run] label verdict=PASS x", "inv": "[run] label verdict=INVALID x", "infra": "[run] label verdict=INFRA x", "end": "[run] end rc=0 x",
+         "g76": "[run] gate rc=76 cause=resources reason=x", "g77": "[run] gate rc=77 cause=state reason=x", "g75": "[run] gate rc=75 cause=lock-busy reason=x"}
+    for rc in (0, 1, 2, 11, 12, 75, 76, 77, 137, -9):
+        for m in range(1 << len(g)):
+            on = {k for j, k in enumerate(g) if m >> j & 1}; want = "OK" if rc == 0 and on & {"ok", "pass"} else "WAIT" if rc == 76 and "g76" in on and "end" not in on else "STOP"
+            if outcome(rc, [g[k] for k in on]) != want: ok(f"outcome {rc} {on}", False)
+    ok("outcome", True); ok("room", room(20000, 11.9, 8) and not room(20000, 12, 8) and not room(10000, 1, 8))
+    N0 = CP.N_MAX; v = restrict(assign(8)[1]); ok("restrict", list(CP.PLANS) == [v] and CP.PLANS[v][1] == draws(assign(8)[1]) and CP.N_MAX == CHUNK < N0)
+    print(f"[cert_shards] selftest {n[0] - len(bad)}/{n[0]} {'OK' if not bad else 'FAIL ' + str(bad[:5])}"); return 1 if bad else 0
 
 
 def main(a):
     if a[1:] == ["--selftest"]: return selftest()
-    c, n = a[1] if len(a) > 1 else "", [int(x) for x in a[2:]]
-    if c == "plan": b, l = assign(n[0]); [print(i, l[i], b[i]) for i in range(n[0])]; return 0
-    f = {"seed": seed, "fan": fan, "work": work, "start": start, "status": status, "check": check}.get(c)
-    if f is None: print(__doc__); return 2
-    return f(*n)
+    c, x = a[1] if len(a) > 1 else "", a[2:]
+    if c == "plan": [print(i, draws(s), s) for i, s in assign(int(x[0])).items()]; return 0
+    if c in ("fan", "replace"): return {"fan": fan, "replace": replace}[c](int(x[0]))
+    if c == "work": return work(int(x[0]), x[2] if x[1:2] == ["--retry"] else None)
+    if c == "resume": return resume(int(x[0]), *x[1:])
+    if c == "check" and x and x[0] in VARIANTS: return check(x[0])
+    if c in ("seed", "start", "status") and not x: return {"seed": seed, "start": start, "status": status}[c]()
+    print(__doc__); return 2
 
 
 if __name__ == "__main__": sys.exit(main(sys.argv))
