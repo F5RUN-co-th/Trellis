@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from direction_predictor import fit_signedR, day_ci
 from direction_at_real_exit import build_rows, sign_gate, _rng, TEST_YEARS
 from dir_features import FEATS
-ROOT = 20261222; RHOS = (0.1, 0.15, 0.2, 0.25, 0.3, 0.45, 0.65); ALPHA = 0.05; POWER = 0.80; DRAWS = (30, 2000); NF = len(FEATS); MID = "2018"; PHI = -0.075   # PHI จาก --describe (1486 ไม้ · SEARCH)
+ROOT = 20261222; RHOS = (0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.45, 0.65); ALPHA = 0.05; POWER = 0.80; DRAWS = (30, 2000); NF = len(FEATS); MID = "2018"; PHI = -0.075   # PHI จาก --describe (1486 ไม้ · SEARCH)
 EPS = ndtri((np.arange(400) + 0.5) / 400)                                   # จุด quadrature ของ ε
 
 
@@ -144,11 +144,11 @@ def mde(d, hit, a0):
     return np.inf if y[j] < POWER else float(x[j - 1] + (POWER - y[j - 1]) * (x[j] - x[j - 1]) / (y[j] - y[j - 1]))
 
 
-DET = ("pipeline", "กติกา CI เดิม", "corr ตรง")
+DET = ("pipeline", "หลักฐานบวกตาม CI", "corr ตรง")
 
 
 def detect(T, nul):
-    """T = [t_lin, t_gbm, lo_lin, lo_gbm, corr] → จับได้ไหมของ 3 ตัวตรวจ · เกณฑ์ของ pipeline และ corr จากโลก ρ = 0 ที่ให้มา · กติกา CI = ขอบล่าง > 0 (ไม่ใช้โลก ρ = 0)"""
+    """T = [t_lin, t_gbm, lo_lin, lo_gbm, corr] → จับได้ไหมของ 3 ตัวตรวจ · เกณฑ์ของ pipeline และ corr จากโลก ρ = 0 ที่ให้มา · หลักฐานบวกตาม CI = ขอบล่าง > 0 (ไม่ใช้โลก ρ = 0)"""
     c = np.quantile(nul[:, :2], 1 - ALPHA / 2, axis=0); q = np.quantile(nul[:, 4], 1 - ALPHA)
     return np.c_[(T[:, :2] > c).any(1), (T[:, 2:4] > 0).any(1), T[:, 4] > q]
 
@@ -156,13 +156,14 @@ def detect(T, nul):
 def side(lo, hi, v4): return "ใหญ่กว่า" if lo > v4 else "ไม่เกิน" if hi <= v4 else "คร่อม"
 
 
+RULES = (("A", "pipeline ไวพอ → ขั้นที่สอง (เชิงสำรวจ)", lambda P, C: P["ไม่เกิน"] >= 10),
+         ("B", "ไม้ชุดเดิมอาจตอบได้ด้วยสถิติตรง สำหรับสัญญาณแบบ S1 → card ทดสอบความสัมพันธ์โดยตรง (pre-register) มาก่อนขั้นที่สอง", lambda P, C: C["ไม่เกิน"] >= 10),
+         ("C", "ไม่ไวทั้งคู่ → ต้องเพิ่มจำนวนเหตุการณ์", lambda P, C: P["ใหญ่กว่า"] >= 10 and C["ใหญ่กว่า"] >= 10))
+
+
 def verdict(cnt):
-    """card §1 · cnt[ตัวตรวจ][ด้าน] = จำนวนรูปแบบของ S1 (จาก 18) · อย่างน้อย 10 = ส่วนใหญ่ · ตามลำดับ"""
-    P, C = cnt[DET[0]], cnt[DET[2]]
-    if P["ไม่เกิน"] >= 10: return "A pipeline ไวพอ → ขั้นที่สอง (เชิงสำรวจ)"
-    if C["ไม่เกิน"] >= 10: return "B ไม้ชุดเดิมตอบได้ด้วยสถิติตรง → card ทดสอบความสัมพันธ์โดยตรง (pre-register)"
-    if P["ใหญ่กว่า"] >= 10 and C["ใหญ่กว่า"] >= 10: return "C ไม่ไวทั้งคู่ → ต้องเพิ่มจำนวนเหตุการณ์"
-    return "D ยังบอกไม่ได้ → รายงานรายรูปแบบ"
+    """card §1 · cnt[ตัวตรวจ][ด้าน] = จำนวนรูปแบบของ S1 (จาก 18) · คืนทุกข้อที่จริง (A และ B จริงพร้อมกันได้ · ไม่มีข้อใดบังกัน) · ไม่มีเลย = D"""
+    return [f"{k} {t}" for k, t, f in RULES if f(cnt[DET[0]], cnt[DET[2]])] or ["D ยังบอกไม่ได้ → รายงานรายรูปแบบ"]
 
 
 def report(files, v4, want=None):
@@ -180,16 +181,16 @@ def report(files, v4, want=None):
     print(f"draws={len(R)} · โลก ρ = 0: {len(na)} ตั้งเกณฑ์ {len(nb)} ตรวจ · false alarm " + " · ".join(f"{n} {x:.3f}" for n, x in zip(DET, fa)) + f" · เพดาน {lim:.3f} (pipeline, corr) · v4 {v4:+.3f} $/ไม้")
     if fa[0] > lim or fa[2] > lim: print("STOP false alarm เกินเพดาน"); return None
     H = detect(X, na); cnt = {n: {k: 0 for k in ("ใหญ่กว่า", "ไม่เกิน", "คร่อม")} for n in DET}; out = {}
-    print("รูปแบบ · MDE80 $/ไม้ [CI95] เทียบ v4 ของ: " + " / ".join(DET) + " · δ → อัตราจับได้")
+    print("รูปแบบ · MDE80 $/ไม้ [CI95] เทียบ v4 ของ: " + " / ".join(DET) + " · δ → อัตราจับได้ของสามตัว / อัตราที่ T_lin และ T_gbm ติดลบทั้งคู่ (หนึ่ง seed) · MDE ของช่วงก่อนจุดแรก = เส้นตรงจาก ρ = 0")
     for k in sorted(set(key[rho > 0])):
         m = [np.where((key == k) & (rho == r_))[0] for r_ in sorted(set(rho[rho > 0]))]; d = [T[i, 0].mean() for i in m]; bi = [[g.choice(i, len(i)) for i in m] for _ in range(500)]; cell = []
         for j, n in enumerate(DET):
             e = mde(d, [H[i, j] for i in m], fa[j]); lo, hi = np.quantile([mde(d, [H[i, j] for i in b_], fa[j]) for b_ in bi], [.025, .975], method="nearest"); w = side(lo, hi, v4); out[k, n] = (e, lo, hi, w); cell.append(f"{e:.2f} [{lo:.2f}, {hi:.2f}] {w}")
             if k.startswith("S1|"): cnt[n][w] += 1
-        print(f"{k:34s} " + " / ".join(cell) + " · " + " ".join(f"{x:.2f}→" + "/".join(f"{h:.2f}" for h in H[i].mean(0)) for x, i in zip(d, m)))
+        print(f"{k:34s} " + " / ".join(cell) + " · " + " ".join(f"{x:.2f}→" + "/".join(f"{h:.2f}" for h in H[i].mean(0)) + f"/{(X[i, :2] < 0).all(1).mean():.2f}" for x, i in zip(d, m)))
     for q in ("S1", "S2", "S3", "S4", "S5"):
         for n in DET: v = [x[0] for (k, n_), x in out.items() if k[:2] == q and n_ == n]; v and print(f"{q} {n}: ดีสุด {min(v):.2f} กลาง {np.median(v):.2f} แย่สุด {max(v):.2f} (n={len(v)})")
-    print("S1 นับตามด้าน:", cnt); print("ผลตาม card §1:", verdict(cnt)); return out
+    print("S1 นับตามด้าน:", cnt); print("ผลตาม card §1:", " | ".join(verdict(cnt))); return out
 
 
 def test_report(ok):
@@ -209,12 +210,14 @@ def test_report(ok):
     for n, e in (("ขาด draw", lambda R: R[:-1]), ("ขาดทั้ง shard", lambda R: [q for i, q in enumerate(R) if i % 5]), ("draw ซ้ำ", lambda R: R[:-1] + R[:1]), ("ครึ่งตรวจของ ρ = 0 ต่างจากครึ่งตั้งเกณฑ์", late), ("nan", nan)): ok(f"report หยุด: {n}", go(e) is None)
     ok("report หยุด: ไฟล์ไม่จบ", go(end=False) is None); __import__("shutil").rmtree(top)
     ok("side", [side(*x, 1) for x in ((1.1, 2), (.5, 1), (.5, 1.1), (np.inf, np.inf), (1, 2))] == ["ใหญ่กว่า", "ไม่เกิน", "คร่อม", "ใหญ่กว่า", "คร่อม"])
-    z = lambda b, s_: {"ใหญ่กว่า": b, "ไม่เกิน": s_, "คร่อม": 18 - b - s_}; V = {}
+    # ตารางความจริงเขียนแยกจาก RULES: ทุกจำนวนที่เป็นไปได้ของสองตัวตรวจ
+    z = lambda b, s_: {"ใหญ่กว่า": b, "ไม่เกิน": s_, "คร่อม": 18 - b - s_}; seen, wrong = set(), 0
     for pb in range(19):
         for ps in range(19 - pb):
             for cb in range(19):
-                for cs in range(19 - cb): V.setdefault(verdict({DET[0]: z(pb, ps), DET[1]: z(0, 0), DET[2]: z(cb, cs)})[0], []).append((pb, ps, cb, cs))
-    ok("verdict: A/B/C/D ตรงเงื่อนไขทุกคู่", sorted(V) == list("ABCD") and all(x[1] >= 10 for x in V["A"]) and all(x[3] >= 10 > x[1] for x in V["B"]) and all(x[0] >= 10 and x[2] >= 10 for x in V["C"]) and all(x[1] < 10 and x[3] < 10 and min(x[0], x[2]) < 10 for x in V["D"]))
+                for cs in range(19 - cb):
+                    want = "".join(k for k, t in (("A", ps > 9), ("B", cs > 9), ("C", min(pb, cb) > 9)) if t) or "D"; got = "".join(x[0] for x in verdict({DET[0]: z(pb, ps), DET[1]: z(0, 0), DET[2]: z(cb, cs)})); seen.add(got); wrong += got != want
+    ok(f"verdict = ตารางความจริงทุกจำนวน · ชุดที่เกิดได้ {sorted(seen)}", wrong == 0 and seen == {"A", "B", "AB", "C", "D"})
 
 
 def selftest():
