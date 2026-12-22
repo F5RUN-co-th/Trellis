@@ -69,6 +69,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `cert_shards` :: EXPERIMENT=self-test(แบ่ง comparators ของ certify v2 เป็นหลายชุดขนานจาก seed เดียว · ใช้กติกาเลือก/ตรวจ chunk ของ cert_plan · จำนวน draw และ seed เท่าแบบทีละงาน · `--selftest` · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-12-22)
 - `ce1_power_map` :: EXPERIMENT=live→CLAIM-0023(card CE-1 · ความไวของ pipeline ทิศบนโลกที่จัดคู่ payoff ใหม่ · ไม่ทดสอบความสัมพันธ์จริง · 2026-12-22)
 - `de1_hourly_direction` :: ASSET(imported 3) :: EXPERIMENT=live→CLAIM-0024(card DE-1 · ทิศถึงสิ้นวันจากตัวแปร OHLC ทุกชั่วโมง · ขั้น 0 ความไวและต้นทุน · ขั้น 1 ทดสอบครั้งเดียวหลัง freeze · 2026-12-22)
+- `de2_data` :: EXPERIMENT=live(card DE-2 · ดาวน์โหลด tick ฟรีและแปลง M1 · ยังไม่ดึงข้อมูลใหม่)
 - `de1_price_world` :: ASSET(imported 1) :: EXPERIMENT=self-test(card DE-1 · สอบเทียบสถิติบนราคา M1 ที่ไม่มีอะไรให้ทำนาย · synthetic · 2026-12-22)
 - `diag_analyze` :: EXPERIMENT=legacy→ARCHIVE
 - `dir_features` :: ASSET(imported 4)
