@@ -65,6 +65,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `c9_dc_features` :: EXPERIMENT=legacy→ARCHIVE
 - `card_scan` :: EXPERIMENT=self-test(doc-integrity tooling · N10/N13/(A)-(I) SSOT ของ PATTERNS · card AD-4 §0 N10/N13 · รันก่อน commit)
 - `cert_plan` :: EXPERIMENT=self-test(certify v2 บน .19 · `--variant c1full|c1restr|blk7` (2026-12-22 · ไม่ระบุ = c1full A-1): เลือก chunk ถัดไป (`next`) + ตรวจความครบ (`check`) จาก record ของ RUNDIR ด้วยกติกาของ host19_state · spec host19_supervisor §14 A1-3′ · `--selftest` fixture ผ่าน builder ของ host19_accept · `--mutation` ทุก mutant ที่ลงทะเบียนต้องถูกจับด้วยกรณีที่ประกาศ (2026-10-26) · host19_state ของ RUNDIR โหลดตาม path · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-10-25)
+- `ce1_power_map` :: EXPERIMENT=self-test(card CE-1 · ความไวของ pipeline ทิศบนโลกที่จัดคู่ payoff ใหม่ · ไม่ทดสอบความสัมพันธ์จริง · ยังไม่ freeze · 2026-12-22)
 - `diag_analyze` :: EXPERIMENT=legacy→ARCHIVE
 - `dir_features` :: ASSET(imported 1)
 - `direction_at_real_exit` :: ASSET(imported 9) :: EXPERIMENT=live→CLAIM-0010
