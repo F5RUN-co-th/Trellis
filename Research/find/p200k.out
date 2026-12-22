@@ -1,0 +1,2 @@
+de1_p200k.py: max|t| 3.3275 p(200k) 0.0496 se 0.0005 batches min 0.044 max 0.058 share<=.05 0.62 · exit=0
+nl1_p200k.py: max|t| 2.8902 p(200k) 0.4655 se 0.0011 q95 3.620 · exit=0
