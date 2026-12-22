@@ -10,7 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import de1_hourly_direction as D
 import numpy as np
 import ev1_events as V
-CARD = "TRELLIS-010_card_EV2_first_crossing.md"; SEED = 20261227; CELLS = [("A", "2ชม"), ("A", "วัน")]; FAKE = [("A5", "2ชม"), ("A5", "วัน")]; MU = (.02, .03, .05, .08); SCEN = dict(flat=300, clust=300, jump=300); BOTH = V.crossings
+CARD = "TRELLIS-010_card_EV2_first_crossing.md"; SEED = 20261227; CELLS = [("A", "2ชม"), ("A", "วัน")]; FAKE = [("A5", "2ชม"), ("A5", "วัน")]; MU = (.01, .015, .02, .03, .05); SCEN = dict(flat=300, clust=300, jump=300); BOTH = V.crossings
 
 
 def first(c, off):
@@ -61,14 +61,14 @@ def det(T, W, g): return (np.quantile(D.null(T, g, 1000), .95) + D.Z80) * np.sqr
 
 
 def world(path, seed, W, kind):
-    p, t, hit, d = [], [], [], []
+    p, t, hit, d, vs = [], [], [], [], []
     for w in range(W):
         g = np.random.default_rng([seed, w]); ctx = V.scene(g, kind); T, N, _s = V.tstats(assemble(ctx, ticks(ctx)), CELLS); u = D.tstat(T); p.append(D.pval(D.null(T, g, 1000), u)); t.append(u); d.append(det(T, N, g))
         if kind == "clust":
-            h = []
-            for m in MU: y = inject(ctx, m); T, N, _s = V.tstats(assemble(y, ticks(y)), CELLS); u = D.tstat(T); h.append((D.pval(D.null(T, g, 500), u) <= .05) & (u > 0))
-            hit.append(h)
-    np.savez(path, p=p, t=t, hit=np.array(hit), det=d, kind=kind, seed=seed, code=code()); print(f"{path}: {W} โลก", flush=True)
+            h, v = [], []
+            for m in MU: y = inject(ctx, m); Y = assemble(y, ticks(y)); T, N, _s = V.tstats(Y, CELLS); u = D.tstat(T); h.append((D.pval(D.null(T, g, 500), u) <= .05) & (u > 0)); v.append([V.versus(Y, x) for _a, x in CELLS])
+            hit.append(h); vs.append(v)
+    np.savez(path, p=p, t=t, hit=np.array(hit), vs=np.array(vs), det=d, kind=kind, seed=seed, code=code()); print(f"{path}: {W} โลก", flush=True)
 
 
 def read(files):
@@ -91,7 +91,7 @@ def curve(Z):
     """สัดส่วนที่พบถูกทิศ ต่อขนาดที่ใส่ในราคา → ขนาดที่พบ 80% (เส้นตรงระหว่างจุด · nan = ไม่ถึงในช่วงที่วัด) · det เฉลี่ยของโลกสังเคราะห์"""
     Y = [z for z in Z if str(z["kind"]) == "clust"]; h = np.concatenate([z["hit"] for z in Y]).astype(float); H, d, out = h.mean(0), np.concatenate([z["det"] for z in Y]).mean(0), []
     for i, (_a, x) in enumerate(CELLS): q = np.maximum.accumulate(H[:, i]); mu = float(np.interp(.8, q, MU)) if q[0] <= .8 <= q[-1] else float("nan"); out.append(mu); print(f"   ใส่ในราคา (โลก clust {len(h)}) {x}: " + " · ".join(f"{m} R พบ {v:.2f}" for m, v in zip(MU, H[:, i])) + f" · พบ 80% ที่ {mu:.3f} R · สูตรรายวันให้ {d[i]:.4f} R")
-    any_ = h.max(2).mean(0); print("   พบช่องใดช่องหนึ่ง: " + " · ".join(f"{m} R {v:.2f}" for m, v in zip(MU, any_))); return np.array(out), d
+    any_ = h.max(2).mean(0); s = np.concatenate([z["vs"] for z in Y]) >= 1.96; [print(f"   A − A5 แยกได้ (t ≥ 1.96 และช่องนั้นพบ) {x}: " + " · ".join(f"{m} R {v:.2f}" for m, v in zip(MU, (s[..., i] & (h[..., i] > 0)).sum(0) / np.maximum(h[..., i].sum(0), 1)))) for i, (_a, x) in enumerate(CELLS)]; print("   พบช่องใดช่องหนึ่ง: " + " · ".join(f"{m} R {v:.2f}" for m, v in zip(MU, any_))); return np.array(out), d
 
 
 def code(): return D.sha((V.code() + D.sha(open(os.path.join(HERE, "ev2_first.py"), "rb").read().replace(b"\r\n", b"\n"))).encode())
@@ -118,10 +118,10 @@ def power(f, worlds):
 
 
 def test(f):
-    A, y = load(f); T, W, S = V.tstats(A, CELLS); t = D.tstat(T); p = D.pval(D.null(T, np.random.default_rng(SEED), 200000), t); print(f"max|t| = {np.abs(t).max():.2f} · p = {p.min():.4f} · {'พบความสัมพันธ์' if p.min() <= .05 else 'ไม่พบ'} (family {len(CELLS)} ช่อง)"); U, N, _s = V.tstats(A, FAKE); u = D.tstat(U)
+    A, y = load(f); T, W, S = V.tstats(A, CELLS); t = D.tstat(T); p = D.pval(D.null(T, np.random.default_rng(SEED), 200000), t); print(f"max|t| = {np.abs(t).max():.2f} · p = {p.min():.4f} · {'พบความสัมพันธ์' if p.min() <= .05 else 'ไม่พบ'} (family {len(CELLS)} ช่อง)"); U, N, _s = V.tstats(A, FAKE); u = D.tstat(U); pick = min(range(len(CELLS)), key=lambda i: (p[i], -abs(t[i])))
     for i, (a, x) in enumerate(CELLS):
-        r, v = V.partial(A, S[i], x), V.versus(A, x); yr = [T[y == q, i].sum() for q in range(2012, 2021)]; P = A["two" if x == "2ชม" else "day"][S[i]] / A["R"][S[i]][:, None]; w = np.sign(A["w"][S[i]]); d = np.sign(t[i]); net = np.where(w * d > 0, P[:, 0], P[:, 1]).mean(); tag = [s for s, q in (("อาจเป็นตัวแปรเดิม", r), ("แยกจากการข้ามระดับทั่วไปไม่ได้", v)) if abs(q) < 1.96 or q * t[i] < 0]
-        print(f"{x}: เฉลี่ย {T[:, i].sum() / W[i] / 2:+.4f} R ก่อนต้นทุน · t {t[i]:+.2f} · p_family {p[i]:.4f} · ปีที่เครื่องหมายตรง {sum(np.sign(q) == d for q in yr)}/9 · หลังต้นทุนตามทิศที่พบ {net:+.4f} R/ไม้ · t หลังหัก posrange, ret60 {r:+.2f} · t ของ A − A5 {v:+.2f} · ระดับหลอก {U[:, i].sum() / N[i] / 2:+.4f} R t {u[i]:+.2f}" + (f" · ผ่าน: {' · '.join(tag) or 'ไม่มีป้าย'}" if p[i] <= .05 else ""))
+        r, v = V.partial(A, S[i], x), V.versus(A, x); yr = [T[y == q, i].sum() for q in range(2012, 2021)]; P = A["two" if x == "2ชม" else "day"][S[i]] / A["R"][S[i]][:, None]; w = np.sign(A["w"][S[i]]); d = np.sign(t[i]); net = np.where(w * d > 0, P[:, 0], P[:, 1]).mean(); tag = [s for s, q in (("หัก posrange, ret60 แล้วไม่เหลือ (ขึ้นเกือบเสมอโดยนิยาม ไม่ใช้ตัดสิน)", r), ("แยกจากการข้ามระดับทั่วไปไม่ได้", v)) if abs(q) < 1.96 or q * t[i] < 0]
+        print(f"{x}: เฉลี่ย {T[:, i].sum() / W[i] / 2:+.4f} R ก่อนต้นทุน · t {t[i]:+.2f} · p_family {p[i]:.4f} · ปีที่เครื่องหมายตรง {sum(np.sign(q) == d for q in yr)}/9 · หลังต้นทุนตามทิศที่พบ {net:+.4f} R/ไม้ · t หลังหัก posrange, ret60 {r:+.2f} · t ของ A − A5 {v:+.2f} · ระดับหลอก {U[:, i].sum() / N[i] / 2:+.4f} R t {u[i]:+.2f}" + (f" · ผ่าน: {' · '.join(tag) or 'ไม่มีป้าย'}" + (' · ช่องที่ตรึงไปข้อมูลใหม่' if i == pick else '') if p[i] <= .05 else ""))
 
 
 def selftest():
