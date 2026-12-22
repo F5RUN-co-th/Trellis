@@ -167,8 +167,9 @@ def claim4():
 def world(seed, rho):
     """โลกสุ่มเร็ว (selftest): x จำข้ามวัน · y หางหนา ซ้ำซ้อนภายในวัน ขนาดต่างตามปี · ช่องว่างวันศุกร์ → (p, ช่องที่ชี้, corr ที่จับได้, t) · โลกที่เริ่มจากราคา = de1_price_world.py"""
     g = np.random.default_rng(seed); N, S = 700, len(SLOTS); mk = lambda s, k: (lambda d: np.sqrt(.6) * d[:, None] + np.sqrt(.4) * g.normal(size=(N, s, k)))(ar(g.normal(size=(N, k)))); X, E = mk(len(DAY), len(USE)), mk(len(OPEN), len(ONAMES))
-    e = np.sqrt(.5) * g.standard_t(4, size=(N, 1)) + np.sqrt(.5) * g.normal(size=(N, S)); y = e / e.std(); y[:, len(OPEN):] += rho * X[..., 2]; y *= np.repeat([1, 2, 1, .5], 175)[:, None]; hole = (np.arange(N) % 5 == 4)[:, None] & (np.array(SLOTS) > 18); y[hole] = 0; X[hole[:, len(OPEN):]] = np.nan
-    T, Q = parts(trail(X), trail(E), y); M = null(T, g, 500); t = tstat(T); return pval(M, t).min(), int(np.abs(t).argmax()), (np.quantile(M, .95) + Z80) * np.sqrt((T[:, 2] ** 2).sum()) / Q[2], t
+    e = np.sqrt(.5) * g.standard_t(4, size=(N, 1)) + np.sqrt(.5) * g.normal(size=(N, S)); y = e / e.std() * np.repeat([1, 2, 1, .5], 175)[:, None]; hole = (np.arange(N) % 5 == 4)[:, None] & (np.array(SLOTS) > 18); y[hole] = 0; X[hole[:, len(OPEN):]] = np.nan
+    Zx = trail(X); z = Zx[..., 2]; v = y[:, len(OPEN):]; k = (v != 0) & (z != 0); y[:, len(OPEN):] = v + rho * np.sqrt((v[k] ** 2).mean() / (z[k] ** 2).mean()) * z * k
+    T, Q = parts(Zx, trail(E), y); M = null(T, g, 500); t = tstat(T); return pval(M, t).min(), int(np.abs(t).argmax()), (np.quantile(M, .95) + Z80) * np.sqrt((T[:, 2] ** 2).sum()) / Q[2], t
 
 
 def ar(d):

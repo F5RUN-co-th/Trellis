@@ -49,6 +49,7 @@ def check():
     y = (P[..., 0] - P[..., 1]) / R[:, None]; print(f"exit เทียบ trig_trade: {n} ไม้ ไม่ตรง {bad} · โยนเหรียญ {np.nanmean(P / R[:, None, None]):+.4f} R · sd (long − short)/R {np.nanstd(y):.3f}"); return 1 if bad else 0
 
 
+SCEN = {"vol 1 drift 0.02": 300, "vol 0 drift 0.0": 100}                      # ฉากที่ต้องครบ : จำนวนโลกขั้นต่ำ
 INJ = [("ทั้งวัน", "ret60"), ("ทั้งวัน", "dist_pdh"), ("02–05", "ret5d"), ("02–05", "open_ret")]
 
 
@@ -60,15 +61,19 @@ def run(path, seed, W, clust, drift):
         for b, f in INJ:
             q = slice(0, k) if b == "02–05" else slice(k, None); z = Ze[..., D.ONAMES.index(f)] if b == "02–05" else Zx[..., D.NAMES.index(f)]; v = y.copy(); m = (v[:, q] != 0) & (z != 0); v[:, q] += det[D.CELLS.index((b, f))] * np.sqrt((y[:, q][m] ** 2).mean()) / np.sqrt((z[m] ** 2).mean()) * z * m; U, _N = D.parts(Zx, Ze, v); h.append(D.pval(D.null(U, g, 500), D.tstat(U)).min() <= .05)
         hit.append(h)
-    np.savez(path, p=p, t=ts, hit=hit, key=f"vol {clust} drift {drift}"); print(f"{path}: {W} โลก {time.time() - t0:.0f}s", flush=True); return 0
+    np.savez(path, p=p, t=ts, hit=hit, key=f"vol {clust} drift {drift}", code=D.code_sha(), seed=seed); print(f"{path}: {W} โลก {time.time() - t0:.0f}s", flush=True); return 0
 
 
 def total(files):
-    Z = [np.load(f) for f in files]; bad = 0; se = lambda q, n: np.sqrt(q * (1 - q) / n)
+    Z = [np.load(f) for f in files]; bad = 0; allp = []; allm = []; se = lambda q, n: np.sqrt(q * (1 - q) / n)
+    if {str(z["code"]) for z in Z} != {D.code_sha()} or len({int(z["seed"]) for z in Z}) != len(Z): print("[price_world] FAIL: npz จาก code อื่น หรือ seed ซ้ำ"); return 1
+    lack = [k for k, n in SCEN.items() if sum(len(z["p"]) for z in Z if str(z["key"]) == k) < n]
+    if lack: print(f"[price_world] FAIL: ฉากไม่ครบหรือโลกไม่ถึงขั้นต่ำ {lack}"); return 1
     for k in sorted({str(z["key"]) for z in Z}):
-        p, t, h = (np.concatenate([z[c] for z in Z if str(z["key"]) == k]) for c in ("p", "t", "hit")); n = len(p); fa = np.mean(p <= .05); bad += fa > .05 + 2 * se(.05, n); m, s = t.mean(0), t.std(0); i = np.argsort(-np.abs(m))[:4]
+        p, t, h = (np.concatenate([z[c] for z in Z if str(z["key"]) == k]) for c in ("p", "t", "hit")); n = len(p); fa = np.mean(p <= .05); weak = h.mean(0) < .8 - 2 * se(.8, n); bad += (fa > .05 + 2 * se(.05, n)) + weak.any(); allp.append(p); allm.append(t.mean(0)); m, s = t.mean(0), t.std(0); i = np.argsort(-np.abs(m))[:4]
         print(f"{k}: false alarm {fa:.3f} จาก {n} โลก (se {se(.05, n):.3f}) · sd ของ t {s.min():.2f}–{s.max():.2f} · t เฉลี่ยห่างศูนย์สุด " + " ".join(f"{D.CELLS[q][0]}/{D.CELLS[q][1]}={m[q]:+.2f}" for q in i))
         print("   power ที่ corr จับได้: " + " · ".join(f"{b}/{f} {q:.2f}" for (b, f), q in zip(INJ, h.mean(0))))
+    p = np.concatenate(allp); print(f"รวมทุกฉาก: false alarm {np.mean(p <= .05):.3f} จาก {len(p)} โลก · rms ของ t เฉลี่ยต่อช่อง " + " ".join(f"{np.sqrt((q ** 2).mean()):.3f}" for q in allm)); bad += np.mean(p <= .05) > .05 + 2 * se(.05, len(p))
     print("[price_world] " + ("PASS" if not bad else "FAIL")); return 1 if bad else 0
 
 
