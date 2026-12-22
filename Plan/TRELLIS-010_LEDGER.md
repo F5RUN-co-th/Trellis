@@ -89,6 +89,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `es2_card` :: EXPERIMENT=live→CLAIM-0018
 - `es2_tick_dc_features` :: EXPERIMENT=live→CLAIM-0018
 - `ev1_events` :: EXPERIMENT=live(card EV-1 · รูปแบบเหตุการณ์ในราคาทายทิศได้ไหม · 14 ช่อง · ยังไม่รัน test)
+- `ev1_ticks` :: EXPERIMENT=live(card EV-1 · spread ของ tick แรกในนาทีเข้า)
 - `exhaustion_fade` :: EXPERIMENT=live→CLAIM-0003
 - `fade_dataset` :: EXPERIMENT=live→CLAIM-0003
 - `gate1_mi_ceiling` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0007

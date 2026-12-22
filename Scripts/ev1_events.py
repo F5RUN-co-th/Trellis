@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """ev1_events — card EV-1: รูปแบบเหตุการณ์ในราคา (เลขกลม · ทะลุหลอก · ลำดับเส้นทาง · DC · แท่งกระชาก · เวลาคงที่) ทายทิศได้ไหม (SEARCH 2012–2020 · sim)
-สัญญาณรู้เมื่อแท่ง M1 ปิด · เข้าที่ open ของแท่งถัดไปด้วย spread ของแท่งนั้น · exit = กติกา trig_trade ถึงสิ้นวัน หรือปิดเมื่อครบ 2 ชม. · y = (long − short)/R
+สัญญาณรู้เมื่อแท่ง M1 ปิด · เข้าที่ open ของแท่งถัดไปด้วย spread ของ tick แรกในแท่งนั้น (ev1_ticks.py) · exit = กติกา trig_trade ถึงสิ้นวัน หรือปิดเมื่อครบ 2 ชม. · y = (long − short)/R
 สถิติต่อช่อง = ผลรวมรายวันของ ทิศ × y · ตัดสินด้วย max |t| ของ 14 ช่อง · null = สลับเครื่องหมายทั้งวันทุกช่องพร้อมกัน (ของ DE-1)
-usage: ev1_events.py --selftest | check <de1 npz…> | world <out.npz> <seed> <worlds> <ฉาก> | sum <npz…> | build <out.npz> | power <npz> | minutes <npz> <out.csv> | test <npz>
-power และ minutes ไม่พิมพ์ทิศของผล · test ต้องมีบรรทัด EV1-FREEZE ใน card และยังไม่มีไฟล์ผล"""
+usage: ev1_events.py --selftest | check <de1 npz…> | world <out.npz> <seed> <worlds> <ฉาก> | sum <npz…> | minutes <out.csv> | build <out.npz> <tick.csv> | power <npz> | test <npz>
+power และ minutes ไม่พิมพ์ทิศหรือผลของช่อง · test ต้องมีบรรทัด EV1-FREEZE ใน card และยังไม่มีไฟล์ผล"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import de1_hourly_direction as D
@@ -91,8 +91,9 @@ def events(ctx, tab):
         for i, m in enumerate((1020, z + 810)):                                 # London PM fix 15:00 = 17:00 server ทั้งปี (ยุโรปเปลี่ยนเวลาพร้อมกัน) · COMEX 13:30 New York
             q, p = at(tm, m), at(tm, m - 60)
             if q is not None and p is not None and not (x["dow"] == 5 and m > TF): XG[j, i] = (mid[q] - mid[p]) / x["R"]; QG[j, i] = x["a"] + q
-    K = 4 if len(spike[4]) >= MINE else 3; ev = np.array(ev + spike[K], int).reshape(-1, 4); t = ctx["tmin"][ev[:, 2]] % 1440 + 1; fri = np.array([x["dow"] == 5 for x in tab])[ev[:, 1]]
-    return ev[(t >= T0) & (t <= np.where(fri, TF, T1))], (XC, QC), (XG, QG), F, K
+    fri = np.array([x["dow"] == 5 for x in tab])
+    def inside(e): e = np.array(e, int).reshape(-1, 4); t = ctx["tmin"][e[:, 2]] % 1440 + 1; return e[(t >= T0) & (t <= np.where(fri[e[:, 1]], TF, T1))]
+    e4 = inside(spike[4]); K = 4 if len(e4) >= MINE else 3; return np.concatenate([inside(ev), e4 if K == 4 else inside(spike[3])]), (XC, QC), (XG, QG), F, K
 
 
 def walk(ctx, s, fin, late, R, px=None, sp=None):
@@ -112,13 +113,13 @@ def walk(ctx, s, fin, late, R, px=None, sp=None):
     return day.reshape(-1, 2), two.reshape(-1, 2)
 
 
-def assemble(ctx, tab):
-    """→ แถวเหตุการณ์: ชนิด วัน แท่งสัญญาณ คะแนน (±1 หรือคะแนนต่อเนื่อง) กำไรสองฝั่งสองแบบ posrange ret60 · F รายวัน (คำนวณไม่ได้ = 0)"""
+def assemble(ctx, tab, tick=None):
+    """→ แถวเหตุการณ์: ชนิด วัน แท่งสัญญาณ คะแนน (±1 หรือคะแนนต่อเนื่อง) กำไรสองฝั่งสองแบบ posrange ret60 · F รายวัน (คำนวณไม่ได้ = 0) · tick = {นาทีเข้า: spread ของ tick แรก} ใช้เฉพาะตอนเข้า (ไม่มี = ค่าเฉลี่ยของแท่ง) · ตอนออกใช้ค่าเฉลี่ยของแท่งเสมอ"""
     ev, (XC, QC), (XG, QG), F, K = events(ctx, tab); Z = D.trail(XC); C = rest(Z[..., :1], Z[..., 1:])[..., 0]; G = D.trail(XG[:, None])[:, 0]; rows = [ev[:, :3]]; w = [ev[:, 3].astype(float)]
     for k, W, Q in (("C", C, QC), ("Gfix", G[:, :1], QG[:, :1]), ("Gset", G[:, 1:], QG[:, 1:])): j, i = np.nonzero(W); rows.append(np.c_[np.full(len(j), KIND.index(k)), j, Q[j, i]]); w.append(W[j, i])
     E, w = np.concatenate(rows), np.concatenate(w); col = lambda k: np.array([x[k] for x in tab]); s = E[:, 2] + 1; ok = s < col("fin")[E[:, 1]]; ok[ok] &= ctx["tmin"][s[ok]] - ctx["tmin"][s[ok] - 1] <= 5; E, w, s = E[ok], w[ok], s[ok]; fin, late, R, a = (col(k)[E[:, 1]] for k in ("fin", "late", "R", "a"))
-    day, two = walk(ctx, s, fin, late, R); c, q = ctx["c"], E[:, 2]; hi, lo = (np.array([g(v[i:k + 1]) for i, k in zip(a, q)]) for g, v in ((np.max, ctx["h"]), (np.min, ctx["l"]))); pos = np.where(hi > lo, (c[q] - lo) / np.maximum(hi - lo, 1e-9) - .5, 0.); r60 = (c[q] - c[np.maximum(q - 60, a)]) / R
-    return dict(kind=E[:, 0], j=E[:, 1], q=q, w=w, R=R, day=day, two=two, pos=pos, r60=r60, F=np.where(np.isfinite(F), F, 0), K=K, date=col("day"))
+    sp = ctx["sp"][s] if tick is None else np.array([tick.get(t, v) for t, v in zip(ctx["tmin"][s].tolist(), ctx["sp"][s])], float); day, two = walk(ctx, s, fin, late, R, None, sp); c, q = ctx["c"], E[:, 2]; hi, lo = (np.array([g(v[i:k + 1]) for i, k in zip(a, q)]) for g, v in ((np.max, ctx["h"]), (np.min, ctx["l"]))); pos = np.where(hi > lo, (c[q] - lo) / np.maximum(hi - lo, 1e-9) - .5, 0.); r60 = (c[q] - c[np.maximum(q - 60, a)]) / R
+    return dict(kind=E[:, 0], j=E[:, 1], q=q, w=w, R=R, day=day, two=two, pos=pos, r60=r60, F=np.where(np.isfinite(F), F, 0), K=K, date=col("day"), sp=sp, tmin=ctx["tmin"][s])
 
 
 def tstats(A, cells=CELLS):
@@ -131,18 +132,18 @@ def tstats(A, cells=CELLS):
 
 
 def scene(g, kind, nd=2338):
-    """ราคา M1 จากศูนย์ 9 ปีบนวันทำการจริง ไม่มีอะไรให้ทำนาย · flat = ผันผวนและ spread คงที่ · clust = ผันผวนเกาะกลุ่ม + ตามเวลา + drift 0.02 · jump = clust + กระชากและ spread ถ่างจน bid ตก (spread ในไฟล์ = ค่าเฉลี่ยทั้งนาที) · drift = clust ที่ drift 0.1"""
+    """ราคา M1 จากศูนย์ 9 ปีบนวันทำการจริง ไม่มีอะไรให้ทำนาย · flat = ผันผวนและ spread คงที่ · clust = ผันผวนเกาะกลุ่ม + ตามเวลา + drift 0.02 · jump = clust + กระชากและ spread ถ่างจน bid ตก (spread ในไฟล์ = ค่าเฉลี่ยทั้งนาที) · drift = clust ที่ drift 0.1 · drift เท่ากันทุกนาทีของวัน"""
     NB = 1380; d0 = int(np.datetime64("2012-01-02", "D").astype(int)); day = d0 + np.arange(nd) // 5 * 7 + np.arange(nd) % 5; z = np.zeros(nd); live = kind != "flat"
     for i in range(1, nd): z[i] = .95 * z[i - 1] + np.sqrt(1 - .95 ** 2) * g.normal()
     hr = np.arange(60, 1440) // 60; curve = np.where(hr < 8, .6, np.where(hr < 15, 1., np.where(hr < 20, 1.6, .6))) if live else np.ones(NB); curve = curve / np.sqrt((curve ** 2).mean()); sg = 12 * np.exp(.35 * z * live) / np.sqrt(NB * 4); mu = dict(flat=0, clust=.02, jump=.02, drift=.1)[kind]
-    st = (g.normal(size=(nd, NB, 4)) + mu / np.sqrt(NB * 4)) * sg[:, None, None] * curve[None, :, None]; S = np.full((nd, NB, 4), 30.)
+    st = (g.normal(size=(nd, NB, 4)) * curve[None, :, None] + mu / np.sqrt(NB * 4)) * sg[:, None, None]; S = np.full((nd, NB, 4), 30.)
     if kind == "jump":
         i = np.repeat(np.arange(nd), g.poisson(1., nd)); m = g.integers(400, 1270, len(i)); st[i, m, 2] += g.normal(size=len(i)) * sg[i] * np.sqrt(NB * 4) * .35; S[i, m, 2:] = 230, 180; S[i, m + 1] = 130, 90, 60, 40
     keep = ~((np.arange(nd) % 5 == 4)[:, None] & (np.arange(NB) >= 1200)); st[~keep] = 0; p = 1300 + np.cumsum(st.ravel()).reshape(nd, NB, 4) - S * PT / 2; t = (day[:, None] * 1440 + np.arange(60, 1440))[keep]; f = lambda v: v[keep]
     return dict(o=f(p[..., 0]), h=f(p.max(2)), l=f(p.min(2)), c=f(p[..., 3]), sp=f(np.round(S.mean(2))), tmin=t, hour=(t // 60) % 24, day=t // 1440, dow=(t // 1440 + 4) % 7)
 
 
-SCEN = dict(flat=300, clust=300, jump=300, drift=100)                          # ฉาก : จำนวนโลกขั้นต่ำ · drift ตัดสินเฉพาะ F
+SCEN = dict(flat=300, clust=300, jump=300, drift=300)                          # ฉาก : จำนวนโลกขั้นต่ำ · drift ตัดสินเฉพาะ F
 
 
 def world(path, seed, W, kind):
@@ -161,17 +162,17 @@ def total(files):
         Y = [z for z in Z if str(z["kind"]) == k]
         if sum(len(z["p"]) for z in Y) < need: bad.append(f"{k}: โลกไม่ถึง {need}"); continue
         p, t, h, n = (np.concatenate([z[c] for z in Y]) for c in ("p", "t", "hit", "n")); N = len(p); m, s = t.mean(0), t.std(0); fa = (p.min(1) <= .05).mean(); side = ((p <= .05) & (t > 0)).any(1).mean(), ((p <= .05) & (t < 0)).any(1).mean()
-        print(f"{k} ({N} โลก): พบทั้งที่ไม่มีอะไร {fa:.3f} · ฝั่งบวก {side[0]:.3f} ฝั่งลบ {side[1]:.3f}"); print("   " + " · ".join(f"{a}/{x} t {q:+.2f} sd {r:.2f} power {v:.2f} n {c:.0f}" for (a, x), q, r, v, c in zip(CELLS, m, s, h.mean(0), n.mean(0))))
+        print(f"{k} ({N} โลก): พบทั้งที่ไม่มีอะไร {fa:.3f} · ฝั่งบวก {side[0]:.3f} ฝั่งลบ {side[1]:.3f}"); print("   " + " · ".join(f"{a}/{x} t {q:+.2f} sd {r:.2f} สูตร {v:.2f} n {c:.0f}" for (a, x), q, r, v, c in zip(CELLS, m, s, h.mean(0), n.mean(0))))
         if k == "drift":
-            f = (p[:, -1] <= .05).mean()
-            if f > .05 + 2 * se(.05, N): bad.append(f"drift: F พบเอง {f:.3f}")
+            f = (np.abs(t[:, -1]) > 1.96).mean(); print(f"   F เดี่ยว: |t| > 1.96 = {f:.3f} · t เฉลี่ย {m[-1]:+.3f} (se {s[-1] / np.sqrt(N):.3f})")
+            if f > .05 + 2 * se(.05, N) or abs(m[-1]) > 3 * s[-1] / np.sqrt(N): bad.append("drift: F เอนเอียง")
             continue
         if fa > .05 + 2 * se(.05, N): bad.append(f"{k}: false alarm {fa:.3f}")
-        w = [f"{a}/{x} {v:.2f}" for (a, x), v in zip(CELLS, h.mean(0)) if v < .8 - 3 * se(.8, N)]; bad += [f"{k}: power ต่ำ {w}"] if w else []
+        w = [f"{a}/{x} {v:.2f}" for (a, x), v in zip(CELLS, h.mean(0)) if v < .8 - 3 * se(.8, N)]; bad += [f"{k}: สูตรขนาดที่จับได้ไม่ตรง {w}"] if w else []
     print("[ev1] " + ("PASS" if not bad else f"FAIL {bad}")); return 1 if bad else 0
 
 
-def code(): return D.sha((D.code_sha() + "".join(D.sha(open(os.path.join(HERE, f), "rb").read().replace(b"\r\n", b"\n")) for f in ("ev1_events.py", "nl1_pairs.py"))).encode())
+def code(): return D.sha((D.code_sha() + "".join(D.sha(open(os.path.join(HERE, f), "rb").read().replace(b"\r\n", b"\n")) for f in ("ev1_events.py", "ev1_ticks.py", "nl1_pairs.py"))).encode())
 
 
 def load(f):
@@ -193,9 +194,18 @@ def check(files):
     a, i, k = np.array(a), np.array(i), np.array(k, float); m = a < k[:, 0]; end = int((~m).sum()); a, i, k = a[m], i[m], k[m]; day, _t = walk(ctx, a + 1, k[:, 0].astype(int), k[:, 1] == 1, k[:, 2], ctx["c"][a], ctx["sp"][a]); off = np.abs(day - X["P"][i[:, 0], i[:, 1]]).max(1) > 1e-6; print(f"[check] {len(a)} เหตุการณ์ × 2 ฝั่ง · ไม่ตรง {int(off.sum())} · วันที่ขาด {len(miss)} · ไม่เทียบ {end} เหตุการณ์ที่สัญญาณคือแท่งสุดท้ายของวัน (EV-1 ไม่เข้าไม้แบบนี้)"); return 1 if off.any() or miss else 0
 
 
-def build(path):
+def minutes(out):
+    """นาทีเข้าของทุกเหตุการณ์ พร้อม open และ spread เฉลี่ยของแท่ง (ไม่มีชนิด ทิศ หรือผล) → ev1_ticks.py อ่าน spread ของ tick แรก"""
     from brain_v1_run import load_ctx
-    ctx = load_ctx(); A = assemble(ctx, table(ctx)); np.savez(path, code=code(), tmin=ctx["tmin"][A["q"] + 1], sp=ctx["sp"][A["q"] + 1], **A); print(f"{path}: วัน {len(A['date'])} · เหตุการณ์ {len(A['j'])} · แท่งกระชากใช้ {A['K']} เท่า")
+    ctx = load_ctx(); A = assemble(ctx, table(ctx)); t, i = np.unique(A["tmin"], return_index=True); s = A["q"][i] + 1
+    with open(out, "x", encoding="utf-8", newline="\n") as g: g.write("minute,open,spread\n" + "".join(f"{str(np.datetime64(int(a), 'm')).replace('T', ' ')},{o:.2f},{v:.0f}\n" for a, o, v in zip(t, ctx["o"][s], ctx["sp"][s])))
+    print(f"{out}: {len(t)} นาที")
+
+
+def build(path, tick):
+    from brain_v1_run import load_ctx
+    M = [r.split(",") for r in open(tick, encoding="utf-8").read().splitlines()[1:]]; T = {int(np.datetime64(r[0].replace(" ", "T"), "m").astype(int)): float(r[1]) for r in M}
+    ctx = load_ctx(); A = assemble(ctx, table(ctx), T); miss = int(sum(t not in T for t in A["tmin"].tolist())); avg = ctx["sp"][A["q"] + 1]; np.savez(path, code=code(), avg=avg, tick=D.sha(open(tick, "rb").read().replace(b"\r\n", b"\n")), **A); print(f"{path}: วัน {len(A['date'])} · เหตุการณ์ {len(A['j'])} · แท่งกระชากใช้ {A['K']} เท่า · ไม่มี tick ใช้ค่าเฉลี่ยของแท่ง {miss}")
 
 
 def power(f):
@@ -204,15 +214,8 @@ def power(f):
     for k, (a, x) in enumerate(CELLS):
         det = (c + D.Z80) * np.sqrt((T[:, k] ** 2).sum()) / W[k] / 2; m = S[k]
         if m is None: print(f"F: วัน {int((A['F'] != 0).sum())} · ผลต่างราคาที่จับได้ {det:.4f} R/วัน"); continue
-        P = A["two" if x == "2ชม" else "day"][m] / A["R"][m][:, None]; s = np.sign(A["w"][m]); print(f"{a}/{x}: n {int(m.sum())} รายปี {np.bincount(y[A['j'][m]] - 2012, minlength=9).tolist()} · วันที่มี {len(np.unique(A['j'][m]))} · จับได้ {det:.4f} R/ไม้ก่อนต้นทุน · ต้นทุน (โยนเหรียญ) {-P.mean():.4f} R · ทิศตรงกับ posrange {np.mean(s == np.sign(A['pos'][m])):.2f} ret60 {np.mean(s == np.sign(A['r60'][m])):.2f}")
+        P = A["two" if x == "2ชม" else "day"][m] / A["R"][m][:, None]; s = np.sign(A["w"][m]); print(f"{a}/{x}: n {int(m.sum())} รายปี {np.bincount(y[A['j'][m]] - 2012, minlength=9).tolist()} · วันที่มี {len(np.unique(A['j'][m]))} · จับได้ {det:.4f} R/ไม้ก่อนต้นทุน · ต้นทุน (โยนเหรียญ) {-P.mean():.4f} R · spread ตอนเข้า tick แรก {A['sp'][m].mean():.1f} เฉลี่ยของแท่ง {A['avg'][m].mean():.1f} · ทิศตรงกับ posrange {np.mean(s == np.sign(A['pos'][m])):.2f} ret60 {np.mean(s == np.sign(A['r60'][m])):.2f}")
     I = [i for i, q in enumerate(CELLS) if q[1] == "วัน" or q[0] in ("Gfix", "Gset")]; r = np.abs(np.corrcoef(np.stack([np.bincount(A["j"][S[i]], A["w"][S[i]], len(T)) for i in I]))); print("ชนิดที่ทิศรวมรายวันซ้ำกัน (|corr| > 0.3): " + (" · ".join(f"{CELLS[I[i]][0]}–{CELLS[I[k]][0]} {r[i, k]:.2f}" for i in range(len(I)) for k in range(i) if r[i, k] > .3) or "ไม่มี")); print(freeze_line(f))
-
-
-def minutes(f, out):
-    """นาทีเข้าของเหตุการณ์ E และ G พร้อม spread เฉลี่ยของนาทีและ R (ไม่มีผลกำไร) สำหรับเทียบกับ tick"""
-    A, _y = load(f); m = np.isin(A["kind"], [KIND.index(k) for k in ("E", "Gfix", "Gset")]); t = A["tmin"][m].astype("datetime64[m]")
-    with open(out, "w", encoding="utf-8", newline="\n") as g: g.write("kind,entry,sp,R,w\n" + "".join(f"{KIND[k]},{str(a).replace('T', ' ')},{s:.0f},{r:.4f},{w:.4f}\n" for k, a, s, r, w in zip(A["kind"][m], t, A["sp"][m], A["R"][m], A["w"][m])))
-    print(f"{out}: {int(m.sum())} แถว")
 
 
 def partial(A, m, x):
@@ -220,10 +223,31 @@ def partial(A, m, x):
     P = A["two" if x == "2ชม" else "day"][m]; y = (P[:, 0] - P[:, 1]) / A["R"][m]; X = np.c_[A["w"][m], A["pos"][m], A["r60"][m]]; I = np.linalg.inv(X.T @ X); b = I @ X.T @ y; e = (y - X @ b)[:, None] * X; G = np.stack([np.bincount(A["j"][m], e[:, i], len(A["date"])) for i in range(3)], 1); return b[0] / np.sqrt((I @ (G.T @ G) @ I)[0, 0])
 
 
+def versus(A, x):
+    """t ของผลต่างค่าเฉลี่ยต่อไม้ A − A5 (จัดกลุ่มตามวัน)"""
+    T, W, S = tstats(A, [("A", x), ("A5", x)]); n = np.stack([np.bincount(A["j"][m], minlength=len(T)) for m in S], 1); e = (T - n * T.sum(0) / W) / W; return (T.sum(0) / W) @ [1, -1] / np.sqrt(((e @ [1, -1]) ** 2).sum())
+
+
+def reading(A, t, p, S):
+    """ป้ายและช่องที่ตรึงของช่องที่ผ่าน (กติกาใน card §3) → [(ช่อง, ทิศ, ป้าย, ตรึงไหม)]"""
+    hit = [i for i in range(len(CELLS)) if p[i] <= .05]; out = []
+    for i in hit:
+        a, x = CELLS[i]; tag = []
+        if S[i] is not None:
+            r = partial(A, S[i], x)
+            if abs(r) < 1.96 or r * t[i] < 0: tag.append(f"อาจเป็นตัวแปรเดิม (t หลังหัก {r:+.2f})")
+        if a == "A":
+            r = versus(A, x)
+            if abs(r) < 1.96 or r * t[i] < 0: tag.append(f"แยกจากการข้ามระดับทั่วไปไม่ได้ (t ของ A − A5 {r:+.2f})")
+        out.append((i, int(np.sign(t[i])), tag, i == min((k for k in hit if CELLS[k][0] == a), key=lambda k: (p[k], -abs(t[k])))))
+    return out
+
+
 def test(f):
     A, y = load(f); T, W, S = tstats(A); t = D.tstat(T); p = D.pval(D.null(T, np.random.default_rng(SEED), 200000), t); print(f"max|t| = {np.abs(t).max():.2f} · p = {p.min():.4f} · {'พบความสัมพันธ์' if p.min() <= .05 else 'ไม่พบ'} (family {len(CELLS)} ช่อง)")
     for i in np.argsort(-np.abs(t)): a, x = CELLS[i]; v = [T[y == q, i].sum() for q in range(2012, 2021)]; print(f"{a:5s} {x:4s} เฉลี่ย {T[:, i].sum() / W[i] / 2:+.4f} R ก่อนต้นทุน t {t[i]:+.2f} p_family {p[i]:.3f} · ปีที่เครื่องหมายตรง {sum(np.sign(q) == np.sign(t[i]) for q in v)}/9" + ("" if S[i] is None else f" · t หลังหัก posrange, ret60 {partial(A, S[i], x):+.2f}"))
-    U, V, _s = tstats(A, [("A5", "2ชม"), ("A5", "วัน")]); print("ระดับหลอก 5$ (นอก family): " + " · ".join(f"{x} {U[:, i].sum() / V[i] / 2:+.4f} R t {D.tstat(U)[i]:+.2f}" for i, x in enumerate(("2ชม", "วัน"))))
+    U, V, _s = tstats(A, [("A5", "2ชม"), ("A5", "วัน")]); print("ระดับหลอก 5$ (นอก family): " + " · ".join(f"{x} {U[:, i].sum() / V[i] / 2:+.4f} R t {D.tstat(U)[i]:+.2f}" for i, x in enumerate(("2ชม", "วัน"))) + " · t ของ A − A5 " + " ".join(f"{x} {versus(A, x):+.2f}" for x in ("2ชม", "วัน")))
+    for i, d, tag, pin in reading(A, t, p, S): print(f"ผ่าน: {CELLS[i][0]}/{CELLS[i][1]} ทิศ {d:+d} · {' · '.join(tag) or 'ไม่มีป้าย'} · {'ตรึงสำหรับข้อมูลใหม่ (ด้านเดียว)' if pin else 'ไม่ตรึง (ชนิดเดียวกัน exit อื่น p ต่ำกว่า)'}")
 
 
 def selftest():
@@ -257,6 +281,8 @@ def selftest():
         E, (XC, QC), (XG, QG), F, _k = events(ctx, tab); E2, (XC2, _q), (XG2, _r), F2, _k = events(q, table(q)); f = lambda e: sorted(map(tuple, e[e[:, 2] <= cut].tolist())); mc, mg = (QC >= 0) & (QC <= cut), (QG >= 0) & (QG <= cut); same = f(E) == f(E2) and np.array_equal(XC[mc][:, :2], XC2[mc][:, :2]) and np.array_equal(XG[mg], XG2[mg]) and np.array_equal(F[:cutj], F2[:cutj], equal_nan=True) and len(f(E)) < len(E)
         B = assemble(q, table(q)); u, v = A["q"] <= cut, B["q"] <= cut; f = lambda Y, h: sorted(zip(Y["kind"][h].tolist(), Y["q"][h].tolist(), Y["w"][h].tolist())); leak.append(bool(same and f(A, u) == f(B, v)))
     ok(f"เปลี่ยนราคาหลังแท่งสัญญาณ: เหตุการณ์ ทิศ และคะแนนไม่เปลี่ยน {leak}", all(leak)); k = CELLS.index(("E", "วัน")); m = S[k]; y = (A["day"][m, 0] - A["day"][m, 1]) / A["R"][m]; ok("ผลรวมรายวัน = Σ ทิศ × y", np.isclose(T[:, k].sum(), (A["w"][m] * y).sum()) and set(np.unique(A["w"][m])) <= {-1., 1.} and len(CELLS) == T.shape[1] == 14)
+    s = A["q"] + 1; tick = {int(q): float(ctx["sp"][r]) + 40 for q, r in zip(A["tmin"], s)}; B = assemble(ctx, tab, tick); z = B["day"] - A["day"]; same = np.array_equal(assemble(ctx, tab, {})["day"], A["day"]); ok("spread จาก tick แรกใช้ตอนเข้าเท่านั้น: long แพงขึ้น 0.40 เมื่อไม่ชน stop · short ไม่เปลี่ยน · ไม่มี tick = ค่าเฉลี่ยของแท่ง", same and np.allclose(z[:, 1], 0) and np.isclose(np.median(z[:, 0]), -40 * PT) and np.array_equal(B["w"], A["w"]))
+    P = np.ones(14); P[[0, 1, 6]] = .02, .01, .03; t = np.zeros(14); t[[0, 1, 6]] = 3., -3.2, 2.9; r = reading(A, t, P, S); ok("ตรึงหนึ่ง exit ต่อชนิดตาม p ต่ำสุด พร้อมทิศ", [(q[0], q[1], q[3]) for q in r] == [(0, 1, False), (1, -1, True), (6, 1, True)]); Y = dict(A); m = np.isin(A["kind"], [0, 1]); Y["day"] = A["day"].copy(); Y["day"][m, 0] += .5 * A["R"][m] * A["w"][m]; k1 = versus(Y, "วัน"); Y["day"][A["kind"] == 1, 0] -= .5 * A["R"][A["kind"] == 1] * A["w"][A["kind"] == 1]; ok("A − A5: ผลเท่ากันสองชนิดไม่เปลี่ยนผลต่าง · ผลเฉพาะ A ถูกเห็น", np.isclose(k1, versus(A, "วัน"), atol=.35) and versus(Y, "วัน") > k1 + 3)
     print("  จำนวนต่อชนิด (160 วัน): " + " ".join(f"{a}={int((A['kind'] == i).sum())}" for i, a in enumerate(KIND))); print(f"[ev1] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
 
@@ -267,9 +293,9 @@ def main(a):
     if m == "check" and f: return check(f)
     if m == "world" and len(f) == 4 and f[3] in SCEN: world(f[0], int(f[1]), int(f[2]), f[3]); return 0
     if m == "sum" and f: return total(f)
-    if m == "build" and len(f) == 1: build(f[0]); return 0
+    if m == "build" and len(f) == 2: build(*f); return 0
     if m == "power" and len(f) == 1: power(f[0]); return 0
-    if m == "minutes" and len(f) == 2: minutes(*f); return 0
+    if m == "minutes" and len(f) == 1: minutes(f[0]); return 0
     if m == "test" and len(f) == 1:
         if freeze_line(f[0]) not in open(os.path.join(HERE, "..", "Plan", CARD), encoding="utf-8").read().splitlines(): print("STOP ไม่มีบรรทัด EV1-FREEZE ของ code + npz ชุดนี้ใน card"); return 2
         try: out = open(os.path.join(os.path.dirname(os.path.abspath(f[0])), "ev1_test_result.txt"), "x", encoding="utf-8")
