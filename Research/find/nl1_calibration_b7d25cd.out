@@ -1,0 +1,20 @@
+Tue Dec 22 12:01:45 PM UTC 2026
+/home/dev-ai/trellis-test/probe_nl1/cal_4d5e8d5/w1.npz: 40 โลก
+/home/dev-ai/trellis-test/probe_nl1/cal_4d5e8d5/w7.npz: 40 โลก
+/home/dev-ai/trellis-test/probe_nl1/cal_4d5e8d5/w10.npz: 40 โลก
+/home/dev-ai/trellis-test/probe_nl1/cal_4d5e8d5/w8.npz: 40 โลก
+/home/dev-ai/trellis-test/probe_nl1/cal_4d5e8d5/w2.npz: 40 โลก
+/home/dev-ai/trellis-test/probe_nl1/cal_4d5e8d5/w9.npz: 40 โลก
+/home/dev-ai/trellis-test/probe_nl1/cal_4d5e8d5/w6.npz: 40 โลก
+/home/dev-ai/trellis-test/probe_nl1/cal_4d5e8d5/w4.npz: 40 โลก
+/home/dev-ai/trellis-test/probe_nl1/cal_4d5e8d5/w5.npz: 40 โลก
+/home/dev-ai/trellis-test/probe_nl1/cal_4d5e8d5/w3.npz: 40 โลก
+Tue Dec 22 12:22:50 PM UTC 2026
+ไม่มีสัญญาณ: พบ 0.043 จาก 400 โลก · sd ของ t 0.91–1.10 · t เฉลี่ยห่างศูนย์สุด +0.14 ('06–21', 'ret5', 'clv')
+06–21 clv×vol30: ที่ corr จับได้ของช่อง 0.83 · corr 0.03 0.93 · corr 0.05 1.00 · corr 0.08 1.00
+06–21 ret60×vol30: ที่ corr จับได้ของช่อง 0.81 · corr 0.03 0.50 · corr 0.05 1.00 · corr 0.08 1.00
+06–21 dist_pdh×dist_pdh: ที่ corr จับได้ของช่อง 0.88 · corr 0.03 0.11 · corr 0.05 0.44 · corr 0.08 0.93
+02–05 ret5d×open_ret: ที่ corr จับได้ของช่อง 0.90 · corr 0.03 0.07 · corr 0.05 0.19 · corr 0.08 0.62
+ตัวแปรเดี่ยวล้วน corr 0.05 (160 โลก): ret60 0.03 · vol30 0.03 · clv 0.03 · posrange 0.03 · dist_pdh 0.03
+[nl1] PASS
+sum exit=0
