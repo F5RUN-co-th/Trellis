@@ -111,7 +111,8 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 
 ## 5. Ledger and convergence (inside the report · written to a file only in the step Win orders next)
 - Ledger columns: ID · first round · Tag · Material · Class · status · latest gate verdict on the current revision. With no plan doc, the report is the ledger. Findings the reviewer already checked with nothing found count as coverage and are not re-checked.
-- **Gate state:** the latest verdict is the state. A revision Claude made after a FAIL or PASS-with-changes is still unverified. Never announce "แผนพร้อม" or "ปิดครบ" while the latest verdict is not PASS.
+- **Gate state:** the latest verdict is the state. A revision Claude made after a FAIL or PASS-with-changes is still unverified. Never announce "แผนพร้อม" or "ปิดครบ" while the latest verdict is not PASS, except under the stable-plan rule below.
+- **Stable plan = close the round (Win 2026-12-22):** when no open item changes a result, criterion, number or code behaviour, every remaining item is wording only, and the required tests have passed, the plan counts as PASS in this turn, even if the Engineer's label is PASS-with-changes. Report the Engineer's real label next to it. Quote the wording edits, verify them here, and list them as step 1 of the work-order summary; after Win's order, apply them, read them back, and go straight on. No new Engineer round and no extra verify. Wording inside code: rerun its existing tests once. A new wording suggestion never opens a round; only a material finding or a failed test does. In doubt = material.
 - **Convergence:** if every new finding this round is class C, or lies in a mechanism an earlier round added, close the round and declare the residual. State it only as a fact, never as a proposal to finish.
 
 ## 6. Report (Thai)
@@ -123,7 +124,7 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 6. The fix plan as the **exact artifact text or diff**, quoted inline. Draft files are written only in the step Win orders next.
 7. Win override log (if any, §0).
 8. Two-layer transparency: what the pipeline or script produced vs what was LLM judgment, and who made that judgment.
-9. **ลำดับการทำงาน (Win 2026-12-22)** — only when a plan or fix plan is verified (not finished work); depends on the Engineer's latest verdict and this verify. A PASS-with-changes whose required changes are all non-material, already applied, and verified in this turn counts as Engineer PASS here:
+9. **ลำดับการทำงาน (Win 2026-12-22)** — only when a plan or fix plan is verified (not finished work); depends on the Engineer's latest verdict and this verify. A PASS-with-changes that meets the stable-plan rule (§5) counts as Engineer PASS here:
    - **Engineer PASS + Claude Verify PASS:** summarize the plan in detail, one row per step in execution order: `ลำดับ | ทำอะไร | ไฟล์/เครื่องที่แตะ | เกณฑ์ผ่าน | ถ้าไม่ผ่านทำอย่างไร | เวลา (เฉพาะที่มีค่าวัดจริง) | ต้องรอวินสั่งแยกไหม`. Then stop.
    - **Engineer PASS + Claude Verify not PASS:** send back to the Engineer at once with reasons and evidence (§4) so the plan is corrected until it passes. No work-order summary yet. When the Engineer returns PASS and the Claude Verify of that answer is PASS, give the summary as in the first case, then stop.
    - **Engineer not PASS + Claude Verify not PASS:** report under the existing rules. No work-order summary.
