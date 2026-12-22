@@ -498,7 +498,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - **invalidated-by:** ข้อผิดในการเข้าไม้ spread หรือ null ที่ทำให้ D/2ชม เอนเอียง
 - **kind:** experiment
 - **status:** live
-- **fairness:** field-tag[SIM-SEARCH 2012-2020 · lockbox/guard ไม่แตะ] · pipeline-owned[Y] · null-control[โลกราคาสังเคราะห์ 1,200 โลก false alarm 0.053 / 0.057 / 0.047 · การตรวจสูตรความไว FAIL 1 ใน 42 ค่า ตัดสินด้วยข้อยกเว้นที่เขียนหลังเห็นผล (card §3)] · seed-robust[seed เดียว 200,000 ครั้ง] · leak-guard[Y · FROZEN `d0fcc6a` ก่อน `test`] · verified-by[Claude-Verify · Engineer ตรวจข้อความและ null · ยังไม่คำนวณซ้ำบนข้อมูลจริง]
+- **fairness:** field-tag[SIM-SEARCH 2012-2020 · lockbox/guard ไม่แตะ] · pipeline-owned[Y] · null-control[โลกราคาสังเคราะห์ 1,200 โลก false alarm 0.053 / 0.057 / 0.047 · การตรวจสูตรความไว FAIL 1 ใน 42 ค่า ตัดสินด้วยข้อยกเว้นที่เขียนหลังเห็นผล (card §3)] · seed-robust[seed เดียว 200,000 ครั้ง] · leak-guard[Y · FROZEN `d0fcc6a` ก่อน `test`] · verified-by[Claude-Verify · Engineer คำนวณ D/2ชม ซ้ำจาก M1 และ tick ด้วย code แยก (ใช้ตัวโหลดราคา ค่า slippage และอีก 13 ช่องร่วมกัน): ตรงทุกไม้ · t −3.54 · p 0.0048]
 - **correction-lineage:** spread เฉลี่ย → tick แรก · คำทำนายก่อนรัน p > 0.05 = ผิด
 - **scope-of-death:** เปิดสวนทุกสัญญาณ D/2ชม ซ้อนกันด้วย exit และต้นทุนนี้ บน SEARCH · ไม่ใช่ falsification ของ DC หรือการย้อนของราคาในฐานะตัวแปรร่วม
 - **budget:** **9/40 family v3** (charge ที่ `test` 2026-12-23)

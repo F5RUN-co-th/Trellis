@@ -472,3 +472,4 @@
   - **rg14 แบบขนาน (8 process · code `6d431f2` ตาม HEAD ของ clone ที่สร้าง run dir · script ทุกไฟล์ตรงกัน · `rg14_manifest.json` · ต่างจาก `7fe74e6` เฉพาะแถว index ของ LEDGER):** `host19_accept` STATE = PASS · เทียบ checkpoint ชุดเดิม 50/50 world ทุกค่าเท่ากัน (ไม่เทียบ closure_sha) · 10:04:49–10:48:24 UTC
   - **ด่านกัน main ใน shard:** gate 77 "main รันได้เฉพาะ run dir ใต้ …" ใน `shard_92/run_m` ซึ่งไม่มี receipt · ไม่มี main เริ่มทำงาน
   - **ไม่ได้ทำในขั้นนี้:** ไม่เปิดผล comparators · ไม่ freeze · ไม่รัน main บนข้อมูลจริง
+- **2026-12-23 (A-3 · รันขนาน · เริ่ม draw):** seed จบ exit 0 (17:05:17 UTC 22 ธ.ค.) · env เท่า venue ของ Rec-4b (ยกเว้น `host_sha`) · `h0pilot_0_30.csv` ของ `shard_00/run_a3` sha256 = `223355d950e1c195abe824ada516033b639bbc7f46542b2ee7753e400a704e1e` ตรงกับของเดิม → 30 draw ของ h0pilot ตรงทุก byte ข้าม env · `cert_shards.py fan 8` และ `start` 17:08:56 UTC · draw แรกของทั้ง 8 ชุด OK
