@@ -23,6 +23,17 @@ def first(c, off):
 
 
 def assemble(ctx, tick=None):
+    """แถวเหตุการณ์ A และ A5 แบบเดียวกับ assemble() ของ EV-1 โดยไม่คำนวณรูปแบบอื่น (selftest เทียบทุกค่ากับทางของ EV-1)"""
+    tab = V.table(ctx); E = []; tm, c = ctx["tmin"], ctx["c"]
+    for j, x in enumerate(tab):
+        a = x["a"]; end = V.TF if x["dow"] == 5 else V.T1; E += [(k, j, a + i, d) for k, off in ((0, 0), (1, 5)) for i, d in first(c[a:x["b"]], off) if V.T0 <= tm[a + i] % 1440 + 1 <= end]
+    E = np.array(E, int).reshape(-1, 4); col = lambda k: np.array([x[k] for x in tab]); s = E[:, 2] + 1; ok = s < col("fin")[E[:, 1]]; ok[ok] &= tm[s[ok]] - tm[s[ok] - 1] <= 5; E, s = E[ok], s[ok]; j, q = E[:, 1], E[:, 2]; fin, late, R, a = (col(k)[j] for k in ("fin", "late", "R", "a"))
+    sp = ctx["sp"][s] if tick is None else np.array([tick.get(t, v) for t, v in zip(tm[s].tolist(), ctx["sp"][s])], float); day, two = V.walk(ctx, s, fin, late, R, None, sp); hi, lo = (np.array([g(v[i:k + 1]) for i, k in zip(a, q)]) for g, v in ((np.max, ctx["h"]), (np.min, ctx["l"])))
+    return dict(kind=E[:, 0], j=j, q=q, w=E[:, 3].astype(float), R=R, day=day, two=two, pos=np.where(hi > lo, (c[q] - lo) / np.maximum(hi - lo, 1e-9) - .5, 0.), r60=(c[q] - c[np.maximum(q - 60, a)]) / R, date=col("day"), sp=sp, tmin=tm[s])
+
+
+def slow(ctx, tick):
+    """ทางของ EV-1 ทั้งเส้นโดยเปลี่ยนเฉพาะ crossings (ใช้เทียบใน selftest)"""
     V.crossings = first
     try: return V.assemble(ctx, V.table(ctx), tick)
     finally: V.crossings = BOTH
@@ -88,7 +99,7 @@ def code(): return D.sha((V.code() + D.sha(open(os.path.join(HERE, "ev2_first.py
 
 def build(path, tick):
     from brain_v1_run import load_ctx
-    M = [r.split(",") for r in open(tick, encoding="utf-8").read().splitlines()[1:]]; T = {int(np.datetime64(r[0].replace(" ", "T"), "m").astype(int)): float(r[1]) for r in M}; A = assemble(load_ctx(), T); m = np.isin(A["kind"], [V.KIND.index(k) for k in ("A", "A5")]); miss = int(sum(t not in T for t in A["tmin"][m].tolist())); A = {k: v[m] if np.ndim(v) and len(v) == len(m) else v for k, v in A.items()}
+    M = [r.split(",") for r in open(tick, encoding="utf-8").read().splitlines()[1:]]; T = {int(np.datetime64(r[0].replace(" ", "T"), "m").astype(int)): float(r[1]) for r in M}; A = assemble(load_ctx(), T); miss = int(sum(t not in T for t in A["tmin"].tolist()))
     np.savez(path, code=code(), tick=D.sha(open(tick, "rb").read().replace(b"\r\n", b"\n")), **A); print(f"{path}: วัน {len(A['date'])} · เหตุการณ์ {len(A['j'])} · ไม่มี tick {miss}"); return 1 if miss else 0
 
 
@@ -117,7 +128,7 @@ def selftest():
     bad = []
     def ok(n, c): bad.extend([] if c else [n]); print("  OK " if c else "  BAD", n)
     c = np.array([1299., 1300, 1299.9, 1301, 1311, 1309, 1289]); ok("ครั้งแรกของระดับ ไม่แยกทิศ", first(c, 0) == [(1, 1), (4, 1), (6, -1)] and first(c, 5) == [(4, 1), (6, -1)])
-    g = np.random.default_rng(7); ctx = V.scene(g, "clust", 160); tk = ticks(ctx); A = assemble(ctx, tk); B = V.assemble(ctx, V.table(ctx), tk); a, b = (q["kind"] == 0 for q in (A, B)); key = lambda q, m: set(zip(q["j"][m].tolist(), q["q"][m].tolist(), q["w"][m].tolist())); ok(f"เป็นส่วนหนึ่งของช่อง A ใน EV-1 ({a.sum()} จาก {b.sum()}) และช่องอื่นไม่เปลี่ยน", key(A, a) < key(B, b) and all(np.array_equal(A["day"][A["kind"] == k], B["day"][B["kind"] == k]) for k in range(2, 9)) and V.crossings is BOTH)
+    g = np.random.default_rng(7); ctx = V.scene(g, "clust", 160); tk = ticks(ctx); A = assemble(ctx, tk); O = slow(ctx, tk); r = np.isin(O["kind"], (0, 1)); ok("ทางตรงเท่ากับทางของ EV-1 ทุกค่า", all(np.array_equal(v, O[c][r] if c != "date" else O[c]) for c, v in A.items()) and V.crossings is BOTH); B = V.assemble(ctx, V.table(ctx), tk); a, b = (q["kind"] == 0 for q in (A, B)); key = lambda q, m: set(zip(q["j"][m].tolist(), q["q"][m].tolist(), q["w"][m].tolist())); ok(f"เป็นส่วนหนึ่งของช่อง A ใน EV-1 ({a.sum()} จาก {b.sum()})", key(A, a) < key(B, b))
     lv = {}; cc = ctx["c"]; tab = V.table(ctx); dup = 0
     for j, q, w in zip(A["j"][a], A["q"][a], A["w"][a]): k = (j, int(np.floor(cc[q] / 10 + 1e-9)) + (w < 0)); dup += k in lv; past = cc[tab[j]["a"]:q]; L = 10 * k[1]; lv[k] = 1; dup += bool(((past[1:] >= L - 1e-6) != (past[:-1] >= L - 1e-6)).any())
     ok("ไม่มีระดับใดซ้ำในวัน และไม่เคยถูกข้ามก่อนสัญญาณ", dup == 0)
