@@ -1,0 +1,474 @@
+=== A-1 start 2026-10-27 02:41:05 UTC · sha256 cert_plan.py b040931c91961ce09e5e35a9e6a14c28d8f5eda4c4a63000c5993e8511facd21 · driver c1d29a14f621abc67c0b25960e6deaaaf9752416aa196e221b45974ea4b8f13a
+libc6 installed=2.39-0ubuntu8.9 candidate=2.39-0ubuntu8.9
+KEY c1full/h0cal/-/0/1
+[cert_plan] next KEY
+=== cert_v2 c1full h0cal 0 1 2026-10-27 02:41:06
+[run] supervisor pid=3443806 ns=1793068866290789265 mode=cert_v2 args=c1full/h0cal/-/0/1
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.1.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0cal_0_1.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0cal cell=None draws 0..0 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0cal_0_1.csv · 208.7 s/draw
+KEY c1full/h0val/-/0/1
+[cert_plan] next KEY
+=== cert_v2 c1full h0val 0 1 2026-10-27 02:45:00
+[run] supervisor pid=3443882 ns=1793069101019212225 mode=cert_v2 args=c1full/h0val/-/0/1
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.2.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0val_0_1.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0val cell=None draws 0..0 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0val_0_1.csv · 200.8 s/draw
+KEY c1full/stable/-/0/1
+[cert_plan] next KEY
+=== cert_v2 c1full stable 0 1 2026-10-27 02:48:47
+[run] supervisor pid=3443906 ns=1793069327628416484 mode=cert_v2 args=c1full/stable/-/0/1
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.3.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk stable_0_1.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/stable cell=None draws 0..0 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/stable_0_1.csv · 211.6 s/draw
+KEY c1full/flip/0/0/1
+[cert_plan] next KEY
+=== cert_v2 c1full flip 0 0 1 2026-10-27 02:52:44
+[run] supervisor pid=3443931 ns=1793069564897129706 mode=cert_v2 args=c1full/flip/0/0/1
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.4.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c0_0_1.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=0 draws 0..0 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c0_0_1.csv · 198.2 s/draw
+KEY c1full/flip/1/0/1
+[cert_plan] next KEY
+=== cert_v2 c1full flip 1 0 1 2026-10-27 02:56:28
+[run] supervisor pid=3443952 ns=1793069788906715379 mode=cert_v2 args=c1full/flip/1/0/1
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.5.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c1_0_1.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=1 draws 0..0 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c1_0_1.csv · 201.1 s/draw
+KEY c1full/flip/2/0/1
+[cert_plan] next KEY
+=== cert_v2 c1full flip 2 0 1 2026-10-27 03:00:15
+[run] supervisor pid=3443973 ns=1793070015935470238 mode=cert_v2 args=c1full/flip/2/0/1
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.6.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c2_0_1.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=2 draws 0..0 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c2_0_1.csv · 201.8 s/draw
+KEY c1full/flip/3/0/1
+[cert_plan] next KEY
+=== cert_v2 c1full flip 3 0 1 2026-10-27 03:04:03
+[run] supervisor pid=3443995 ns=1793070243140088239 mode=cert_v2 args=c1full/flip/3/0/1
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.7.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c3_0_1.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=3 draws 0..0 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c3_0_1.csv · 198.2 s/draw
+KEY c1full/flip/4/0/1
+[cert_plan] next KEY
+=== cert_v2 c1full flip 4 0 1 2026-10-27 03:07:47
+[run] supervisor pid=3444019 ns=1793070467336383329 mode=cert_v2 args=c1full/flip/4/0/1
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.8.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c4_0_1.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=4 draws 0..0 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c4_0_1.csv · 197.5 s/draw
+KEY c1full/flip/5/0/1
+[cert_plan] next KEY
+=== cert_v2 c1full flip 5 0 1 2026-10-27 03:11:30
+[run] supervisor pid=3444043 ns=1793070690345723073 mode=cert_v2 args=c1full/flip/5/0/1
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.9.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c5_0_1.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=5 draws 0..0 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c5_0_1.csv · 196.1 s/draw
+KEY c1full/flip/6/0/1
+[cert_plan] next KEY
+=== cert_v2 c1full flip 6 0 1 2026-10-27 03:15:12
+[run] supervisor pid=3444079 ns=1793070912684510818 mode=cert_v2 args=c1full/flip/6/0/1
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.10.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c6_0_1.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=6 draws 0..0 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c6_0_1.csv · 203.8 s/draw
+KEY c1full/h0stress/-/0/1
+[cert_plan] next KEY
+=== cert_v2 c1full h0stress 0 1 2026-10-27 03:19:02
+[run] supervisor pid=3444105 ns=1793071142347784754 mode=cert_v2 args=c1full/h0stress/-/0/1
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.11.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0stress_0_1.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0stress cell=None draws 0..0 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0stress_0_1.csv · 198.3 s/draw
+KEY c1full/h0cal/-/1/26
+[cert_plan] next KEY
+=== cert_v2 c1full h0cal 1 26 2026-10-27 03:22:45
+[run] supervisor pid=3444128 ns=1793071366007656144 mode=cert_v2 args=c1full/h0cal/-/1/26
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.12.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0cal_1_26.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0cal cell=None draws 1..25 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0cal_1_26.csv · 206.3 s/draw
+KEY c1full/h0cal/-/26/51
+[cert_plan] next KEY
+=== cert_v2 c1full h0cal 26 51 2026-10-27 04:49:08
+[run] supervisor pid=3444253 ns=1793076548700301323 mode=cert_v2 args=c1full/h0cal/-/26/51
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.13.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0cal_26_51.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0cal cell=None draws 26..50 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0cal_26_51.csv · 200.2 s/draw
+KEY c1full/h0cal/-/51/76
+[cert_plan] next KEY
+=== cert_v2 c1full h0cal 51 76 2026-10-27 06:13:00
+[run] supervisor pid=3444489 ns=1793081580518175884 mode=cert_v2 args=c1full/h0cal/-/51/76
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.14.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0cal_51_76.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0cal cell=None draws 51..75 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0cal_51_76.csv · 195.3 s/draw
+KEY c1full/h0cal/-/76/101
+[cert_plan] next KEY
+=== cert_v2 c1full h0cal 76 101 2026-10-27 07:34:47
+[run] supervisor pid=3445140 ns=1793086488113849518 mode=cert_v2 args=c1full/h0cal/-/76/101
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.15.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0cal_76_101.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0cal cell=None draws 76..100 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0cal_76_101.csv · 199.8 s/draw
+KEY c1full/h0cal/-/101/126
+[cert_plan] next KEY
+=== cert_v2 c1full h0cal 101 126 2026-10-27 08:58:29
+[run] supervisor pid=3445261 ns=1793091509452869337 mode=cert_v2 args=c1full/h0cal/-/101/126
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.16.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0cal_101_126.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0cal cell=None draws 101..125 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0cal_101_126.csv · 222.5 s/draw
+KEY c1full/h0cal/-/126/151
+[cert_plan] next KEY
+=== cert_v2 c1full h0cal 126 151 2026-10-27 10:31:37
+[run] supervisor pid=3492408 ns=1793097097594563890 mode=cert_v2 args=c1full/h0cal/-/126/151
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=4'] log=cert_v2.17.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0cal_126_151.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0cal cell=None draws 126..150 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0cal_126_151.csv · 218.5 s/draw
+KEY c1full/h0cal/-/151/176
+[cert_plan] next KEY
+=== cert_v2 c1full h0cal 151 176 2026-10-27 12:03:12
+[run] supervisor pid=3590775 ns=1793102592391225755 mode=cert_v2 args=c1full/h0cal/-/151/176
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=4'] log=cert_v2.18.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0cal_151_176.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0cal cell=None draws 151..175 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0cal_151_176.csv · 202.3 s/draw
+KEY c1full/h0cal/-/176/200
+[cert_plan] next KEY
+=== cert_v2 c1full h0cal 176 200 2026-10-27 13:27:55
+[run] supervisor pid=3590905 ns=1793107675439932572 mode=cert_v2 args=c1full/h0cal/-/176/200
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.19.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0cal_176_200.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0cal cell=None draws 176..199 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0cal_176_200.csv · 200.7 s/draw
+KEY c1full/h0val/-/1/26
+[cert_plan] next KEY
+=== cert_v2 c1full h0val 1 26 2026-10-27 14:48:39
+[run] supervisor pid=3591041 ns=1793112519270915172 mode=cert_v2 args=c1full/h0val/-/1/26
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.20.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0val_1_26.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0val cell=None draws 1..25 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0val_1_26.csv · 222.1 s/draw
+KEY c1full/h0val/-/26/51
+[cert_plan] next KEY
+=== cert_v2 c1full h0val 26 51 2026-10-27 16:21:37
+[run] supervisor pid=3715001 ns=1793118098122641384 mode=cert_v2 args=c1full/h0val/-/26/51
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=cert_v2.21.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0val_26_51.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0val cell=None draws 26..50 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0val_26_51.csv · 209.3 s/draw
+KEY c1full/h0val/-/51/76
+[cert_plan] next KEY
+=== cert_v2 c1full h0val 51 76 2026-10-27 17:49:18
+[run] supervisor pid=3783566 ns=1793123358533408898 mode=cert_v2 args=c1full/h0val/-/51/76
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.22.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0val_51_76.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0val cell=None draws 51..75 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0val_51_76.csv · 201.1 s/draw
+KEY c1full/h0val/-/76/101
+[cert_plan] next KEY
+=== cert_v2 c1full h0val 76 101 2026-10-27 19:13:31
+[run] supervisor pid=3858807 ns=1793128411545546941 mode=cert_v2 args=c1full/h0val/-/76/101
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.23.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0val_76_101.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0val cell=None draws 76..100 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0val_76_101.csv · 198.0 s/draw
+KEY c1full/h0val/-/101/126
+[cert_plan] next KEY
+=== cert_v2 c1full h0val 101 126 2026-10-27 20:36:27
+[run] supervisor pid=3858991 ns=1793133387719990973 mode=cert_v2 args=c1full/h0val/-/101/126
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.24.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0val_101_126.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0val cell=None draws 101..125 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0val_101_126.csv · 194.0 s/draw
+KEY c1full/h0val/-/126/151
+[cert_plan] next KEY
+=== cert_v2 c1full h0val 126 151 2026-10-27 21:57:43
+[run] supervisor pid=3859086 ns=1793138263141592413 mode=cert_v2 args=c1full/h0val/-/126/151
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.25.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0val_126_151.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0val cell=None draws 126..150 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0val_126_151.csv · 200.3 s/draw
+KEY c1full/h0val/-/151/176
+[cert_plan] next KEY
+=== cert_v2 c1full h0val 151 176 2026-10-27 23:21:36
+[run] supervisor pid=3859224 ns=1793143296528979127 mode=cert_v2 args=c1full/h0val/-/151/176
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.26.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0val_151_176.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0val cell=None draws 151..175 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0val_151_176.csv · 204.5 s/draw
+KEY c1full/h0val/-/176/200
+[cert_plan] next KEY
+=== cert_v2 c1full h0val 176 200 2026-10-28 00:47:15
+[run] supervisor pid=3859376 ns=1793148435360708141 mode=cert_v2 args=c1full/h0val/-/176/200
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.27.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0val_176_200.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0val cell=None draws 176..199 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0val_176_200.csv · 205.0 s/draw
+KEY c1full/stable/-/1/26
+[cert_plan] next KEY
+=== cert_v2 c1full stable 1 26 2026-10-28 02:09:41
+[run] supervisor pid=3859491 ns=1793153381949173477 mode=cert_v2 args=c1full/stable/-/1/26
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.28.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk stable_1_26.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/stable cell=None draws 1..25 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/stable_1_26.csv · 211.4 s/draw
+KEY c1full/stable/-/26/51
+[cert_plan] next KEY
+=== cert_v2 c1full stable 26 51 2026-10-28 03:38:12
+[run] supervisor pid=4023960 ns=1793158692146371845 mode=cert_v2 args=c1full/stable/-/26/51
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=cert_v2.29.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk stable_26_51.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/stable cell=None draws 26..50 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/stable_26_51.csv · 215.3 s/draw
+KEY c1full/stable/-/51/76
+[cert_plan] next KEY
+=== cert_v2 c1full stable 51 76 2026-10-28 05:08:25
+[run] supervisor pid=42151 ns=1793164105915456457 mode=cert_v2 args=c1full/stable/-/51/76
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=cert_v2.30.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk stable_51_76.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/stable cell=None draws 51..75 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/stable_51_76.csv · 216.4 s/draw
+KEY c1full/stable/-/76/101
+[cert_plan] next KEY
+=== cert_v2 c1full stable 76 101 2026-10-28 06:39:06
+[run] supervisor pid=122910 ns=1793169546335221101 mode=cert_v2 args=c1full/stable/-/76/101
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=cert_v2.31.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk stable_76_101.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/stable cell=None draws 76..100 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/stable_76_101.csv · 203.6 s/draw
+KEY c1full/stable/-/101/126
+[cert_plan] next KEY
+=== cert_v2 c1full stable 101 126 2026-10-28 08:04:25
+[run] supervisor pid=270244 ns=1793174666004891480 mode=cert_v2 args=c1full/stable/-/101/126
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.32.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk stable_101_126.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/stable cell=None draws 101..125 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/stable_101_126.csv · 199.8 s/draw
+KEY c1full/stable/-/126/151
+[cert_plan] next KEY
+=== cert_v2 c1full stable 126 151 2026-10-28 09:28:07
+[run] supervisor pid=344037 ns=1793179687799069064 mode=cert_v2 args=c1full/stable/-/126/151
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=cert_v2.33.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk stable_126_151.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/stable cell=None draws 126..150 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/stable_126_151.csv · 215.7 s/draw
+KEY c1full/stable/-/151/176
+[cert_plan] next KEY
+=== cert_v2 c1full stable 151 176 2026-10-28 10:58:31
+[run] supervisor pid=455961 ns=1793185111147166844 mode=cert_v2 args=c1full/stable/-/151/176
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.34.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk stable_151_176.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/stable cell=None draws 151..175 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/stable_151_176.csv · 205.0 s/draw
+KEY c1full/stable/-/176/200
+[cert_plan] next KEY
+=== cert_v2 c1full stable 176 200 2026-10-28 12:24:22
+[run] supervisor pid=456305 ns=1793190262296432172 mode=cert_v2 args=c1full/stable/-/176/200
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.35.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk stable_176_200.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/stable cell=None draws 176..199 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/stable_176_200.csv · 205.8 s/draw
+KEY c1full/flip/0/1/26
+[cert_plan] next KEY
+=== cert_v2 c1full flip 0 1 26 2026-10-28 13:47:08
+[run] supervisor pid=534601 ns=1793195228862114165 mode=cert_v2 args=c1full/flip/0/1/26
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=cert_v2.36.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c0_1_26.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=0 draws 1..25 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c0_1_26.csv · 207.2 s/draw
+KEY c1full/flip/0/26/50
+[cert_plan] next KEY
+=== cert_v2 c1full flip 0 26 50 2026-10-28 15:13:55
+[run] supervisor pid=590950 ns=1793200435223831418 mode=cert_v2 args=c1full/flip/0/26/50
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=cert_v2.37.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c0_26_50.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=0 draws 26..49 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c0_26_50.csv · 204.1 s/draw
+KEY c1full/flip/1/1/26
+[cert_plan] next KEY
+=== cert_v2 c1full flip 1 1 26 2026-10-28 16:36:03
+[run] supervisor pid=652924 ns=1793205363965970429 mode=cert_v2 args=c1full/flip/1/1/26
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.38.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c1_1_26.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=1 draws 1..25 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c1_1_26.csv · 191.2 s/draw
+KEY c1full/flip/1/26/50
+[cert_plan] next KEY
+=== cert_v2 c1full flip 1 26 50 2026-10-28 17:56:08
+[run] supervisor pid=653030 ns=1793210168845724386 mode=cert_v2 args=c1full/flip/1/26/50
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.39.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c1_26_50.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=1 draws 26..49 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c1_26_50.csv · 190.0 s/draw
+KEY c1full/flip/2/1/26
+[cert_plan] next KEY
+=== cert_v2 c1full flip 2 1 26 2026-10-28 19:12:32
+[run] supervisor pid=653172 ns=1793214752706358755 mode=cert_v2 args=c1full/flip/2/1/26
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.40.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c2_1_26.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=2 draws 1..25 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c2_1_26.csv · 185.7 s/draw
+KEY c1full/flip/2/26/50
+[cert_plan] next KEY
+=== cert_v2 c1full flip 2 26 50 2026-10-28 20:30:20
+[run] supervisor pid=653283 ns=1793219420530628804 mode=cert_v2 args=c1full/flip/2/26/50
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.41.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c2_26_50.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=2 draws 26..49 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c2_26_50.csv · 157.9 s/draw
+KEY c1full/flip/3/1/26
+[cert_plan] next KEY
+=== cert_v2 c1full flip 3 1 26 2026-10-28 21:33:54
+[run] supervisor pid=653363 ns=1793223235034003333 mode=cert_v2 args=c1full/flip/3/1/26
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.42.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c3_1_26.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=3 draws 1..25 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c3_1_26.csv · 164.1 s/draw
+KEY c1full/flip/3/26/50
+[cert_plan] next KEY
+=== cert_v2 c1full flip 3 26 50 2026-10-28 22:42:39
+[run] supervisor pid=653554 ns=1793227359135433345 mode=cert_v2 args=c1full/flip/3/26/50
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.43.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c3_26_50.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=3 draws 26..49 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c3_26_50.csv · 150.7 s/draw
+KEY c1full/flip/4/1/26
+[cert_plan] next KEY
+=== cert_v2 c1full flip 4 1 26 2026-10-28 23:43:17
+[run] supervisor pid=653638 ns=1793230997733668355 mode=cert_v2 args=c1full/flip/4/1/26
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.44.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c4_1_26.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=4 draws 1..25 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c4_1_26.csv · 155.1 s/draw
+KEY c1full/flip/4/26/50
+[cert_plan] next KEY
+=== cert_v2 c1full flip 4 26 50 2026-10-29 00:48:16
+[run] supervisor pid=653819 ns=1793234896883047701 mode=cert_v2 args=c1full/flip/4/26/50
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.45.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c4_26_50.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=4 draws 26..49 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c4_26_50.csv · 159.8 s/draw
+KEY c1full/flip/5/1/26
+[cert_plan] next KEY
+=== cert_v2 c1full flip 5 1 26 2026-10-29 01:52:34
+[run] supervisor pid=653921 ns=1793238754403351963 mode=cert_v2 args=c1full/flip/5/1/26
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.46.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c5_1_26.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=5 draws 1..25 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c5_1_26.csv · 163.6 s/draw
+KEY c1full/flip/5/26/50
+[cert_plan] next KEY
+=== cert_v2 c1full flip 5 26 50 2026-10-29 03:01:05
+[run] supervisor pid=752319 ns=1793242865373173042 mode=cert_v2 args=c1full/flip/5/26/50
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=cert_v2.47.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c5_26_50.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=5 draws 26..49 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c5_26_50.csv · 165.9 s/draw
+KEY c1full/flip/6/1/26
+[cert_plan] next KEY
+=== cert_v2 c1full flip 6 1 26 2026-10-29 04:07:50
+[run] supervisor pid=839158 ns=1793246871108875783 mode=cert_v2 args=c1full/flip/6/1/26
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.48.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c6_1_26.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=6 draws 1..25 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c6_1_26.csv · 165.6 s/draw
+KEY c1full/flip/6/26/50
+[cert_plan] next KEY
+=== cert_v2 c1full flip 6 26 50 2026-10-29 05:17:13
+[run] supervisor pid=851073 ns=1793251033130473819 mode=cert_v2 args=c1full/flip/6/26/50
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.49.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk flip_c6_26_50.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/flip cell=6 draws 26..49 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c6_26_50.csv · 160.6 s/draw
+KEY c1full/h0stress/-/1/26
+[cert_plan] next KEY
+=== cert_v2 c1full h0stress 1 26 2026-10-29 06:21:50
+[run] supervisor pid=857572 ns=1793254910910554791 mode=cert_v2 args=c1full/h0stress/-/1/26
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.50.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0stress_1_26.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0stress cell=None draws 1..25 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0stress_1_26.csv · 166.2 s/draw
+KEY c1full/h0stress/-/26/51
+[cert_plan] next KEY
+=== cert_v2 c1full h0stress 26 51 2026-10-29 07:31:25
+[run] supervisor pid=896316 ns=1793259085864524703 mode=cert_v2 args=c1full/h0stress/-/26/51
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=cert_v2.51.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0stress_26_51.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0stress cell=None draws 26..50 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0stress_26_51.csv · 165.5 s/draw
+KEY c1full/h0stress/-/51/76
+[cert_plan] next KEY
+=== cert_v2 c1full h0stress 51 76 2026-10-29 08:40:48
+[run] supervisor pid=928519 ns=1793263248322962396 mode=cert_v2 args=c1full/h0stress/-/51/76
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.52.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0stress_51_76.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0stress cell=None draws 51..75 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0stress_51_76.csv · 164.0 s/draw
+KEY c1full/h0stress/-/76/101
+[cert_plan] next KEY
+=== cert_v2 c1full h0stress 76 101 2026-10-29 09:49:29
+[run] supervisor pid=950688 ns=1793267369324524311 mode=cert_v2 args=c1full/h0stress/-/76/101
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=cert_v2.53.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0stress_76_101.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0stress cell=None draws 76..100 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0stress_76_101.csv · 201.7 s/draw
+KEY c1full/h0stress/-/101/126
+[cert_plan] next KEY
+=== cert_v2 c1full h0stress 101 126 2026-10-29 11:13:54
+[run] supervisor pid=1042807 ns=1793272434585773809 mode=cert_v2 args=c1full/h0stress/-/101/126
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=cert_v2.54.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0stress_101_126.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0stress cell=None draws 101..125 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0stress_101_126.csv · 202.7 s/draw
+KEY c1full/h0stress/-/126/151
+[cert_plan] next KEY
+=== cert_v2 c1full h0stress 126 151 2026-10-29 12:38:50
+[run] supervisor pid=1142093 ns=1793277530858156248 mode=cert_v2 args=c1full/h0stress/-/126/151
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=cert_v2.55.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0stress_126_151.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0stress cell=None draws 126..150 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0stress_126_151.csv · 221.1 s/draw
+KEY c1full/h0stress/-/151/176
+[cert_plan] next KEY
+=== cert_v2 c1full h0stress 151 176 2026-10-29 14:11:22
+[run] supervisor pid=1265951 ns=1793283082832495131 mode=cert_v2 args=c1full/h0stress/-/151/176
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=cert_v2.56.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0stress_151_176.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0stress cell=None draws 151..175 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0stress_151_176.csv · 220.1 s/draw
+KEY c1full/h0stress/-/176/200
+[cert_plan] next KEY
+=== cert_v2 c1full h0stress 176 200 2026-10-29 15:43:33
+[run] supervisor pid=1294020 ns=1793288613879192118 mode=cert_v2 args=c1full/h0stress/-/176/200
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=cert_v2.57.log
+[run] label verdict=OK child_class=OK (rc=0 · chunk h0stress_176_200.csv) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+[cert_v2] c1full/h0stress cell=None draws 176..199 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0stress_176_200.csv · 226.6 s/draw
+[cert_plan] next DONE · A-1 ครบทุก series
+=== kill-orphan sweep
+[kill-orphan] environ อ่านไม่ได้ (same uid · ไม่นับเป็นเป้า): [(3443613, 'systemd'), (3443614, '(sd-pam)')]
+[kill-orphan] ไม่มีเป้า
+sweep exit=0
+[cert_plan] check A-1 ครบ 1150 draws (ช่วง k) · 11 series
+[cert_plan] check PASS
+check exit=0
+=== end lines
+cert_v2.10.log: [run] end rc=0 oom_kill=0 seq=116 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.11.log: [run] end rc=0 oom_kill=0 seq=117 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.12.log: [run] end rc=0 oom_kill=0 seq=118 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.13.log: [run] end rc=0 oom_kill=0 seq=119 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.14.log: [run] end rc=0 oom_kill=0 seq=120 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.15.log: [run] end rc=0 oom_kill=0 seq=121 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.16.log: [run] end rc=0 oom_kill=0 seq=122 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.17.log: [run] end rc=0 oom_kill=0 seq=123 cause=child-exit viol=- note=environ-unreadable=4
+cert_v2.18.log: [run] end rc=0 oom_kill=0 seq=124 cause=child-exit viol=- note=environ-unreadable=4
+cert_v2.19.log: [run] end rc=0 oom_kill=0 seq=125 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.1.log: [run] end rc=0 oom_kill=0 seq=107 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.20.log: [run] end rc=0 oom_kill=0 seq=126 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.21.log: [run] end rc=0 oom_kill=0 seq=127 cause=child-exit viol=- note=environ-unreadable=3
+cert_v2.22.log: [run] end rc=0 oom_kill=0 seq=128 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.23.log: [run] end rc=0 oom_kill=0 seq=129 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.24.log: [run] end rc=0 oom_kill=0 seq=130 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.25.log: [run] end rc=0 oom_kill=0 seq=131 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.26.log: [run] end rc=0 oom_kill=0 seq=132 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.27.log: [run] end rc=0 oom_kill=0 seq=133 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.28.log: [run] end rc=0 oom_kill=0 seq=134 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.29.log: [run] end rc=0 oom_kill=0 seq=135 cause=child-exit viol=- note=environ-unreadable=3
+cert_v2.2.log: [run] end rc=0 oom_kill=0 seq=108 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.30.log: [run] end rc=0 oom_kill=0 seq=136 cause=child-exit viol=- note=environ-unreadable=3
+cert_v2.31.log: [run] end rc=0 oom_kill=0 seq=137 cause=child-exit viol=- note=environ-unreadable=3
+cert_v2.32.log: [run] end rc=0 oom_kill=0 seq=138 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.33.log: [run] end rc=0 oom_kill=0 seq=139 cause=child-exit viol=- note=environ-unreadable=3
+cert_v2.34.log: [run] end rc=0 oom_kill=0 seq=140 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.35.log: [run] end rc=0 oom_kill=0 seq=141 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.36.log: [run] end rc=0 oom_kill=0 seq=142 cause=child-exit viol=- note=environ-unreadable=3
+cert_v2.37.log: [run] end rc=0 oom_kill=0 seq=143 cause=child-exit viol=- note=environ-unreadable=3
+cert_v2.38.log: [run] end rc=0 oom_kill=0 seq=144 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.39.log: [run] end rc=0 oom_kill=0 seq=145 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.3.log: [run] end rc=0 oom_kill=0 seq=109 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.40.log: [run] end rc=0 oom_kill=0 seq=146 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.41.log: [run] end rc=0 oom_kill=0 seq=147 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.42.log: [run] end rc=0 oom_kill=0 seq=148 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.43.log: [run] end rc=0 oom_kill=0 seq=149 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.44.log: [run] end rc=0 oom_kill=0 seq=150 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.45.log: [run] end rc=0 oom_kill=0 seq=151 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.46.log: [run] end rc=0 oom_kill=0 seq=152 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.47.log: [run] end rc=0 oom_kill=0 seq=153 cause=child-exit viol=- note=environ-unreadable=3
+cert_v2.48.log: [run] end rc=0 oom_kill=0 seq=154 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.49.log: [run] end rc=0 oom_kill=0 seq=155 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.4.log: [run] end rc=0 oom_kill=0 seq=110 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.50.log: [run] end rc=0 oom_kill=0 seq=156 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.51.log: [run] end rc=0 oom_kill=0 seq=157 cause=child-exit viol=- note=environ-unreadable=3
+cert_v2.52.log: [run] end rc=0 oom_kill=0 seq=158 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.53.log: [run] end rc=0 oom_kill=0 seq=159 cause=child-exit viol=- note=environ-unreadable=3
+cert_v2.54.log: [run] end rc=0 oom_kill=0 seq=160 cause=child-exit viol=- note=environ-unreadable=3
+cert_v2.55.log: [run] end rc=0 oom_kill=0 seq=161 cause=child-exit viol=- note=environ-unreadable=3
+cert_v2.56.log: [run] end rc=0 oom_kill=0 seq=162 cause=child-exit viol=- note=environ-unreadable=3
+cert_v2.57.log: [run] end rc=0 oom_kill=0 seq=163 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.5.log: [run] end rc=0 oom_kill=0 seq=111 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.6.log: [run] end rc=0 oom_kill=0 seq=112 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.7.log: [run] end rc=0 oom_kill=0 seq=113 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.8.log: [run] end rc=0 oom_kill=0 seq=114 cause=child-exit viol=- note=environ-unreadable=2
+cert_v2.9.log: [run] end rc=0 oom_kill=0 seq=115 cause=child-exit viol=- note=environ-unreadable=2
+pilot.1.log: [run] end rc=0 oom_kill=0 seq=106 cause=child-exit viol=- note=environ-unreadable=2
+preflight.1.log: [run] end rc=0 oom_kill=0 seq=103 cause=child-exit viol=- note=environ-unreadable=3
+regress.1.log: [run] end rc=0 oom_kill=0 seq=104 cause=child-exit viol=- note=environ-unreadable=3
+rg14.1.log: [run] end rc=0 oom_kill=0 seq=105 cause=child-exit viol=- note=environ-unreadable=3
+=== gates
+none
+=== A-1 end 2026-10-29 17:14:41 UTC · driver exit=0

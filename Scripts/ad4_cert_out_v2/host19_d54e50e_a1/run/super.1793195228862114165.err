@@ -1,0 +1,1 @@
+[run] environ อ่านไม่ได้ (same uid): [(456698, 'sshd'), (3443613, 'systemd'), (3443614, '(sd-pam)')]

@@ -1,0 +1,54 @@
+[run] start mode=cert_v2 att=37 ts=2026-10-28 15:13:59 run_id=070c9809-3b09-4fb1-b3e3-a80d31a40177 oom_kill=0 seq=143 ns=1793200435223831418 boot_id=b6d8e87a-426b-434a-9608-eb4131b63eaf sup=590950:2297934612 bt=22979346295020640 args=c1full/flip/0/26/50
+[venue] {"python": "3.11.7", "executable": "/home/dev-ai/trellis-test/python/bin/python3.11", "isolated": 1, "numpy": "2.3.2", "scipy": "1.17.1", "numpy_file": "/home/dev-ai/trellis-test/python/lib/python3.11/site-packages/numpy/__init__.py", "scipy_file": "/home/dev-ai/trellis-test/python/lib/python3.11/site-packages/scipy/__init__.py", "dispatch_found": ["SSSE3", "SSE41", "POPCNT", "SSE42", "AVX", "F16C", "FMA3", "AVX2"], "baseline": ["SSE", "SSE2", "SSE3"], "exp_f64": "AVX2", "openblas": {"numpy": {"lib": "libscipy_openblas64_-8fb3d286.so", "corename": "Haswell", "threads": 1, "config": "OpenBLAS 0.3.30  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64"}, "scipy": {"lib": "libscipy_openblas-6cdc3b4a.so", "corename": "Haswell", "threads": 1, "config": "OpenBLAS 0.3.30 DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64"}}, "float_repr": "short", "platform": "Linux-6.8.0-94-generic-x86_64-with-glibc2.39", "machine": "x86_64", "host_sha": "6f3de590b6998f202ee7bd7d1993628a6af48e700294d7be55a6541a324ba8e1", "libc": "glibc 2.39", "sha_libm.so.6": "fce00b6f25f459cf4ae0b7fae4257909a1a8a86f9149e7c029a5d617baf1ccd0", "sha_libc.so.6": "3a15d66867d83762c7f2f1e37359cb8f6c5743edb369c65285cb0b1c4f7498bf"}
+Core: Haswell
+[SETUP] n=1486 NF=19 folds=['2016', '2017', '2018', '2019', '2020'] (ตัด ['2015'] pre-registered) Nemb=2d α=0.0250
+[AD4] v2 · SPEC_SHA 98f2e73b2202… · card_sha_runtime 98f2e73b2202… · closure 9ed0224ca89c… · threads=1 · quarterly-on-real ⛔ (synthetic เท่านั้น)
+  [c1full/flip/c0] k=26 p=0.14 obs=+0.0065 · 232s
+  [c1full/flip/c0] k=27 p=0.24 obs=+0.0055 · 458s
+  [c1full/flip/c0] k=28 p=0.77 obs=-0.0053 · 665s
+  [c1full/flip/c0] k=29 p=0.95 obs=-0.0122 · 878s
+  [c1full/flip/c0] k=30 p=0.11 obs=+0.0030 · 1086s
+  [c1full/flip/c0] k=31 p=0.62 obs=-0.0008 · 1295s
+  [c1full/flip/c0] k=32 p=0.03 obs=+0.0253 · 1501s
+  [c1full/flip/c0] k=33 p=0.37 obs=+0.0044 · 1712s
+  [c1full/flip/c0] k=34 p=0.59 obs=-0.0040 · 1921s
+  [c1full/flip/c0] k=35 p=0.64 obs=-0.0010 · 2124s
+  [c1full/flip/c0] k=36 p=0.84 obs=-0.0084 · 2323s
+  [c1full/flip/c0] k=37 p=0.56 obs=+0.0003 · 2520s
+  [c1full/flip/c0] k=38 p=0.93 obs=-0.0096 · 2715s
+  [c1full/flip/c0] k=39 p=0.09 obs=+0.0069 · 2911s
+  [c1full/flip/c0] k=40 p=0.03 obs=+0.0288 · 3106s
+  [c1full/flip/c0] k=41 p=0.90 obs=-0.0128 · 3309s
+  [c1full/flip/c0] k=42 p=0.97 obs=-0.0086 · 3516s
+  [c1full/flip/c0] k=43 p=0.56 obs=-0.0030 · 3715s
+  [c1full/flip/c0] k=44 p=0.75 obs=-0.0035 · 3912s
+  [c1full/flip/c0] k=45 p=0.01 obs=+0.0050 · 4112s
+  [c1full/flip/c0] k=46 p=0.28 obs=+0.0055 · 4306s
+  [c1full/flip/c0] k=47 p=0.69 obs=-0.0026 · 4506s
+  [c1full/flip/c0] k=48 p=0.17 obs=+0.0029 · 4705s
+  [c1full/flip/c0] k=49 p=0.07 obs=+0.0110 · 4899s
+[cert_v2] c1full/flip cell=0 draws 26..49 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/flip_c0_26_50.csv · 204.1 s/draw
+	Command being timed: "/home/dev-ai/trellis-test/python/bin/python3.11 -u -I -B Scripts/ad4_card.py cert_v2 c1full flip 0 26 50"
+	User time (seconds): 4918.65
+	System time (seconds): 3.28
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:22:03
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1602732
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 359176
+	Voluntary context switches: 86
+	Involuntary context switches: 12103
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 232
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+[run] end rc=0 oom_kill=0 seq=143 cause=child-exit viol=- note=environ-unreadable=3

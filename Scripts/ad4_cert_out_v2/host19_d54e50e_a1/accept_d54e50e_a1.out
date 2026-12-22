@@ -1,0 +1,123 @@
+[accept] b_start=2026-10-23 07:23:50 (UTC · derived)
+  preflight.1.log: OK (child_class=OK · rc=0)
+  regress.1.log: OK (child_class=OK · rc=0)
+  rg14.1.log: PASS (child_class=PASS · rc=0)
+  pilot.1.log: OK (child_class=OK · rc=0 · chunk h0pilot_0_30.csv)
+  cert_v2.1.log: OK (child_class=OK · rc=0 · chunk h0cal_0_1.csv)
+  cert_v2.2.log: OK (child_class=OK · rc=0 · chunk h0val_0_1.csv)
+  cert_v2.3.log: OK (child_class=OK · rc=0 · chunk stable_0_1.csv)
+  cert_v2.4.log: OK (child_class=OK · rc=0 · chunk flip_c0_0_1.csv)
+  cert_v2.5.log: OK (child_class=OK · rc=0 · chunk flip_c1_0_1.csv)
+  cert_v2.6.log: OK (child_class=OK · rc=0 · chunk flip_c2_0_1.csv)
+  cert_v2.7.log: OK (child_class=OK · rc=0 · chunk flip_c3_0_1.csv)
+  cert_v2.8.log: OK (child_class=OK · rc=0 · chunk flip_c4_0_1.csv)
+  cert_v2.9.log: OK (child_class=OK · rc=0 · chunk flip_c5_0_1.csv)
+  cert_v2.10.log: OK (child_class=OK · rc=0 · chunk flip_c6_0_1.csv)
+  cert_v2.11.log: OK (child_class=OK · rc=0 · chunk h0stress_0_1.csv)
+  cert_v2.12.log: OK (child_class=OK · rc=0 · chunk h0cal_1_26.csv)
+  cert_v2.13.log: OK (child_class=OK · rc=0 · chunk h0cal_26_51.csv)
+  cert_v2.14.log: OK (child_class=OK · rc=0 · chunk h0cal_51_76.csv)
+  cert_v2.15.log: OK (child_class=OK · rc=0 · chunk h0cal_76_101.csv)
+  cert_v2.16.log: OK (child_class=OK · rc=0 · chunk h0cal_101_126.csv)
+  cert_v2.17.log: OK (child_class=OK · rc=0 · chunk h0cal_126_151.csv)
+  cert_v2.18.log: OK (child_class=OK · rc=0 · chunk h0cal_151_176.csv)
+  cert_v2.19.log: OK (child_class=OK · rc=0 · chunk h0cal_176_200.csv)
+  cert_v2.20.log: OK (child_class=OK · rc=0 · chunk h0val_1_26.csv)
+  cert_v2.21.log: OK (child_class=OK · rc=0 · chunk h0val_26_51.csv)
+  cert_v2.22.log: OK (child_class=OK · rc=0 · chunk h0val_51_76.csv)
+  cert_v2.23.log: OK (child_class=OK · rc=0 · chunk h0val_76_101.csv)
+  cert_v2.24.log: OK (child_class=OK · rc=0 · chunk h0val_101_126.csv)
+  cert_v2.25.log: OK (child_class=OK · rc=0 · chunk h0val_126_151.csv)
+  cert_v2.26.log: OK (child_class=OK · rc=0 · chunk h0val_151_176.csv)
+  cert_v2.27.log: OK (child_class=OK · rc=0 · chunk h0val_176_200.csv)
+  cert_v2.28.log: OK (child_class=OK · rc=0 · chunk stable_1_26.csv)
+  cert_v2.29.log: OK (child_class=OK · rc=0 · chunk stable_26_51.csv)
+  cert_v2.30.log: OK (child_class=OK · rc=0 · chunk stable_51_76.csv)
+  cert_v2.31.log: OK (child_class=OK · rc=0 · chunk stable_76_101.csv)
+  cert_v2.32.log: OK (child_class=OK · rc=0 · chunk stable_101_126.csv)
+  cert_v2.33.log: OK (child_class=OK · rc=0 · chunk stable_126_151.csv)
+  cert_v2.34.log: OK (child_class=OK · rc=0 · chunk stable_151_176.csv)
+  cert_v2.35.log: OK (child_class=OK · rc=0 · chunk stable_176_200.csv)
+  cert_v2.36.log: OK (child_class=OK · rc=0 · chunk flip_c0_1_26.csv)
+  cert_v2.37.log: OK (child_class=OK · rc=0 · chunk flip_c0_26_50.csv)
+  cert_v2.38.log: OK (child_class=OK · rc=0 · chunk flip_c1_1_26.csv)
+  cert_v2.39.log: OK (child_class=OK · rc=0 · chunk flip_c1_26_50.csv)
+  cert_v2.40.log: OK (child_class=OK · rc=0 · chunk flip_c2_1_26.csv)
+  cert_v2.41.log: OK (child_class=OK · rc=0 · chunk flip_c2_26_50.csv)
+  cert_v2.42.log: OK (child_class=OK · rc=0 · chunk flip_c3_1_26.csv)
+  cert_v2.43.log: OK (child_class=OK · rc=0 · chunk flip_c3_26_50.csv)
+  cert_v2.44.log: OK (child_class=OK · rc=0 · chunk flip_c4_1_26.csv)
+  cert_v2.45.log: OK (child_class=OK · rc=0 · chunk flip_c4_26_50.csv)
+  cert_v2.46.log: OK (child_class=OK · rc=0 · chunk flip_c5_1_26.csv)
+  cert_v2.47.log: OK (child_class=OK · rc=0 · chunk flip_c5_26_50.csv)
+  cert_v2.48.log: OK (child_class=OK · rc=0 · chunk flip_c6_1_26.csv)
+  cert_v2.49.log: OK (child_class=OK · rc=0 · chunk flip_c6_26_50.csv)
+  cert_v2.50.log: OK (child_class=OK · rc=0 · chunk h0stress_1_26.csv)
+  cert_v2.51.log: OK (child_class=OK · rc=0 · chunk h0stress_26_51.csv)
+  cert_v2.52.log: OK (child_class=OK · rc=0 · chunk h0stress_51_76.csv)
+  cert_v2.53.log: OK (child_class=OK · rc=0 · chunk h0stress_76_101.csv)
+  cert_v2.54.log: OK (child_class=OK · rc=0 · chunk h0stress_101_126.csv)
+  cert_v2.55.log: OK (child_class=OK · rc=0 · chunk h0stress_126_151.csv)
+  cert_v2.56.log: OK (child_class=OK · rc=0 · chunk h0stress_151_176.csv)
+  cert_v2.57.log: OK (child_class=OK · rc=0 · chunk h0stress_176_200.csv)
+  ตรวจครบ: fingerprint คงที่ · card/SPEC/closure · receipt หลัง B start · 50 world มีบรรทัดสดตรง checkpoint
+  post-B c1full/h0pilot/-/0/30: OK → OK
+  post-B c1full/h0cal/-/0/1: OK → OK
+  post-B c1full/h0val/-/0/1: OK → OK
+  post-B c1full/stable/-/0/1: OK → OK
+  post-B c1full/flip/0/0/1: OK → OK
+  post-B c1full/flip/1/0/1: OK → OK
+  post-B c1full/flip/2/0/1: OK → OK
+  post-B c1full/flip/3/0/1: OK → OK
+  post-B c1full/flip/4/0/1: OK → OK
+  post-B c1full/flip/5/0/1: OK → OK
+  post-B c1full/flip/6/0/1: OK → OK
+  post-B c1full/h0stress/-/0/1: OK → OK
+  post-B c1full/h0cal/-/1/26: OK → OK
+  post-B c1full/h0cal/-/26/51: OK → OK
+  post-B c1full/h0cal/-/51/76: OK → OK
+  post-B c1full/h0cal/-/76/101: OK → OK
+  post-B c1full/h0cal/-/101/126: OK → OK
+  post-B c1full/h0cal/-/126/151: OK → OK
+  post-B c1full/h0cal/-/151/176: OK → OK
+  post-B c1full/h0cal/-/176/200: OK → OK
+  post-B c1full/h0val/-/1/26: OK → OK
+  post-B c1full/h0val/-/26/51: OK → OK
+  post-B c1full/h0val/-/51/76: OK → OK
+  post-B c1full/h0val/-/76/101: OK → OK
+  post-B c1full/h0val/-/101/126: OK → OK
+  post-B c1full/h0val/-/126/151: OK → OK
+  post-B c1full/h0val/-/151/176: OK → OK
+  post-B c1full/h0val/-/176/200: OK → OK
+  post-B c1full/stable/-/1/26: OK → OK
+  post-B c1full/stable/-/26/51: OK → OK
+  post-B c1full/stable/-/51/76: OK → OK
+  post-B c1full/stable/-/76/101: OK → OK
+  post-B c1full/stable/-/101/126: OK → OK
+  post-B c1full/stable/-/126/151: OK → OK
+  post-B c1full/stable/-/151/176: OK → OK
+  post-B c1full/stable/-/176/200: OK → OK
+  post-B c1full/flip/0/1/26: OK → OK
+  post-B c1full/flip/0/26/50: OK → OK
+  post-B c1full/flip/1/1/26: OK → OK
+  post-B c1full/flip/1/26/50: OK → OK
+  post-B c1full/flip/2/1/26: OK → OK
+  post-B c1full/flip/2/26/50: OK → OK
+  post-B c1full/flip/3/1/26: OK → OK
+  post-B c1full/flip/3/26/50: OK → OK
+  post-B c1full/flip/4/1/26: OK → OK
+  post-B c1full/flip/4/26/50: OK → OK
+  post-B c1full/flip/5/1/26: OK → OK
+  post-B c1full/flip/5/26/50: OK → OK
+  post-B c1full/flip/6/1/26: OK → OK
+  post-B c1full/flip/6/26/50: OK → OK
+  post-B c1full/h0stress/-/1/26: OK → OK
+  post-B c1full/h0stress/-/26/51: OK → OK
+  post-B c1full/h0stress/-/51/76: OK → OK
+  post-B c1full/h0stress/-/76/101: OK → OK
+  post-B c1full/h0stress/-/101/126: OK → OK
+  post-B c1full/h0stress/-/126/151: OK → OK
+  post-B c1full/h0stress/-/151/176: OK → OK
+  post-B c1full/h0stress/-/176/200: OK → OK
+  B-part PASS · post-B OK 58 key
+[accept] STATE = PASS

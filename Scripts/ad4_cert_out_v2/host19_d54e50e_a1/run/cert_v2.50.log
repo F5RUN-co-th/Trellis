@@ -1,0 +1,55 @@
+[run] start mode=cert_v2 att=50 ts=2026-10-29 06:21:53 run_id=c5b97235-bf09-449f-a69f-63c741e2ce9f oom_kill=0 seq=156 ns=1793254910910554791 boot_id=b6d8e87a-426b-434a-9608-eb4131b63eaf sup=857572:2303381968 bt=23033819880881400 args=c1full/h0stress/-/1/26
+[venue] {"python": "3.11.7", "executable": "/home/dev-ai/trellis-test/python/bin/python3.11", "isolated": 1, "numpy": "2.3.2", "scipy": "1.17.1", "numpy_file": "/home/dev-ai/trellis-test/python/lib/python3.11/site-packages/numpy/__init__.py", "scipy_file": "/home/dev-ai/trellis-test/python/lib/python3.11/site-packages/scipy/__init__.py", "dispatch_found": ["SSSE3", "SSE41", "POPCNT", "SSE42", "AVX", "F16C", "FMA3", "AVX2"], "baseline": ["SSE", "SSE2", "SSE3"], "exp_f64": "AVX2", "openblas": {"numpy": {"lib": "libscipy_openblas64_-8fb3d286.so", "corename": "Haswell", "threads": 1, "config": "OpenBLAS 0.3.30  USE64BITINT DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64"}, "scipy": {"lib": "libscipy_openblas-6cdc3b4a.so", "corename": "Haswell", "threads": 1, "config": "OpenBLAS 0.3.30 DYNAMIC_ARCH NO_AFFINITY Haswell MAX_THREADS=64"}}, "float_repr": "short", "platform": "Linux-6.8.0-94-generic-x86_64-with-glibc2.39", "machine": "x86_64", "host_sha": "6f3de590b6998f202ee7bd7d1993628a6af48e700294d7be55a6541a324ba8e1", "libc": "glibc 2.39", "sha_libm.so.6": "fce00b6f25f459cf4ae0b7fae4257909a1a8a86f9149e7c029a5d617baf1ccd0", "sha_libc.so.6": "3a15d66867d83762c7f2f1e37359cb8f6c5743edb369c65285cb0b1c4f7498bf"}
+Core: Haswell
+[SETUP] n=1486 NF=19 folds=['2016', '2017', '2018', '2019', '2020'] (ตัด ['2015'] pre-registered) Nemb=2d α=0.0250
+[AD4] v2 · SPEC_SHA 98f2e73b2202… · card_sha_runtime 98f2e73b2202… · closure 9ed0224ca89c… · threads=1 · quarterly-on-real ⛔ (synthetic เท่านั้น)
+  [c1full/h0stress] k=1 p=0.47 obs=+0.0071 · 155s
+  [c1full/h0stress] k=2 p=0.06 obs=+0.1257 · 318s
+  [c1full/h0stress] k=3 p=0.79 obs=-0.0127 · 481s
+  [c1full/h0stress] k=4 p=1.00 obs=-0.1468 · 638s
+  [c1full/h0stress] k=5 p=0.59 obs=-0.0282 · 792s
+  [c1full/h0stress] k=6 p=0.70 obs=-0.0526 · 956s
+  [c1full/h0stress] k=7 p=0.07 obs=+0.0340 · 1112s
+  [c1full/h0stress] k=8 p=0.11 obs=+0.1169 · 1268s
+  [c1full/h0stress] k=9 p=0.93 obs=-0.0636 · 1427s
+  [c1full/h0stress] k=10 p=0.25 obs=+0.0240 · 1588s
+  [c1full/h0stress] k=11 p=0.95 obs=-0.0802 · 1756s
+  [c1full/h0stress] k=12 p=0.96 obs=-0.0596 · 1921s
+  [c1full/h0stress] k=13 p=0.09 obs=+0.1743 · 2078s
+  [c1full/h0stress] k=14 p=0.94 obs=-0.0680 · 2237s
+  [c1full/h0stress] k=15 p=0.85 obs=-0.1467 · 2399s
+  [c1full/h0stress] k=16 p=0.97 obs=-0.1274 · 2573s
+  [c1full/h0stress] k=17 p=0.21 obs=+0.0138 · 2757s
+  [c1full/h0stress] k=18 p=0.51 obs=+0.0012 · 2941s
+  [c1full/h0stress] k=19 p=0.32 obs=-0.0064 · 3116s
+  [c1full/h0stress] k=20 p=0.64 obs=-0.0189 · 3286s
+  [c1full/h0stress] k=21 p=0.73 obs=-0.0356 · 3456s
+  [c1full/h0stress] k=22 p=0.12 obs=+0.0418 · 3640s
+  [c1full/h0stress] k=23 p=0.35 obs=+0.0118 · 3812s
+  [c1full/h0stress] k=24 p=0.26 obs=+0.0199 · 3982s
+  [c1full/h0stress] k=25 p=0.11 obs=+0.0634 · 4154s
+[cert_v2] c1full/h0stress cell=None draws 1..25 → /home/dev-ai/trellis-test/run_d54e50e/repo/Scripts/ad4_cert_out_v2/c1full/h0stress_1_26.csv · 166.2 s/draw
+	Command being timed: "/home/dev-ai/trellis-test/python/bin/python3.11 -u -I -B Scripts/ad4_card.py cert_v2 c1full h0stress 1 26"
+	User time (seconds): 4167.74
+	System time (seconds): 1.72
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:09:30
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 1602664
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 357865
+	Voluntary context switches: 5
+	Involuntary context switches: 8453
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 232
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+[run] end rc=0 oom_kill=0 seq=156 cause=child-exit viol=- note=environ-unreadable=2
