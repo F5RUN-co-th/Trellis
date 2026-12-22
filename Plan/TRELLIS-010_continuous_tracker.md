@@ -26,7 +26,7 @@
 |---|---|---|
 | ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | CE-1 (ความไวก่อน) SE PASS · frozen `85bc03b` · รอคิวรัน |
 | adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | ยังไม่ออกแบบ |
-| representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | ยังไม่ออกแบบ · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
+| representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 0 `1e0e486` (branch `nl1`) · รอ DE-1 นิ่งก่อนส่ง SE เพราะใช้ข้อมูลชุดเดียวกัน · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
 | discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 4 `574a148` (branch `de1`) · รอ SE รอบ 4 และการสอบเทียบบนโลกราคา |
 | magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | ช่วงเปิดตลาดเฉพาะเรื่องทิศ ยุบเข้า DE-1 DRAFT 4 · ส่วน magnitude ยังไม่ออกแบบ (SO-1 `2bddb7d` FAIL · เลิกใช้) |
 | v4 Dual-Asian demo/forward | CLAIM-0012 | เลื่อนไปหลังงานวิจัยทั้งหมด (วินตัดสิน 2026-10-28) |
@@ -175,7 +175,7 @@
 | ถามวินเรื่องเทคนิคกลางทาง | skill §0 §0.1 | ตัดสินเองและบันทึกเหตุผล |
 | รับเวลาแบบทีละงานโดยไม่หาทางขนาน (4 วัน · rg14 5.4 ชม.) | คำสั่งวิน 22 ธ.ค. | หาส่วนที่อิสระต่อกันก่อนประกาศเวลา · ผลต้องตรงกับแบบเดิมทุกค่า |
 | เรียกว่าทำคู่กัน ทั้งที่ฝั่งหามีแค่งานออกแบบ | Honest Reporting | แยก "กำลังรัน" กับ "กำลังออกแบบ" ในรายงาน |
-| รัน selftest ของ DE-1 และ SO-1 บนเครื่องวิน (22 ธ.ค.) | CLAUDE.md §สนามรัน | push branch → clone บน .19 → รันที่นั่น |
+| รัน selftest ของ DE-1, SO-1 และ NL-1 บนเครื่องวิน (22 ธ.ค. · NL-1 = ซ้ำหลังบันทึกข้อนี้แล้ว) | CLAUDE.md §สนามรัน | push branch → clone บน .19 → รันที่นั่น |
 | commit SO-1 `3b275a9` ทั้งที่ ledger_check FAIL (แก้แล้วใน `9a81dcb`) | Research DoD | ต่อคำสั่ง commit ด้วย `&&` หลัง ledger_check |
 | ตรวจผล SE แบบย่อ ไม่ครบ a–g | skill §2 | ตรวจทุกข้อก่อนเริ่มขั้นถัดไป (ของ A-3 ทำครบแล้ว §จ) |
 
@@ -239,3 +239,6 @@
 | 8 | card §3 | จริง |
 | 9, 10 (C) | card §4 · `miss` ตัวเดียว | จริง |
 - **การตัดสินของ Claude:** รับ Alternative ของ SE = ยุบ SO-1 เข้า DE-1 เป็นช่วงเวลา 02–05 เฉพาะเป้าทิศ ใช้ max |t| ชุดเดียวและ budget หน่วยเดียว · ตัดเป้าสองฝั่ง (ไม่ตอบเรื่องทิศ) → แถว magnitude ใน §ข ยัง open
+
+## ฎ. NL-1 (ฝั่งหา · branch `nl1`)
+- **DRAFT 0 `1e0e486`:** LightGBM (parameter เดิมของ `gate_c_wf.gbm()`) เรียนจากปีก่อนหน้า ทาย 2014–2020 บนเหตุการณ์รายชั่วโมงของ DE-1 · p ด้านเดียวจากการสลับเครื่องหมายทั้งวัน · ลอง 1 โลกสังเคราะห์บน .19: สัญญาณแบบผลคูณ corr 0.15 โมเดล p 0.0005 ทดสอบทีละตัว p 0.84 · selftest เต็มเข้าคิว (`probe_nl1/self.out`)
