@@ -16,13 +16,13 @@ SHARD_RE = re.compile(r"^shard_[0-9]{2}$")
 
 
 def root_of(path):
-    """ROOT ของ runner สำเนานี้ (lock · seq · run_*) · ไฟล์อยู่ที่ BASE/shard_NN/run_*/repo/Scripts/ → BASE/shard_NN · ที่อื่นทั้งหมด → BASE (พฤติกรรมเดิม)"""
-    p = os.path.realpath(path).replace("\\", "/").split("/")
+    """path = realpath แล้ว · ROOT ของ runner สำเนานี้ (lock · seq · run_*) · ไฟล์อยู่ที่ BASE/shard_NN/run_*/repo/Scripts/ → BASE/shard_NN · ที่อื่นทั้งหมด → BASE (พฤติกรรมเดิม)"""
+    p = path.replace("\\", "/").split("/")
     if len(p) >= 6 and p[-3:-1] == ["repo", "Scripts"] and RUNDIR_RE.match(p[-4]) and SHARD_RE.match(p[-5]) and "/".join(p[:-5]) == BASE: return "/".join(p[:-4])
     return BASE
 
 
-ROOT = root_of(__file__)
+ROOT = root_of(os.path.realpath(__file__))
 SMOKE_PREFIX = "run_smoke"                                                  # t-* mode รันได้เฉพาะ RUNDIR ที่ชื่อขึ้นต้นด้วยนี้
 NPYOFF = "AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR"
 TEST_ENV = ("TRELLIS_TEST_KILLFAIL", "TRELLIS_TEST_RAISE_AFTER_REAP")      # fault injection · มีผลเฉพาะ mode t-*
