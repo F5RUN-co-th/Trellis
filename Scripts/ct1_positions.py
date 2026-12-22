@@ -10,15 +10,15 @@ import numpy as np
 T = F.T; CARD = os.path.join(HERE, "..", "Plan", "TRELLIS-010_card_CT1_positions.md"); SEED = 20270102; ALPHA = .05; MINW = 1000; SR = (.3, .4, .5, .6, .7); GATE = .7; NPOW = 1000; NZERO = 3000; OWN = .5; q252 = F.q252
 SIG = ("ระดับ", "การเปลี่ยน"); RANK, CHG = 52, 4          # ระดับ = อันดับของสัดส่วนถือสุทธิใน 52 รายงานล่าสุด (−1 ถึง +1) · การเปลี่ยน = เครื่องหมายเทียบ 4 รายงานก่อน
 D0, R0, WEEKLY = datetime(1992, 12, 1), datetime(1993, 1, 1), datetime(2001, 1, 1)          # วันแรกของราคา · รายงานแรก · ก่อน WEEKLY ประกาศทุกสองสัปดาห์
-LATE = ((datetime(1995, 11, 14), datetime(1996, 1, 30), datetime(1996, 2, 19)), (datetime(2013, 10, 1), datetime(2013, 10, 31), datetime(2013, 11, 25)))          # หน่วยงานรัฐปิด: รายงานของช่วงนั้นถือว่ารู้ช้าสุด
+LATE = ((datetime(1995, 11, 7), datetime(1996, 1, 30), datetime(1996, 2, 19)), (datetime(2013, 10, 1), datetime(2013, 10, 31), datetime(2013, 11, 25)))          # หน่วยงานรัฐปิด: รายงานของช่วงนั้นถือว่ารู้ช้าสุด
 def code(): return F.sha((F.sha(open(os.path.abspath(__file__), "rb").read().replace(b"\r\n", b"\n")) + F.code()).encode())
 def names(d): return F.names(d) + [os.path.join(d, "cot_gold.csv")]
 def freeze_line(d): return "CT1-FREEZE sha256 " + F.sha((code() + "".join(F.sha(open(f, "rb").read()) for f in names(d))).encode())
 
 
 def known(a):
-    """วันแรกที่ใช้รายงานของวัน a ได้: วันจันทร์หลังประกาศ (อังคาร +6 วัน · ช่วงประกาศทุกสองสัปดาห์ +13)"""
-    u = a + timedelta(days=6 if a >= WEEKLY else 13); return max([u] + [z for x, y, z in LATE if x <= a <= y])
+    """วันแรกที่ใช้รายงานของวัน a ได้ นับจากวันอังคารปกติของรายงาน (วันหยุดทำให้ลงวันที่จันทร์ พุธ หรือศุกร์ก่อนหน้า): อังคารถัดไป (+7) และเข้าจริงวันทำการถัดจากนั้น จึงรองรับการประกาศที่เลื่อนถึงวันอังคาร · ช่วงประกาศทุกสองสัปดาห์ +13"""
+    u = a + timedelta(days={0: 1, 1: 0, 2: -1, 4: 4}[a.weekday()] + (7 if a >= WEEKLY else 13)); return max([u] + [z for x, y, z in LATE if x <= a <= y])
 
 
 class Geo:
@@ -126,7 +126,8 @@ def selftest():
     def ok(n, c): bad.extend([] if c else [n]); print("  OK " if c else "  BAD", n, flush=True)
     g = np.random.default_rng(1); R, x, G = fake(g); E, m, e, mx = center(R, x); vol = T.vols(E[0]); Z, X, y = parts(R, x, vol, G); n = R.shape[1]; days = [D0 + timedelta(days=q) for q in range(8790) if (D0 + timedelta(days=q)).weekday() < 5]; asof = [R0 + timedelta(days=4 + 7 * q) for q in range(1252)]; k = 1500; j = G.J[k]
     ok("รายงานทุกฉบับที่ใช้ประกาศก่อนวันตัดสิน และเป็นฉบับล่าสุดที่รู้", all(known(asof[q]) <= days[i] for q, i in zip(G.J, G.i)) and all(known(asof[q + 1]) > days[i] for q, i in zip(G.J, G.i) if q + 1 < G.m))
-    ok("วันแรกที่ใช้ได้: รายสัปดาห์ +6 · ทุกสองสัปดาห์ +13 · หน่วยงานรัฐปิด", known(datetime(2005, 3, 1)) == datetime(2005, 3, 7) and known(datetime(1997, 3, 4)) == datetime(1997, 3, 17) and known(datetime(2013, 10, 8)) == datetime(2013, 11, 25))
+    ok("วันแรกที่ใช้ได้: รายสัปดาห์ +7 · ทุกสองสัปดาห์ +13 · หน่วยงานรัฐปิด", known(datetime(2005, 3, 1)) == datetime(2005, 3, 8) and known(datetime(1997, 3, 4)) == datetime(1997, 3, 17) and known(datetime(2013, 10, 8)) == datetime(2013, 11, 25))
+    ok("สัปดาห์วันหยุด: 23 ธ.ค. 2014 (ประกาศ 30 ธ.ค.) · รายงานลงวันศุกร์ 21 ธ.ค. 2001 · วันจันทร์ 22 ธ.ค. 2008 · วันพุธ", known(datetime(2014, 12, 23)) == datetime(2014, 12, 30) and known(datetime(2001, 12, 21)) == datetime(2002, 1, 1) and known(datetime(2008, 12, 22)) == datetime(2008, 12, 30) and known(datetime(2007, 1, 3)) == datetime(2007, 1, 9))
     c = np.cumsum(x); w = c[j - 51:j + 1]; ok("ระดับ = อันดับใน 52 รายงาน · การเปลี่ยน = เทียบ 4 รายงานก่อน", np.isclose(X[k, 0], ((w < c[j]).sum() - (w > c[j]).sum()) / 52) and X[k, 1] == np.sign(c[j] - c[j - 4]))
     q = x.copy(); q[j + 1:] = 9.; Q = R.copy(); Q[:, G.i[k]:] = .03; Z2, X2, _y = parts(Q, q, vol, G); ok("สัญญาณและตัวควบคุมไม่ใช้ข้อมูลหลังวันตัดสิน", np.array_equal(Z[:k + 1], Z2[:k + 1]) and np.array_equal(X[:k + 1], X2[:k + 1]) and not np.array_equal(X, X2))
     A = np.c_[np.ones(len(y)), Z]; r = [v - A @ np.linalg.lstsq(A, v, rcond=None)[0] for v in (X[:, 0], y)]; u = r[0] * r[1]; ok("หักตัวควบคุม = OLS", np.isclose(observed(R, x, G)[0], u.sum() / np.sqrt((u ** 2).sum())))
