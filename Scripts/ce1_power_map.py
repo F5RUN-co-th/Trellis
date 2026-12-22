@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from direction_predictor import fit_signedR
 from direction_at_real_exit import build_rows, sign_gate, _rng, TEST_YEARS
 from dir_features import FEATS
-ROOT = 20261222; RHOS = (0.1, 0.2, 0.3, 0.45); NF = len(FEATS); MID = "2018"
+ROOT = 20261222; RHOS = (0.1, 0.2, 0.3, 0.45); NF = len(FEATS); MID = "2018"; PHI = -0.075   # PHI จาก --describe (1486 ไม้ · SEARCH)
 EPS = ndtri((np.arange(400) + 0.5) / 400)                                   # จุด quadrature ของ ε
 
 
@@ -49,11 +49,12 @@ def score(D, spec, axis):
 
 def world(D, s, rho, rng):
     """→ (pay ที่จัดใหม่, δ $/ไม้ บน OOS = มูลค่าของกติกาที่รู้ E[Δ$|score, กลุ่ม] ลบกติกาที่รู้แค่ E[Δ$|กลุ่ม] → เฉพาะส่วนที่มาจาก score)"""
-    pay = np.empty_like(D.pay); best = np.zeros(len(D.d))
+    pay = np.empty_like(D.pay); best = np.zeros(len(D.d)); e = rng.standard_normal(len(D.d))
+    for i in range(1, len(e)): e[i] = PHI * e[i - 1] + np.sqrt(1 - PHI ** 2) * e[i]   # noise มี ACF lag 1 เท่าของจริง (ลำดับแถว = เวลา) · marginal ยังเป็น N(0,1)
     for g in D.groups:
         m = len(g); src = D.pay[g]; v = (src[:, 0] - src[:, 1]) / src[:, 2]; src = src[np.argsort(v, kind="stable")]
         z = ndtri((np.argsort(np.lexsort((rng.random(m), s[g]))) + 0.5) / m)
-        pay[g] = src[np.argsort(np.argsort(rho * z + np.sqrt(1 - rho ** 2) * rng.standard_normal(m)))]
+        pay[g] = src[np.argsort(np.argsort(rho * z + np.sqrt(1 - rho ** 2) * e[g]))]
         dlt = -D.d[g[0]] * (src[:, 0] - src[:, 1])                          # Δ$ = ตรงข้าม v4 − v4 (ทิศคงที่ในกลุ่ม) เรียงตาม v
         u = ndtr(rho * z[:, None] + np.sqrt(1 - rho ** 2) * EPS[None, :]); best[g] = np.maximum(dlt[np.minimum((u * m).astype(int), m - 1)].mean(1), 0) - max(dlt.mean(), 0)
     return pay, float(best[D.oos].mean())
@@ -119,7 +120,7 @@ def selftest():
     v = lambda p: (p[:, 0] - p[:, 1]) / p[:, 2]; s = score(D, C[2][3], "LS"); ok("แกน LS: score สูง → long ดีกว่า", np.corrcoef(s, v(world(D, s, .9, g)[0]))[0, 1] > .5)
     f = score(D, C[50][3], "FL"); x = D.Z @ C[50][3][1]; p = world(D, f, .9, g)[0]; ok("แกน FL: score สูง → ฝั่งตรงข้าม v4 ดีกว่า", np.corrcoef(x, -D.d * v(p))[0, 1] > .5)
     s = score(D, C[2][3], "LS"); hi = [t_lin(D, world(D, s, .9, g)[0], f"st{i}") for i in range(3)]; lo = [t_lin(D, world(D, s, 0, g)[0], f"sn{i}") for i in range(3)]; ok(f"positive control: T_lin ขยับตาม δ {np.round(hi, 2)} vs {np.round(lo, 2)}", min(hi) > max(lo) + 1)
-    ok("fold: train ก่อน test", all(D.yr[tr].max() < D.yr[te].min() for tr, te in D.folds)); print(f"[ce1] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
+    ok("fold: train ก่อน test", all(max(D.yr[tr]) < min(D.yr[te]) for tr, te in D.folds)); print(f"[ce1] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
 
 def describe(D):
