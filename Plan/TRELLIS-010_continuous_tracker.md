@@ -24,10 +24,10 @@
 ## ข. ทางที่ยัง open ใน LEDGER (จัดลำดับหลัง A · แต่ละทาง = card ใหม่ที่ pre-register)
 | ทาง | ที่มาใน LEDGER | สถานะ |
 |---|---|---|
-| ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | CE-1 (ความไวก่อน) SE PASS · frozen `85bc03b` · กำลังรัน (เริ่ม 10:50 UTC) |
+| ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | CE-1 (ความไวก่อน) SE PASS · frozen `85bc03b` · รันจบ exit 0 (12:01 UTC) · ร่าง CLAIM-0023 อยู่ SE |
 | adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | ยังไม่ออกแบบ |
 | representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 2 `b7d25cd` (branch `nl1` · ทุกคู่ของตัวแปร หักตัวแปรเดี่ยว) · **SE PASS** · รอสอบเทียบ 400 โลก · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
-| discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 4 `e6af5d1` (branch `de1`) · **SE PASS** · รอการสอบเทียบบนโลกราคา → ขั้น 0 |
+| discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 4 `e6af5d1` (branch `de1`) · **SE PASS** · สอบเทียบ PASS · FROZEN `2b6667c` · `test` รันแล้ว 12:03 UTC · ร่าง CLAIM-0024 อยู่ SE |
 | magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | ช่วงเปิดตลาดเฉพาะเรื่องทิศ ยุบเข้า DE-1 DRAFT 4 · ส่วน magnitude = MG-1 DRAFT 0 `a3d9f91` (branch `mg1`) = SE FAIL · พักไว้หลังงานทิศ (SO-1 `2bddb7d` FAIL · เลิกใช้) |
 | v4 Dual-Asian demo/forward | CLAIM-0012 | เลื่อนไปหลังงานวิจัยทั้งหมด (วินตัดสิน 2026-10-28) |
 
@@ -248,6 +248,10 @@
 - **คิว .19:** `probe_de1/cal2.out` (selftest → check → 400 โลก → verdict) ต่อจาก selftest ของ NL-1 · คิวเดิม `cal.out` ยกเลิกโดยย้ายไฟล์ script ของมัน (จะจบด้วย error โดยตั้งใจ)
 - **SE ตรวจ Q1/Q2 ที่ `ddd3308` = PASS** · ลำดับงาน: (1) selftest + 400 โลกราคา `cal2.out` ต้อง `sum exit=0` · FAIL = หาสาเหตุ ห้ามเปลี่ยน seed (2) ขั้น 0 `de1_1.sh e6af5d1` เริ่มเองเมื่อ (1) ผ่าน → `step1.out` (3) Claude ตรวจผลขั้น 0 → ใส่บรรทัด FREEZE ใน card → commit (4) `test` ครั้งเดียว = budget 1 หน่วย → SE → claude-verify → CLAIM
 
+- **สอบเทียบ + ขั้น 0 + `test` (22 ธ.ค. · 12:03 UTC):** สอบเทียบ PASS (`sum exit=0`) · ขั้น 0 `power exit=0` · freeze `2b6667c` ก่อน `test` · `test` รันครั้งเดียว exit 0 · ผลอยู่ใน LEDGER CLAIM-0024 (ร่าง · branch `find-1` `c9aae3b`) · ผลดิบ `Research/find/`
+- **branch `find-1`:** รวม `ce1` + `de1` + ร่าง claim สองใบ + annotation ของ CLAIM-0004 · เข้า main เมื่อ SE + claude-verify ผ่าน
+- **เลข budget:** DE-1 ใช้หน่วยที่ 7 · แผนเดิมเขียนว่า freeze-commit ของ AD-4 = 7/40 → เลขของ AD-4 ต้องเลื่อนตามลำดับที่ charge จริง (ตรวจข้อความใน code/spec ที่ระบุ 7/40 ก่อน commit B)
+
 ## ญ. SO-1 (ฝั่งหา · branch `so1`)
 - **DRAFT 0:** ช่วง 02:00–05:00 ที่ DE-1 ไม่ครอบ · ตัวแปรวันก่อนหน้า 11 ตัว · เป้า = ทิศ และผลเฉลี่ยสองฝั่ง · ใช้เครื่องมือสถิติของ DE-1
 - **false alarm บนโลกสังเคราะห์ (.19 · `probe_so1/fa.py` · code `9a81dcb`):** SO-1 เลื่อน 200 ครั้ง 6.3% (1000 โลก · se 0.7) · เลื่อน 1000 ครั้ง 3.5% (200 โลก · se 1.5) · DE-1 เลื่อน 200 ครั้ง 4.7% (300 โลก · se 1.3) · การรันจริงใช้ 4,000 ครั้ง
@@ -293,3 +297,4 @@
 | CE-1 | 5,439/17,840 โลกใน 1,253 วิ = 4.3 โลก/วิ | 18:59 | 19:03 |
 | DE-1 สอบเทียบ + ขั้น 0 | 17.1 วิ/โลก × 100 โลกต่อ process + คิวก่อนหน้า | ~18:58 | 19:03 |
 | seed A-3 | rg14 370 วิ/world เหลือ 36 + pilot ~1.6 ชม. (11:15 UTC) | ~23:31 (เดิมคาด 23:50 จากรอบก่อน) | 23:37 |
+| NL-1 สอบเทียบ 400 โลก | 10 process × (24 โลก × ~22 วิ + 16 โลก × ~34 วิ) · เริ่ม 12:01:45 UTC | ~19:20 | 19:24 |
