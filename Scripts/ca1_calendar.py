@@ -29,7 +29,7 @@ def stats(y, X):
 def null(r, X, g, n):
     m = r.mean(); e = r - m; vol = T.vols(e); return np.concatenate([np.abs(stats(scaled(e * (g.integers(0, 2, (min(200, n - k), len(e))) * 2. - 1) + m, vol), X)).max(-1) for k in range(0, n, 200)])
 def observed(r, X): return stats(scaled(r, T.vols(r - r.mean())), X)
-def add(y, X, j, sr): return y + sr / (q252 * np.sqrt(X[:, j].mean())) * X[:, j]          # ถือเฉพาะวันของช่อง j ให้กำไรต่อความเสี่ยง sr ต่อปี
+def add(y, X, j, sr): return y + sr * np.sqrt((y ** 2 @ X[:, j]).mean() / X[:, j].sum()) / (q252 * np.sqrt(X[:, j].mean())) * X[:, j]          # ถือเฉพาะวันของช่อง j ให้กำไรต่อความเสี่ยง sr ต่อปี · ใช้ขนาดจริงของผลตอบแทนในช่องนั้น ซึ่งใหญ่กว่า 1 เพราะหางหนา
 
 
 def look(f):
