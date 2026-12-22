@@ -1,0 +1,32 @@
+  OK  slot_bar: ปิดพอดีชั่วโมง · ไม่มีแท่งใน 5 นาที = ข้าม · ประวัติไม่พอ = ข้าม
+  OK  close_out: long/short ที่แท่งสุดท้าย · ปกติไม่แตะ
+  OK  CODE ครอบทุก script ที่ build โหลด · script นอกรายการถูกจับ
+  OK  rows: 1811 เหตุการณ์ · ช่องว่าง x = y · วันก่อนหน้าสั้นถูกข้าม 4 ชั่วโมง
+  OK  ไม่มี lookahead ตลอดเส้นทาง build (6 จุดตัด)
+  OK  sessions ไม่รวมแท่ง settlement ชั่วโมง 0
+  OK  trail: เปลี่ยนอนาคตแล้วคะแนนเดิมไม่เปลี่ยน
+  OK  false alarm ที่ 5%: 0.045 (400 โลก)
+  OK  t ของแต่ละช่อง: sd 0.92–1.07 · เฉลี่ยห่างศูนย์สูงสุด 0.19
+  OK  power ที่ corr จับได้ (0.104) ≥ 80% (เห็นได้หลายช่วงเวลา จึงเกินได้): 0.87
+  OK  ช่องที่ไม่มีความแปรปรวน = หยุด ไม่ใช่ p ต่ำ
+  OK  สัญญาณใหญ่: พบ และชี้ตัวแปรถูก
+  OK  กำไรที่คาด 0.020 / 0.209 ≈ ได้จริง 0.023 / 0.210
+  OK  ต้นทุนเพิ่ม → corr คุ้มทุนสูงขึ้น และสุทธิลดลง
+  OK  load: ครบ 3 shard ผ่าน · ขาดหรือซ้ำ = หยุด
+  OK  test: ไม่มีบรรทัด FREEZE = หยุดไม่สร้างไฟล์ · มี = รันได้ · รันซ้ำ = หยุด
+  OK  load: npz จาก code อื่น = หยุด
+[de1] selftest ALL PASS
+exit เทียบ trig_trade: 5778 ไม้ ไม่ตรง 0 · โยนเหรียญ -0.0173 R · sd (long − short)/R 0.937
+Tue Dec 22 11:19:18 AM UTC 2026
+/home/dev-ai/trellis-test/probe_de1/cal_ddd3308/b1.npz: 100 โลก 1751s
+/home/dev-ai/trellis-test/probe_de1/cal_ddd3308/a1.npz: 100 โลก 1793s
+/home/dev-ai/trellis-test/probe_de1/cal_ddd3308/a3.npz: 100 โลก 1816s
+/home/dev-ai/trellis-test/probe_de1/cal_ddd3308/a2.npz: 100 โลก 1859s
+Tue Dec 22 11:50:21 AM UTC 2026
+vol 0 drift 0.0: false alarm 0.070 จาก 100 โลก (se 0.022) · sd ของ t 0.89–1.15 · t เฉลี่ยห่างศูนย์สุด 17–21/dist_pdl=+0.29 17–21/dist_pdh=+0.25 02–05/o_dist_pdh=+0.22 ทั้งวัน/dist_pdl=+0.21
+   power ที่ corr จับได้: ทั้งวัน/ret60 0.92 · ทั้งวัน/dist_pdh 0.99 · 02–05/ret5d 0.79 · 02–05/open_ret 0.89
+vol 1 drift 0.02: false alarm 0.053 จาก 300 โลก (se 0.013) · sd ของ t 0.90–1.08 · t เฉลี่ยห่างศูนย์สุด 02–05/ret20d=+0.21 06–11/dnwick=+0.18 ทั้งวัน/dnwick=+0.18 12–16/vol30=+0.17
+   power ที่ corr จับได้: ทั้งวัน/ret60 0.89 · ทั้งวัน/dist_pdh 0.98 · 02–05/ret5d 0.84 · 02–05/open_ret 0.89
+รวมทุกฉาก: false alarm 0.058 จาก 400 โลก · rms ของ t เฉลี่ยต่อช่อง 0.107 0.079
+[price_world] PASS
+sum exit=0
