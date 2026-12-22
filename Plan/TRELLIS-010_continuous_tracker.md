@@ -25,8 +25,8 @@
 | ทาง | ที่มาใน LEDGER | สถานะ |
 |---|---|---|
 | ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | CE-1 (ความไวก่อน) SE PASS · frozen `85bc03b` · จบ · CLAIM-0023 · corr ตรงบนไม้ v4 พักไว้ (§ฌ) |
-| adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | การกลับทิศที่ไม่เป็นคาบบนทุกชั่วโมง = AL-1 DRAFT (§ฒ) · ที่เหลือรอผล AD-4 |
-| representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 2 `b7d25cd` (branch `nl1` · ทุกคู่ของตัวแปร หักตัวแปรเดี่ยว) · จบ · CLAIM-0025 · event-functional = งานออกแบบถัดไป · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
+| adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | การกลับทิศที่ไม่เป็นคาบบนทุกชั่วโมง = AL-1 (§ฒ · อัตราพบผิดผ่านแล้ว 1,800 โลก · รอความไว) · ที่เหลือรอผล AD-4 |
+| representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 2 `b7d25cd` (branch `nl1` · ทุกคู่ของตัวแปร หักตัวแปรเดี่ยว) · จบ · CLAIM-0025 · ผลเฉพาะบางช่วงของวัน = NL-2 (§ฏ0) · event-functional: EV-1 จบ CLAIM-0026 → EV-2 รอสอบเทียบ · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
 | discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 4 `e6af5d1` (branch `de1`) · **SE PASS** · สอบเทียบ PASS · FROZEN `2b6667c` · จบ · CLAIM-0024 · ต่อด้วย card DE-2 เมื่อมีข้อมูลใหม่ |
 | magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | ช่วงเปิดตลาดเฉพาะเรื่องทิศ ยุบเข้า DE-1 DRAFT 4 · ส่วน magnitude = MG-1 DRAFT 0 `a3d9f91` (branch `mg1`) = SE FAIL · พักไว้หลังงานทิศ (SO-1 `2bddb7d` FAIL · เลิกใช้) |
 | v4 Dual-Asian demo/forward | CLAIM-0012 | เลื่อนไปหลังงานวิจัยทั้งหมด (วินตัดสิน 2026-10-28) |
@@ -327,6 +327,11 @@
 
 - **SE execution review = ผลการรัน PASS · claim PASS-with-changes → claude-verify PASS** · ข้อ 1–7 จริงทุกข้อ รับทั้งหมด (scope แคบลง: หลังหักตัวแปรเดี่ยว + คงที่ทั้งวัน) · Gate: PASS (แผนนิ่ง) · CLAIM-0023/0024/0025 เข้า main แล้ว · residual: ผลของคู่เฉพาะช่วงเวลา (ต้องมี card และ budget แยก)
 
+## ฒ2. AL-1 ความคืบหน้า (23 ธ.ค. 02:42 ไทย)
+- **อัตราพบผิด (`al1_size.py sum` · ครั้งเดียว 19:41 UTC) = exit 0:** สี่แถวรวม 1,800 โลก 0.046–0.054 ต่ำกว่าเพดาน 0.0603 → เส้นตัดสิน 0.05 คงเดิม · บันทึกใน card `aa82775`
+- **ความไว:** `Research/find/al1_power.py` (`252d0ff`) แบ่ง 24 แถว × 100 ชุดรันขนาน · ตารางและ `judge()` เดิม ต่างเฉพาะสายเลขสุ่ม · วัดได้ 2 วิ/ชุด → ~20 นาทีที่ 4 core แทน ~80 นาที
+- **คิวฝั่งหาบน .19 (ทีละงาน ไม่เกิน 4 core):** EV-2 (~20:05 UTC) → DE-2 `check` → AL-1 ความไว (`probe_al1/pw.sh`) → NL-2 สอบเทียบ · รอด้วยไฟล์ `.done` ของงานก่อนหน้า
+
 ## ฏ0. NL-2 (ฝั่งหา · branch `nl2`)
 - **ที่มา:** CLAIM-0025 not-yet-supported "ผลที่มีเฉพาะบางช่วงของวัน" · 153 คู่ × 3 ช่วง = 459 ช่อง · card `Plan/TRELLIS-010_card_NL2_windows.md` · `Scripts/nl2_windows.py` · ทำก่อน MG-1 เพราะ MG-1 ไม่ตอบเรื่องทิศ
 - **SE รอบ 1 (`2c76ba0`) = PASS-with-changes [Required 1–2]** → claude-verify จริงทั้ง 7 ข้อ (จุดคุ้มทุนต่อช่วงใน card DE-1 §9 · โอกาสตกโดยบังเอิญคำนวณซ้ำได้ 3.1% / 8.4%) → รับ Required และ Recommended ทั้งหมดที่ `837d5cd`: จุดคุ้มทุน 0.039 / 0.048 / 0.088 · ผ่าน ≠ พิสูจน์ว่าเฉพาะช่วง · ปิดรายช่อง · กติกากรณีตกแบบเฉียด · SE ไม่ขอเปิดรอบกลไกใหม่
@@ -387,5 +392,6 @@
 | comparators 8 ชุด | `fan 8` และ `start` 17:08:56 UTC · draw แรก OK ครบ 8 ชุด · 176–204 วิ/draw · ชุดช้าสุดเหลือ 13.1 ชม. (จาก 1 draw ต่อชุด) | ~13:20 | 13:41 · คำนวณซ้ำตอนเตือน AL-1 (02:26) |
 | comparators 8 ชุด (18:06 UTC) | 90/1,900 draws · bad ว่าง · หยุดรอตั้งแต่ ~17:51 UTC เพราะ load1 ~76 จากงานอื่นของเครื่อง (งานเราราว 4 core) เกินเพดาน 12 | เลื่อนเท่าเวลาที่รอ | คำนวณซ้ำ 02:26 |
 | comparators 8 ชุด (18:30 UTC) | เดินต่อครบ 8 ชุดตั้งแต่ 18:27–18:28 UTC (รอ 37–45 นาที) · ตรวจ process แล้ว ~99% CPU · ป้าย INVALID = ก้อนที่ยังไม่จบ | ~06:58 UTC (13:58 ไทย) | เตือน 14:17 |
+| comparators 8 ชุด (19:41 UTC) | 250/1,900 · 184–189 วิ/draw · ทุกชุดรันก้อนถัดไปอยู่ | ~07:00 UTC (14:00 ไทย) | เตือน 14:17 |
 | EV-2 สอบเทียบ | 31 วิ/โลก clust × 300 + ~7 วิ × 600 · 4 core · ต่อจาก AL-1 (~02:22) | ~03:20 | 03:27 |
 | NL-1 สอบเทียบ 400 โลก | 10 process × (24 โลก × ~22 วิ + 16 โลก × ~34 วิ) · เริ่ม 12:01:45 UTC | ~19:20 | 19:24 |
