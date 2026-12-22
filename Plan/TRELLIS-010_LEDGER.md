@@ -58,7 +58,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `archive_check` :: EXPERIMENT=self-test(archive gate (ก)–(ง) + โครงสร้าง chunk ของ archive ใต้ Scripts/ad4_cert_out_v2/ · spec host19_supervisor :116 · §13 R15-5 · `--self-test` fixture สังเคราะห์ · tool ของ repo แบบ ledger_check · ไม่ใช่ gate วิจัย · 2026-10-23)
 - `asian_bo_sim` :: EXPERIMENT=legacy→ARCHIVE
 - `brain_v1_ceiling` :: EXPERIMENT=legacy→ARCHIVE
-- `brain_v1_run` :: ASSET(imported 22) :: EXPERIMENT=reproduce-only(canonical-walker · regression 1487/1487)
+- `brain_v1_run` :: ASSET(imported 23) :: EXPERIMENT=reproduce-only(canonical-walker · regression 1487/1487)
 - `c10_ms_features` :: EXPERIMENT=legacy→ARCHIVE
 - `c6_poke_features` :: EXPERIMENT=legacy→ARCHIVE
 - `c7_tick_features` :: EXPERIMENT=legacy→ARCHIVE
@@ -67,9 +67,9 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `cert_plan` :: EXPERIMENT=self-test(certify v2 บน .19 · `--variant c1full|c1restr|blk7` (2026-12-22 · ไม่ระบุ = c1full A-1): เลือก chunk ถัดไป (`next`) + ตรวจความครบ (`check`) จาก record ของ RUNDIR ด้วยกติกาของ host19_state · spec host19_supervisor §14 A1-3′ · `--selftest` fixture ผ่าน builder ของ host19_accept · `--mutation` ทุก mutant ที่ลงทะเบียนต้องถูกจับด้วยกรณีที่ประกาศ (2026-10-26) · host19_state ของ RUNDIR โหลดตาม path · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-10-25)
 - `ce1_power_map` :: EXPERIMENT=self-test(card CE-1 · ความไวของ pipeline ทิศบนโลกที่จัดคู่ payoff ใหม่ · ไม่ทดสอบความสัมพันธ์จริง · ยังไม่ freeze · 2026-12-22)
 - `diag_analyze` :: EXPERIMENT=legacy→ARCHIVE
-- `dir_features` :: ASSET(imported 1)
-- `direction_at_real_exit` :: ASSET(imported 9) :: EXPERIMENT=live→CLAIM-0010
-- `direction_predictor` :: ASSET(imported 6) :: EXPERIMENT=superseded→CLAIM-0005
+- `dir_features` :: ASSET(imported 2)
+- `direction_at_real_exit` :: ASSET(imported 10) :: EXPERIMENT=live→CLAIM-0010
+- `direction_predictor` :: ASSET(imported 7) :: EXPERIMENT=superseded→CLAIM-0005
 - `direction_predictor_v1` :: ASSET(imported 6) :: EXPERIMENT=superseded→CLAIM-0006
 - `discovery_probe` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0004
 - `dual_asian_sim` :: ASSET(imported 7) :: EXPERIMENT=reproduce-only(v4-canonical numbers §9:107)
