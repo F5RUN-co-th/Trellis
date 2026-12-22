@@ -6,6 +6,14 @@ argument-hint: "[track] [profile: research-19 | ea-mql5 | docs]"
 
 # Trellis continuous mode (adapted from erfx ci-continuous · Win orders 2026-12-22 · generic core + profiles)
 
+## วินสั่ง 2026-12-22 (verbatim · นิยามของโหมดนี้)
+> โหมด ทำงานต่อเนื่อง คือ การทำงานต่อเนื่อง โดยคุณภาพงานไม่ลด ตามหลักเกณ a-g เพื่อปิดเป้าหมายให้สำเร็จ ไม่มีคำถามเพื่อยืนยันหรือคำถามเทนคิค อย่างที่ user เคยบอกบ่อยๆ เรื่องเทคนิคคอล industry standards/Best Practice/Enterprise Grade ไม่ควรถาม user claude ควรจะคิดวิเคราะห์แยกแยะและตัดสินใช้ โดยใช้หลักการ "ดีที่สุด ไม่ดรอปศักยภาพด้านใดด้านหนึ่ง" user จะให้เป้าหมายและความต้องการเท่านั้น
+
+**How this applies:**
+- **Quality does not drop for speed:** every step still goes through SE review, claude-verify and criteria a–g (§2–§4). No gate is skipped or loosened to keep moving.
+- **No confirmation questions and no technical questions:** Claude analyses, decides and records the reason and trade-off (§0–§1). Win gives goals and requirements only.
+- **Hard-stops (§6, §7) are not questions:** they are steps Win reserved. State once what is needed, and keep working on everything that does not depend on it.
+
 **Goal:** finish the track Win names when the mode is turned on.
 - **Profile:** the kind of work, chosen from §7. If Win names it, use that. If not, Claude infers it from the track and writes it into the tracker with the reason. A track that spans several kinds uses one profile per step, written on each tracker row.
 - **Master plan** = the plan/card/issue doc of that track (`Plan/…` or `Issue/…`). Its location is written in the tracker.

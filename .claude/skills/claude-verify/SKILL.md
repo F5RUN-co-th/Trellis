@@ -1,6 +1,6 @@
 ---
 name: claude-verify
-description: Claude Verify step of the Trellis 3-Phase Gate. Use it every time a Claude Verify is done on an SE / Engineer (mql5-ea-engineer) or external deep review of a plan, a fix plan, or Claude's work. Check every finding against the real artifact, evaluate every SE proposal against criteria a-g, decide as the technical owner, write a Thai report, then STOP. Trigger: Win's order (/claude-verify, or the words "Claude Verify" / "Claude-Verify"). Never start a verify that Win did not order.
+description: Claude Verify step of the Trellis 3-Phase Gate. Use it every time a Claude Verify is done on an SE / Engineer (mql5-ea-engineer) or external deep review of a plan, a fix plan, or Claude's work. Check every finding against the real artifact, evaluate every SE proposal against criteria a-g, decide as the technical owner, write a Thai report, then STOP. Trigger: Win's order (/claude-verify, or the words "Claude Verify" / "Claude-Verify"). Never start a verify that Win did not order (an active trellis-continuous mode counts as the order).
 disallowed-tools: Edit Write MultiEdit NotebookEdit
 argument-hint: "[report/plan ที่จะ verify · ไฟล์/claim ที่วินชี้]"
 ---
@@ -33,7 +33,7 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
   ใช้หลักการเลือกแนวทางที่มีคุณภาพโดยรวมสูงสุดภายใต้ข้อจำกัดจริง โดยรักษาความสามารถสำคัญของระบบทุกด้านตามข้อกำหนด
 
 **How this applies in Trellis:**
-- **Item 1:** every Claude Verify of an SE deep review (plan, fix plan, or Claude's work) runs through this skill; ad-hoc verifies are not allowed. The trigger is unchanged. After an Engineer report the output is relay + `รอคำสั่ง` (CLAUDE.md:72), and the verify starts when Win orders it.
+- **Item 1:** every Claude Verify of an SE deep review (plan, fix plan, or Claude's work) runs through this skill; ad-hoc verifies are not allowed. The trigger is unchanged. After an Engineer report the output is relay + `รอคำสั่ง` (CLAUDE.md:73), and the verify starts when Win orders it.
 - **Item 2:** apply §3 step 10 + §4 to every proposal.
 - In Trellis, the criteria map like this:
   - a = goal / anchor (S-n · TRELLIS-010 DIRECTION edge)
@@ -58,7 +58,7 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 - **Allowed send-back (Win 2026-12-22):** sending an Engineer what Claude disagrees with (§4) is a message, not a file change. It is done in this turn.
   - **Default:** SendMessage to the Engineer instance that wrote the review. Check first with ListAgents that it is reachable. That instance already holds its findings and reasoning, so it can answer Claude's counter-argument directly, with nothing lost in a handoff.
   - **Fallback:** a new `mql5-ea-engineer` only when the original cannot be reached (for example, the review came from an earlier session, or it is an external report Win pasted). State in the report why the original was not used. Brief the new agent on the disputed items only, and include the original finding as it was written, Claude's reasons, and the evidence. Do not steer it toward Claude's view (Working Rule 10.1).
-- **Exception — invoked from `trellis-continuous`:** the verify stays read-only as above, but the report does not end with `หยุดรอคำสั่ง`. Claude goes on with the next step of the mode (the revised plan to SE, or implementation after a PASS). The hard-stops in §6 of `trellis-continuous` still apply. The work-order summary (§6 item 9) is still given; "Then stop" there does not apply in this mode.
+- **Exception — invoked from `trellis-continuous`:** the verify stays read-only as above, but the report does not end with `หยุดรอคำสั่ง`. Claude goes on with the next step of the mode (the revised plan to SE, or implementation after a PASS). The hard-stops in §6 of `trellis-continuous` still apply. The work-order summary (§6 item 9) is still given; "Then stop" there does not apply in this mode. Win's order that turned the mode on is the order for every verify, including the verify of the Engineer's answer to a send-back; do not wait for a separate one.
 
 ## 1. Load
 1. Read `CLAUDE.md` from disk; the copy in context may be stale. At minimum read §Communication Pattern (the "วินสั่ง Claude Verify" bullet, Gate state, Material vs Non-material, Convergence), §Working Loop (class A/B/C), §Authority Order, and §Verify ≠ Self-grading.
@@ -73,7 +73,7 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 
 ## 3. Per finding (one ID per finding · one row per ID · never merge rows)
 1. **Check against the real artifact** that Claude opens itself in this round: `file:line`, `git show <sha>:path`, or command/script output. Never check against the reviewer's wording or an earlier Claude summary. Old citations (§ numbers, line numbers) must be re-read before use.
-2. **Check the claim separately from whether the line exists.** That the line exists is one check; whether the claim's logic and meaning are right is another. (Lesson recorded at CLAUDE.md:86: "กฎขัดกัน" was accepted after checking only that the line existed.)
+2. **Check the claim separately from whether the line exists.** That the line exists is one check; whether the claim's logic and meaning are right is another. (Lesson recorded at CLAUDE.md:87: "กฎขัดกัน" was accepted after checking only that the line existed.)
 3. **Method + truncation:** state how you checked. Do not conclude anything from truncated output (`cut` · `head` · preview limit · persisted-output). For counts use `scripts/exactcount.py` / `bytecount.py` or an equivalent whose method you state. A "ไม่มี / ไม่พบ / ไม่เคย" claim needs all 4 items of Working Rule 7.1. Watch for matches inside comments or code fences.
 4. **Label:** Verified / Contradicted (with counter-evidence) / Partially / Inferred (reasoned, not observed) / ไม่ได้ตรวจ. Use ไม่ได้ตรวจ only when the finding cannot be checked now; give the reason and what would check it.
 5. **Separate two cases:** "the reviewer's fact is wrong" versus "the fact is right but the recommendation is weak or has a better alternative". A better alternative must pass §หลักดีที่สุด (drop no capability) and must name its trade-off.
@@ -123,10 +123,11 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 6. The fix plan as the **exact artifact text or diff**, quoted inline. Draft files are written only in the step Win orders next.
 7. Win override log (if any, §0).
 8. Two-layer transparency: what the pipeline or script produced vs what was LLM judgment, and who made that judgment.
-9. **ลำดับการทำงาน (Win 2026-12-22)** — depends on the Engineer's latest verdict and this verify:
+9. **ลำดับการทำงาน (Win 2026-12-22)** — only when a plan or fix plan is verified (not finished work); depends on the Engineer's latest verdict and this verify. A PASS-with-changes whose required changes are all non-material, already applied, and verified in this turn counts as Engineer PASS here:
    - **Engineer PASS + Claude Verify PASS:** summarize the plan in detail, one row per step in execution order: `ลำดับ | ทำอะไร | ไฟล์/เครื่องที่แตะ | เกณฑ์ผ่าน | ถ้าไม่ผ่านทำอย่างไร | เวลา (เฉพาะที่มีค่าวัดจริง) | ต้องรอวินสั่งแยกไหม`. Then stop.
    - **Engineer PASS + Claude Verify not PASS:** send back to the Engineer at once with reasons and evidence (§4) so the plan is corrected until it passes. No work-order summary yet. When the Engineer returns PASS and the Claude Verify of that answer is PASS, give the summary as in the first case, then stop.
    - **Engineer not PASS + Claude Verify not PASS:** report under the existing rules. No work-order summary.
+   - **Engineer not PASS + Claude finds the plan correct:** send the counter-evidence back to the Engineer at once (§4). The Engineer's verdict still stands, so no work-order summary until it returns PASS.
 10. `หยุดรอคำสั่ง`
 
 ## 7. Self-check before sending
