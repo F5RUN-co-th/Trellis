@@ -2,14 +2,13 @@
 # -*- coding: utf-8 -*-
 """de2_data — card DE-2: ดาวน์โหลด tick XAUUSD ของ Dukascopy (ฟรี · UTC) แล้วแปลงเป็น M1 ด้วยเลขแบบเดียวกับ Gloo/Scripts/ticks_to_m1.py
 ต่างจากตัวเดิม: ชั่วโมงที่ไม่มีไฟล์ (404 หรือไฟล์ว่าง) กับชั่วโมงที่ดึงไม่สำเร็จ แยกกันเสมอ · มีชั่วโมงที่ล้มเหลวแม้หนึ่ง = exit 1 และ m1 ไม่ยอมทำงาน
-usage: de2_data.py --selftest | fetch <dir> <วันแรก> <วันสุดท้าย> [จำนวนงานพร้อมกัน ≤ 4] | m1 <dir> <out.csv> <วันแรก> <วันสุดท้าย> | same <m1.csv> <m1 เดิม.csv>
+usage: de2_data.py --selftest | fetch <dir> <วันแรก> <วันสุดท้าย> [วินาทีระหว่างคำขอ] | m1 <dir> <out.csv> <วันแรก> <วันสุดท้าย> | same <m1.csv> <m1 เดิม.csv>
 fetch เก็บไฟล์ดิบรายชั่วโมง รันซ้ำ = ทำต่อเฉพาะที่ยังไม่มี · วันที่เป็น UTC รวมวันสุดท้าย · ชั่วโมงที่ขอ = ชุดเดียวกับข้อมูล 2011–2026 (จันทร์–ศุกร์ และอาทิตย์ตั้งแต่ 22:00)"""
-import json, lzma, os, sys, time, urllib.error, urllib.request
-from concurrent.futures import ThreadPoolExecutor
+import http.client, json, lzma, os, sys, time
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 import numpy as np
-URL = "https://datafeed.dukascopy.com/datafeed/XAUUSD/{:%Y}/{:02d}/{:%d}/{:%H}h_ticks.bi5"; EET = ZoneInfo("EET"); REC = np.dtype([("ms", ">u4"), ("ask", ">u4"), ("bid", ">u4"), ("av", ">f4"), ("bv", ">f4")]); TRIES = 6
+URL = "/datafeed/XAUUSD/{:%Y}/{:02d}/{:%d}/{:%H}h_ticks.bi5"; HOST = "datafeed.dukascopy.com"; EET = ZoneInfo("EET"); REC = np.dtype([("ms", ">u4"), ("ask", ">u4"), ("bid", ">u4"), ("av", ">f4"), ("bv", ">f4")]); TRIES = 6
 
 
 def hours(a, b):
@@ -21,16 +20,24 @@ def hours(a, b):
 def path(d, t): return os.path.join(d, f"{t:%Y}", f"{t:%m%d_%H}")
 
 
-def http(url):
-    """→ (status, bytes) · 404 คืนสถานะ ข้อผิดอื่นโยนออก"""
-    try:
-        with urllib.request.urlopen(url, timeout=30) as r:
-            body = r.read(); n = r.headers.get("Content-Length")
-            if n is not None and int(n) != len(body): raise OSError(f"ได้ {len(body)} จาก {n} ไบต์")
-            return r.status, body
-    except urllib.error.HTTPError as e:
-        if e.code == 404: return 404, b""
-        raise
+class Slow(Exception):
+    """server ขอให้ช้าลง (429 หรือ 503) · args[0] = วินาทีที่ขอให้รอ"""
+
+
+class Site:
+    """การเชื่อมต่อเดียวใช้ซ้ำ ทีละคำขอ เว้นอย่างน้อย gap วินาที → (status, bytes) · 404 คืนสถานะ อย่างอื่นที่ไม่ใช่ 200 โยนออก"""
+    def __init__(self, gap): self.gap, self.last, self.c = gap, 0., None
+
+    def __call__(self, url):
+        time.sleep(max(0., self.last + self.gap - time.time())); self.last = time.time()
+        try:
+            self.c = self.c or http.client.HTTPSConnection(HOST, timeout=30); self.c.request("GET", url, headers={"User-Agent": "python-http.client"}); r = self.c.getresponse(); body = r.read()          # ขาดท้าย = IncompleteRead
+        except Exception:
+            if self.c: self.c.close()
+            self.c = None; raise
+        if r.status in (429, 503): w = r.headers.get("Retry-After") or ""; raise Slow(int(w) if w.isdigit() else 0)
+        if r.status not in (200, 404): raise OSError(f"HTTP {r.status}")
+        return r.status, body if r.status == 200 else b""
 
 
 def decode(b):
@@ -51,20 +58,20 @@ def one(d, t, get, wait):
         try: code, b = get(URL.format(t, t.month - 1, t, t)); n = len(decode(b)); break
         except Exception as e:
             err = f"{type(e).__name__}: {e}"
-            if i < TRIES - 1: time.sleep(wait * 2 ** i)
+            if i < TRIES - 1: time.sleep(max(wait * 2 ** i * (4 if isinstance(e, Slow) else 1), e.args[0] if isinstance(e, Slow) else 0))
     else: return "ล้มเหลว " + err[:120]
     s = "มี" if n else ("404" if code == 404 else "ว่าง"); q = p + (".bi5" if n else ".none")
     with open(q + ".part", "wb") as f: f.write(b if n else s.encode())
     os.replace(q + ".part", q); return s
 
 
-def fetch(d, a, b, jobs=2, get=http, wait=2.):
-    T = hours(a, b); t0 = time.time(); bad = 0; tally = {}
-    with ThreadPoolExecutor(min(int(jobs), 4)) as ex:
-        for i, (t, s) in enumerate(zip(T, ex.map(lambda t: one(d, t, get, wait), T)), 1):
-            k = s.split()[0]; tally[k] = tally.get(k, 0) + 1
-            if k == "ล้มเหลว": print(f"{t:%Y-%m-%d %H} {s}", flush=True)
-            if i % 1000 == 0: print(f"{i}/{len(T)} ชั่วโมง · {time.time() - t0:.0f} วิ · {tally}", flush=True)
+def fetch(d, a, b, gap=1., get=None, wait=5.):
+    T = hours(a, b); t0 = time.time(); tally = {}; get = get or Site(float(gap)); row = 0
+    for i, t in enumerate(T, 1):
+        s = one(d, t, get, wait); k = s.split()[0]; tally[k] = tally.get(k, 0) + 1; row = row + 1 if k == "ล้มเหลว" else 0
+        if row: print(f"{t:%Y-%m-%d %H} {s}", flush=True)
+        if row == 5: print(f"[fetch] FAIL: ล้มเหลวติดกัน 5 ชั่วโมง หยุดที่ {i}/{len(T)} · {json.dumps(tally, ensure_ascii=False)}"); return 1
+        if i % 500 == 0: print(f"{i}/{len(T)} ชั่วโมง · {time.time() - t0:.0f} วิ · {json.dumps(tally, ensure_ascii=False)}", flush=True)
     bad = tally.get("ล้มเหลว", 0); print(f"[fetch] {a} ถึง {b}: {len(T)} ชั่วโมง · {json.dumps(tally, ensure_ascii=False)} · {time.time() - t0:.0f} วิ · {'FAIL' if bad else 'PASS'}"); return 1 if bad else 0
 
 
@@ -101,19 +108,23 @@ def selftest():
     def ok(n, c): bad.extend([] if c else [n]); print("  OK " if c else "  BAD", n)
     pack = lambda R: lzma.compress(np.array(R, REC).tobytes(), format=lzma.FORMAT_ALONE); tick = pack([(500, 1570065, 1569085, 1, 1), (59999, 1570000, 1569500, 1, 1), (60000, 1569900, 1569000, 1, 1), (3599999, 1569000, 1568000, 1, 1)]); calls = {}
     def fake(url):
-        h = url[-17:-13]; n = calls[url] = calls.get(url, 0) + 1
+        n = calls[url] = calls.get(url, 0) + 1
         if "/03h" in url: return 404, b""
         if "/04h" in url: return 200, b""
         if "/05h" in url and n < 3: raise OSError("503")
-        if "/06h" in url and fake.down: raise OSError("503")
+        if "/06h" in url and fake.down: raise Slow(0)
         if "/07h" in url and n == 1: return 200, tick[:-9]
         return 200, tick
     fake.down = True; H = hours("2012-03-23", "2012-03-26"); ok("ชั่วโมงที่ขอ: ศุกร์ 24 · เสาร์ 0 · อาทิตย์ 2 · จันทร์ 24", [sum(t.weekday() == w for t in H) for w in (4, 5, 6, 0)] == [24, 0, 2, 24]); ok("เดือนใน URL เริ่มที่ 0", URL.format(H[0], H[0].month - 1, H[0], H[0]).endswith("XAUUSD/2012/02/23/00h_ticks.bi5"))
     with tempfile.TemporaryDirectory() as d:
-        r1 = fetch(d, "2012-03-23", "2012-03-23", 2, fake, 0.); ok("ชั่วโมงที่ล้มเหลวถาวร → exit 1 และ m1 ไม่ทำงาน", r1 == 1 and m1(d, os.path.join(d, "x.csv"), "2012-03-23", "2012-03-23") == 1); t = H[0]; ex = lambda h, s: os.path.exists(path(d, t.replace(hour=h)) + s); ok("404 และไฟล์ว่าง = ไม่มีข้อมูล · ลองซ้ำแล้วได้ = มี · ไฟล์ขาดท้ายถูกดึงใหม่", ex(3, ".none") and ex(4, ".none") and ex(5, ".bi5") and ex(7, ".bi5") and not ex(6, ".bi5") and not ex(6, ".none"))
-        fake.down = False; before = dict(calls); r2 = fetch(d, "2012-03-23", "2012-03-23", 2, fake, 0.); ok("รันซ้ำดึงเฉพาะชั่วโมงที่ล้มเหลว", r2 == 0 and [u for u in calls if calls[u] != before[u]] == [u for u in calls if "/06h" in u]); r3 = m1(d, os.path.join(d, "x.csv"), "2012-03-23", "2012-03-23"); L = open(os.path.join(d, "x.csv"), encoding="utf-8").read().splitlines(); b1, a1, b2 = (float(f"{v * .001:.2f}") for v in (1569085, 1570065, 1569500)); ok("แท่ง: เวลา EET ฤดูหนาว +2 · ปัดต่อ tick · spread เฉลี่ย · 22 ชม. × 3 แท่ง", r3 == 0 and len(L) == 66 and L[0] == f"2012.03.23\t02:00:00\t{b1:.2f}\t1569.50\t{b1:.2f}\t{b2:.2f}\t2\t0\t{round((round((a1 - b1) / .01) + 50) / 2)}")
+        r1 = fetch(d, "2012-03-23", "2012-03-23", 0., fake, 0.); ok("ชั่วโมงที่ล้มเหลวถาวร → exit 1 และ m1 ไม่ทำงาน", r1 == 1 and m1(d, os.path.join(d, "x.csv"), "2012-03-23", "2012-03-23") == 1); t = H[0]; ex = lambda h, s: os.path.exists(path(d, t.replace(hour=h)) + s); ok("404 และไฟล์ว่าง = ไม่มีข้อมูล · ลองซ้ำแล้วได้ = มี · ไฟล์ขาดท้ายถูกดึงใหม่", ex(3, ".none") and ex(4, ".none") and ex(5, ".bi5") and ex(7, ".bi5") and not ex(6, ".bi5") and not ex(6, ".none"))
+        fake.down = False; before = dict(calls); r2 = fetch(d, "2012-03-23", "2012-03-23", 0., fake, 0.); ok("รันซ้ำดึงเฉพาะชั่วโมงที่ล้มเหลว", r2 == 0 and [u for u in calls if calls[u] != before[u]] == [u for u in calls if "/06h" in u]); r3 = m1(d, os.path.join(d, "x.csv"), "2012-03-23", "2012-03-23"); L = open(os.path.join(d, "x.csv"), encoding="utf-8").read().splitlines(); b1, a1, b2 = (float(f"{v * .001:.2f}") for v in (1569085, 1570065, 1569500)); ok("แท่ง: เวลา EET ฤดูหนาว +2 · ปัดต่อ tick · spread เฉลี่ย · 22 ชม. × 3 แท่ง", r3 == 0 and len(L) == 66 and L[0] == f"2012.03.23\t02:00:00\t{b1:.2f}\t1569.50\t{b1:.2f}\t{b2:.2f}\t2\t0\t{round((round((a1 - b1) / .01) + 50) / 2)}")
         ok("same จับค่าที่ต่างได้", same(os.path.join(d, "x.csv"), os.path.join(d, "x.csv")) == 0); open(os.path.join(d, "y.csv"), "w", encoding="utf-8").write("\n".join([L[0][:-1] + "9"] + L[1:-1]) + "\n"); ok("same ไม่ผ่านเมื่อค่าหรือจำนวนแท่งต่าง", same(os.path.join(d, "x.csv"), os.path.join(d, "y.csv")) == 1)
-    s = bars(datetime(2012, 3, 25, 0), decode(tick))[0][:16], bars(datetime(2012, 3, 25, 1), decode(tick))[0][:16]; ok("เปลี่ยนเวลายุโรป 01:00 UTC วันอาทิตย์สุดท้ายของมีนาคม", s == ("2012.03.25\t02:00", "2012.03.25\t04:00")); print(f"[de2_data] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
+    s = bars(datetime(2012, 3, 25, 0), decode(tick))[0][:16], bars(datetime(2012, 3, 25, 1), decode(tick))[0][:16]; ok("เปลี่ยนเวลายุโรป 01:00 UTC วันอาทิตย์สุดท้ายของมีนาคม", s == ("2012.03.25\t02:00", "2012.03.25\t04:00")); 
+    with tempfile.TemporaryDirectory() as d:
+        def dead(url): dead.n += 1; raise OSError("ตัด")
+        dead.n = 0; ok("ล้มเหลวติดกัน 5 ชั่วโมง = หยุด ไม่ยิงต่อ", fetch(d, "2012-03-23", "2012-03-23", 0., dead, 0.) == 1 and dead.n == 5 * TRIES)
+    print(f"[de2_data] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
 
 def main(a):
