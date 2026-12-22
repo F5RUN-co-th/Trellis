@@ -114,7 +114,9 @@ def selftest():
     ok("แนวโน้มของแต่ละตลาด = ค่าเฉลี่ยเครื่องหมายสามหน้าต่าง", all(np.isclose(X[k, j], np.mean([np.sign(c[2 + j][i[k]] - c[2 + j][i[k] - L]) for L in T.LOOK])) for j in range(3)))
     Q = R.copy(); Q[:, i[k]:] = .03; Z2, X2, _y = parts(Q, vol); ok("สัญญาณและตัวควบคุมไม่ใช้ข้อมูลหลังวันตัดสิน", np.array_equal(Z[:k + 1], Z2[:k + 1]) and np.array_equal(X[:k + 1], X2[:k + 1]) and not np.array_equal(X, X2))
     s = start[2]; A = np.c_[np.ones(len(y) - s), Z[s:]]; r = [v - A @ np.linalg.lstsq(A, v, rcond=None)[0] for v in (X[s:, 2], y[s:])]; q = r[0] * r[1]; t = observed(R, start); ok("น้ำมันใช้เฉพาะวันที่มีประวัติครบ · หักตัวควบคุม = OLS", np.isclose(t[2], q.sum() / np.sqrt((q ** 2).sum())) and i[s] - max(T.LOOK) == s)
-    W = R.copy(); W[4, s:s + 5] += .5; ok("ผลต่างแรกของน้ำมันอยู่ในหน้าต่างของวันแรกที่ใช้", X[s, 2] != parts(W, vol)[1][s, 2] or X[s, 2] == 1); ok("ก่อนน้ำมันเริ่ม ค่าหลังหักเฉลี่ยยังเป็น 0", (E[4, :s] == 0).all() and (m[4, :s] == 0).all() and np.allclose(E + m, R))
+    u = []
+    for v in (5., -5.): W = R.copy(); W[4, s] += v; u.append(parts(W, vol)[1][s, 2])
+    ok("ผลต่างแรกของน้ำมันอยู่ในหน้าต่าง 250 วันของวันแรกที่ใช้ และไม่อยู่ในหน้าต่างสั้น", np.isclose(u[0] - u[1], 2 / 3)); ok("ก่อนน้ำมันเริ่ม ค่าหลังหักเฉลี่ยยังเป็น 0", (E[4, :s] == 0).all() and (m[4, :s] == 0).all() and np.allclose(E + m, R))
     f = flip(E, m, g, 3) - m; ok("สลับพร้อมกันทุกตลาดในวันเดียวกัน", np.allclose((f[0, 0] * f[0, 1:]), E[0] * E[1:]) and np.allclose(np.abs(f), np.abs(E)))
     B = flip(E, m, g, 60); t0 = stats(B, vol, start); ok("ใส่ 0 = ไม่เปลี่ยน", np.allclose(inject(B, vol, start, 0, 0.), B))
     for j, nm in enumerate(MK.values()): u = stats(inject(B, vol, start, j, .12), vol, start) - t0; ok(f"ใส่สัญญาณที่{nm} 0.12 ต่อวัน: t เปลี่ยน {np.round(u.mean(0), 1)}", u.mean(0)[j] > 3 and all(abs(u.mean(0)[q]) < 1 for q in range(3) if q != j))
