@@ -7,7 +7,7 @@
 ## CRITICAL RULES
 - **ห้าม Claude หรือ Agents แก้ไข code ก่อนได้รับอนุญาต** — ต้องเสนอการแก้ไขและรอวินอนุมัติก่อนเสมอ ห้ามแก้ไขไฟล์ .mq5, .mqh หรือ source file ใดๆ โดยไม่ได้รับอนุญาต
 - Analysis, recommendations, และ code suggestions แสดงได้ แต่ห้ามเขียนลงไฟล์จนกว่าวินจะอนุมัติ
-- **ข้อยกเว้น continuous mode (วินเปิดด้วย `/trellis-continuous <track>` · ปิดด้วย "หยุด"):** แผน/งานใน track นั้นที่ผ่าน SE PASS + claude-verify = การอนุมัติของวิน (รวม .mq5/.mqh/source) · ยกเว้นรายการ hard-stop ใน `.claude/skills/trellis-continuous/SKILL.md` §6 ซึ่งยังต้องรอวินเสมอ
+- **ข้อยกเว้น continuous mode (วินเปิดด้วย `/trellis-continuous <track> [profile]` · ปิดด้วย "หยุด"):** แผน/งานใน track นั้นที่ผ่าน SE PASS + claude-verify = การอนุมัติของวิน (รวม .mq5/.mqh/source) · ยกเว้นรายการ hard-stop ใน `.claude/skills/trellis-continuous/SKILL.md` §6 + hard-stop ของ profile (§7) ซึ่งยังต้องรอวินเสมอ
 
 ## ⛔ Working Loop + Anti-Appearance-of-Done (บังคับ)
 > pre-send checklist (14-pattern) = hook `settings.local.json` UserPromptSubmit inject ทุก turn (เขี้ยว · canary-verified) · ราก+why = memory `feedback-no-appearance-of-done` · #9 rubber-stamp → Working Rule "ตรวจ Engineer critical" + §Communication (Claude Verify) + §Verify≠Self-grading
@@ -239,5 +239,5 @@ cp "Experts/Trellis.ex5" "C:/Users/itd_surachartt/AppData/Roaming/MetaQuotes/Ter
 - `/compile` — compile Trellis.mq5 + report errors
 - `/trellis-010 [status]` — resume Brain Research Workflow: บังคับ pre-flight (อ่าน plan+progress log สด, เช็ค lockbox/test budget) ก่อนทำงาน Stage ปัจจุบันต่อ · `status` = รายงานอย่างเดียว
 - `/claude-verify [report/ไฟล์]` — Claude Verify ตาม 3-Phase Gate · อ่านอย่างเดียว · ประเมินข้อเสนอ SE ตามเกณฑ์ a–g · จบด้วย "หยุดรอคำสั่ง"
-- `/trellis-continuous [track]` — โหมดต่อเนื่อง (นำจาก erfx ci-continuous): plan → SE → claude-verify → Claude ตัดสิน → ทำเมื่อ PASS → บันทึก → ขั้นถัดไป โดยไม่รอวินจนกว่าวินพิมพ์ "หยุด" · hard-stop §6 (unblind · freeze/charge · main · lockbox · claim · push · MT5 GUI · CLAUDE.md) รอวินเสมอ
+- `/trellis-continuous [track] [profile]` — โหมดต่อเนื่อง (นำจาก erfx ci-continuous · แกนกลางใช้ได้ทุกงาน + profile `research-19` / `ea-mql5` / `docs`): plan → SE → claude-verify → Claude ตัดสิน → ทำเมื่อ PASS → บันทึก → ขั้นถัดไป โดยไม่รอวินจนกว่าวินพิมพ์ "หยุด" · hard-stop §6 (requirement · ขั้นที่ doc เขียนว่า "วินสั่ง" · MT5 GUI/live · push · CLAUDE.md · safety) + hard-stop ของ profile (เช่น research-19: unblind · freeze/charge · main · lockbox · claim) รอวินเสมอ
 

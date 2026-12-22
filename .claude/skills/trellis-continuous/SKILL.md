@@ -1,15 +1,16 @@
 ---
 name: trellis-continuous
-description: Continuous mode for one Trellis research track that Win names when turning the mode on (default: AD-4 certify v2 → R6 verdict). Each step goes plan → SE (mql5-ea-engineer) review → claude-verify → Claude decides → act only on PASS → record → next step, without waiting for Win's input until Win types "หยุด". Steps on the §6 hard-stop list always wait for Win. Use only when Win turns the mode on (/trellis-continuous <track>) or when that mode's heartbeat fires.
-argument-hint: "[track · เช่น AD-4 certify v2 → R6 verdict]"
+description: Continuous mode for any Trellis track Win names when turning the mode on (research on .19 · EA/MQL5 · docs/governance). It is a generic core plus a per-kind profile (§7). Each step goes plan → SE (mql5-ea-engineer) review → claude-verify → Claude decides → act only on PASS → record → next step, without waiting for Win's input until Win types "หยุด". Steps on the §6 hard-stop list and the profile's own hard-stops always wait for Win. Use only when Win turns the mode on (/trellis-continuous <track> [profile]) or when that mode's heartbeat fires.
+argument-hint: "[track] [profile: research-19 | ea-mql5 | docs]"
 ---
 
-# Trellis continuous mode (adapted from erfx ci-continuous · Win orders 2026-12-22)
+# Trellis continuous mode (adapted from erfx ci-continuous · Win orders 2026-12-22 · generic core + profiles)
 
-**Goal:** finish the track Win names when the mode is turned on. The default is `AD-4 certify v2 → R6 verdict`.
-- **Master plan** = the track's plan or card doc. For AD-4 that is `Plan/TRELLIS-010_card_AD4_fine_cadence.md` + `Plan/TRELLIS-010_host19_supervisor.md`.
-- **Tracker** = `Plan/TRELLIS-010_continuous_tracker.md`. Claude creates it in the first step: step order, status, evidence, and each step's gate verdict.
-- **Results** go to the LEDGER only; STATUS stays result-free.
+**Goal:** finish the track Win names when the mode is turned on.
+- **Profile:** the kind of work, chosen from §7. If Win names it, use that. If not, Claude infers it from the track and writes it into the tracker with the reason. A track that spans several kinds uses one profile per step, written on each tracker row.
+- **Master plan** = the plan/card/issue doc of that track (`Plan/…` or `Issue/…`). Its location is written in the tracker.
+- **Tracker** = `Plan/<track-id>_continuous_tracker.md`. Claude creates it in the first step of the track: step order, profile per step, status, evidence, and each step's gate verdict.
+- **Research results** go to the LEDGER only; STATUS stays result-free.
 - **Running:** the mode runs without waiting for Win's input until Win types "หยุด". Other messages from Win (questions, interjected work) are answered or done, and then the mode resumes.
 
 **CLAUDE.md still applies in full, except at the points this mode explicitly replaces:**
@@ -17,11 +18,16 @@ argument-hint: "[track · เช่น AD-4 certify v2 → R6 verdict]"
 - "every phase ends waiting for Win's order / no chaining phases" (§Communication)
 - the CRITICAL rule "no code edits before Win's approval" (see the clause in CLAUDE.md)
 
-In this mode, **a plan that passed SE PASS + claude-verify inside the named track counts as Win's approval**, except for what §6 lists.
+In this mode, **a plan that passed SE PASS + claude-verify inside the named track counts as Win's approval**, except for what §6 lists and the hard-stops of the step's profile (§7).
 
 Every other rule still binds: the .19 venue rules and no signals · guard_19 · Root Cause Trace · class A/B/C · Material · Research Traceability DoD (`ledger_check` must pass) · Verify ≠ Self-grading · Honest Reporting · Thai replies.
 
-**Folders:** work only in `D:\workspace\Doc\T.me\R&D\Trellis` (plus the package worktree / M1 per CLAUDE.md §สนามรัน) and `/home/dev-ai/trellis-test/` on .19.
+**Folders:** work only in:
+- `D:\workspace\Doc\T.me\R&D\Trellis` (plus the package worktree / M1 per CLAUDE.md §สนามรัน)
+- `/home/dev-ai/trellis-test/` on .19
+- the MT5 terminal MQL5 tree (deploy only, ea-mql5 profile)
+
+Rules for these folders:
 - Never stash or move Win's untracked files.
 - No push without a grant recorded in the tracker.
 
@@ -63,29 +69,21 @@ Every SE proposal is weighed on criteria a–g (the head of `.claude/skills/clau
    - Include every mechanism's anchor and downside.
    - Include the commands to run, with their preconditions (host · closure · run dir · ETA).
 3. **SE review** → §2 → §3 → §4.
-4. **Implement** (after PASS):
-   - Self-check first: `--selftest` / `--mutation` of the scripts touched · `ledger_check` · `card_scan` where the card is involved.
-   - Workloads run on .19 through `Scripts/host19_run.py` only (preflight · regress · rg14 · pilot · cert_v2). Light tasks run directly with `nice -n 19 … -I -B`.
-   - **Rerun rule:** rerun regress/RG14 when the closure changes (`CLOSURE_FILES` in `ad4_card.py` / a new `closure_sha`). Otherwise run the changed file's own harness and cite the last green receipt.
-   - Archive with `archive_check` + the gate in spec :116.
+4. **Implement** (after PASS), following the step's profile (§7):
+   - self-check → the profile's test / run → the profile's rerun rule.
    - Commit code as commit A, whose tree equals the tested tree.
 5. **Step done → SE review of the work just done.**
    - **Not PASS** → back to 2–4.
-   - **PASS** → update the master plan, tracker, STATUS, Progress Log and LEDGER (result + CLAIM block only when the claim procedure allows) in a separate docs commit after commit A, with `ledger_check` PASS. Then start the next step.
+   - **PASS** → update the master plan, tracker, STATUS, Progress Log, and the LEDGER where the profile requires it, in a separate docs commit after commit A. `ledger_check` must PASS. Then start the next step.
    - A step that did not pass is recorded as not passed, never as done.
 6. **Next step** → back to 1. While a long job runs (.19 · SE), work on the next independent step.
 
 ## 6. Hard stops — wait for Win even in this mode
 Stop, state exactly what is needed once, and keep working on every step that does not depend on it, when:
 - **A requirement decision** is needed that the documents and Win's messages do not answer. Quote the gap. Never stop for a technical choice.
-- **Research-integrity gates** (their pre-registered text in the card requires Win's order):
-  - running `cert_report_v2` or any other readout that reveals p / eligibility / branch (unblinding · SUP:245 "ไม่รันโดยไม่มีคำสั่งวิน")
-  - the freeze-commit, which accepts the budget charge (CARD:78)
-  - the main / P&L-touch run
-  - lockbox 2024–26 / guard 2021–23
-  - CLAIM reservation
-  - any change to the card while the N11 freeze is open
-- **Actions only Win can take:** MT5 Strategy Tester GUI · permission / credential / host admin · push without a recorded grant.
+- **The profile's own hard-stops** (§7).
+- **Any step whose text in the master plan, card or spec says "วินสั่ง" / "ไม่รันโดยไม่มีคำสั่งวิน"** (pre-registered). The mode cannot replace that requirement.
+- **Actions only Win can take:** MT5 Strategy Tester GUI · live/demo account · permission / credential / host admin · push without a recorded grant.
 - **Safety:**
   - a guard_19 deny
   - an action that needs a signal on .19 or touches erfx
@@ -94,11 +92,70 @@ Stop, state exactly what is needed once, and keep working on every step that doe
   - an edit to CLAUDE.md itself (quote the text word for word for Win)
 
 ## Waiting
-- **Wake-ups:** one session-only `CronCreate` heartbeat per job (.19 run or SE) running a read-only status check. For A-1-style runs this is `Scripts/host19_watch.py` with the full command in SUP §14 A1-9. A turn the heartbeat starts may carry out the next step only if every condition of that step holds and it is not on the §6 list.
+- **Wake-ups:** waiting depends on the profile (§7).
+  - A long job (a .19 run or an SE review) gets one session-only `CronCreate` heartbeat running a read-only status check.
+  - A wait on Win (tester, hard-stop) arms nothing: Win's next message is the event.
+  - A turn the heartbeat starts may carry out the next step only if every condition of that step holds and it is not on the §6 list.
 - **Polling:** no long poll loop locally (CLAUDE.md §สนามรัน).
 - **Failed reads:** a failed read (ssh/parse) counts as a failure, never as a value. 5 failures in a row → stop and report.
 - **End state:** every turn ends in exactly one state: a heartbeat armed, waiting on Win (§6), or a stop Win ordered.
 - **Cron limits:** the cron lives only as long as the session ("dies when Claude exits"). The mode does not carry over to a new session: it starts off until Win types `/trellis-continuous` again. The tracker records where it stopped.
 
 ## Each report to Win
-Short, in Thai. The first line is the track line (`top-level track → interrupt → sub-loop → เหลืออะไร`). Then: the step · what was done · the evidence (raw output) · what runs now · the next step · Thailand time (from Windows `SE Asia Standard Time`) plus UTC for .19 events.
+Short, in Thai. The first line is the track line (`top-level track → interrupt → sub-loop → เหลืออะไร`). Then: the step · its profile · what was done · the evidence (raw output) · what runs now · the next step · Thailand time (from Windows `SE Asia Standard Time`) plus UTC for .19 events.
+
+## 7. Profiles (per kind of work)
+Each profile defines its self-check, its test / run, its rerun rule, how it waits, and its own hard-stops. A new kind of work needs a new profile: write its draft in the tracker, and it goes through SE + claude-verify like any other step. Adding it to this file is an edit to project rules, so Win approves that edit.
+
+### 7.1 `research-19`: research on .19 (example: AD-4 certify v2 → R6 verdict)
+- **Master plan:** the card + spec. For AD-4: `Plan/TRELLIS-010_card_AD4_fine_cadence.md` + `Plan/TRELLIS-010_host19_supervisor.md`.
+- **Self-check:** `--selftest` / `--mutation` of every script touched · `ledger_check` · `card_scan` (whenever the card is involved).
+- **Test / run:**
+  - Workloads run on .19 through `Scripts/host19_run.py` only (preflight · regress · rg14 · pilot · cert_v2).
+  - Light tasks run directly with `nice -n 19 … -I -B`.
+  - Archive with `archive_check` + the gate in spec :116.
+- **Rerun rule:** rerun regress/RG14 when the closure changes (`CLOSURE_FILES` in `ad4_card.py` / a new `closure_sha`). Otherwise run the changed file's own harness and cite the last green receipt.
+- **Waiting:** heartbeat = a read-only status check of that run. For A-1-style runs this is `Scripts/host19_watch.py` with the full command in SUP §14 A1-9.
+- **SE brief:** if the SE touches .19, the erfx and no-signal limits go first.
+- **Hard-stops (pre-registered research-integrity gates):**
+  - running `cert_report_v2` or any other readout that reveals p / eligibility / branch (unblinding · SUP:245)
+  - the freeze-commit, which accepts the budget charge (CARD:78)
+  - the main / P&L-touch run
+  - lockbox 2024–26 / guard 2021–23
+  - CLAIM reservation
+  - any change to the card while the N11 freeze is open
+  - a runner/driver exit ≠ 0 or STOP (D-6: no automatic retry)
+
+### 7.2 `ea-mql5`: EA code (.mq5/.mqh)
+- **Self-check:**
+  - Compile with MetaEditor using the command in CLAUDE.md §Compilation.
+  - Read the full compile log: 0 errors, and list every warning.
+  - Check that the MQL5 Coding Rules in CLAUDE.md hold (no MQL4 · handles created in OnInit · retcode checked · lot/price normalized).
+  - The comment of every new or changed `input` must be the same label Claude uses when giving Win instructions.
+- **Test / run:**
+  - Deploy the ex5 **and** the source into the terminal MQL5 tree.
+  - Then the Strategy Tester GUI step is a **hard-stop**: Win runs it himself.
+  - Claude states the exact config: symbol · period · model · dates, checked against data coverage ("N bars generated") · the inputs by their on-screen labels.
+  - Win sends the agent log (UTF-16LE → `iconv`).
+  - Claude analyses it and compares every metric with the previous round (Rule 9), labelled with its field (MT5 tester).
+- **Rerun rule:** any change to .mq5/.mqh or an include → recompile + deploy + a new tester round.
+- **Waiting:** nothing is armed while waiting for the tester. Win's next message is the event. Meanwhile, work on the next independent step.
+- **Hard-stops:**
+  - every tester run and live/demo step
+  - headless `terminal64.exe /config` is forbidden (CLAUDE.md MT5 dead-end)
+  - anything under grid doctrine that is DORMANT
+
+### 7.3 `docs`: docs / governance / tooling that is not EA or a workload
+- **Self-check:**
+  - `ledger_check`
+  - `card_scan` (whenever a card is touched)
+  - `python -I -B .claude/hooks/guard_19.py --selftest` (whenever the hook or .19 rules are touched)
+  - `--selftest` of any script touched
+  - JSON/YAML parse of any config touched
+- **Test / run:** for the files changed, check 4 things: links / pointers resolve, no fact is duplicated across authorities (Authority Map), no process-noise in content docs, and edits only fix what was wrong (no full-file rewrites of enduring documents).
+- **Rerun rule:** run the self-check items that match the files changed.
+- **Waiting:** usually none, apart from SE.
+- **Hard-stops:**
+  - an edit to CLAUDE.md (§6)
+  - deleting a document or a claim
+  - superseding a frozen LEDGER claim (that needs evidence + annotation, never an overwrite)

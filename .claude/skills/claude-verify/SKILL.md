@@ -55,7 +55,9 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 - **If the same message also orders an edit, commit or run:** this turn stays verify only. Record the order in the report as a Win override, in the CLAUDE.md format `YYYY-MM-DD — Win override <finding/card-id> · Scope: … · Reason: … · Risk accepted: …`. Write it to the Progress Log in the next step, and carry the order out on Win's next message unless that message countermands it.
 - Wherever this file and CLAUDE.md differ, CLAUDE.md wins (Authority Map: rules = CLAUDE.md).
 - The report ends with exactly `หยุดรอคำสั่ง`. No "shall I continue", no next-step suggestion, no option menu that steers.
-- **Allowed send-back (Win 2026-12-22):** sending an Engineer what Claude disagrees with (§4) is a message, not a file change. It is done in this turn: SendMessage to the Engineer of that review, or a new `mql5-ea-engineer` agent scoped to those items only.
+- **Allowed send-back (Win 2026-12-22):** sending an Engineer what Claude disagrees with (§4) is a message, not a file change. It is done in this turn.
+  - **Default:** SendMessage to the Engineer instance that wrote the review. Check first with ListAgents that it is reachable. That instance already holds its findings and reasoning, so it can answer Claude's counter-argument directly, with nothing lost in a handoff.
+  - **Fallback:** a new `mql5-ea-engineer` only when the original cannot be reached (for example, the review came from an earlier session, or it is an external report Win pasted). State in the report why the original was not used. Brief the new agent on the disputed items only, and include the original finding as it was written, Claude's reasons, and the evidence. Do not steer it toward Claude's view (Working Rule 10.1).
 - **Exception — invoked from `trellis-continuous`:** the verify stays read-only as above, but the report does not end with `หยุดรอคำสั่ง`. Claude goes on with the next step of the mode (the revised plan to SE, or implementation after a PASS). The hard-stops in §6 of `trellis-continuous` still apply.
 
 ## 1. Load
@@ -98,6 +100,7 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 - A reviewer's "ask Win" or "open a separate issue" is input, not a disposition. A separate item may be opened only with a citable blocker (§No Scope Creep).
 - **Edits to CLAUDE.md** (Win's rule file) are quoted word for word in the plan for Win's confirmation.
 - **Disagreements with the Engineer — send back at once (Win 2026-12-22):** in the turn Win orders claude-verify, every error Claude finds and every proposal Claude judges better than the Engineer's goes back to the Engineer immediately, before Win orders the next verify. This covers Contradicted / Partially, items not taken, and items taken in another form.
+  - Channel: default = SendMessage to the same instance; a new agent only when that instance cannot be reached (§0).
   - Send the reasons and evidence (`file:line` / output) and the alternative.
   - Scope: only those items and their impact.
   - Brief per Working Rule 10.1. If the Engineer touches .19, the erfx and no-signal limits come first in the brief.
