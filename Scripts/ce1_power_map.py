@@ -48,14 +48,14 @@ def score(D, spec, axis):
 
 
 def world(D, s, rho, rng):
-    """→ (pay ที่จัดใหม่, δ $/ไม้ บน OOS = มูลค่าของกติกาที่รู้ E[Δ$|score] ทุกไม้)"""
+    """→ (pay ที่จัดใหม่, δ $/ไม้ บน OOS = มูลค่าของกติกาที่รู้ E[Δ$|score, กลุ่ม] ลบกติกาที่รู้แค่ E[Δ$|กลุ่ม] → เฉพาะส่วนที่มาจาก score)"""
     pay = np.empty_like(D.pay); best = np.zeros(len(D.d))
     for g in D.groups:
         m = len(g); src = D.pay[g]; v = (src[:, 0] - src[:, 1]) / src[:, 2]; src = src[np.argsort(v, kind="stable")]
         z = ndtri((np.argsort(np.lexsort((rng.random(m), s[g]))) + 0.5) / m)
         pay[g] = src[np.argsort(np.argsort(rho * z + np.sqrt(1 - rho ** 2) * rng.standard_normal(m)))]
         dlt = -D.d[g[0]] * (src[:, 0] - src[:, 1])                          # Δ$ = ตรงข้าม v4 − v4 (ทิศคงที่ในกลุ่ม) เรียงตาม v
-        u = ndtr(rho * z[:, None] + np.sqrt(1 - rho ** 2) * EPS[None, :]); best[g] = np.maximum(dlt[np.minimum((u * m).astype(int), m - 1)].mean(1), 0)
+        u = ndtr(rho * z[:, None] + np.sqrt(1 - rho ** 2) * EPS[None, :]); best[g] = np.maximum(dlt[np.minimum((u * m).astype(int), m - 1)].mean(1), 0) - max(dlt.mean(), 0)
     return pay, float(best[D.oos].mean())
 
 
@@ -78,11 +78,13 @@ def t_lin(D, pay, tag):
 
 def t_gbm(D, pay, seed):
     """= gbm_eval() ของ direction_at_real_exit.py"""
-    from lightgbm import LGBMClassifier
+    lib = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "pylib")   # .19: lightgbm แยกจาก python กลาง (ไม่แตะ venue ของ AD-4)
+    if os.path.isdir(lib) and lib not in sys.path: sys.path.append(lib)
+    import lightgbm as lgb                                                  # native API · param เท่ากับ LGBMClassifier ตัวเดิม (ไม่ต้องมี sklearn)
     v = pay[:, 0] / pay[:, 2] - pay[:, 1] / pay[:, 2]; out = []
     for tr, te in D.folds:
-        m = LGBMClassifier(max_depth=3, n_estimators=150, learning_rate=0.05, min_child_samples=max(20, len(tr) // 20), colsample_bytree=0.8, verbose=-1, random_state=seed, n_jobs=1)
-        m.fit(D.X[tr], (v[tr] >= 0).astype(int), sample_weight=np.abs(v[tr])); out.append(np.where(m.predict(D.X[te]) == 1, 1, -1))
+        P = dict(objective="binary", max_depth=3, num_leaves=31, learning_rate=0.05, min_data_in_leaf=max(20, len(tr) // 20), feature_fraction=0.8, verbosity=-1, seed=seed, num_threads=1)
+        m = lgb.train(P, lgb.Dataset(D.X[tr], (v[tr] >= 0).astype(int), weight=np.abs(v[tr])), 150); out.append(np.where(m.predict(D.X[te]) > 0.5, 1, -1))
     return lift(D, pay, out)
 
 
@@ -111,7 +113,9 @@ def selftest():
         ok(f"{c[0]}: δ เพิ่มตาม ρ {np.round(dl, 2)}", dl[0] < .05 and dl[0] <= dl[1] <= dl[2] <= dl[3])
         # δ = มูลค่าที่กติกา oracle ได้จริง: ประเมินกติกา (E[Δ|score] > 0) บนโลกใหม่ที่ score เดิม
         E = np.mean([(lambda p: -D.d * (p[:, 0] - p[:, 1]))(world(D, s, .45, g)[0]) for _ in range(400)], 0); T = np.mean([(lambda p: -D.d * (p[:, 0] - p[:, 1]))(world(D, s, .45, g)[0]) for _ in range(400)], 0)
-        got = float(np.where(E > 0, T, 0)[D.oos].mean()); ok(f"{c[0]}: δ quadrature {dl[2]:.2f} ≈ จำลอง {got:.2f}", abs(got - dl[2]) < .12)
+        B = np.zeros(len(E))
+        for q in D.groups: B[q] = max((-D.d * (D.pay[:, 0] - D.pay[:, 1]))[q].mean(), 0)
+        got = float((np.where(E > 0, T, 0) - B)[D.oos].mean()); ok(f"{c[0]}: δ quadrature {dl[2]:.2f} ≈ จำลอง {got:.2f}", abs(got - dl[2]) < .12)
     v = lambda p: (p[:, 0] - p[:, 1]) / p[:, 2]; s = score(D, C[2][3], "LS"); ok("แกน LS: score สูง → long ดีกว่า", np.corrcoef(s, v(world(D, s, .9, g)[0]))[0, 1] > .5)
     f = score(D, C[50][3], "FL"); x = D.Z @ C[50][3][1]; p = world(D, f, .9, g)[0]; ok("แกน FL: score สูง → ฝั่งตรงข้าม v4 ดีกว่า", np.corrcoef(x, -D.d * v(p))[0, 1] > .5)
     s = score(D, C[2][3], "LS"); hi = [t_lin(D, world(D, s, .9, g)[0], f"st{i}") for i in range(3)]; lo = [t_lin(D, world(D, s, 0, g)[0], f"sn{i}") for i in range(3)]; ok(f"positive control: T_lin ขยับตาม δ {np.round(hi, 2)} vs {np.round(lo, 2)}", min(hi) > max(lo) + 1)
