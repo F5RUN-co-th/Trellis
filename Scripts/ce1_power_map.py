@@ -8,11 +8,12 @@ import io, os, sys, time
 for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"): os.environ[_k] = "1"
 import numpy as np
 from scipy.special import ndtr, ndtri
+from scipy.stats import rankdata
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from direction_predictor import fit_signedR
+from direction_predictor import fit_signedR, day_ci
 from direction_at_real_exit import build_rows, sign_gate, _rng, TEST_YEARS
 from dir_features import FEATS
-ROOT = 20261222; RHOS = (0.1, 0.2, 0.3, 0.45, 0.65); ALPHA = 0.05; POWER = 0.80; NF = len(FEATS); MID = "2018"; PHI = -0.075   # PHI จาก --describe (1486 ไม้ · SEARCH)
+ROOT = 20261222; RHOS = (0.1, 0.15, 0.2, 0.25, 0.3, 0.45, 0.65); ALPHA = 0.05; POWER = 0.80; DRAWS = (30, 2000); NF = len(FEATS); MID = "2018"; PHI = -0.075   # PHI จาก --describe (1486 ไม้ · SEARCH)
 EPS = ndtri((np.arange(400) + 0.5) / 400)                                   # จุด quadrature ของ ε
 
 
@@ -29,7 +30,10 @@ def load():
 def prep(D):
     D.groups = [g for g in (np.where((D.yr == y) & (D.d == s))[0] for y in np.unique(D.yr) for s in (1, -1)) if len(g)]
     D.folds = [(tr, te) for Y in TEST_YEARS for te in [np.where(D.yr == Y)[0]] if len(te) >= 50 for tr in [np.where((D.yr < Y) & (D.day < D.day[te].min() - D.emb))[0]] if len(tr) >= 300]
-    D.oos = np.concatenate([te for _, te in D.folds]); D.Z = (D.X - D.X.mean(0)) / (D.X.std(0) + 1e-9); return D
+    D.oos = np.concatenate([te for _, te in D.folds]); D.Z = (D.X - D.X.mean(0)) / (D.X.std(0) + 1e-9)
+    N = np.zeros((len(D.d), NF - 1))                                        # normal score ของ 18 ตัวแปรภายในกลุ่ม ปี × ทิศ v4 (tdir คงที่ในกลุ่ม)
+    for g in D.groups: N[g] = ndtri((rankdata(D.X[g][:, 1:], axis=0) - 0.5) / len(g))
+    n2 = (N ** 2).sum(0); D.N = N / np.sqrt(np.where(n2 > 0, n2, 1)); return D
 
 
 def configs():
@@ -60,10 +64,21 @@ def world(D, s, rho, rng):
     return pay, float(best[D.oos].mean())
 
 
-def lift(D, pay, dirs):
+def lift(D, pay, dirs):                                                    # ต่อไม้ OOS · $ เหนือทิศ v4
     p = pay[D.oos]; d = D.d[D.oos]; a = np.concatenate(dirs)
-    return float((np.where(a == 1, p[:, 0], p[:, 1]) - np.where(d == 1, p[:, 0], p[:, 1])).mean())
+    return np.where(a == 1, p[:, 0], p[:, 1]) - np.where(d == 1, p[:, 0], p[:, 1])
 
+
+def ci_low(v, rng, nb=400):
+    """ขอบล่าง 95% ของค่าเฉลี่ยแบบ day_ci() (หนึ่งวันหนึ่งไม้ → สุ่มไม้ = สุ่มวัน)"""
+    return float(np.percentile(v[rng.integers(0, len(v), size=(nb, len(v)))].mean(1), 2.5))
+
+
+def t_corr(D, pay):
+    """สถิติตรงบนไม้ทั้งหมด: max |corr| ของ normal score ภายในกลุ่ม ระหว่างตัวแปร 18 ตัวกับ (long − short)/R · ไม่ผ่าน fold ไม่วัดกำไร"""
+    v = (pay[:, 0] - pay[:, 1]) / pay[:, 2]; r = np.empty(len(v))
+    for g in D.groups: r[g] = ndtri((rankdata(v[g]) - 0.5) / len(g))
+    return float(np.abs(D.N.T @ (r / np.sqrt((r ** 2).sum()))).max())
 
 def gate(X, y, days, rng, B=300):
     """= sign_gate() ของ direction_at_real_exit.py เมื่อหนึ่งวันมีหนึ่งไม้: สุ่มลำดับเดียวกัน แต่คิด corr จากจำนวนครั้งที่ถูกสุ่ม (matrix) · --selftest เทียบกับตัวเดิม"""
@@ -105,7 +120,8 @@ def t_gbm(D, pay, seed):
 
 def draw(D, c, rho, k):
     shape, axis, name, spec = c; tag = f"ce1_{shape}_{name}_{rho}_{k}"; rng = _rng(tag, ROOT); pay, dl = world(D, score(D, spec, axis), rho, rng)
-    return dl, t_lin(D, pay, tag), t_gbm(D, pay, int(rng.integers(1 << 30)))
+    a = t_lin(D, pay, tag); b = t_gbm(D, pay, int(rng.integers(1 << 30)))
+    return dl, a.mean(), b.mean(), ci_low(a, rng), ci_low(b, rng), t_corr(D, pay)
 
 
 def jobs(n, n0):
@@ -128,21 +144,77 @@ def mde(d, hit, a0):
     return np.inf if y[j] < POWER else float(x[j - 1] + (POWER - y[j - 1]) * (x[j] - x[j - 1]) / (y[j] - y[j - 1]))
 
 
-def report(files, v4):
-    """จับได้ = T_lin หรือ T_gbm เกิน quantile 1 − ALPHA/2 ของโลก ρ = 0 (ตัวละ ALPHA/2) · ตารางต่อรูปแบบ: MDE $/ไม้ · CI 95% (bootstrap draw) · เท่าของกำไรเฉลี่ย v4"""
-    R = []; ends = 0
+DET = ("pipeline", "กติกา CI เดิม", "corr ตรง")
+
+
+def detect(T, nul):
+    """T = [t_lin, t_gbm, lo_lin, lo_gbm, corr] → จับได้ไหมของ 3 ตัวตรวจ · เกณฑ์ของ pipeline และ corr จากโลก ρ = 0 ที่ให้มา · กติกา CI = ขอบล่าง > 0 (ไม่ใช้โลก ρ = 0)"""
+    c = np.quantile(nul[:, :2], 1 - ALPHA / 2, axis=0); q = np.quantile(nul[:, 4], 1 - ALPHA)
+    return np.c_[(T[:, :2] > c).any(1), (T[:, 2:4] > 0).any(1), T[:, 4] > q]
+
+
+def side(lo, hi, v4): return "ใหญ่กว่า" if lo > v4 else "ไม่เกิน" if hi <= v4 else "คร่อม"
+
+
+def verdict(cnt):
+    """card §1 · cnt[ตัวตรวจ][ด้าน] = จำนวนรูปแบบของ S1 (จาก 18) · อย่างน้อย 10 = ส่วนใหญ่ · ตามลำดับ"""
+    P, C = cnt[DET[0]], cnt[DET[2]]
+    if P["ไม่เกิน"] >= 10: return "A pipeline ไวพอ → ขั้นที่สอง (เชิงสำรวจ)"
+    if C["ไม่เกิน"] >= 10: return "B ไม้ชุดเดิมตอบได้ด้วยสถิติตรง → card ทดสอบความสัมพันธ์โดยตรง (pre-register)"
+    if P["ใหญ่กว่า"] >= 10 and C["ใหญ่กว่า"] >= 10: return "C ไม่ไวทั้งคู่ → ต้องเพิ่มจำนวนเหตุการณ์"
+    return "D ยังบอกไม่ได้ → รายงานรายรูปแบบ"
+
+
+def report(files, v4, want=None):
+    """ไฟล์ต้องครบทุก (รูปแบบ, ρ, k) ของแผน · โลก ρ = 0 คี่/คู่ (ตาม k): ครึ่งแรกตั้งเกณฑ์ ครึ่งหลังตรวจ false alarm → ไม่ผ่าน = ไม่ออกตาราง (คืน None)"""
+    R = []
     for f in files:
-        L = io.open(f, encoding="utf-8").read().splitlines(); assert L[-1] == f"# end {len(L) - 2}", f"{f} ไม่ครบ"; R += [l.split(",") for l in L[1:-1]]
-    assert len({tuple(x[:5]) for x in R}) == len(R), "draw ซ้ำ"; g = np.random.default_rng(ROOT); T = np.array([x[5:] for x in R], float); rho = np.array([float(x[3]) for x in R]); key = np.array(["|".join(x[:3]) for x in R])
-    nul = T[rho == 0][:, 1:]; c = np.quantile(nul, 1 - ALPHA / 2, axis=0); hit = (T[:, 1:] > c); any_ = hit.any(1); a0 = any_[rho == 0].mean()
-    print(f"draws={len(R)} null={len(nul)} · T null เฉลี่ย {nul.mean(0).round(3)} sd {nul.std(0).round(3)} เกณฑ์ {c.round(3)} · false alarm รวม {a0:.3f} · v4 {v4:+.3f} $/ไม้\nรูปแบบ                                MDE80 $/ไม้ [CI95]        เท่าของ v4 · อัตราจับได้ต่อ ρ (lin/gbm/รวม) · δ ต่อ ρ")
-    out = {}
+        L = io.open(f, encoding="utf-8").read().splitlines()
+        if L[-1] != f"# end {len(L) - 2}": print(f"STOP {f} ไม่ครบ"); return None
+        R += [l.split(",") for l in L[1:-1]]
+    want = [(*c[:3], str(r_), str(k)) for c, r_, k in jobs(*DRAWS)] if want is None else want
+    if sorted(tuple(x[:5]) for x in R) != sorted(want): print(f"STOP draw ไม่ตรงแผน: ได้ {len(R)} ต้อง {len(want)}"); return None
+    R.sort(key=lambda x: (x[:4], int(x[4]))); g = np.random.default_rng(ROOT); T = np.array([x[5:] for x in R], float); rho = np.array([float(x[3]) for x in R]); key = np.array(["|".join(x[:3]) for x in R]); kk = np.array([int(x[4]) for x in R])
+    if not np.isfinite(T).all(): print("STOP ค่าไม่ใช่ตัวเลข"); return None
+    X = T[:, 1:]; na, nb = X[(rho == 0) & (kk % 2 == 0)], X[(rho == 0) & (kk % 2 == 1)]; fa = detect(nb, na).mean(0); lim = ALPHA + 1.96 * np.sqrt(2 * ALPHA * (1 - ALPHA) / len(nb))
+    print(f"draws={len(R)} · โลก ρ = 0: {len(na)} ตั้งเกณฑ์ {len(nb)} ตรวจ · false alarm " + " · ".join(f"{n} {x:.3f}" for n, x in zip(DET, fa)) + f" · เพดาน {lim:.3f} (pipeline, corr) · v4 {v4:+.3f} $/ไม้")
+    if fa[0] > lim or fa[2] > lim: print("STOP false alarm เกินเพดาน"); return None
+    H = detect(X, na); cnt = {n: {k: 0 for k in ("ใหญ่กว่า", "ไม่เกิน", "คร่อม")} for n in DET}; out = {}
+    print("รูปแบบ · MDE80 $/ไม้ [CI95] เทียบ v4 ของ: " + " / ".join(DET) + " · δ → อัตราจับได้")
     for k in sorted(set(key[rho > 0])):
-        m = [np.where((key == k) & (rho == r_))[0] for r_ in sorted(set(rho[rho > 0]))]; d = [T[i, 0].mean() for i in m]; e = mde(d, [any_[i] for i in m], a0)
-        bs = [mde(d, [any_[g.choice(i, len(i))] for i in m], a0) for _ in range(500)]; lo, hi = np.quantile(bs, [.025, .975], method="nearest"); out[k] = e
-        print(f"{k:36s} {e:6.2f} [{lo:.2f}, {hi:.2f}]  {e / v4:5.1f}× · " + " ".join(f"{hit[i, 0].mean():.2f}/{hit[i, 1].mean():.2f}/{any_[i].mean():.2f}" for i in m) + " · " + " ".join(f"{x:.2f}" for x in d))
-    for q in sorted({k[:2] for k in out}): v = [e for k, e in out.items() if k[:2] == q]; print(f"{q}: ดีสุด {min(v):.2f} กลาง {np.median(v):.2f} แย่สุด {max(v):.2f} $/ไม้ (n={len(v)})")
-    return out
+        m = [np.where((key == k) & (rho == r_))[0] for r_ in sorted(set(rho[rho > 0]))]; d = [T[i, 0].mean() for i in m]; bi = [[g.choice(i, len(i)) for i in m] for _ in range(500)]; cell = []
+        for j, n in enumerate(DET):
+            e = mde(d, [H[i, j] for i in m], fa[j]); lo, hi = np.quantile([mde(d, [H[i, j] for i in b_], fa[j]) for b_ in bi], [.025, .975], method="nearest"); w = side(lo, hi, v4); out[k, n] = (e, lo, hi, w); cell.append(f"{e:.2f} [{lo:.2f}, {hi:.2f}] {w}")
+            if k.startswith("S1|"): cnt[n][w] += 1
+        print(f"{k:34s} " + " / ".join(cell) + " · " + " ".join(f"{x:.2f}→" + "/".join(f"{h:.2f}" for h in H[i].mean(0)) for x, i in zip(d, m)))
+    for q in ("S1", "S2", "S3", "S4", "S5"):
+        for n in DET: v = [x[0] for (k, n_), x in out.items() if k[:2] == q and n_ == n]; v and print(f"{q} {n}: ดีสุด {min(v):.2f} กลาง {np.median(v):.2f} แย่สุด {max(v):.2f} (n={len(v)})")
+    print("S1 นับตามด้าน:", cnt); print("ผลตาม card §1:", verdict(cnt)); return out
+
+
+def test_report(ok):
+    """report ต้องหยุดในทุกกรณีที่ควรหยุด · side/verdict ครบทุกทาง"""
+    import contextlib, tempfile
+    g = np.random.default_rng(3); J = jobs(4, 400); W = [(*c[:3], str(r_), str(k)) for c, r_, k in J]; top = tempfile.mkdtemp(prefix="trlrev.ce1.")
+    def go(edit=lambda R: R, end=True):
+        R = edit([[*w, r_ * 3, *(r_ * 4 + g.normal(size=2) * .15), *(r_ * 4 - .3 + g.normal(size=2) * .15), abs(g.normal()) * .02 + r_] for w, (_, r_, _) in zip(W, J)]); fs = []
+        for j in range(3):
+            f = f"{top}/s{j}.csv"; fs.append(f); Q = R[j::3]; io.open(f, "w", encoding="utf-8", newline="\n").write("h\n" + "".join(",".join(map(str, q)) + "\n" for q in Q) + (f"# end {len(Q)}\n" if end else ""))
+        b = io.StringIO()
+        with contextlib.redirect_stdout(b): o = report(fs, .385, W)
+        return o
+    def late(R): return [q[:5] + [q[5]] + [x + 1 for x in q[6:]] if q[3] == "0.0" and int(q[4]) % 2 else q for q in R]
+    def nan(R): R[5][6] = float("nan"); return R
+    full = go(); ok("report: ครบ → 66 × 3 ช่อง", full is not None and len(full) == 66 * 3)
+    for n, e in (("ขาด draw", lambda R: R[:-1]), ("ขาดทั้ง shard", lambda R: [q for i, q in enumerate(R) if i % 5]), ("draw ซ้ำ", lambda R: R[:-1] + R[:1]), ("ครึ่งตรวจของ ρ = 0 ต่างจากครึ่งตั้งเกณฑ์", late), ("nan", nan)): ok(f"report หยุด: {n}", go(e) is None)
+    ok("report หยุด: ไฟล์ไม่จบ", go(end=False) is None); __import__("shutil").rmtree(top)
+    ok("side", [side(*x, 1) for x in ((1.1, 2), (.5, 1), (.5, 1.1), (np.inf, np.inf), (1, 2))] == ["ใหญ่กว่า", "ไม่เกิน", "คร่อม", "ใหญ่กว่า", "คร่อม"])
+    z = lambda b, s_: {"ใหญ่กว่า": b, "ไม่เกิน": s_, "คร่อม": 18 - b - s_}; V = {}
+    for pb in range(19):
+        for ps in range(19 - pb):
+            for cb in range(19):
+                for cs in range(19 - cb): V.setdefault(verdict({DET[0]: z(pb, ps), DET[1]: z(0, 0), DET[2]: z(cb, cs)})[0], []).append((pb, ps, cb, cs))
+    ok("verdict: A/B/C/D ตรงเงื่อนไขทุกคู่", sorted(V) == list("ABCD") and all(x[1] >= 10 for x in V["A"]) and all(x[3] >= 10 > x[1] for x in V["B"]) and all(x[0] >= 10 and x[2] >= 10 for x in V["C"]) and all(x[1] < 10 and x[3] < 10 and min(x[0], x[2]) < 10 for x in V["D"]))
 
 
 def selftest():
@@ -163,7 +235,11 @@ def selftest():
     ok("mde: จุดตัด 0.80 · ไม่ถึง = inf · PAVA", abs(mde([1, 2], [np.r_[np.ones(6), np.zeros(4)], np.ones(10)], .05) - 1.5) < 1e-9 and mde([1], [np.zeros(9)], .05) == np.inf and mde([1, 2, 3], [np.ones(10) * .5, np.ones(10) * .3, np.ones(10)], .05) > 2)
     v = lambda p: (p[:, 0] - p[:, 1]) / p[:, 2]; s = score(D, C[2][3], "LS"); ok("แกน LS: score สูง → long ดีกว่า", np.corrcoef(s, v(world(D, s, .9, g)[0]))[0, 1] > .5)
     f = score(D, C[50][3], "FL"); x = D.Z @ C[50][3][1]; p = world(D, f, .9, g)[0]; ok("แกน FL: score สูง → ฝั่งตรงข้าม v4 ดีกว่า", np.corrcoef(x, -D.d * v(p))[0, 1] > .5)
-    s = score(D, C[2][3], "LS"); hi = [t_lin(D, world(D, s, .9, g)[0], f"st{i}") for i in range(3)]; lo = [t_lin(D, world(D, s, 0, g)[0], f"sn{i}") for i in range(3)]; ok(f"positive control: T_lin ขยับตาม δ {np.round(hi, 2)} vs {np.round(lo, 2)}", min(hi) > max(lo) + 1)
+    s = score(D, C[2][3], "LS"); W1, W0 = [[world(D, s, q, g)[0] for _ in range(3)] for q in (.9, 0)]
+    for n_, f_ in (("T_lin", lambda p, i: t_lin(D, p, f"st{i}").mean()), ("T_gbm", lambda p, i: t_gbm(D, p, i).mean()), ("corr", lambda p, i: 10 * t_corr(D, p))):
+        hi, lo = [[f_(p, i) for i, p in enumerate(W)] for W in (W1, W0)]; ok(f"positive control: {n_} ขยับตาม δ {np.round(hi, 2)} vs {np.round(lo, 2)}", min(hi) > max(lo) + 1)
+    x = g.normal(.2, 1, 900); ok("ci_low ≈ day_ci เดิม", abs(ci_low(x, _rng("c", 1)) - day_ci(x, np.arange(900), _rng("c", 2))[0]) < .02)
+    test_report(ok)
     ok("fold: train ก่อน test", all(max(D.yr[tr]) < min(D.yr[te]) for tr, te in D.folds)); print(f"[ce1] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
 
@@ -177,17 +253,17 @@ def describe(D):
 
 def main(a):
     if a[1:] == ["--selftest"]: return selftest()
-    if a[1:2] == ["--report"] and len(a) > 3: report(a[3:], float(a[2])); return 0
+    if a[1:2] == ["--report"] and len(a) > 3: return 0 if report(a[3:], float(a[2])) is not None else 1
     if len(a) not in (2, 6): print(__doc__); return 2
     D = load()
     if a[1] == "--describe": describe(D); return 0
     if a[1] == "--time":
         for c in (configs()[2], configs()[20], configs()[30]):
-            t = time.time(); s = score(D, c[3], c[1]); p = world(D, s, .3, _rng("t", 1))[0]; t1 = time.time(); t_lin(D, p, "t"); t2 = time.time(); t_gbm(D, p, 1); print(f"{c[0]} world {t1-t:.2f}s lin {t2-t1:.2f}s gbm {time.time()-t2:.2f}s", flush=True)
+            t = time.time(); s = score(D, c[3], c[1]); p = world(D, s, .3, _rng("t", 1))[0]; t1 = time.time(); t_lin(D, p, "t"); t2 = time.time(); t_gbm(D, p, 1); t_corr(D, p); print(f"{c[0]} world {t1-t:.2f}s lin {t2-t1:.2f}s gbm {time.time()-t2:.2f}s", flush=True)
         return 0
-    sh, ns, n, n0 = map(int, a[2:]); J = jobs(n, n0)[sh::ns]
+    sh, ns, n, n0 = map(int, a[2:]); assert (n, n0) == DRAWS, DRAWS; J = jobs(n, n0)[sh::ns]
     with io.open(a[1], "x", encoding="utf-8", newline="\n") as f:
-        f.write("shape,axis,name,rho,k,delta,t_lin,t_gbm\n")
+        f.write("shape,axis,name,rho,k,delta,t_lin,t_gbm,lo_lin,lo_gbm,corr\n")
         for c, r, k in J: x = draw(D, c, r, k); f.write(f"{c[0]},{c[1]},{c[2]},{r},{k}," + ",".join(f"{y:.6f}" for y in x) + "\n"); f.flush()
         f.write(f"# end {len(J)}\n")
     return 0
