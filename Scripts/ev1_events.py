@@ -190,7 +190,7 @@ def check(files):
         x = by[d]; tm = ctx["tmin"][x["a"]:x["b"]] % 1440
         for s, h in enumerate(D.SLOTS):
             if np.isfinite(X["P"][j, s, 0]): a.append(x["a"] + D.slot_bar(tm, h, 30)); i.append((j, s)); k.append((x["fin"], x["late"], x["R"]))
-    a, i, k = np.array(a), np.array(i), np.array(k, float); day, _t = walk(ctx, a + 1, k[:, 0].astype(int), k[:, 1] == 1, k[:, 2], ctx["c"][a], ctx["sp"][a]); off = np.abs(day - X["P"][i[:, 0], i[:, 1]]).max(1) > 1e-6; print(f"[check] {len(a)} เหตุการณ์ × 2 ฝั่ง · ไม่ตรง {int(off.sum())} · วันที่ขาด {len(miss)}"); return 1 if off.any() or miss else 0
+    a, i, k = np.array(a), np.array(i), np.array(k, float); m = a < k[:, 0]; end = int((~m).sum()); a, i, k = a[m], i[m], k[m]; day, _t = walk(ctx, a + 1, k[:, 0].astype(int), k[:, 1] == 1, k[:, 2], ctx["c"][a], ctx["sp"][a]); off = np.abs(day - X["P"][i[:, 0], i[:, 1]]).max(1) > 1e-6; print(f"[check] {len(a)} เหตุการณ์ × 2 ฝั่ง · ไม่ตรง {int(off.sum())} · วันที่ขาด {len(miss)} · ไม่เทียบ {end} เหตุการณ์ที่สัญญาณคือแท่งสุดท้ายของวัน (EV-1 ไม่เข้าไม้แบบนี้)"); return 1 if off.any() or miss else 0
 
 
 def build(path):
