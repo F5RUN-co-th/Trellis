@@ -58,7 +58,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `archive_check` :: EXPERIMENT=self-test(archive gate (ก)–(ง) + โครงสร้าง chunk ของ archive ใต้ Scripts/ad4_cert_out_v2/ · spec host19_supervisor :116 · §13 R15-5 · `--self-test` fixture สังเคราะห์ · tool ของ repo แบบ ledger_check · ไม่ใช่ gate วิจัย · 2026-10-23)
 - `asian_bo_sim` :: EXPERIMENT=legacy→ARCHIVE
 - `brain_v1_ceiling` :: EXPERIMENT=legacy→ARCHIVE
-- `brain_v1_run` :: ASSET(imported 24) :: EXPERIMENT=reproduce-only(canonical-walker · regression 1487/1487)
+- `brain_v1_run` :: ASSET(imported 25) :: EXPERIMENT=reproduce-only(canonical-walker · regression 1487/1487)
 - `c10_ms_features` :: EXPERIMENT=legacy→ARCHIVE
 - `c6_poke_features` :: EXPERIMENT=legacy→ARCHIVE
 - `c7_tick_features` :: EXPERIMENT=legacy→ARCHIVE
@@ -125,9 +125,10 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `opportunity_unit_v2` :: EXPERIMENT=superseded→CLAIM-0002
 - `opportunity_unit_v3` :: ASSET(imported 1) :: EXPERIMENT=superseded→CLAIM-0002
 - `opportunity_unit_v4` :: ASSET(imported 7) :: EXPERIMENT=live→CLAIM-0002
-- `opportunity_validation` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0013
+- `opportunity_validation` :: ASSET(imported 3) :: EXPERIMENT=live→CLAIM-0013
 - `pin_ad4` :: EXPERIMENT=self-test(seal/check ของ pin block ad4_card.py · card AD-4 §7(11)(12)(12b) · commit spec · F2 รอบ 24)
 - `r13_sigma` :: EXPERIMENT=reproduce-only(σ-generator readout sd(log σ)/ramp-share · card AD-4 §7(5) · synthetic)
+- `so1_session_open` :: EXPERIMENT=self-test(card SO-1 · ช่วงเปิดตลาด 02–05 ตัวแปรวันก่อนหน้า · ทิศและผลเฉลี่ยสองฝั่ง · 2026-12-22)
 - `stage0_join` :: ASSET(imported 2) :: EXPERIMENT=reproduce-only(stage0-join · carried h0)
 - `stage0_verify_import` :: EXPERIMENT=legacy→ARCHIVE
 - `stageb_pipeline` :: EXPERIMENT=legacy→ARCHIVE
