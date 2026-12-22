@@ -25,7 +25,7 @@
 | ทาง | ที่มาใน LEDGER | สถานะ |
 |---|---|---|
 | ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | CE-1 (ความไวก่อน) SE PASS · frozen `85bc03b` · จบ · CLAIM-0023 · corr ตรงบนไม้ v4 พักไว้ (§ฌ) |
-| adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | ยังไม่ออกแบบ |
+| adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | การกลับทิศที่ไม่เป็นคาบบนทุกชั่วโมง = AL-1 DRAFT (§ฒ) · ที่เหลือรอผล AD-4 |
 | representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 2 `b7d25cd` (branch `nl1` · ทุกคู่ของตัวแปร หักตัวแปรเดี่ยว) · จบ · CLAIM-0025 · event-functional = งานออกแบบถัดไป · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
 | discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 4 `e6af5d1` (branch `de1`) · **SE PASS** · สอบเทียบ PASS · FROZEN `2b6667c` · จบ · CLAIM-0024 · ต่อด้วย card DE-2 เมื่อมีข้อมูลใหม่ |
 | magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | ช่วงเปิดตลาดเฉพาะเรื่องทิศ ยุบเข้า DE-1 DRAFT 4 · ส่วน magnitude = MG-1 DRAFT 0 `a3d9f91` (branch `mg1`) = SE FAIL · พักไว้หลังงานทิศ (SO-1 `2bddb7d` FAIL · เลิกใช้) |
@@ -336,7 +336,14 @@
 ## ฑ. EV-1 (ฝั่งหา · branch `ev1`)
 - **แบบ:** SE = PASS-with-changes [Required 1–5] → claude-verify: ข้อเท็จจริงหลักจริง (`opportunity_validation.py:58` เข้าที่ close ของแท่งสัญญาณ · `ticks_to_m1.py:62` spread เฉลี่ยทั้งนาที · `de1_price_world.py` spread คงที่) → รับทั้งหมด · ที่ปรับ: F และ G ใช้ราคา mid · ฉาก drift ตัดสินเฉพาะ F
 - **สถานะ:** DRAFT `cfd64cf` · selftest ALL PASS · exit เทียบ DE-1 บนข้อมูลจริง 44,470 เหตุการณ์ไม่ตรง 0 · โลกจำลอง 1,000 โลกรันอยู่ (`probe_ev1/w1`) · SE ตรวจ card และ code อยู่ · ยังไม่ freeze ยังไม่ใช้ budget
+- **รอบ 1 ของ code (SE = PASS-with-changes [1–5]) → claude-verify จริงทุกข้อ → แก้ที่ `a92a5ef`:** drift เท่ากันทุกนาที · เกณฑ์ F เดี่ยว · ป้ายตีความและช่องที่ตรึงพิมพ์โดย `test()` · นับกติกา 4/3 เท่าหลังกรองเวลา · spread ของ tick แรกตอนเข้าทุกเหตุการณ์ (ปรับจากข้อเสนอ: ไม่มีสาขาให้เลือกหลังเห็นข้อมูล) · ส่ง SE ตรวจส่วนที่แก้แล้ว
+- **โลกจำลอง:** ชุด `w1` (`cfd64cf`) ไม่เปิดผลและไม่ใช้ เพราะเกณฑ์และฉากเปลี่ยน · ชุด `w2` 1,200 โลกจาก `a92a5ef` รันอยู่
+- **DE-2 ข้อแบ่ง 5%:** SE PASS (อยู่ใน branch `ev1` รวมเข้า main พร้อม EV-1)
 - **ข้อผิดของ Claude:** commit `1e2ec23` เข้า branch ทั้งที่ `ledger_check` FAIL เพราะต่อ `| tail` ทำให้ exit code หาย · แก้ใน `cfd64cf` · ห้ามต่อ pipe หลัง `ledger_check` ก่อน commit
+
+## ฒ. AL-1 (ฝั่งหา · branch `al1` · ทาง adaptive ที่ไม่ขึ้นกับ AD-4)
+- **คำถาม:** ความสัมพันธ์ที่วัดได้ใน H วันก่อนหน้า ช่วยบอกทิศวันนี้ไหม · ใช้ npz ของ DE-1 ทุกชั่วโมงทุกวัน ไม่สมมติว่าเป็นคาบ
+- **สถานะ:** DRAFT `344d302` · selftest ALL PASS (.19) · โลกราคา 195 วิ/โลกขณะเครื่องแน่น · SE ตรวจอยู่ · ยังไม่สอบเทียบ ยังไม่ใช้ budget
 
 ## ฐ. การติดตามงานที่รัน (วินสั่ง 2026-12-22: เลิก heartbeat · ใช้เวลาเสร็จที่คำนวณได้)
 | งาน | ฐานที่วัด (11:11 UTC) | คาดเสร็จ (ไทย) | กลับมาดู |
