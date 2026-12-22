@@ -4,7 +4,7 @@
 ต่างจากตัวเดิม: ชั่วโมงที่ไม่มีไฟล์ (404 หรือไฟล์ว่าง) กับชั่วโมงที่ดึงไม่สำเร็จ แยกกันเสมอ · มีชั่วโมงที่ล้มเหลวแม้หนึ่ง = exit 1 และ m1 ไม่ยอมทำงาน
 usage: de2_data.py --selftest | fetch <dir> <วันแรก> <วันสุดท้าย> [วินาทีระหว่างคำขอ] | again <เหมือน fetch> | spikes <dir> <YYYY-MM-DD_HH…> | m1 <dir> <out.csv> <วันแรก> <วันสุดท้าย> | same <m1.csv> <m1 เดิม.csv>
 fetch เก็บไฟล์ดิบรายชั่วโมง รันซ้ำ = ทำต่อเฉพาะที่ยังไม่มี · วันที่เป็น UTC รวมวันสุดท้าย · ชั่วโมงที่ขอ = ชุดเดียวกับข้อมูล 2011–2026 (จันทร์–ศุกร์ และอาทิตย์ตั้งแต่ 22:00)
-again = ถามชั่วโมงที่ไม่มีไฟล์ซ้ำในวันอื่น (UTC) · m1 ต้องการคำตอบ "ไม่มี" สองวัน · spikes = ดึงชั่วโมงที่ระบุแล้วนับ tick ที่ bad() จะตัด"""
+again = ถามชั่วโมงที่ไม่มีไฟล์ซ้ำในวันอื่น (UTC) · m1 ต้องการคำตอบ "ไม่มี" สองวัน · spikes = ดึงชั่วโมงที่ระบุแล้วนับ tick ที่ broken() จะตัด"""
 import http.client, json, lzma, os, sys, time
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
@@ -50,7 +50,7 @@ def decode(b):
     return k
 
 
-def bad(k):
+def broken(k):
     """tick ที่ถือว่าเสีย: bid ≤ 0 หรือ bid > ask · หรือกลุ่ม ≤ RUN tick ที่ bid หรือ ask ห่างจากทั้ง tick ก่อนและหลังกลุ่ม > FAR ทางเดียวกัน ขณะที่ก่อนและหลังต่างกัน ≤ NEAR
     การเคลื่อนจริงที่กลับเร็วมี tick มากกว่านี้ จึงไม่ถูกตัด · กลุ่มที่ชิดขอบชั่วโมงไม่ถูกตรวจ"""
     b, a = k["bid"].astype(float), k["ask"].astype(float); x = (b <= 0) | (b > a); g = np.flatnonzero(~x)
@@ -110,7 +110,7 @@ def m1(d, out, a, b):
     with open(out, "w", encoding="utf-8", newline="\n") as f:
         for t in T:
             p = path(d, t) + ".bi5"
-            if os.path.exists(p): k = decode(open(p, "rb").read()); x = bad(k); L = bars(t, k[~x]) if (~x).any() else []; n += len(L); f.write("".join(r + "\n" for r in L)); cut.update({f"{t:%Y-%m-%d_%H}": int(x.sum())} if x.any() else {})
+            if os.path.exists(p): k = decode(open(p, "rb").read()); x = broken(k); L = bars(t, k[~x]) if (~x).any() else []; n += len(L); f.write("".join(r + "\n" for r in L)); cut.update({f"{t:%Y-%m-%d_%H}": int(x.sum())} if x.any() else {})
             else: none.setdefault(f"{t:%Y-%m-%d}", []).append(t.hour)
     full = [x for x, h in none.items() if len(h) == 24]; part = {x: h for x, h in none.items() if x not in full}
     print(f"[m1] {n} แท่ง · ตัด tick เสีย {sum(cut.values())} ใน {len(cut)} ชั่วโมง: {cut}\nวันที่ไม่มี tick ทั้งวัน {len(full)}: {full}\nวันที่ขาดบางชั่วโมง (UTC) {len(part)}: {part}"); return 0
@@ -119,7 +119,7 @@ def m1(d, out, a, b):
 def spikes(d, names, get=None):
     get = get or Site(1.); tot = 0
     for s in names:
-        t = datetime.strptime(s, "%Y-%m-%d_%H"); r = one(d, t, get, 5.); k = decode(open(path(d, t) + ".bi5", "rb").read()) if r == "มี" else np.empty(0, REC); x = bad(k); tot += int(x.sum()); lo, hi = (k["bid"].min() * .001, k["bid"].max() * .001) if len(k) else (0, 0); print(f"{s} {r} tick {len(k)} ต่ำสุด {lo:.2f} สูงสุด {hi:.2f} ตัด {int(x.sum())}" + "".join(f" [{v['ms'] / 60000:.2f} นาที bid {v['bid'] * .001:.2f} ask {v['ask'] * .001:.2f}]" for v in k[x][:4]), flush=True)
+        t = datetime.strptime(s, "%Y-%m-%d_%H"); r = one(d, t, get, 5.); k = decode(open(path(d, t) + ".bi5", "rb").read()) if r == "มี" else np.empty(0, REC); x = broken(k); tot += int(x.sum()); lo, hi = (k["bid"].min() * .001, k["bid"].max() * .001) if len(k) else (0, 0); print(f"{s} {r} tick {len(k)} ต่ำสุด {lo:.2f} สูงสุด {hi:.2f} ตัด {int(x.sum())}" + "".join(f" [{v['ms'] / 60000:.2f} นาที bid {v['bid'] * .001:.2f} ask {v['ask'] * .001:.2f}]" for v in k[x][:4]), flush=True)
     print(f"[spikes] {len(names)} ชั่วโมง · ตัดรวม {tot} tick"); return 0
 
 
@@ -150,7 +150,7 @@ def selftest():
         fetch(d, "2012-03-23", "2012-03-23", 0., fake, 0., True); r3 = m1(d, os.path.join(d, "x.csv"), "2012-03-23", "2012-03-23"); L = open(os.path.join(d, "x.csv"), encoding="utf-8").read().splitlines(); b1, a1, b2 = (float(f"{v * .001:.2f}") for v in (1569085, 1570065, 1569500)); ok("แท่ง: เวลา EET ฤดูหนาว +2 · ปัดต่อ tick · spread เฉลี่ย · 22 ชม. × 3 แท่ง", r3 == 0 and len(L) == 66 and L[0] == f"2012.03.23\t02:00:00\t{b1:.2f}\t1569.50\t{b1:.2f}\t{b2:.2f}\t2\t0\t{round((round((a1 - b1) / .01) + 50) / 2)}")
         ok("same จับค่าที่ต่างได้", same(os.path.join(d, "x.csv"), os.path.join(d, "x.csv")) == 0); open(os.path.join(d, "y.csv"), "w", encoding="utf-8").write("\n".join([L[0][:-1] + "9"] + L[1:-1]) + "\n"); ok("same ไม่ผ่านเมื่อค่าหรือจำนวนแท่งต่าง", same(os.path.join(d, "x.csv"), os.path.join(d, "y.csv")) == 1)
         q = path(d, t.replace(hour=3)) + ".none"; open(q, "w", encoding="utf-8").write("404 2000-01-01"); r = one(d, t.replace(hour=3), lambda u: (200, tick), 0., True); ok("ถามซ้ำแล้วมีข้อมูล = ใช้ค่าใหม่", r == "มี" and ex(3, ".bi5") and not os.path.exists(q))
-    v = np.full(40, 400000); w = v.copy(); w[10] = 350000; w[20:23] = 404000; w[30:34] = 404000; K = np.zeros(40, REC); K["ms"] = np.arange(40) * 1000; K["bid"] = w; K["ask"] = v + 500; K["ask"][30:34] += 4000; K["ask"][20:23] += 4000; K["bid"][5] = 401000; ok("bad: ตัดกลุ่ม 1 และ 3 tick กับ bid > ask · ไม่ตัดกลุ่ม 4 tick", np.flatnonzero(bad(K)).tolist() == [5, 10, 20, 21, 22])
+    v = np.full(40, 400000); w = v.copy(); w[10] = 350000; w[20:23] = 404000; w[30:34] = 404000; K = np.zeros(40, REC); K["ms"] = np.arange(40) * 1000; K["bid"] = w; K["ask"] = v + 500; K["ask"][30:34] += 4000; K["ask"][20:23] += 4000; K["bid"][5] = 401000; ok("broken: ตัดกลุ่ม 1 และ 3 tick กับ bid > ask · ไม่ตัดกลุ่ม 4 tick", np.flatnonzero(broken(K)).tolist() == [5, 10, 20, 21, 22])
     s = bars(datetime(2012, 3, 25, 0), decode(tick))[0][:16], bars(datetime(2012, 3, 25, 1), decode(tick))[0][:16]; ok("เปลี่ยนเวลายุโรป 01:00 UTC วันอาทิตย์สุดท้ายของมีนาคม", s == ("2012.03.25\t02:00", "2012.03.25\t04:00")); 
     with tempfile.TemporaryDirectory() as d:
         def dead(url): dead.n += 1; raise OSError("ตัด")
