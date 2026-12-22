@@ -27,7 +27,7 @@
 | ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | CE-1 (ความไวก่อน) SE PASS · frozen `85bc03b` · รอคิวรัน |
 | adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | ยังไม่ออกแบบ |
 | representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | ยังไม่ออกแบบ · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
-| discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 1 `13b350f` (branch `de1`) · SE รอบ 1 = FAIL บน DRAFT 0 · รอรอบ 2 |
+| discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 2 `4551288` (branch `de1`) · SE รอบ 2 = PASS-with-changes บน DRAFT 1 · รอรอบ 3 |
 | magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | SO-1 DRAFT 0 (branch `so1`) · รอ SE รอบ 1 |
 | v4 Dual-Asian demo/forward | CLAIM-0012 | เลื่อนไปหลังงานวิจัยทั้งหมด (วินตัดสิน 2026-10-28) |
 
@@ -195,6 +195,19 @@
 | 10 | `1bac52e` pick()/main ข้ามเงียบ | จริง | พิมพ์จำนวนที่ข้ามแยกเหตุ |
 | 11 | ไม่ได้ตรวจบน cp874 | รับ | ตั้ง stdout เป็น UTF-8 |
 - **Claude ผิด:** เกณฑ์ใน DRAFT 0 กลับทิศ · ใน DRAFT 1 รุ่นแรก ค่า E\|x\| ของ 10% ผิด (1.755 แทน 2.063) และ test ข้อนั้นตั้งช่วงกว้างจนไม่มีทางตก แก้ทั้งคู่ก่อน commit
+- **SE รอบ 2 (DRAFT 1 `13b350f`) = PASS-with-changes** · Claude ไล่ code ทุกข้อ · แก้ใน `4551288`
+
+| # | หลักฐานใน `13b350f` ที่ Claude เปิดเอง | ผล | การแก้ |
+|---|---|---|---|
+| N1 | `corr` หารด้วยผลรวมของทั้งแถวแม้คู่นั้นว่าง | จริง | หารเฉพาะช่องที่มีค่าทั้งสองฝั่ง · selftest: sd ของ t ช่วง 17–21 = 0.99 |
+| N2 | `null` สุ่ม `integers(1, …)` | จริงโดยนิยามของ dist_pdh/pdl (ไม่ได้รันเลขของ SE ซ้ำ) | เลื่อน 5..L−5 |
+| N3 | `load` ตรวจแค่วันซ้ำและช่วงปี | จริง | part + code sha ใน npz |
+| N4 | `main` เทียบแค่ HEAD | จริง | บรรทัด FREEZE ใน card + ไฟล์ผลห้ามทับ |
+| N5 | `econ` ใช้ `nanstd(d)` | จริง | ความชันต่อ score · selftest 0.213 เทียบ 0.212 |
+| N6 | test เรียก `g.integers` ตรงๆ ไม่ผ่าน `null` | จริง | ตรวจ `shift` และ `null` ตรง · 240 โลก |
+| N7 | card §3 แถว p > 0.05 | จริง | เพิ่มข้อความ power 80% |
+| N8 | ผลรวมทุกการเลื่อนรวม 0 เป็นศูนย์ เพราะ score เฉลี่ยศูนย์ | จริง | แก้ถ้อยคำ |
+- **selftest `4551288` บน .19:** ALL PASS · false alarm 4.2% (240 โลก) · power 0.88
 
 ## ญ. SO-1 (ฝั่งหา · branch `so1`)
 - **DRAFT 0:** ช่วง 02:00–05:00 ที่ DE-1 ไม่ครอบ · ตัวแปรวันก่อนหน้า 11 ตัว · เป้า = ทิศ และผลเฉลี่ยสองฝั่ง · ใช้เครื่องมือสถิติของ DE-1
