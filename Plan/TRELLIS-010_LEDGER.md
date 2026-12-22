@@ -66,7 +66,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `card_scan` :: EXPERIMENT=self-test(doc-integrity tooling · N10/N13/(A)-(I) SSOT ของ PATTERNS · card AD-4 §0 N10/N13 · รันก่อน commit)
 - `cert_plan` :: EXPERIMENT=self-test(certify v2 บน .19 · `--variant c1full|c1restr|blk7` (2026-12-22 · ไม่ระบุ = c1full A-1): เลือก chunk ถัดไป (`next`) + ตรวจความครบ (`check`) จาก record ของ RUNDIR ด้วยกติกาของ host19_state · spec host19_supervisor §14 A1-3′ · `--selftest` fixture ผ่าน builder ของ host19_accept · `--mutation` ทุก mutant ที่ลงทะเบียนต้องถูกจับด้วยกรณีที่ประกาศ (2026-10-26) · host19_state ของ RUNDIR โหลดตาม path · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-10-25)
 - `ce1_power_map` :: EXPERIMENT=self-test(card CE-1 · ความไวของ pipeline ทิศบนโลกที่จัดคู่ payoff ใหม่ · ไม่ทดสอบความสัมพันธ์จริง · 2026-12-22)
-- `de1_hourly_direction` :: ASSET(imported 1) :: EXPERIMENT=self-test(card DE-1 · ทิศถึงสิ้นวันจากตัวแปร OHLC ทุกชั่วโมง · ขั้น 0 ความไวและต้นทุน · ขั้น 1 ทดสอบครั้งเดียวหลัง freeze · 2026-12-22)
+- `de1_hourly_direction` :: ASSET(imported 2) :: EXPERIMENT=self-test(card DE-1 · ทิศถึงสิ้นวันจากตัวแปร OHLC ทุกชั่วโมง · ขั้น 0 ความไวและต้นทุน · ขั้น 1 ทดสอบครั้งเดียวหลัง freeze · 2026-12-22)
 - `de1_price_world` :: EXPERIMENT=self-test(card DE-1 · สอบเทียบสถิติบนราคา M1 ที่ไม่มีอะไรให้ทำนาย · synthetic · 2026-12-22)
 - `diag_analyze` :: EXPERIMENT=legacy→ARCHIVE
 - `dir_features` :: ASSET(imported 4)
@@ -122,6 +122,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `magnitude_at_trigger` :: EXPERIMENT=live→CLAIM-0014
 - `mr_sim` :: EXPERIMENT=legacy→ARCHIVE
 - `mut_battery` :: EXPERIMENT=self-test(mutation battery ของ card_scan · tempdir mirror · exit 1 ถ้า MISSED)
+- `nl1_hourly_model` :: EXPERIMENT=self-test(card NL-1 · โมเดลต้นไม้ทายทิศถึงสิ้นวันทุกชั่วโมง บนข้อมูลของ DE-1 · 2026-12-22)
 - `opportunity_unit` :: EXPERIMENT=live→CLAIM-0001
 - `opportunity_unit_v2` :: EXPERIMENT=superseded→CLAIM-0002
 - `opportunity_unit_v3` :: ASSET(imported 1) :: EXPERIMENT=superseded→CLAIM-0002
