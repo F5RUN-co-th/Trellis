@@ -27,7 +27,7 @@
 | ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | CE-1 (ความไวก่อน) SE PASS · frozen `85bc03b` · รอคิวรัน |
 | adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | ยังไม่ออกแบบ |
 | representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | ยังไม่ออกแบบ · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
-| discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 2 `4551288` (branch `de1`) · SE รอบ 2 = PASS-with-changes บน DRAFT 1 · รอรอบ 3 |
+| discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 3 `ee5a622` (branch `de1`) · SE รอบ 3 = PASS-with-changes (Required ข้อเดียว แก้แล้ว) · ขั้น 0 |
 | magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | SO-1 DRAFT 0 (branch `so1`) · รอ SE รอบ 1 |
 | v4 Dual-Asian demo/forward | CLAIM-0012 | เลื่อนไปหลังงานวิจัยทั้งหมด (วินตัดสิน 2026-10-28) |
 
@@ -208,6 +208,15 @@
 | N7 | card §3 แถว p > 0.05 | จริง | เพิ่มข้อความ power 80% |
 | N8 | ผลรวมทุกการเลื่อนรวม 0 เป็นศูนย์ เพราะ score เฉลี่ยศูนย์ | จริง | แก้ถ้อยคำ |
 - **selftest `4551288` บน .19:** ALL PASS · false alarm 4.2% (240 โลก) · power 0.88
+- **SE รอบ 3 (DRAFT 2 `4551288`) = PASS-with-changes** · N1–N8 ปิด · SE ระบุว่าหลังแก้ P1 + selftest ผ่าน + Claude Verify ไปขั้น 0 ได้โดยไม่เปิดรอบใหม่ ถ้าไม่แก้ส่วนอื่น
+
+| # | หลักฐานที่ Claude เปิดเอง | ผล | การจัดการ |
+|---|---|---|---|
+| P1 | `opportunity_validation.py:35` · `brain_v1_run.py:68` · `CODE` 5 ไฟล์ | จริง | `ee5a622`: 9 ไฟล์ + build หยุดเมื่อมี script นอกรายการ |
+| P2 (C) | `load` ไม่มี digest ของ M1 | จริง | ไม่แก้ code · พิมพ์ sha ของ M1 ใน log การรัน (ทุก shard ใช้โฟลเดอร์เดียวกัน) |
+| P3 (C) | ตัวหารแบบช่องที่ซ้อนกัน | รับตามเหตุผล (ไม่ได้จำลองซ้ำ) | residual ใน card §5 |
+| P4 (C) | selftest ไม่มีกรณี `test` สำเร็จ/รันซ้ำ | จริง | residual · SE รันทั้งสองกรณีแล้วทำงานถูก |
+- **ตัวล็อกย้ายโฟลเดอร์:** SE เห็นตรงกันว่าพอ · เพิ่มใน card: FREEZE บรรทัดใหม่หลังรัน `test` = 1 หน่วยใหม่ ต้องให้วินสั่ง
 
 ## ญ. SO-1 (ฝั่งหา · branch `so1`)
 - **DRAFT 0:** ช่วง 02:00–05:00 ที่ DE-1 ไม่ครอบ · ตัวแปรวันก่อนหน้า 11 ตัว · เป้า = ทิศ และผลเฉลี่ยสองฝั่ง · ใช้เครื่องมือสถิติของ DE-1
