@@ -1,0 +1,4 @@
+[run] supervisor pid=844872 ns=1797931244112347274 mode=preflight
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=preflight.1.log
+[run] label verdict=OK child_class=OK (rc=0) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+rc=0

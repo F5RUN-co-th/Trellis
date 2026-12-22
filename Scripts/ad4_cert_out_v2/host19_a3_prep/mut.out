@@ -1,0 +1,20 @@
+  OK  M0 ไม่แก้                          selftest rc=0 · [selftest] 235/235 OK
+  OK  M1 (iii) ถอน guard abort/taken     selftest rc=1 · [selftest] 233/235 OK
+  OK  M2 (ii) ถอน guard abort/taken      selftest rc=1 · [selftest] 233/235 OK
+  OK  M3 (iii) ถอน cc == INVALID         selftest rc=1 · [selftest] 231/235 OK
+  OK  M4 143 ∉ CUT_RC                    selftest rc=1 · [selftest] 232/235 OK
+  OK  M5 died_cut ไม่เทียบ boot          selftest rc=1 · [selftest] 233/235 OK
+  OK  M6 died_cut ไม่ดู gate orphan-env  selftest rc=1 · [selftest] 234/235 OK
+  OK  M7 (i) ใช้กับ B-part               selftest rc=1 · [selftest] 233/235 OK
+  OK  M8 (iii) ใช้กับ B-part             selftest rc=1 · [selftest] 234/235 OK
+  OK  M9 (ii) ใช้กับ B-part              selftest rc=1 · [selftest] 234/235 OK
+  OK  M10 may_spawn ไม่เช็ค B-part       selftest rc=1 · [selftest] 231/235 OK
+  OK  M11 judge ไม่เช็ค overlap          selftest rc=1 · [selftest] 234/235 OK
+  OK  M12 RETRYABLE ไม่มี CUT            selftest rc=1 · [selftest] 231/235 OK
+  OK  M-R1 root_of ไม่ดูชื่อ shard       selftest rc=1 · [selftest] 234/235 OK
+  OK  M-R2 root_of ไม่ดู BASE            selftest rc=1 · [selftest] 234/235 OK
+  OK  M-R3 root_of คืน BASE เสมอ         selftest rc=1 · [selftest] 234/235 OK
+  OK  M-R4 other_root ไม่ยกเว้นชุดตัวเอง selftest rc=1 · [selftest] 234/235 OK
+  OK  M-R5 other_root รับ path ผิดรูป    selftest rc=1 · [selftest] 234/235 OK
+  OK  M13 card_consts ไม่นับ binding     selftest rc=1 · [selftest] 231/235 OK
+[mutation] 19/19 OK

@@ -1,0 +1,26 @@
+[SETUP] n=1486 NF=19 folds=['2016', '2017', '2018', '2019', '2020'] (ตัด ['2015'] pre-registered) Nemb=2d α=0.0250
+[AD2] m=1 · decision = calibrated-α* จาก certify (banner α ข้างบน = ของ AD1 loader — ไม่ใช้ใน AD-2)
+{"i": 0, "s_call": 1.9170039892196655, "rss": 1561, "h": "814b14ee9360"}
+         1450207 function calls in 11.502 seconds
+
+   Ordered by: internal time
+   List reduced from 51 to 9 due to restriction <9>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      120    9.706    0.081   11.391    0.095 /home/dev-ai/trellis-test/probe_a4_83caf0b/full/Scripts/direction_predictor.py:112(fit_signedR)
+   240120    0.909    0.000    0.909    0.000 /home/dev-ai/trellis-test/python/lib/python3.11/site-packages/numpy/_core/_methods.py:98(_clip)
+   240120    0.362    0.000    1.615    0.000 /home/dev-ai/trellis-test/python/lib/python3.11/site-packages/numpy/_core/fromnumeric.py:2241(clip)
+   240120    0.173    0.000    1.252    0.000 /home/dev-ai/trellis-test/python/lib/python3.11/site-packages/numpy/_core/fromnumeric.py:51(_wrapfunc)
+   240120    0.125    0.000    1.034    0.000 {method 'clip' of 'numpy.ndarray' objects}
+   240120    0.071    0.000    0.071    0.000 /home/dev-ai/trellis-test/python/lib/python3.11/site-packages/numpy/_core/fromnumeric.py:2236(_clip_dispatcher)
+      120    0.059    0.000   11.481    0.096 /home/dev-ai/trellis-test/probe_a4_83caf0b/full/Scripts/tp1_card.py:112(fit_predict)
+   240120    0.045    0.000    0.045    0.000 {built-in method builtins.getattr}
+        6    0.011    0.002   11.501    1.917 /home/dev-ai/trellis-test/probe_a4_83caf0b/full/Scripts/ad4_card.py:265(s1_quart)
+
+
+
+
+W=1 s/call mean=1.583 max=1.583 throughput=0.63 call/s rss_max=1561MB same_results=True mem/load=(29418, 3.38)
+W=4 s/call mean=1.972 max=2.050 throughput=2.03 call/s rss_max=1561MB same_results=True mem/load=(29377, 4.91)
+W=8 s/call mean=1.952 max=2.095 throughput=4.10 call/s rss_max=1561MB same_results=True mem/load=(29326, 7.04)
+W=10 s/call mean=2.028 max=2.582 throughput=4.93 call/s rss_max=1561MB same_results=True mem/load=(29438, 9.02)

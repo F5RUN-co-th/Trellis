@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | A-1 | กติกาสถานะของ main เป็น predicate + enumerator (ปิด Q1–Q3) | research-19 | **PASS** (SE รอบ 3 + Claude Verify + test) · เข้า `Scripts/` แล้ว · ต่อสาย = A-4 | §ค |
 | A-2 | ขยาย `cert_plan.py` ให้รับ variant comparators (แผน §1 C1) | research-19 | **PASS** (SE รอบ 3 + Claude Verify + test) · เข้า `Scripts/` แล้ว | §ง |
-| A-3 | รัน comparators c1restr · blk7 (1,900 draws · ~91.8–98.2 ชม. serial ถ้าอัตราเท่า c1full) | research-19 | gate 77 ก่อน draw แรก (ใน `run_d54e50e`) → **ใช้ fallback ของแผน §1: run dir ใหม่ `run_d54e50e_c2`** · driver กำลังให้ SE ตรวจ | §จ |
+| A-3 | รัน comparators c1restr · blk7 (1,900 draws · ~91.8–98.2 ชม. serial ถ้าอัตราเท่า c1full) | research-19 | gate 77 ก่อน draw แรก (ใน `run_d54e50e`) → **ใช้ fallback ของแผน §1: run dir ใหม่** · วินสั่งรันขนาน → 8 ชุด (`cert_shards.py` · branch `a3-shards`) | §จ |
 | A-4 | commit A: SPEC lineage · chunk 39 ไฟล์ · `mode_main` · runner · test (แผน §3) | research-19 | ร่าง SE PASS (รอบ 3) + Claude Verify · อยู่ใน branch `a4-commit-a` (`83caf0b`) · test A5 กำลังรันบน .19 | §ฉ |
 | A-5 | `cert_report_v2` ครั้งที่ 2 | research-19 | วินสั่งแล้ว (1) | รอ A-3 |
 | A-6 | commit B = freeze-commit (budget 7/40) | research-19 | วินสั่งแล้ว (1) | รอ A-4 · A-5 |
@@ -84,6 +84,15 @@
 - **Claude ผิด:** ถามวิน ก/ข ซ้ำหลายรอบทั้งที่เป็นเรื่องเทคนิคและแผนตอบไว้แล้ว (วินติง 2026-12-22) → A-3 ช้าโดยไม่จำเป็น
 - **driver ของ fallback (`Scripts/ad4_cert_out_v2/host19_d54e50e_c2/`):** SE รอบ 1 PASS-with-changes (C2-1…C2-4 · รับทั้งหมด · C2-1 ปรับ: ไม่มี attempt = exit 2 เพราะ `fp_diff` คืน [] เมื่อไม่มี attempt) → รอบ 2 **PASS** · C2-5 (class C · ไฟล์ sha ไม่ครบค้าง) แก้ด้วย tmp + mv · ลำดับ: commit นี้ → `t_comp_c2.sh` ผ่าน → A5 ของ A-4 จบ (lock) → `mk_c2.py` → `chk_env_c2.py` ต้องได้ 2 → R-A + pilot → `chk_env_c2.py` ต้องได้ 0 → accept → phase1 → cost → all → final
 - **2026-12-22 · ลำดับงาน:** ระหว่าง .19 รัน A-3 → ออกแบบ card ใหม่ใน §ข คู่กัน (งานเอกสาร ไม่ใช้ lock ของ .19)
+- **2026-12-22 · วินสั่ง: "ทำแบบ erfx รันขนานบน .19 ไม่ลดคุณภาพ"** → A-3 แบบทีละงาน (X1 · supervisor D-1) ถูกแทน · ยังไม่เริ่ม R-A ใน `run_d54e50e_c2` · **RC:** X1 เป็นการเลือกของ Claude เพราะ supervisor เฝ้า leaf ตัวเดียว ไม่ใช่ข้อจำกัดของงานวิจัย (card :88 ออกแบบ 12 workers · draw อิสระต่อ seed)
+- **แบบรันขนาน:** หลาย run dir พร้อมกัน แต่ละชุดมี ROOT/lock/seq/สำเนา repo ของตัวเอง (แบบ `ci/run-integration-shards.sh` ของ erfx) · แบ่งเป็น series เต็ม (ไม่ตัด k กลาง series → กติกา continuity/overlap เดิมใช้ได้) · จำนวน draw และ seed คงเดิม · จำนวนชุดเลือกจากผลวัด `probe_c2/bench2.out`
+- **SE รอบ 1 = FAIL (SH-1…SH-8)** → รับ SH-1 (python อยู่ที่ BASE ไม่ใช่ ROOT) · SH-2 (แยก variant · seed แยก) · SH-3 (cgroup v2 เปิด cpu controller ยืนยันบน .19 → nice ไม่พอ · เลือก 8 ชุด chunk 5 draws) · SH-5 · SH-7 · SH-8 · ปรับ SH-4 (gate 76 = รอ ไม่จำกัดครั้ง) · SH-6 (รายงานอัตราแทนการหยุดประกาศ)
+- **SE รอบ 2 = PASS-with-changes (SH-9 · SH-10)** → รับทั้งสอง: seed รอเมื่อ gate 76 · `replace` เป็น allow-list
+- **SE รอบ 3 = PASS** (`f59b5f4`) · residual class C: SH-12 (`_ArrayMemoryError` ต้องใช้ `--win`) · SH-13 (RG12Collapse ใน h0cal/h0val ห้ามแม้มี `--win`) = เข้มกว่าแผน แก้เมื่อเกิดจริง
+  - Claude Verify: SE ให้รอ A5 จบก่อน seed → จริงบางส่วน · งานของ A5 ที่ใช้ runner จบแล้ว (regress rc 0 · main gate 77 ตามคาด) · ที่เหลือไม่สแกน process ไม่ใช้ lock (grep `83caf0b`) ยกเว้น `ad4_main_fixture.py:76` ตั้ง `TRELLIS_RUN_ID` ปลอม → รอเฉพาะ fixture_probe จบ
+  - ยังไม่เคยรันจริง: `fan` · `start` · `work` · `replace` → หลัง `start` ดู `status` จนทุกชุดมี chunk แรก OK · ถ้ามี `replace` ต้องเก็บ sha ของ chunk ในชุดที่ปลด (แผน §1 `chunks_all`)
+  - หลักฐาน: `Scripts/ad4_cert_out_v2/host19_a3_prep/`
+- **ผลบน .19:** `cert_shards --selftest` 48/48 (`f59b5f4`) · accept selftest 235/235 · mutation 19/19 (`c752934` · สองไฟล์นี้ไม่เปลี่ยนหลังจากนั้น) · smoke preflight สอง ROOT ทับเวลากัน rc 0 ทั้งคู่
 
 ## ฉ. ขั้น A-4
 - **SE รอบ 1 (PASS-with-changes · A4-1…A4-11) → Claude Verify:** ข้อเท็จจริงตรงกับไฟล์ทั้ง 11 ข้อ · ไม่พบข้อผิดในสูตรของ `main_compute`
