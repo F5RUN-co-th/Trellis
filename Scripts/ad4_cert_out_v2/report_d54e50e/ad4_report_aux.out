@@ -1,0 +1,8 @@
+Core: Haswell
+[NON-OPERATIVE aux] c1full: q05=0.0500 · α*_dec=0.0500 (ต้องตรงกับ cert_report_v2)
+[NON-OPERATIVE aux] caveat-trigger (card :87): rejection@redundant 8/200 CI [0.0204, 0.0769] · FPR@α* H0 23/400 CI [0.0386, 0.0848] → ไม่ติด
+[NON-OPERATIVE aux] B-transfer caveat (card :99): ไม่ติด (cap ผูก)
+[NON-OPERATIVE aux] q05_stress=0.0700 (card :86) · q05_pilot (c1full · N=30 · excluded จากทุกสถิติ)=0.0815 (card :88)
+[NON-OPERATIVE aux] detection − achieved size 0.05 (card :99): c0 +0.07 · c1 -0.03 · c2 +0.01 · c3 +0.03 · c4 -0.05 · c5 -0.05 · c6 +0.09
+[NON-OPERATIVE aux] c2→c5 |E[S1_Q4]| (card :85 คาดโตตาม ρ): 0.0016 → 0.0006 → ไม่ตรง (flag)
+[NON-OPERATIVE aux] median ข้าม 400 H0 worlds: top5-share ของ null (mean 0.670 · q95 1.000) · n_distinct 99 · n_zero 0

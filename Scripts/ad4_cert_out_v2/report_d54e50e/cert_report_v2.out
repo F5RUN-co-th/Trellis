@@ -1,0 +1,39 @@
+Core: Haswell
+====================================================================================================
+[OPERATIVE block · §7(7) RI-2 · null ของ main ตาม §0 N5 · เกณฑ์ = §0 N2/N3/N4]
+  eligibility c1full: ks_units=400 vs KS_T_UNITS·100=2300 · RG12 collapse rows=0 → eligible · atoms P(p≤.01/.02/.05)=0.005/0.013/0.058
+  eligibility c1restr: ยังไม่มี h0cal+h0val ครบ
+  eligibility blk7: ยังไม่มี h0cal+h0val ครบ
+  null ของ main = c1full (N5: PRIMARY eligible)
+  α*_dec = min(q05 pooled N=400 = 0.0500, 0.05) = 0.0500 · order-stat bracket #12..#29 = [0.040, 0.070] · rank threshold floor(α*·(B0+1)) = 5
+  R6 (N4 verbatim · rank rule): empirical max detection ทั่ว 7 cells ของ null ของ main = 14.0% ≥ α*_dec 0.0500 → **ESTIMATION (+1 ⇒ 7/40 ที่ main)** · charge = +1 ⇒ 7/40
+====================================================================================================
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] tie-loss ต่อ cell (c1full · rank rule thr=5): c0 0% (det p_gt 12%) · c1 0% (det p_gt 2%) · c2 0% (det p_gt 6%) · c3 0% (det p_gt 8%) · c4 0% (det p_gt 0%) · c5 0% (det p_gt 0%) · c6 0% (det p_gt 14%)
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] c1full: ties/atoms (H0 400): share(n_ties>0)=5.0% · median atom_max=1 · share(obs==0)=2.0% · tie-loss H0=0.0% · KS⁺ บน p_gt ks_units=400 (≤ t · sensitivity bound)
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] c1full: tie-loss STABLE=0.5% · share(n_ties>0)=6.5%
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] c1full: FPR@α* pooled(<)=4.5% (≤)=5.8% · FPR_cal=6.5% · FPR_val=5.0% · FPR(H0, p_Q4only)=5.2% · q05=0.0500
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] c1full: rejection@redundant (<)=3.0% (≤)=4.0% Wilson-upper=7.7% · p_eo median=0.48 · paired Δp mean=+0.0018 share(Δp<0)=46.5%
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] c1full: influence (nanmedian ข้าม 400 H0 worlds · obs==0 → nan 8 worlds): obs max-share=0.180 top5=0.651 · null max-share mean=0.220 q95=0.416
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] c1full: sd-ratio null_sd/sd_eo world-level mean=1.0381 · paired-bootstrap 95% CI [1.0237, 1.0524] (B=2000 seed 20260909 · descriptive)
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] c1full: per-fold obs mean (H0 pooled): S1_f2016=-0.0005 · S1_f2017=-0.0003 · S1_f2018=+0.0000 · S1_f2019=+0.0000 · S1_f2020=-0.0006
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] c1full: detection 7 cells: c0(Q2,ρ0.1) <10% ≤12% · c1(Q3,ρ0.1) <2% ≤2% · c2(Q4,ρ0.1) <4% ≤6% · c3(Q2,ρ0.15) <8% ≤8% · c4(Q3,ρ0.15) <0% ≤0% · c5(Q4,ρ0.15) <0% ≤0% · c6(Q2,ρ0.2) <8% ≤14%
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] c1full: detection vs achieved size 5.8%: [np.float64(0.062), np.float64(-0.038), np.float64(0.002), np.float64(0.022), np.float64(-0.058), np.float64(-0.058), np.float64(0.083)]
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] c1full: power-bar (80% @ FPR≤5% · norm AD-3): cell แข็งสุด x=7/50 Wilson-upper=0.262 → under-powered เทียบ 80%
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] c1full: paired Δp = p_eo − p_rot ต่อ draw (flip 7 cells · N8): mean=+0.0121 · share(Δp<0)=42.0% · share(Δp>0)=53.4%
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] c1full: c2 per-segment prediction E[S1_Q2,Q3,Q4]=[np.float64(0.0017), np.float64(0.0016), np.float64(0.0016)] · คาด Q4<0 ∧ Q2,Q3≥0 → ไม่ตรง (flag)
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] c1full: c5 per-segment prediction E[S1_Q2,Q3,Q4]=[np.float64(0.0008), np.float64(0.0026), np.float64(0.0006)] · คาด Q4<0 ∧ Q2,Q3≥0 → ไม่ตรง (flag)
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] run-time OC (N12 · per-cell rate ที่วัดได้ = detection(≤) ต่อ cell [0.12, 0.02, 0.06, 0.08, 0.0, 0.0, 0.14]): P(free-KILL | rates เหล่านี้) = 0.01% (x≤2 ทุก cell) · authoritative = run-time
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] OC reference homogeneous @achieved size 5.8% (= ปลายล่าง bracket N12 · ไม่ใช่ per-cell): 0.35%
+Core: Haswell
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] stress paired: FPR_stress − FPR@α*(pooled 400) = -2.25pp → consistent (±3.70pp) · KS⁺ p_stress ks_units=600 (≤ t) · two-sample KS p=0.668 · σ median: sd(log σ)=0.976 max/med=13.5 ramp_share=0.567
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] epoch table (closure_sha → series): 9ed0224ca8…: 12 series
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] คู่เทียบ v1 (§7.1 · known-defect): 
+  [v1 STABLE] N=200 · q05=0.089 → α*_dec=0.050 · rejection@dec ≤:3.5%
+  [v1 cell 0] det(<)=0.0% (≤)=2.0%
+  [v1 cell 1] det(<)=2.0% (≤)=4.0%
+  [v1 cell 2] det(<)=2.0% (≤)=2.0%
+  [v1 cell 3] det(<)=6.0% (≤)=6.0%
+  [v1 cell 4] det(<)=2.0% (≤)=2.0%
+  [v1 cell 5] det(<)=4.0% (≤)=8.0%
+  [v1 cell 6] det(<)=2.0% (≤)=4.0%
+[NON-OPERATIVE readout · ไม่เข้า branch/charge/α*/p/verdict] scope-tag template (script เติมค่า): null=c1full · α*_dec=0.0500 · KS ks_units=400 · FPR@α*=5.8% · max det=14.0% · stress Δ=-2.25pp · max tie-loss(7 cells)=0.0%
