@@ -3,8 +3,9 @@
 ชุดละ 1 ROOT = BASE/shard_NN (lock · seq · run dir · สำเนา repo ของตัวเอง) · R-A + pilot รันครั้งเดียวที่ shard_00 แล้วคัดลอกทั้ง run dir (= build ครั้งเดียว) ·
 แบ่งเป็น series เต็ม (variant, world, cell) ไม่ตัดกลาง k → กติกา continuity/overlap/may_spawn/key_ok เดิมใช้ต่อ · จำนวน draw และ seed (ต่อ tag) คงเดิม
 shard_00 = seed อย่างเดียว · worker = 01.. · หนึ่งชุดถือ variant เดียว (variant หนึ่ง FAIL-loud ไม่หยุดอีก variant) · การแบ่งบันทึกที่ shards_out/plan.json ตอน fan
-usage: cert_shards.py plan <W> | seed | fan <W> | start | resume <NN> [--retry <key>] | replace <NN> | status | check <variant> | --selftest   (work = ภายใน)
-gate 76 (เครื่องแน่น · ไม่มี attempt) = กลับไปรอ · อื่นทั้งหมด = หยุด ไม่ retry เอง (D-6) · ไม่พิมพ์ p/obs · ไม่ส่ง signal · exit 0 ผ่าน / 1 ไม่ผ่าน / 2 tool"""
+usage: cert_shards.py plan <W> | seed | fan <W> | start | resume <NN> [--retry <key>] | replace <NN> [--win] | status | check <variant> | --selftest   (work = ภายใน)
+gate 76 (เครื่องแน่น · ไม่มี attempt) = กลับไปรอ · อื่นทั้งหมด = หยุด ไม่ retry เอง (D-6) · ไม่พิมพ์ p/obs · ไม่ส่ง signal · exit 0 ผ่าน / 1 ไม่ผ่าน / 2 tool
+fan/replace ล้มกลางทาง → shard_NN ที่สร้างไว้ค้าง (mkdir ครั้งถัดไปล้ม) → ย้าย shard_NN ที่ไม่อยู่ใน plan.json ออกด้วยมือแล้วสั่งใหม่"""
 import hashlib, io, json, os, shutil, subprocess, sys, time
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -83,7 +84,8 @@ def step(i, args):
 
 def seed():
     for m in ("preflight", "regress", "rg14", "pilot"):
-        if step(0, [m]) != "OK": say(f"STOP seed {m}"); return 1
+        while (o := step(0, [m])) == "WAIT": time.sleep(60)                  # gate 76: ไม่มี attempt → เรียก mode เดิมใหม่ได้
+        if o != "OK": say(f"STOP seed {m}"); return 1
         if m == "preflight":
             d = env_diff(0); say("env เทียบ Rec-4b", d or "เท่ากัน (ยกเว้น host_sha)")
             if d: say("STOP env ต่างจาก Rec-4b → ต้องรัน 3 draw ใหม่ก่อน"); return 1
@@ -114,24 +116,36 @@ def fan(W):
     plan_save(sh, {}); say(f"fan {W} ชุด"); return 0
 
 
-def collapsed(i, S):
-    hist, _, bad = CP.series_view(CP.attempts(rd(i), S), S)
-    return [k for k, _ in bad if "RG12Collapse" in CP.exc_types(hist[k], S)]
+def replaceable(bad, stray, win=False):
+    """แผน §1 (ก) เป็นรายการอนุญาต → (ได้ไหม, เหตุ) · bad = [(key, [cls], [ชนิด exception], [cause])] ของทุก key ที่ไม่ผ่าน · ที่เดียวของกติกานี้
+    ได้เองเฉพาะ: มี key ที่ไม่ผ่าน ∧ ทุกตัวเป็น INFRA/CUT ครบ 2 ครั้ง (ใช้สิทธิ์ retry แล้ว) ∧ exception มีแค่ MemoryError ∧ ไม่มี deadline ∧ ไม่มีไฟล์ค้าง
+    RG12Collapse = ห้ามทุกกรณี · นอกนั้น (INVALID · ABORT · deadline · exception อื่น) = รายงานวิน แล้วใช้ --win เมื่อวินอนุมัติ"""
+    if any("RG12Collapse" in e for _, _, e, _ in bad): return False, "RG12Collapse → variant FAIL-loud · ห้ามรันใหม่"
+    if win: return True, "วินอนุมัติ"
+    if not bad: return False, "ไม่มี key ที่ไม่ผ่าน"
+    if stray: return False, f"ไฟล์ chunk ไม่มีผู้ยืนยัน {stray} → รายงานวิน"
+    for k, cls, exc, cause in bad:
+        if len(cls) != 2 or not set(cls) <= {"INFRA", "CUT"}: return False, f"{k} {cls} ไม่ใช่ infra ที่ใช้สิทธิ์ retry แล้ว → รายงานวิน"
+        if not set(exc) <= {"-", "MemoryError"}: return False, f"{k} exception {exc} → รายงานวิน"
+        if any(c.startswith("deadline") for c in cause): return False, f"{k} {cause} → รายงานวิน"
+    return True, "infra"
 
 
-def replace(old):
-    """ชุดที่ไปต่อไม่ได้ (infra) → ชุดเลขใหม่จาก seed เดิม · series ทั้งหมดของชุดนั้นเริ่ม k=0 · ชุดเก่าเก็บไว้เป็นบันทึก ไม่เข้า report · RG12Collapse = ห้าม (แผน §1 (ข))"""
-    sh = plan_load(); raw = json.load(io.open(f"{OUT}/plan.json", encoding="utf-8"))["retired"]; S = CP.load_state(rd(old))
+def replace(old, win=False):
+    """ชุดที่ไปต่อไม่ได้ → ชุดเลขใหม่จาก seed เดิม · series ทั้งหมดของชุดนั้นเริ่ม k=0 · ชุดเก่าเก็บเป็นบันทึก ไม่เข้า report · env ของเครื่องเปลี่ยน (gate 77) ใช้ไม่ได้ = ทำ seed ใหม่"""
+    sh = plan_load(); raw = json.load(io.open(f"{OUT}/plan.json", encoding="utf-8"))["retired"]
     if old not in sh or not seed_ok(): say("STOP ไม่มีชุดนี้ในแผน หรือ seed ไม่ผ่าน"); return 1
+    S = CP.load_state(rd(old))
     if CP.stale(rd(old), S): say("STOP ชุดเก่ายังมี run ไม่ resolved"); return 1
-    c = collapsed(old, S)
-    if c: say(f"STOP RG12Collapse {c} → variant FAIL-loud · ห้ามรันใหม่"); return 1
-    new = max([*sh, *map(int, raw)]) + 1
+    atts = CP.attempts(rd(old), S); hist, _, bad = CP.series_view(atts, S)
+    yes, why = replaceable([(k, cls, CP.exc_types(hist[k], S), [a["end"]["cause"] if a["end"] else "no-end-line" for a in hist[k]]) for k, cls in bad], CP.unattested(rd(old), atts, S), win)
+    if not yes: say(f"STOP replace {old:02d}: {why}"); return 1
+    new = max([*sh, *map(int, raw), *raw.values()]) + 1
     if not clone(new): say("STOP สำเนาไม่ตรง"); return 1
-    sh[new] = sh.pop(old); raw[str(old)] = new; plan_save(sh, raw); say(f"ชุด {old:02d} → {new:02d} · สั่ง resume {new} เพื่อเริ่ม"); return 0
+    sh[new] = sh.pop(old); raw[str(old)] = new; plan_save(sh, raw); say(f"ชุด {old:02d} → {new:02d} ({why}) · สั่ง resume {new} เพื่อเริ่ม"); return 0
 
 
-def room(avail, load1, W): return avail >= 10240 and load1 < W + 4          # W+4: ชุดของเราเอง ≤ W · งานอื่นใช้เกิน ~4 core = หลีก (runner เองปฏิเสธที่ MemAvail < 8192 ∨ load1 ≥ 14)
+def room(avail, load1, W): return avail >= 10240 and load1 < W + 4          # คุม load รวมของเครื่องไว้ราว W+4 ก่อนเริ่ม chunk ใหม่ (นับรวมงานของเราเอง) (runner เองปฏิเสธที่ MemAvail < 8192 ∨ load1 ≥ 14)
 
 
 def wait_room(S, W):
@@ -220,7 +234,9 @@ def check(variant):
     if len({f for *_, f in rows}) != len(rows): msgs.append("ชื่อ chunk ซ้ำข้ามชุด")
     say(f"check {variant} {'PASS' if not msgs else 'FAIL'} · draws {sum(sum(p.values()) for p in per)}/{CP.COMP_TOTAL} · chunk {len(rows)}", msgs)
     if not msgs:
-        with open(f"{OUT}/report_inputs_{variant}.txt", "x") as f: f.write("".join(" ".join(r) + "\n" for r in rows))
+        p, t = f"{OUT}/report_inputs_{variant}.txt", "".join(" ".join(r) + "\n" for r in rows)
+        if not os.path.exists(p): io.open(p, "x", encoding="utf-8").write(t)
+        elif io.open(p, encoding="utf-8").read() != t: say(f"FAIL {p} มีแล้วและไม่ตรง"); return 1
     return 1 if msgs else 0
 
 
@@ -253,6 +269,28 @@ def selftest():
             on = {k for j, k in enumerate(g) if m >> j & 1}; want = "OK" if rc == 0 and on & {"ok", "pass"} else "WAIT" if rc == 76 and "g76" in on and "end" not in on else "STOP"
             if outcome(rc, [g[k] for k in on]) != want: ok(f"outcome {rc} {on}", False)
     ok("outcome", True); ok("room", room(20000, 11.9, 8) and not room(20000, 12, 8) and not room(10000, 1, 8))
+    # replaceable: ทุกคู่ cls × exception × cause × stray × win · ได้เองเฉพาะรูปเดียว
+    C, X, U = ("INFRA", "CUT", "ABORT", "INVALID"), ("-", "MemoryError", "AssertionError", "RG12Collapse", "?"), ("child-exit", "signal", "deadline-wall", "deadline-stall", "no-end-line")
+    for cls in [[a] for a in C] + [[a, b] for a in C for b in C]:
+        for x1 in X:
+            for u in U:
+                for st in ([], ["f"]):
+                    for w_ in (False, True):
+                        want = x1 != "RG12Collapse" and (w_ or (len(cls) == 2 and set(cls) <= {"INFRA", "CUT"} and x1 in ("-", "MemoryError") and not u.startswith("deadline") and not st))
+                        for bad_ in ([("k", cls, [x1] * len(cls), [u] * len(cls))], [("k0", ["INFRA", "INFRA"], ["-", "-"], ["signal"] * 2), ("k", cls, [x1] * len(cls), [u] * len(cls))]):
+                            if replaceable(bad_, st, w_)[0] != want: ok(f"replaceable {cls} {x1} {u} {st} {w_}", False)
+    ok("replaceable", True); ok("replaceable ชุดปกติ", not replaceable([], [])[0])
+    # seed: WAIT → เรียก mode เดิมต่อ · อื่น → หยุด · ลำดับ mode คงที่
+    global step, env_diff, say; keep = step, env_diff, say, time.sleep
+    try:
+        say = lambda *a: None; env_diff = lambda i: []; time.sleep = lambda t: None
+        for m_ in ("preflight", "regress", "rg14", "pilot"):
+            for seq, rc, extra in ((["WAIT", "WAIT", "OK"], 0, 2), (["STOP"], 1, 0), (["WAIT", "STOP"], 1, 1)):
+                calls, q = [], list(seq)
+                def step(i, args, q=q, calls=calls, m_=m_): calls.append(args[0]); return q.pop(0) if args[0] == m_ else "OK"
+                got = seed(); full_ = ["preflight", "regress", "rg14", "pilot"]; j = full_.index(m_)
+                ok(f"seed {m_} {seq}", got == rc and calls == full_[:j] + [m_] * (extra + 1) + (full_[j + 1:] if rc == 0 else []))
+    finally: step, env_diff, say, time.sleep = keep
     N0 = CP.N_MAX; v = restrict(assign(8)[1]); ok("restrict", list(CP.PLANS) == [v] and CP.PLANS[v][1] == draws(assign(8)[1]) and CP.N_MAX == CHUNK < N0)
     print(f"[cert_shards] selftest {n[0] - len(bad)}/{n[0]} {'OK' if not bad else 'FAIL ' + str(bad[:5])}"); return 1 if bad else 0
 
@@ -261,7 +299,8 @@ def main(a):
     if a[1:] == ["--selftest"]: return selftest()
     c, x = a[1] if len(a) > 1 else "", a[2:]
     if c == "plan": [print(i, draws(s), s) for i, s in assign(int(x[0])).items()]; return 0
-    if c in ("fan", "replace"): return {"fan": fan, "replace": replace}[c](int(x[0]))
+    if c == "fan": return fan(int(x[0]))
+    if c == "replace" and x[1:] in ([], ["--win"]): return replace(int(x[0]), bool(x[1:]))
     if c == "work": return work(int(x[0]), x[2] if x[1:2] == ["--retry"] else None)
     if c == "resume": return resume(int(x[0]), *x[1:])
     if c == "check" and x and x[0] in VARIANTS: return check(x[0])
