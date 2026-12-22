@@ -112,7 +112,7 @@ def parts(X, E, Y):
     T, N = [], []
     for Z, a, b in [(X, x - DAY[0] + len(OPEN), z - DAY[0] + len(OPEN) + 1) for _, x, z in BLOCKS] + [(E, 0, len(OPEN))]:
         o = 0 if Z is E else len(OPEN); z = Z[:, a - o:b - o]; y = Y[:, a:b]; T.append(np.einsum("dsk,ds->dk", z, y)); N.append(np.sqrt((z ** 2).sum((0, 1)) * np.einsum("dsk,ds->k", (z != 0).astype(float), y ** 2)))
-    return np.concatenate(T, 1), np.concatenate(N)
+    T = np.concatenate(T, 1); assert np.isfinite(T).all() and ((T ** 2).sum(0) > 0).all(), "มีช่องที่ไม่มีความแปรปรวนหรือมี nan"; return T, np.concatenate(N)
 
 
 def null(T, rng, n=B):
@@ -211,6 +211,10 @@ def selftest():
         h0 = pool.starmap(world, [(100 + i, 0.) for i in range(400)]); fa = np.mean([w[0] <= .05 for w in h0]); ok(f"false alarm ที่ 5%: {fa:.3f} (400 โลก)", .02 <= fa <= .078)
         t = np.array([w[3] for w in h0]); ok(f"t ของแต่ละช่อง: sd {t.std(0).min():.2f}–{t.std(0).max():.2f} · เฉลี่ยห่างศูนย์สูงสุด {np.abs(t.mean(0)).max():.2f}", t.std(0).min() > .85 and t.std(0).max() < 1.15 and np.abs(t.mean(0)).max() < .2)
         det = float(np.mean([w[2] for w in h0[:20]])); h1 = pool.starmap(world, [(900 + i, det) for i in range(100)]); pw = np.mean([w[0] <= .05 for w in h1]); ok(f"power ที่ corr จับได้ ({det:.3f}) ≥ 80% (เห็นได้หลายช่วงเวลา จึงเกินได้): {pw:.2f}", pw >= .7)
+    Zx, Ze, yy = trail(g.normal(size=(200, len(DAY), len(USE)))), trail(g.normal(size=(200, len(OPEN), len(ONAMES)))), g.normal(size=(200, len(SLOTS))); Ze[..., 5] = 0
+    try: parts(Zx, Ze, yy); dead = False
+    except AssertionError: dead = True
+    ok("ช่องที่ไม่มีความแปรปรวน = หยุด ไม่ใช่ p ต่ำ", dead)
     big = world(5, 3 * det); ok("สัญญาณใหญ่: พบ และชี้ตัวแปรถูก", big[0] <= .05 and CELLS[big[1]][1] == NAMES[2])
     n = 40000; x = g.normal(size=(n, len(SLOTS))); y = 3 * (.1 * x + np.sqrt(.99) * g.normal(size=x.shape)); e = econ(np.stack([y / 2, -y / 2], 2) - .1, np.ones(n), y, [.1] * 5)[0]; v = np.sign(x) * y / 2 - .1; w = np.abs(x) > 1.6448536; ok(f"กำไรที่คาด {e['net_all']:.3f} / {e['net_10']:.3f} ≈ ได้จริง {v.mean():.3f} / {v[w].mean():.3f}", abs(e["net_all"] - v.mean()) < .01 and abs(e["net_10"] - v[w].mean()) < .03)
     e2 = econ(np.stack([y / 2, -y / 2], 2) - .2, np.ones(n), y, [.1] * 5); ok("ต้นทุนเพิ่ม → corr คุ้มทุนสูงขึ้น และสุทธิลดลง", e2[0]["be_all"] > e["be_all"] and e2[0]["net_all"] < e["net_all"] and e2[0]["net_10"] < e["net_10"])
