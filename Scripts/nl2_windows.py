@@ -7,7 +7,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import nl1_pairs as N1
 import numpy as np
-D = N1.D; CARD = "TRELLIS-010_card_NL2_windows.md"; SEED = 20261228; MINW, MINI = 400, 160; BE = .05; NEED = .5      # BE = corr คุ้มทุนเมื่อเทรดทุกครั้ง · NEED = สัดส่วนช่องที่ต้องไวถึง BE จึงถือว่าตอบช่วงนั้นได้
+D = N1.D; CARD = "TRELLIS-010_card_NL2_windows.md"; SEED = 20261228; MINW, MINI = 400, 160; RHO = .05; BE = {"06–11": .039, "12–16": .048, "17–21": .088}; NEED = .5      # RHO = corr ที่ใส่ในโลกจำลอง · BE = corr คุ้มทุนเมื่อเทรดทุกครั้งของแต่ละช่วง (ขั้น 0 ของ card DE-1 §9) · NEED = สัดส่วนช่องที่ต้องไวถึง BE อย่างน้อยหนึ่งช่วง จึงใช้ budget
 WINS = [(n, slice(a - D.DAY[0], z - D.DAY[0] + 1)) for n, a, z in D.BLOCKS[1:]]; K = len(D.OPEN); NP = len(N1.PX); CELLS = [(w, D.NAMES[i], D.NAMES[j]) for w, _ in WINS for i, j in N1.PX]
 INJ = [("06–11", "clv", "vol30"), ("12–16", "ret60", "vol30"), ("12–16", "dist_pdh", "dist_pdh"), ("17–21", "clv", "vol30")]; ONE = [("12–16", "posrange"), ("12–16", "ret60"), ("06–11", "vol30"), ("17–21", "clv")]      # สัญญาณเฉพาะช่วงที่ใส่ในโลกราคา
 where = lambda q: next(i for i, c in enumerate(CELLS) if c[0] == q[0] and {c[1], c[2]} == {q[1], q[2]}); sl = dict(WINS)
@@ -33,14 +33,14 @@ def detect(T, N, M): return (np.quantile(M, 1 - D.ALPHA) + D.Z80) * np.sqrt((T *
 
 
 def world(path, seed, W, I):
-    """โลกราคาของ DE-1 ไม่มีสัญญาณ W โลก · I โลกแรกใส่สัญญาณเฉพาะช่วงด้วย: own = ที่ corr ที่จับได้ของช่อง · be = ที่ corr 0.05 · leak = ตัวแปรเดี่ยวล้วน corr 0.05"""
+    """โลกราคาของ DE-1 ไม่มีสัญญาณ W โลก · I โลกแรกใส่สัญญาณเฉพาะช่วงด้วย: own = ที่ corr ที่จับได้ของช่อง · be = ที่ corr RHO · leak = ตัวแปรเดี่ยวล้วน corr RHO"""
     import de1_price_world as PW
     p, t, own, be, leak = [], [], [], [], []
     for w in range(W):
         g = np.random.default_rng([seed, w]); X, _E, P, R, _ = PW.world(g, 1, .02); y = (P[..., 0] - P[..., 1]) / R[:, None]; y = np.where(np.isfinite(y), y, 0); Z, A = scores(X); T, N = parts(A, y); u = D.tstat(T); M = D.null(T, g, 1000); t.append(u); p.append(D.pval(M, u).min())
         if w >= I: continue
         det = detect(T, N, M); found = lambda v: (lambda U: D.pval(D.null(U, g, 500), D.tstat(U)).min() <= .05)(parts(A, v)[0]); x = lambda c: A[c // NP][..., c % NP]
-        own.append([found(put(y, q[0], x(where(q)), det[where(q)])) for q in INJ]); be.append([found(put(y, q[0], x(where(q)), BE)) for q in INJ]); leak.append([found(put(y, b, Z[:, sl[b], D.NAMES.index(n)], BE)) for b, n in ONE])
+        own.append([found(put(y, q[0], x(where(q)), det[where(q)])) for q in INJ]); be.append([found(put(y, q[0], x(where(q)), RHO)) for q in INJ]); leak.append([found(put(y, b, Z[:, sl[b], D.NAMES.index(n)], RHO)) for b, n in ONE])
     np.savez(path, p=p, t=t, own=np.reshape(own, (I, len(INJ))), be=np.reshape(be, (I, len(INJ))), leak=np.reshape(leak, (I, len(ONE))), code=code(), seed=seed); print(f"{path}: {W} โลก", flush=True)
 
 
@@ -49,22 +49,22 @@ def total(files):
     if {str(z["code"]) for z in Z} != {code()} or len({int(z["seed"]) for z in Z}) != len(Z): print("[nl2] FAIL: npz จาก code อื่น หรือ seed ซ้ำ"); return 1
     p, t, own, be, leak = (np.concatenate([z[c] for z in Z]) for c in ("p", "t", "own", "be", "leak")); n, k = len(p), len(own); fa = np.mean(p <= .05); m = t.mean(0); i = int(np.abs(m).argmax()); own, be, leak = own.mean(0), be.mean(0), leak.mean(0)
     print(f"ไม่มีสัญญาณ: พบ {fa:.3f} จาก {n} โลก · sd ของ t {t.std(0).min():.2f}–{t.std(0).max():.2f} · t เฉลี่ยห่างศูนย์สุด {m[i]:+.2f} {CELLS[i]}")
-    for q, a, b in zip(INJ, own, be): print(f"{q[0]} {q[1]}×{q[2]} ({k} โลก): ที่ corr จับได้ของช่อง {a:.2f} · corr {BE} {b:.2f}")
-    print(f"ตัวแปรเดี่ยวล้วน corr {BE} เฉพาะช่วง: " + " · ".join(f"{w} {q} {x:.2f}" for (w, q), x in zip(ONE, leak)))
+    for q, a, b in zip(INJ, own, be): print(f"{q[0]} {q[1]}×{q[2]} ({k} โลก): ที่ corr จับได้ของช่อง {a:.2f} · corr {RHO} {b:.2f}")
+    print(f"ตัวแปรเดี่ยวล้วน corr {RHO} เฉพาะช่วง: " + " · ".join(f"{w} {q} {x:.2f}" for (w, q), x in zip(ONE, leak)))
     bad = [e for e, c in ((f"โลกไม่ถึง {MINW}/{MINI}", n < MINW or k < MINI), ("false alarm", fa > .05 + 2 * se(.05, n)), ("power ที่ corr จับได้ < 80%", (own < .8 - 2 * se(.8, max(k, 1))).any()), ("ตัวแปรเดี่ยวรั่วเข้าคู่เกิน 10%", (leak > .1 + 2 * se(.1, max(k, 1))).any())) if c]
     print("[nl2] " + ("PASS" if not bad else f"FAIL {bad}")); return 1 if bad else 0
 
 
 def power(files):
-    """ขั้น 0 บนข้อมูลจริง: corr ที่จับได้ต่อช่วง · ไม่พิมพ์ t เครื่องหมาย หรือช่องที่เด่น · ไม่มีช่วงใดตอบได้ = ไม่พิมพ์บรรทัด freeze"""
+    """ขั้น 0 บนข้อมูลจริง: corr ที่จับได้ทุกช่องเทียบจุดคุ้มทุนของช่วงนั้น (✓ = ปิดช่องนั้นได้ถ้าไม่พบ) · ไม่พิมพ์ t เครื่องหมาย หรือช่องที่เด่น · ไม่ถึง NEED ทุกช่วง = ไม่พิมพ์บรรทัด freeze"""
     _X, A, Y = prepare(files); T, N = parts(A, Y); M = D.null(T, np.random.default_rng(SEED)); det = detect(T, N, M); print(f"[SIM-SEARCH] เกณฑ์ max|t| {np.quantile(M, 1 - D.ALPHA):.2f} ({len(CELLS)} ช่อง)"); good = 0
-    for b, (w, _) in enumerate(WINS): q = det[b * NP:(b + 1) * NP]; r = np.mean(q <= BE); good += r >= NEED; print(f"{w}: corr ที่จับได้ 80% กลาง {np.median(q):.3f} · ช่วง {q.min():.3f}–{q.max():.3f} · ไวถึง {BE}: {int((q <= BE).sum())}/{NP} · {'ตอบได้' if r >= NEED else 'ตอบไม่ได้'}")
-    print(freeze_line(files) if good else "ไม่มีช่วงใดตอบได้ = หยุด ไม่ test"); return 0 if good else 1
+    for b, (w, _) in enumerate(WINS): q = det[b * NP:(b + 1) * NP]; k = q <= BE[w]; good += k.mean() >= NEED; print(f"{w}: corr ที่จับได้ 80% กลาง {np.median(q):.3f} · ช่วง {q.min():.3f}–{q.max():.3f} · ไวถึงจุดคุ้มทุน {BE[w]}: {int(k.sum())}/{NP}"); print("  " + " ".join(f"{CELLS[b * NP + i][1]}×{CELLS[b * NP + i][2]}={q[i]:.3f}{'✓' if k[i] else ''}" for i in np.argsort(q)))
+    print(freeze_line(files) if good else "ไม่มีช่วงใดที่ช่องไวถึงจุดคุ้มทุนครึ่งหนึ่ง = หยุด ไม่ test"); return 0 if good else 1
 
 
 def test(files):
     X, A, Y = prepare(files); T, N = parts(A, Y); t = D.tstat(T); det = detect(T, N, D.null(T, np.random.default_rng(SEED))); p = D.pval(D.null(T, np.random.default_rng(SEED), 200000), t); print(f"max|t| = {np.abs(t).max():.2f} · p = {p.min():.5f} · {'พบความสัมพันธ์' if p.min() <= D.ALPHA else 'ไม่พบ'} (family {len(CELLS)} ช่อง · สลับ 200,000 ครั้ง)")
-    for i in np.argsort(-np.abs(t)): y = [T[X["yr"] == q, i].sum() for q in np.unique(X["yr"])]; print(f"{CELLS[i][0]} {CELLS[i][1]}×{CELLS[i][2]} corr {T[:, i].sum() / N[i]:+.4f} (จับได้ {det[i]:.3f}) t {t[i]:+.2f} p_family {p[i]:.4f} · ปีที่เครื่องหมายตรง {sum(np.sign(q) == np.sign(t[i]) for q in y)}/{len(y)}")
+    for i in np.argsort(-np.abs(t)): y = [T[X["yr"] == q, i].sum() for q in np.unique(X["yr"])]; print(f"{CELLS[i][0]} {CELLS[i][1]}×{CELLS[i][2]} corr {T[:, i].sum() / N[i]:+.4f} (จับได้ {det[i]:.3f}{' ✓' if det[i] <= BE[CELLS[i][0]] else ''}) t {t[i]:+.2f} p_family {p[i]:.4f} · ปีที่เครื่องหมายตรง {sum(np.sign(q) == np.sign(t[i]) for q in y)}/{len(y)}")
 
 
 def selftest():
