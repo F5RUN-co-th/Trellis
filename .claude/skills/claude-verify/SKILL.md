@@ -55,6 +55,8 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 - **If the same message also orders an edit, commit or run:** this turn stays verify only. Record the order in the report as a Win override, in the CLAUDE.md format `YYYY-MM-DD — Win override <finding/card-id> · Scope: … · Reason: … · Risk accepted: …`. Write it to the Progress Log in the next step, and carry the order out on Win's next message unless that message countermands it.
 - Wherever this file and CLAUDE.md differ, CLAUDE.md wins (Authority Map: rules = CLAUDE.md).
 - The report ends with exactly `หยุดรอคำสั่ง`. No "shall I continue", no next-step suggestion, no option menu that steers.
+- **Allowed send-back (Win 2026-12-22):** sending an Engineer what Claude disagrees with (§4) is a message, not a file change. It is done in this turn: SendMessage to the Engineer of that review, or a new `mql5-ea-engineer` agent scoped to those items only.
+- **Exception — invoked from `trellis-continuous`:** the verify stays read-only as above, but the report does not end with `หยุดรอคำสั่ง`. Claude goes on with the next step of the mode (the revised plan to SE, or implementation after a PASS). The hard-stops in §6 of `trellis-continuous` still apply.
 
 ## 1. Load
 1. Read `CLAUDE.md` from disk; the copy in context may be stale. At minimum read §Communication Pattern (the "วินสั่ง Claude Verify" bullet, Gate state, Material vs Non-material, Convergence), §Working Loop (class A/B/C), §Authority Order, and §Verify ≠ Self-grading.
@@ -95,7 +97,14 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 - **Technical / scope items:** Claude decides. Give the decision, the reason, and the trade-off that matters. No menus, no "leaning towards".
 - A reviewer's "ask Win" or "open a separate issue" is input, not a disposition. A separate item may be opened only with a citable blocker (§No Scope Creep).
 - **Edits to CLAUDE.md** (Win's rule file) are quoted word for word in the plan for Win's confirmation.
-- **Disagreements with the reviewer** (Contradicted / Partially / items not taken or taken in another form) go into "ข้อที่เห็นต่าง" with evidence. The item stays open in the ledger. Whether it goes back to the Engineer is Win's call (Gate state: Material → Engineer only on the changed scope). Claude does not send it back within the verify turn and never closes a disagreement on its own say.
+- **Disagreements with the Engineer — send back at once (Win 2026-12-22):** in the turn Win orders claude-verify, every error Claude finds and every proposal Claude judges better than the Engineer's goes back to the Engineer immediately, before Win orders the next verify. This covers Contradicted / Partially, items not taken, and items taken in another form.
+  - Send the reasons and evidence (`file:line` / output) and the alternative.
+  - Scope: only those items and their impact.
+  - Brief per Working Rule 10.1. If the Engineer touches .19, the erfx and no-signal limits come first in the brief.
+  - Record "ส่งกลับ Engineer แล้ว" and what was sent in the report.
+  - When the Engineer answers: relay it + `รอคำสั่ง`, as usual. Win orders the verify of that answer in a later turn.
+  - The item stays open in the ledger until the Engineer's answer is verified. Claude never closes a disagreement on its own say.
+  - Sending back is not implementing: no edit is made until Win approves.
 
 ## 5. Ledger and convergence (inside the report · written to a file only in the step Win orders next)
 - Ledger columns: ID · first round · Tag · Material · Class · status · latest gate verdict on the current revision. With no plan doc, the report is the ledger. Findings the reviewer already checked with nothing found count as coverage and are not re-checked.
@@ -106,7 +115,7 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 1. Track line · anchor line
 2. Table `# | Tag | Material | Class | ผล | หลักฐาน (เปิดเองรอบนี้) | ผลตรวจข้ออ้าง`, one row per finding ID. This table is the ledger.
 3. The SE proposal assessment: one block per proposal ID with `a … g` and the disposition (§3 step 10).
-4. `ข้อที่เห็นต่าง` (with evidence), or "ไม่มี".
+4. `ข้อที่เห็นต่าง` (with evidence), or "ไม่มี". For each item, add "ส่งกลับ Engineer แล้ว" and what was sent (§4).
 5. Decisions (reason + trade-off).
 6. The fix plan as the **exact artifact text or diff**, quoted inline. Draft files are written only in the step Win orders next.
 7. Win override log (if any, §0).

@@ -7,6 +7,7 @@
 ## CRITICAL RULES
 - **ห้าม Claude หรือ Agents แก้ไข code ก่อนได้รับอนุญาต** — ต้องเสนอการแก้ไขและรอวินอนุมัติก่อนเสมอ ห้ามแก้ไขไฟล์ .mq5, .mqh หรือ source file ใดๆ โดยไม่ได้รับอนุญาต
 - Analysis, recommendations, และ code suggestions แสดงได้ แต่ห้ามเขียนลงไฟล์จนกว่าวินจะอนุมัติ
+- **ข้อยกเว้น continuous mode (วินเปิดด้วย `/trellis-continuous <track>` · ปิดด้วย "หยุด"):** แผน/งานใน track นั้นที่ผ่าน SE PASS + claude-verify = การอนุมัติของวิน (รวม .mq5/.mqh/source) · ยกเว้นรายการ hard-stop ใน `.claude/skills/trellis-continuous/SKILL.md` §6 ซึ่งยังต้องรอวินเสมอ
 
 ## ⛔ Working Loop + Anti-Appearance-of-Done (บังคับ)
 > pre-send checklist (14-pattern) = hook `settings.local.json` UserPromptSubmit inject ทุก turn (เขี้ยว · canary-verified) · ราก+why = memory `feedback-no-appearance-of-done` · #9 rubber-stamp → Working Rule "ตรวจ Engineer critical" + §Communication (Claude Verify) + §Verify≠Self-grading
@@ -68,9 +69,9 @@ Strategy บน Gold + lot scaling "ระเบิดบัญชี" ง่า
 **3-Phase Gate:** review → **STOP รอคำสั่ง** → verify → **STOP รอ confirm** → implement
 ห้ามข้าม gate ห้าม auto-incorporate ห้ามแนบ "เริ่มต่อไหม" เพื่อ steer
 
-- **ทุก phase จบด้วยการรอคำสั่งใหม่จากวิน — ห้าม chain phase ใน turn เดียว** (นำจาก erfx · วินสั่ง 2026-09-03):
+- **ทุก phase จบด้วยการรอคำสั่งใหม่จากวิน — ห้าม chain phase ใน turn เดียว** (นำจาก erfx · วินสั่ง 2026-09-03) · **ยกเว้น continuous mode** (ดู CRITICAL) — phase เดินต่อเองตาม skill · hard-stop §6 ยังหยุด:
   - **หลัง Engineer report → output = relay report ตามโครง + บรรทัดเดียว "รอคำสั่ง (Claude Verify / อื่น)" แล้วหยุด** — ห้าม verify ทั้ง explicit และ implicit (อ่าน code "แค่ตรวจให้" · reconcile เทียบ doc · ตัดสิน "Engineer ถูก/ผิด" · เสนอ revert/commit/options) จนกว่าวินสั่ง · Claude-Verify ที่ทำเองทันทีอาจผิด/over-correct ได้เท่ากับ Engineer
-  - **หลัง Claude-Verify → หยุด** ห้าม "ผมเริ่มแก้ละ" · **ห้าม "ขอวินสั่ง 1/2/3" แล้วดำเนินการต่อในข้อความเดียวกัน** · **คำต่อเนื่องกำกวม ("ทำต่อ" / "focus ต่อ" / "ดูต่อ") ≠ คำอนุมัติ implement** — อ่านได้สองแบบ = default รอ + พูดความเข้าใจ 1 บรรทัดให้วิน confirm · ข้าม STOP ได้ด้วยคำอนุมัติตรงๆ กับ scope ที่ระบุเท่านั้น
+  - **หลัง Claude-Verify → หยุด** ห้าม "ผมเริ่มแก้ละ" · **ยกเว้นการตีกลับ (วินสั่ง 2026-12-22):** ใน turn ที่วินสั่ง claude-verify ถ้า Claude พบข้อผิดพลาดหรือข้อเสนอที่ดีกว่าของ Engineer → ตีกลับ Engineer ทันทีใน turn นั้น (พร้อมเหตุผล + หลักฐาน · เป็นข้อความ ไม่ใช่ implement) ก่อนวินสั่ง verify ใน turn ถัดไป · คำตอบ Engineer = relay + รอคำสั่ง ตามปกติ · **ห้าม "ขอวินสั่ง 1/2/3" แล้วดำเนินการต่อในข้อความเดียวกัน** · **คำต่อเนื่องกำกวม ("ทำต่อ" / "focus ต่อ" / "ดูต่อ") ≠ คำอนุมัติ implement** — อ่านได้สองแบบ = default รอ + พูดความเข้าใจ 1 บรรทัดให้วิน confirm · ข้าม STOP ได้ด้วยคำอนุมัติตรงๆ กับ scope ที่ระบุเท่านั้น
   - **Pre-authorization มีเงื่อนไข ("ถ้า PASS ดำเนินการ") ≠ ยุบ gate** — ยัง relay + STOP แต่ละ phase · วินเป็นผู้เลื่อน phase ทุกครั้ง (บทเรียน erfx 08-24/08-28: guard มีอยู่แล้วก็ยังแหกทุกรอบ → กฎเป็น procedural ไม่ใช่ quality-based: fix ที่ถูกแต่ทำโดยไม่มีคำสั่ง = ละเมิด)
   - **Phase-3 gate 3 คำถามก่อน Edit/Write ใดๆ — ตอบ "ไม่" ข้อเดียว = หยุด:** (1) Engineer verdict = PASS? (**PASS-with-changes ≠ เขียว** → apply changes + Claude-Verify ก่อน · FAIL = NO-GO) (2) Claude-Verify ทำแล้ว (อ่าน code/script จริง ไม่ใช่แค่ finding)? (3) วินสั่ง implement แล้ว?
   - **Gate state — verdict ล่าสุดคือสถานะ:** revision ที่ Claude แก้เองหลัง FAIL/PASS-with-changes **ยังไม่ verified** · ห้ามประกาศ "แผนพร้อม/ปิดครบ" ขณะ verdict ล่าสุดยังไม่ใช่ PASS · finding/MUST ที่เพิ่มขึ้นข้ามรอบ = ตรวจรอบเดียวไม่พอ ไม่ใช่สัญญาณว่ารอบหน้าจะสะอาด · **Material → Engineer เฉพาะขอบเขตที่เปลี่ยน + ผลกระทบ** (ไม่ reopen ส่วนที่ไม่กระทบ) → Claude-Verify → วินสั่ง · **Non-material → Claude-Verify → วินสั่ง** · **ลังเล = Material**
@@ -227,6 +228,7 @@ cp "Experts/Trellis.ex5" "C:/Users/itd_surachartt/AppData/Roaming/MetaQuotes/Ter
 │   ├── TRADE_PATTERN.md           ← CTrade, position/basket management
 │   └── RISK_PATTERN.md            ← Lot calc, spread check, drawdown
 ├── skills/claude-verify/          ← /claude-verify — ขั้น Claude Verify (verify-only · disallowed Edit/Write · scripts นับแบบไม่ตัด)
+├── skills/trellis-continuous/     ← /trellis-continuous — โหมดต่อเนื่องของ track ที่วินระบุ (hard-stop §6 · ปิดด้วย "หยุด")
 └── status/STATUS.md               ← Implementation progress tracking
 ```
 > หมายเหตุ: **ไม่ได้ก็อป** `ICT_STRATEGY_PATTERN.md` จาก Gloo — Trellis ไม่ใช้ ICT
@@ -237,4 +239,5 @@ cp "Experts/Trellis.ex5" "C:/Users/itd_surachartt/AppData/Roaming/MetaQuotes/Ter
 - `/compile` — compile Trellis.mq5 + report errors
 - `/trellis-010 [status]` — resume Brain Research Workflow: บังคับ pre-flight (อ่าน plan+progress log สด, เช็ค lockbox/test budget) ก่อนทำงาน Stage ปัจจุบันต่อ · `status` = รายงานอย่างเดียว
 - `/claude-verify [report/ไฟล์]` — Claude Verify ตาม 3-Phase Gate · อ่านอย่างเดียว · ประเมินข้อเสนอ SE ตามเกณฑ์ a–g · จบด้วย "หยุดรอคำสั่ง"
+- `/trellis-continuous [track]` — โหมดต่อเนื่อง (นำจาก erfx ci-continuous): plan → SE → claude-verify → Claude ตัดสิน → ทำเมื่อ PASS → บันทึก → ขั้นถัดไป โดยไม่รอวินจนกว่าวินพิมพ์ "หยุด" · hard-stop §6 (unblind · freeze/charge · main · lockbox · claim · push · MT5 GUI · CLAUDE.md) รอวินเสมอ
 
