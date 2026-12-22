@@ -180,6 +180,7 @@ def report(files, v4, want=None):
     X = T[:, 1:]; na, nb = X[(rho == 0) & (kk % 2 == 0)], X[(rho == 0) & (kk % 2 == 1)]; fa = detect(nb, na).mean(0); lim = ALPHA + 1.96 * np.sqrt(2 * ALPHA * (1 - ALPHA) / len(nb))
     print(f"draws={len(R)} · โลก ρ = 0: {len(na)} ตั้งเกณฑ์ {len(nb)} ตรวจ · false alarm " + " · ".join(f"{n} {x:.3f}" for n, x in zip(DET, fa)) + f" · เพดาน {lim:.3f} (pipeline, corr) · v4 {v4:+.3f} $/ไม้")
     if fa[0] > lim or fa[2] > lim: print("STOP false alarm เกินเพดาน"); return None
+    print(f"T_lin และ T_gbm ติดลบทั้งคู่ที่ ρ = 0: {(X[rho == 0][:, :2] < 0).all(1).mean():.2f}")
     H = detect(X, na); cnt = {n: {k: 0 for k in ("ใหญ่กว่า", "ไม่เกิน", "คร่อม")} for n in DET}; out = {}
     print("รูปแบบ · MDE80 $/ไม้ [CI95] เทียบ v4 ของ: " + " / ".join(DET) + " · δ → อัตราจับได้ของสามตัว / อัตราที่ T_lin และ T_gbm ติดลบทั้งคู่ (หนึ่ง seed) · MDE ของช่วงก่อนจุดแรก = เส้นตรงจาก ρ = 0")
     for k in sorted(set(key[rho > 0])):
