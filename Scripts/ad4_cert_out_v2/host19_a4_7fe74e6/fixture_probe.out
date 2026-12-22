@@ -1,0 +1,62 @@
+Core: Haswell
+  OK  freeze: 39 chunk operative · 58 ทั้งหมด
+  OK  gate: pin จาก report ตรงกับที่ derive ใหม่จาก chunk
+  OK  gate: ks_units ผิด → GateError
+  OK  gate: collapse_rows ผิด → GateError
+  OK  gate: q05 ผิด → GateError
+  OK  gate: alpha_dec ผิด → GateError
+  OK  gate: thr_rank ผิด → GateError
+  OK  gate: max_det_rank ผิด → GateError
+  OK  gate: branch ผิด → GateError
+  OK  gate: eligible ผิด → GateError
+  OK  gate: closure_sha_cert ผิด → GateError
+  OK  gate: null_of_main ผิด → GateError
+  OK  gate: sha ผิด → GateError
+  OK  gate: chunk ขาด → GateError
+  OK  gate: chunk ซ้ำ → GateError
+  OK  FROZEN_CERT ว่าง → rc 70
+  OK  data hash ครอบ X
+  OK  data hash ครอบ dayix
+  OK  data hash ครอบ yr
+  OK  data hash ครอบ rl
+  OK  data hash ครอบ rs
+  OK  data hash ครอบ pL
+  OK  data hash ครอบ pS
+  OK  data hash ครอบ Nemb
+  OK  data hash ครอบ shape
+  OK  escalate: p = ของ list B_ESC เดียว
+  OK  นอกแถบ: ไม่ escalate
+  OK  ผลเขียน/อ่าน JSON ได้ครบ
+  OK  report จัดรูปได้
+  OK  report เปิดเฉพาะ PASS หรือ DISCLOSE + บันทึกวิน
+  OK  E-12(b) รหัส 1 → มี verdict + slot
+  OK  E-12(b) รหัส 2 → มี verdict + slot
+  OK  E-12(b) รหัส 3 → มี verdict + slot
+  OK  identity ผิด → RuntimeError
+  OK  null NaN → ValueError
+  OK  ขอบ rank 250/251 ที่ B=5000
+  OK  ต่ำกว่า α/2 ไม่ escalate
+  OK  เกิน 2α ไม่ escalate
+  OK  threads ≠ 1 → GateError
+  OK  d-ACF: iid → lag แรก = 1
+  OK  d-ACF: MA(6) → ACF lag k ≈ 1 − k/6
+  OK  d-ACF: เฉลี่ยรายวันก่อน
+  OK  rng ของ tag main ไม่ชนกับ certify
+  OK  main_check: ไม่มี receipt ของ closure นี้ → AssertionError
+  OK  main_check: ครบทุก gate → ผ่าน + probe 3 triple
+  OK  main_check: pin ผิด → GateError
+  OK  main_check: probe ตัวที่ 3 ผิด 1 หลัก → GateError
+  OK  main_check: probe ขาด → GateError
+  OK  main_check: triple ผิด → GateError
+  OK  main_check: card ≠ SPEC_SHA → GateError
+  OK  mode_main: rc 0 + record ครบ + ไม่พิมพ์ผล
+  OK  mode_main: เรียกซ้ำ = rc 0 ไม่คำนวณใหม่
+  OK  mode_main: gate ล้ม → rc 70 · ไม่มี record · บอกชื่อ gate
+  OK  mode_main: ValueError → rc 72 · ข้อความของ exception ไม่ออก
+  OK  code drift h0cal/None/0: ตรงที่ 6 ทศนิยม
+  OK    แก้ 1 หลัก → ไม่ตรง
+  OK  code drift flip/0/0: ตรงที่ 6 ทศนิยม
+  OK    แก้ 1 หลัก → ไม่ตรง
+  OK  code drift stable/None/0: ตรงที่ 6 ทศนิยม
+  OK    แก้ 1 หลัก → ไม่ตรง
+[fixture] 60/60 PASS

@@ -1,0 +1,9 @@
+[run] supervisor pid=864922 ns=1797933828890438199 mode=rg14
+[run] gate rc=76 cause=resources reason=MemAvailable_MB=29224 load1=7.21 (ต้อง ≥ 22528 · < 7) viol=[]
+2026-12-22 10:03:49 rg14 exit=76
+[run] supervisor pid=865293 ns=1797933889605937625 mode=rg14
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=rg14.1.log
+[run] label verdict=PASS child_class=PASS (rc=0) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+2026-12-22 10:48:24 rg14 exit=0
+compare worlds 50 50 all values equal True differ []
+compare rc=0

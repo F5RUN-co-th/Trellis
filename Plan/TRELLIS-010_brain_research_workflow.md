@@ -467,3 +467,8 @@
   - **ต่างจากแผน freeze-commit §1:** (1) X1 ทีละงาน (supervisor D-1) → หลายชุด (2) หลาย run dir ใน variant เดียว ตามเงื่อนไขที่แก้ใน §1 (3) ไม่มีขั้น phase 1 แล้วหยุดประกาศ cost (C5) · `status` รายงาน s/draw ที่วัดได้แทน (4) gate 76 (เครื่องแน่น · ไม่มี attempt) = รอแล้วเรียก key เดิม ไม่นับเป็น retry ของ D-6 (5) ชุดที่ล้มจาก infra หลังใช้สิทธิ์ retry แล้ว = ชุดใหม่จาก seed เดิม ทั้งชุดเริ่ม k=0 · RG12Collapse = ห้ามรันใหม่ · กรณีอื่น = หยุดรายงานวิน (ตาม §1 เดิม)
   - **fingerprint:** เทียบ venue ของ Rec-4b (`2528fca7…`) ทุก key ยกเว้น `host_sha` (runner เปลี่ยน · ไม่อยู่ในการคำนวณ) · ไม่เท่า = หยุด แล้วรัน 3 draw ใหม่ก่อน
   - **อ่าน `h0pilot_0_30.csv` ของ `shard_00/run_a3`:** ใช้เกณฑ์เดิมในรายการก่อนหน้า (เทียบ `223355d9…` · descriptive ทั้งสองทาง)
+- **2026-12-22 (A-4 · commit A · ผลทดสอบก่อนรวม main):** code ที่ทดสอบ = `7fe74e6` (branch `a4-rg14`) · หลักฐาน = `Scripts/ad4_cert_out_v2/host19_a4_7fe74e6/`
+  - **A5 บน .19:** 21 ชุด ไม่มีชุดใดล้ม (`a5.out` · 09:45–11:05 UTC) · judge เดิม/ใหม่เท่ากันทั้ง 11 run dir · sha ของ `cert_report_v2` เท่าค่าที่ลงทะเบียน (`ec9fcde2…`) · fixture ของ main 60/60
+  - **rg14 แบบขนาน (8 process · code `6d431f2` · ต่างจาก `7fe74e6` เฉพาะแถว index ของ LEDGER):** `host19_accept` STATE = PASS · เทียบ checkpoint ชุดเดิม 50/50 world ทุกค่าเท่ากัน (ไม่เทียบ closure_sha) · 10:04:49–10:48:24 UTC
+  - **ด่านกัน main ใน shard:** gate 77 "main รันได้เฉพาะ run dir ใต้ …" ใน `shard_92/run_m` ซึ่งไม่มี receipt · ไม่มี main เริ่มทำงาน
+  - **ไม่ได้ทำในขั้นนี้:** ไม่เปิดผล comparators · ไม่ freeze · ไม่รัน main บนข้อมูลจริง
