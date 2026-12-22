@@ -832,7 +832,7 @@ def cert_report_v1():
 
 
 # ============================ mode_regress RG1-RG15 ============================
-def mode_regress(ad, skip_rg14=False, only_rg14=False):
+def mode_regress(ad, skip_rg14=False, only_rg14=False, workers=1, worlds=None):
     """RG1-RG15 (§4-v4 SSOT) · synthetic เท่านั้น · ไม่มี real cache (F11)"""
     assert not hasattr(ad, "PAY_EXP_LIN"), "F11: real cache ห้ามถูกสร้างก่อน freeze"
     cs_start = closure_sha()                                             # F1: receipt ผูก closure ตอนเริ่ม
@@ -868,7 +868,8 @@ def mode_regress(ad, skip_rg14=False, only_rg14=False):
                 assert np.array_equal(g_by[0], l_by[0]), "positive control: fold 2016 local ≠ Alt-2"
                 assert any(not np.array_equal(g_by[i], l_by[i]) for i in range(1, nf)), "positive control: ทุก fold ≥2017 local ≡ Alt-2 (แขนไม่ต่างกัน)"
             return True
-        _rg14_body(ad_, pair, identity)
+        if worlds is not None: _rg14_worker(ad_, worlds, pair)
+        else: _rg14_body(ad_, pair, identity, workers)
     annual_fn_ast_check(); ast_guard_selftest(); print("[AST] annual_fn call-site ≠ refit_annual = mode_regress เท่านั้น · positional ≤2 · ไม่มี */**args · def refit_annual 1 แห่ง · ไม่มี rebind/alias · self-test 7 mutation caught ✓")
     rg9_check()
     if only_rg14:
@@ -1032,12 +1033,45 @@ def mode_regress(ad, skip_rg14=False, only_rg14=False):
     write_receipt("regress", cs_start)
 
 
-def _rg14_body(ad, pair_fn, identity=None):
+RG14_MARK = "@RG14 "
+def _rg14_world(ad, tag, pair_fn, identity=None):
+    """ค่าของ 1 world (deterministic ต่อ tag) → entry ของ checkpoint · identity = ตรวจ v5-local บน world นี้ก่อน"""
+    w = as_ad4(synth_stable_world(ad, _rng(tag, PERM_ROOT), rho=0.10, nsig=4)); w.build_exp_caches()
+    rng = _rng(f"{tag}_p", PERM_ROOT)
+    pv = [ad.label_perms(rng, "c1full") for _ in range(B0_CAL)]
+    if identity is not None:
+        identity(w, pv)
+        print("  [RG14] identity: v5-local base untouched ทุก fold · local-refit ≡ local-cache (3 draws) ✓", flush=True)
+    pairs = [pair_fn(w, p) for p in pv]                                   # pair จาก mode_regress → (S1 Alt-2, S1 v5-local)
+    n_refit = np.array([a for a, _ in pairs]); n_local = np.array([b for _, b in pairs])
+    for nm_, arr_ in (("Alt-2", n_refit), ("v5-local", n_local)):         # v6 C′: non-degeneracy = n_distinct ≥ 2 (exact · ไม่ใช้ float sd) · atoms ธรรมชาติ ≠ degenerate · emit · ไม่ข้าม world
+        if len(np.unique(arr_)) < 2:
+            raise AssertionError(f"RG14 {tag}: แขน {nm_} collapse (n_distinct=1) — FAIL-loud")
+    atom = lambda a_: int(np.unique(a_, return_counts=True)[1].max())
+    return {"dsd": float(n_refit.std(ddof=1) - n_local.std(ddof=1)),
+            "dq95": float(np.quantile(n_refit, .95, method="linear") - np.quantile(n_local, .95, method="linear")),
+            "sd_alt2": float(n_refit.std(ddof=1)), "sd_v5local": float(n_local.std(ddof=1)),
+            "q95_alt2": float(np.quantile(n_refit, .95, method="linear")), "q95_v5local": float(np.quantile(n_local, .95, method="linear")),
+            "nd_alt2": int(len(np.unique(n_refit))), "nd_v5local": int(len(np.unique(n_local))), "atom_alt2": atom(n_refit), "atom_v5local": atom(n_local), "closure_sha": closure_sha()}
+
+
+def _rg14_worker(ad, tags, pair_fn):
+    """ลูกของ _rg14_body: คำนวณ world ที่ได้รับ → 1 บรรทัด JSON ต่อ world ทาง stdout · ไม่เขียนไฟล์ · ข้อผิดส่งชนิด + ข้อความให้แม่ raise (classifier อ่าน LOG ของแม่)"""
+    import select, traceback
+    for tag in tags:
+        if select.select([sys.stdin], [], [], 0)[0]: return               # แม่ปิด stdin (ล้มแล้ว หรือแม่ตาย) → ไม่เริ่ม world ใหม่
+        try: assert tag in RG14_TAGS, f"tag นอกชุด {tag}"; m = {"tag": tag, "entry": _rg14_world(ad, tag, pair_fn)}
+        except Exception as e: m = {"tag": tag, "error": "MemoryError" if isinstance(e, MemoryError) else type(e).__name__, "msg": str(e)}; traceback.print_exc()
+        print(RG14_MARK + json.dumps(m, ensure_ascii=False), flush=True)
+        if "error" in m: raise SystemExit(1)
+
+
+def _rg14_body(ad, pair_fn, identity=None, workers=1):
     """RG14 v5-local paired prediction (§4): W=50 worlds RG14_TAGS · s-vector เดียวกันต่อ world · B0=99 · Δsd = sd(Alt-2)−sd(v5-local) · Δq95
     raise ⟺ upper 95% t-CI (df=W−1) ของ paired mean ทั้ง Δsd และ Δq95 < 0 (BOTH) · point flip = report
     (เรียกได้จาก mode_regress เท่านั้น — closure v5-local อยู่ใน mode_regress · ฟังก์ชันนี้รับ callable ผ่าน argument)"""
     from scipy.stats import t as tdist
-    W = len(RG14_TAGS); dsd, dq = [], []; t0 = time.time()
+    W = len(RG14_TAGS); t0 = time.time()
     # checkpoint ต่อ world (option A 2026-09-09 · หลัง background job ถูก kill ที่ 27/50 เพราะ memory ระบบ): ค่า deterministic ต่อ tag → resume ได้ · เขียนทั้งไฟล์ผ่าน .tmp → os.replace
     ck_dir = os.path.join(CERT_DIR_V2, "rg14"); os.makedirs(ck_dir, exist_ok=True)
     ck_path = os.path.join(ck_dir, "checkpoint_v6.json")                 # v6 · ไฟล์ 09-09 (gate ผิด) = checkpoint_stalecache_0909.json (known-result)
@@ -1046,32 +1080,39 @@ def _rg14_body(ad, pair_fn, identity=None):
     for t_, e_ in ck.items():                                             # F7: resume ต้อง code เดิม + tag อยู่ในชุดที่ pin
         if t_ not in tagset or e_.get("closure_sha") != cs_now:
             raise RuntimeError(f"RG14 checkpoint {t_}: closure/tag ไม่ตรง (entry {str(e_.get('closure_sha'))[:12]} vs now {cs_now[:12]}) — ลบ checkpoint_v6.json แล้วรันใหม่")
-    idchecked = False
+    todo = [t_ for t_ in RG14_TAGS if t_ not in ck]
     for wi, tag in enumerate(RG14_TAGS):
-        if tag in ck:
-            dsd.append(ck[tag]["dsd"]); dq.append(ck[tag]["dq95"])
-            print(f"  [RG14] world {wi+1}/{W} Δsd={dsd[-1]:+.5f} Δq95={dq[-1]:+.5f} (checkpoint)", flush=True); continue
-        w = as_ad4(synth_stable_world(ad, _rng(tag, PERM_ROOT), rho=0.10, nsig=4)); w.build_exp_caches()
-        rng = _rng(f"{tag}_p", PERM_ROOT)
-        pv = [ad.label_perms(rng, "c1full") for _ in range(B0_CAL)]
-        if identity is not None and not idchecked:
-            identity(w, pv); idchecked = True
-            print("  [RG14] identity: v5-local base untouched ทุก fold · local-refit ≡ local-cache (3 draws) ✓", flush=True)
-        pairs = [pair_fn(w, p) for p in pv]                       # pair จาก mode_regress → (S1 Alt-2, S1 v5-local)
-        n_refit = np.array([a for a, _ in pairs]); n_local = np.array([b for _, b in pairs])
-        for nm_, arr_ in (("Alt-2", n_refit), ("v5-local", n_local)):   # v6 C′: non-degeneracy = n_distinct ≥ 2 (exact · ไม่ใช้ float sd) · atoms ธรรมชาติ ≠ degenerate · emit · ไม่ข้าม world
-            if len(np.unique(arr_)) < 2:
-                raise AssertionError(f"RG14 {tag}: แขน {nm_} collapse (n_distinct=1) — FAIL-loud")
-        atom = lambda a_: int(np.unique(a_, return_counts=True)[1].max())
-        dsd.append(float(n_refit.std(ddof=1) - n_local.std(ddof=1)))
-        dq.append(float(np.quantile(n_refit, .95, method="linear") - np.quantile(n_local, .95, method="linear")))
-        ck[tag] = {"dsd": dsd[-1], "dq95": dq[-1], "sd_alt2": float(n_refit.std(ddof=1)), "sd_v5local": float(n_local.std(ddof=1)),
-                   "q95_alt2": float(np.quantile(n_refit, .95, method="linear")), "q95_v5local": float(np.quantile(n_local, .95, method="linear")),
-                   "nd_alt2": int(len(np.unique(n_refit))), "nd_v5local": int(len(np.unique(n_local))), "atom_alt2": atom(n_refit), "atom_v5local": atom(n_local), "closure_sha": cs_now}
-        tmp = ck_path + ".tmp"
+        if tag in ck: print(f"  [RG14] world {wi+1}/{W} Δsd={ck[tag]['dsd']:+.5f} Δq95={ck[tag]['dq95']:+.5f} (checkpoint)", flush=True)
+    def keep(tag, e_):                                                    # ผู้เขียน checkpoint + บรรทัดสดมีที่เดียว = ตัวแม่ (judge อ่านบรรทัดสดเทียบ checkpoint เหมือนเดิม)
+        if tag in ck or tag not in tagset or e_["closure_sha"] != cs_now: raise RuntimeError(f"RG14 worker: ผลของ {tag} ซ้ำ/นอกชุด/closure ไม่ตรง")
+        ck[tag] = e_; tmp = ck_path + ".tmp"
         with io.open(tmp, "w", encoding="utf-8", newline="\n") as f: json.dump(ck, f, ensure_ascii=False, indent=1)
         os.replace(tmp, ck_path)
-        print(f"  [RG14] world {wi+1}/{W} Δsd={dsd[-1]:+.5f} Δq95={dq[-1]:+.5f} · distinct {ck[tag]['nd_alt2']}/{ck[tag]['nd_v5local']} atom {ck[tag]['atom_alt2']}/{ck[tag]['atom_v5local']} · {time.time()-t0:.0f}s (checkpoint {len(ck)}/{W})", flush=True)
+        print(f"  [RG14] world {RG14_TAGS.index(tag)+1}/{W} Δsd={e_['dsd']:+.5f} Δq95={e_['dq95']:+.5f} · distinct {e_['nd_alt2']}/{e_['nd_v5local']} atom {e_['atom_alt2']}/{e_['atom_v5local']} · {time.time()-t0:.0f}s (checkpoint {len(ck)}/{W})", flush=True)
+    shares = [todo[j::workers] for j in range(workers)]                   # ค่าของ world ขึ้นกับ tag เท่านั้น → การแบ่งไม่เปลี่ยนผล · แม่ = share 0 (มี identity ที่ world แรก)
+    kids = [(sh, subprocess.Popen([sys.executable, "-u", "-I", "-B", os.path.abspath(__file__), "rg14", "--worlds=" + ",".join(sh)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8"))
+            for sh in shares[1:] if sh]                                   # stderr = ของแม่ (LOG) · group/environ เดียวกับแม่ → supervisor เห็นเป็น descendant · ไม่มีการส่ง signal ที่นี่
+    err, oom = None, False
+    def fail(e):                                                          # เหตุแรกเท่านั้น · พิมพ์ทันที · ปิด stdin ของลูกทุกตัว = "จบ world ปัจจุบันแล้วหยุด" (แม่รอไม่เกิน ~1 world < cpu_stall)
+        nonlocal err
+        if err is None: err = e; print(f"  [RG14] หยุด: {type(e).__name__}: {e}", flush=True)
+        for _, p_ in kids: p_.stdin.close()
+    try:
+        for n_, tag in enumerate(shares[0]): keep(tag, _rg14_world(ad, tag, pair_fn, identity if n_ == 0 else None))
+    except Exception as e: fail(e)                                        # รอลูกจบก่อน raise (ไม่ทิ้ง process ค้าง)
+    for sh, p in kids:
+        out = p.stdout.read(); rc_ = p.wait(); oom |= rc_ == -9
+        try:
+            got = [json.loads(l[len(RG14_MARK):]) for l in out.splitlines() if l.startswith(RG14_MARK)]
+            for g in got:
+                if "error" in g: raise {"AssertionError": AssertionError, "MemoryError": MemoryError}.get(g["error"], RuntimeError)(g["msg"])
+                keep(g["tag"], g["entry"])
+            if err is None and (rc_ != 0 or [g["tag"] for g in got] != sh): raise RuntimeError(f"RG14 worker rc={rc_} ส่งผล {len(got)}/{len(sh)} world")
+        except Exception as e: fail(e)
+    if oom and isinstance(err, RuntimeError): sys.exit(137)               # ลูกถูก SIGKILL → rc เดียวกับ process เดี่ยวที่ถูก OOM-kill · classifier ยังต้องเห็น oom_kill เพิ่มจึงเป็น INFRA
+    if err is not None: raise err
+    if set(ck) != tagset: raise RuntimeError(f"RG14: ครบ {len(ck)}/{W} world")
+    dsd, dq = [ck[t_]["dsd"] for t_ in RG14_TAGS], [ck[t_]["dq95"] for t_ in RG14_TAGS]
     tc = tdist.ppf(0.975, W - 1); res = {}
     for name, arr in (("Δsd", np.array(dsd)), ("Δq95", np.array(dq))):
         m, se = arr.mean(), arr.std(ddof=1) / np.sqrt(W)
@@ -1252,7 +1293,9 @@ if __name__ == "__main__":
     if mode == "regress":
         mode_regress(ad, skip_rg14="--skip-rg14" in sys.argv)
     elif mode == "rg14":
-        mode_regress(ad, only_rg14=True)
+        opt = dict(a.split("=", 1) for a in sys.argv[2:])                  # --workers=N (runner) · --worlds=tag,… (ลูกของ _rg14_body เท่านั้น)
+        if set(opt) - {"--workers", "--worlds"} or len(opt) > 1: raise SystemExit(f"rg14 args: {sys.argv[2:]}")
+        mode_regress(ad, only_rg14=True, workers=int(opt.get("--workers", 1)), worlds=opt["--worlds"].split(",") if "--worlds" in opt else None)
     elif mode == "cert_v2":
         if len(args) == 5: variant, world, cell, k0, k1 = args[0], args[1], int(args[2]), int(args[3]), int(args[4])
         else: variant, world, cell, k0, k1 = args[0], args[1], None, int(args[2]), int(args[3])

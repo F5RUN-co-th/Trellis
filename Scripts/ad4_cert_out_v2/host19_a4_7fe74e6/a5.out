@@ -1,0 +1,143 @@
+09:45:24 HEAD 7fe74e636ad3f50ad99f5c7ed4ba3b9c6385ec60 load (26600, 9.86)
+09:45:25 judge old/new: dirs=11 rc=[0, 0] same=True
+host19_958974d PASS 4 2de4fb19092e1471
+host19_c81b4cf PASS 7 74773a753d8486e1
+host19_d54e50e_a1 PASS 121 63056f2424db9aba
+host19_d54e50e_ra PASS 7 74773a753d8486e1
+host19_smoke/run_smoke2 ToolError 1 34718d0049d868ae
+host19_smoke/run_smoke2f ToolError 1 477e363d8a57595f
+host19_smoke/run_smoke3 INVALID 40 e392a1bea0b41d2e
+host19_smoke/run_smoke3f ABORT 3 eb70f1634a2c6d39
+host19_smoke_r15/run_smoke4 INVALID 14 2df25e5e8dffadb3
+host19_smoke_r15/run_smoke5 INVALID 4 96b0a995dabe6c05
+host19_smoke_r15/run_smoke6 INVALID 4 ae48fb7de21fc451
+
+
+09:46:00 cert_shards_self: rc=0 0s
+      [cert_shards] selftest 48/48 OK
+09:46:00 watch_self: rc=0 0s
+      [host19_watch] selftest 41/41 OK
+09:46:03 cert_report_v2: rc=0 3s
+09:46:03 cert_report_v2 sha256 ec9fcde2a6543ec36d3d4d6dea329e71218f89f069bf2b45819345f8e3e0a8fd expected ec9fcde2a6543ec36d3d4d6dea329e71218f89f069bf2b45819345f8e3e0a8fd
+09:46:03 report_fixture: rc=0 3s
+      [fixture] ALL PASS
+09:46:05 accept_self: rc=0 6s
+        OK  collapse          → FAILLOUD     (คาด FAILLOUD)
+        OK  regress_fail      → REGRESS_FAIL (คาด REGRESS_FAIL)
+        OK  dup_seq           → TOOL         (คาด TOOL · seq ซ้ำ)
+        OK  bt_rev            → TOOL         (คาด TOOL · bt ไม่มากกว่า)
+        OK  J1                → REGRESS_FAIL (คาด REGRESS_FAIL)
+        OK  post_noline       → POST_FAIL    (คาด POST_FAIL · ต้องมี 1 บรรทัด ได้ 0)
+        OK  post_nofile       → POST_FAIL    (คาด POST_FAIL · ไม่มีไฟล์ chunk)
+        OK  post_infra2       → POST_FAIL    (คาด POST_FAIL · INFRA → INFRA → ไม่ผ่าน)
+        OK  post_fail_last    → POST_FAIL    (คาด POST_FAIL · B-part PASS · post-B ไม่ผ่าน)
+        OK  post_AB           → POST_FAIL    (คาด POST_FAIL · c1full/h0cal/-/0/10: INFRA → ไม่ผ่าน)
+        OK  post_nosuffix     → POST_FAIL    (คาด POST_FAIL · path ไม่มี)
+        OK  post_mismatch     → POST_FAIL    (คาด POST_FAIL · ไม่ตรง key)
+      [selftest] 236/236 OK
+09:46:29 run_preflight: rc=0 30s
+      [run] supervisor pid=857721 ns=1797932759834911474 mode=preflight
+      [run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=4'] log=preflight.1.log
+      [run] label verdict=OK child_class=OK (rc=0) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+09:47:00 cert_plan_self: rc=0 61s
+      [cert_plan] selftest 90/90 OK
+09:47:08 enum: rc=0 66s
+      [enum] PASS
+09:47:55 real: rc=0 112s
+      [real] 33/33 PASS
+09:48:43 accept_mut: rc=0 107s
+      [mutation] 20/20 OK
+09:54:22 real_mut2: rc=0 371s
+        OK  S0 ไม่แก้                          rc=0 · -
+        OK  S3 main หลัง pilot ได้             rc=1 · BAD R5 main หลัง pilot ✗ ·
+        OK  S7 judge รับ main + pilot          rc=1 · BAD R4 main + pilot → INVALID · ('PASS', ['ตรวจครบ: fingerprint คงที่ · card/SPEC/closure · receipt หลัง B sta
+        OK  S12 child rc แม้ถูกตัด             rc=1 · BAD R2 judge = oracle · [(('abort1', 'a_segv', 'ok'), 'PASS', 'VOID'), (('abort1', 'a_cut', 'ok'), 'PASS', 'VO
+        OK  S18 หาที่มาด้วยชื่อ directory      rc=1 · BAD R4 เปลี่ยนชื่อ run dir → PASS · ('DISCLOSE', ['main เปิดเผย: attempt 1 ที่คำนวณผล = ไม่พบ', 'main เปิดเผย:
+      [real mutation] 2/4: 5/5 OK
+      [real mutation] 2/4: 5/5 OK
+09:54:37 real_mut0: rc=0 387s
+        OK  S0 ไม่แก้                          rc=0 · -
+        OK  S1 CUT ไม่ครอบ main                rc=1 · BAD R1 ป้ายจริง = ตาราง · {'sig0': 'INVALID', 'sig1': 'INVALID', 'wall1': 'INVALID', 'stall1': 'INVALID', 'lea
+        OK  S5 B หลัง main ได้                 rc=1 · BAD R5 B/POST หลัง main ✗ ·
+        OK  S9 rules จาก module ปัจจุบัน       rc=1 · BAD R4 กติกาของ run dir ≠ record → DISCLOSE · ('PASS', ['ตรวจครบ: fingerprint คงที่ · card/SPEC/closure · rece
+        OK  S14 เขียนครั้งเดียว                rc=1 · BAD R5 เขียนทีละส่วนได้ครบ ·
+        OK  S17 b_only ถูกละเลย                rc=1 · BAD R3 ข้าม run dir = oracle · [(('ok',), 'DISCLOSE', 'PASS'), (('done_cut',), 'DISCLOSE', 'PASS'), (('abort1'
+      [real mutation] 0/4: 6/6 OK
+      [real mutation] 0/4: 6/6 OK
+09:54:44 enum_mut1: rc=0 8s
+      [mutation] 1/4: 10/10 OK
+09:54:53 real_mut1: rc=0 399s
+        OK  S0 ไม่แก้                          rc=0 · -
+        OK  S2 b_cut นับ main เป็น B           rc=1 · BAD R2 judge = oracle · [(('ok',), 'INVALID', 'PASS'), (('ok',), 'ค้าง'), (('OSError',), 'ค้าง'), (('KeyboardI
+        OK  S6 main ไม่ดูประวัติ               rc=1 · BAD R2 ป้ายจริงทุกตำแหน่ง = ป้ายที่ card ให้ · [(('abort1', 'ValueError', 'noline_ok'), 'noline_ok', 'TERMINAL
+        OK  S10 ไม่จับ RecordError             rc=1 · BAD R2 judge = oracle · [(('phase0',), 'RAISE RecordError', 'INVALID'), (('sig0',), 'RAISE RecordError', 'INVA
+        OK  S15 OK ไม่ต้องมีบรรทัด completion  rc=1 · BAD R1 ป้ายจริง = ตาราง · {'noline_ok': 'OK'}
+      [real mutation] 1/4: 5/5 OK
+      [real mutation] 1/4: 5/5 OK
+09:55:01 enum_mut3: rc=0 8s
+      [mutation] 3/4: 9/9 OK
+09:55:33 enum_mut0: rc=0 71s
+      [mutation] 0/4: 10/10 OK
+09:55:36 real_mut3: rc=0 398s
+        OK  S0 ไม่แก้                          rc=0 · -
+        OK  S4 POST หลัง main ได้              rc=1 · BAD R5 B/POST หลัง main ✗ ·
+        OK  S8 ไม่ตรวจ B-part ของที่มา         rc=1 · BAD R4 คำนวณจบใน run_a ที่ B ไม่ผ่าน → DISCLOSE · ('PASS', ['ตรวจครบ: fingerprint คงที่ · card/SPEC/closure ·
+        OK  S13 mode ไม่รู้จัก = B             rc=1 · BAD R5 mode ไม่รู้จัก → ToolError ·
+        OK  S16 deadline ไม่รวม escalation     rc=1 · BAD R5 main_deadline = (1800, 42000) · (1800, 12000)
+      [real mutation] 3/4: 5/5 OK
+      [real mutation] 3/4: 5/5 OK
+09:55:57 enum_mut2: rc=0 73s
+      [mutation] 2/4: 10/10 OK
+10:05:24 run_regress: rc=0 1110s
+      [run] supervisor pid=858069 ns=1797932814953257943 mode=regress
+      [run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=2'] log=regress.1.log
+      [run] label verdict=OK child_class=OK (rc=0) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+10:05:24 run_main: rc=77 1s
+      [run] supervisor pid=865526 ns=1797933924551182825 mode=main
+      [run] gate rc=77 cause=state reason=ไม่มี receipt regress=true ∧ rg14=true viol=[]
+10:05:24 main before rg14 = gate 77
+10:05:31 cert_plan_mut1: rc=0 598s
+        OK  M02 s ของ series แรก                     selftest rc=1 · [cert_plan] selftest 89/90 FAIL
+        OK  M06 ช่วง k ไม่ตรวจช่องว่าง               selftest rc=1 · [cert_plan] selftest 88/90 FAIL
+        OK  M10 ไม่ตรวจไฟล์ chunk ไม่มีผู้ยืนยัน (next) selftest rc=1 · [cert_plan] selftest 82/90 FAIL
+        OK  M14 check ไม่ตรวจ Σ                      selftest rc=1 · [cert_plan] selftest 88/90 FAIL
+        OK  M29 comparators มี h0stress              selftest rc=1 · [cert_plan] selftest 80/90 FAIL
+        OK  M31 s/draw ข้าม variant                  selftest rc=1 · [cert_plan] selftest 89/90 FAIL
+        OK  M19 run กำลังรันไม่รอ                    selftest rc=1 · [cert_plan] selftest 89/90 FAIL
+        OK  M23 ชนิดเฉพาะ attempt ท้าย               selftest rc=1 · [cert_plan] selftest 89/90 FAIL
+      [mutation] 1/4: 9/9 OK
+10:05:41 cert_plan_mut2: rc=0 606s
+        OK  M03 ไม่มี MARGIN                         selftest rc=1 · [cert_plan] selftest 81/90 FAIL
+        OK  M07 deadline-wall เสนอ retry             selftest rc=1 · [cert_plan] selftest 89/90 FAIL
+        OK  M11 re-root path ผิด                     selftest rc=1 · [cert_plan] selftest 60/90 FAIL
+        OK  M15 check ไม่ตรวจ series นอก A-1         selftest rc=1 · [cert_plan] selftest 88/90 FAIL
+        OK  M32 ข้าม argument ที่ไม่รู้จัก           selftest rc=1 · [cert_plan] selftest 89/90 FAIL
+        OK  M16 check ไม่ตรวจ current                selftest rc=1 · [cert_plan] selftest 89/90 FAIL
+        OK  M20 run ค้างไม่ kill-orphan              selftest rc=1 · [cert_plan] selftest 89/90 FAIL
+        OK  M24 ไม่เช็ค RG12 ก่อน dead/pend          selftest rc=1 · [cert_plan] selftest 83/90 FAIL
+      [mutation] 2/4: 9/9 OK
+10:05:44 cert_plan_mut3: rc=0 586s
+        OK  M04 ไม่ cap N − k0                       selftest rc=1 · [cert_plan] selftest 89/90 FAIL
+        OK  M08 key ค้างหลายตัวไม่หยุด               selftest rc=1 · [cert_plan] selftest 89/90 FAIL
+        OK  M12 RETRY ก่อน may_spawn                 selftest rc=1 · [cert_plan] selftest 89/90 FAIL
+        OK  M27 extra ครอบทุก variant (แบบเดิม)      selftest rc=1 · [cert_plan] selftest 87/90 FAIL
+        OK  M33 blk7 มี h0stress                     selftest rc=1 · [cert_plan] selftest 87/90 FAIL
+        OK  M17 check ไม่ตรวจไฟล์ไม่มีผู้ยืนยัน      selftest rc=1 · [cert_plan] selftest 88/90 FAIL
+        OK  M21 ไล่ไฟล์ด้วย glob (ข้าม dotfile)      selftest rc=1 · [cert_plan] selftest 88/90 FAIL
+        OK  M25 กลับเงื่อนไข NORAISE                 selftest rc=1 · [cert_plan] selftest 83/90 FAIL
+      [mutation] 3/4: 9/9 OK
+10:05:52 cert_plan_mut0: rc=0 652s
+        OK  M01 s ของ chunk แรก                      selftest rc=1 · [cert_plan] selftest 89/90 FAIL
+        OK  M05 phase 1 ไม่ก่อน                      selftest rc=1 · [cert_plan] selftest 80/90 FAIL
+        OK  M09 key ค้างนอก A-1 ไม่หยุด              selftest rc=1 · [cert_plan] selftest 88/90 FAIL
+        OK  M13 load_state จากข้างไฟล์               selftest rc=1 · [cert_plan] selftest 86/90 FAIL
+        OK  M28 extra ไม่ดู variant ไม่รู้จัก        selftest rc=1 · [cert_plan] selftest 89/90 FAIL
+        OK  M30 key ไม่ใช้ variant                   selftest rc=1 · [cert_plan] selftest 76/90 FAIL
+        OK  M18 key ตายไม่หยุด                       selftest rc=1 · [cert_plan] selftest 86/90 FAIL
+        OK  M22 ไม่แสดงชนิด exception                selftest rc=1 · [cert_plan] selftest 76/90 FAIL
+        OK  M26 NORAISE จาก card ข้างไฟล์            selftest rc=1 · [cert_plan] selftest 89/90 FAIL
+      [mutation] 0/4: 10/10 OK
+11:05:24 fixture_probe: rc=0 1402s
+      [fixture] 60/60 PASS
+11:05:24 summary 21 tests, non-zero: 0
+11:05:24 end

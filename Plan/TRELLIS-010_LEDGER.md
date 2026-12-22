@@ -55,6 +55,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `ad4_main_report` :: ASSET(imported 1) :: EXPERIMENT=self-test(จัดรูปผล main จาก completion record · เปิดเฉพาะ judge = PASS หรือ DISCLOSE ที่มีบันทึกของวิน · ไม่คำนวณสถิติ)
 - `ad4_report_aux` :: EXPERIMENT=reproduce-only(readout NON-OPERATIVE ที่ card AD-4 สั่งแต่ cert_report_v2 ไม่พิมพ์ · card :85 :86 :87 :88 :99 · ไม่เข้า branch/charge/verdict · รันบนสำเนาเดียวกับ cert_report_v2 · role เติมมือ: ไฟล์ไม่มี `__main__` จึงไม่มี disk-signal · คง byte ที่ผ่าน review f1a514b6)
 - `ad4_report_fixture` :: EXPERIMENT=self-test(fixture chunk สังเคราะห์ของ cert_report_v2 · card AD-4 §7(7) · ครอบ: eligibility KS⁺ (ขอบ = t · pooled ไม่ใช่ครึ่งเดียว) + collapse h0cal/h0val · ลำดับ N5 (pending/contingency/exit 2) · α*_dec (cap/ต่ำกว่า cap/linear) · rank threshold · R6 strict · tie-loss + scope-tag · collision assert · ไม่ครอบ: pooling-invariant · staging · N11 card_sha assert · h0stress · readout NON-OP อื่น · mutation 12/12 · นอก CLOSURE_FILES)
+- `ad4_rg14_fixture` :: EXPERIMENT=self-test(rg14 แบบขนานให้ค่าทุก world เท่าแบบทีละงาน · ลูกล้มต้องไม่ผ่านเงียบ · สำเนาลด B0/จำนวน world · synthetic เท่านั้น · 2026-12-22)
 - `archive_check` :: EXPERIMENT=self-test(archive gate (ก)–(ง) + โครงสร้าง chunk ของ archive ใต้ Scripts/ad4_cert_out_v2/ · spec host19_supervisor :116 · §13 R15-5 · `--self-test` fixture สังเคราะห์ · tool ของ repo แบบ ledger_check · ไม่ใช่ gate วิจัย · 2026-10-23)
 - `asian_bo_sim` :: EXPERIMENT=legacy→ARCHIVE
 - `brain_v1_ceiling` :: EXPERIMENT=legacy→ARCHIVE
@@ -64,7 +65,8 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `c7_tick_features` :: EXPERIMENT=legacy→ARCHIVE
 - `c9_dc_features` :: EXPERIMENT=legacy→ARCHIVE
 - `card_scan` :: EXPERIMENT=self-test(doc-integrity tooling · N10/N13/(A)-(I) SSOT ของ PATTERNS · card AD-4 §0 N10/N13 · รันก่อน commit)
-- `cert_plan` :: EXPERIMENT=self-test(certify v2 บน .19 · `--variant c1full|c1restr|blk7` (2026-12-22 · ไม่ระบุ = c1full A-1): เลือก chunk ถัดไป (`next`) + ตรวจความครบ (`check`) จาก record ของ RUNDIR ด้วยกติกาของ host19_state · spec host19_supervisor §14 A1-3′ · `--selftest` fixture ผ่าน builder ของ host19_accept · `--mutation` ทุก mutant ที่ลงทะเบียนต้องถูกจับด้วยกรณีที่ประกาศ (2026-10-26) · host19_state ของ RUNDIR โหลดตาม path · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-10-25)
+- `cert_plan` :: ASSET(imported 1) :: EXPERIMENT=self-test(certify v2 บน .19 · `--variant c1full|c1restr|blk7` (2026-12-22 · ไม่ระบุ = c1full A-1): เลือก chunk ถัดไป (`next`) + ตรวจความครบ (`check`) จาก record ของ RUNDIR ด้วยกติกาของ host19_state · spec host19_supervisor §14 A1-3′ · `--selftest` fixture ผ่าน builder ของ host19_accept · `--mutation` ทุก mutant ที่ลงทะเบียนต้องถูกจับด้วยกรณีที่ประกาศ (2026-10-26) · host19_state ของ RUNDIR โหลดตาม path · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-10-25)
+- `cert_shards` :: EXPERIMENT=self-test(แบ่ง comparators ของ certify v2 เป็นหลายชุดขนานจาก seed เดียว · ใช้กติกาเลือก/ตรวจ chunk ของ cert_plan · จำนวน draw และ seed เท่าแบบทีละงาน · `--selftest` · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-12-22)
 - `diag_analyze` :: EXPERIMENT=legacy→ARCHIVE
 - `dir_features` :: ASSET(imported 1)
 - `direction_at_real_exit` :: ASSET(imported 9) :: EXPERIMENT=live→CLAIM-0010

@@ -1,0 +1,1 @@
+{"boot_id": "b6d8e87a-426b-434a-9608-eb4131b63eaf", "boottime_ns": 27715610684877327, "cause": "state", "left": [], "mode": "main", "ns0": 1797936702294309456, "pid": 884375, "rc": 77, "reason": "main รันได้เฉพาะ run dir ใต้ /home/dev-ai/trellis-test (lock เดียว · ประวัติเดียว)", "run_id": null, "seq": 1, "seq_seen": 0, "ts": "2026-12-22 10:51:42", "viol": []}

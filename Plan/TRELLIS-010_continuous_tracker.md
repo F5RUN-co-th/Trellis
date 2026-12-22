@@ -16,7 +16,7 @@
 | A-1 | กติกาสถานะของ main เป็น predicate + enumerator (ปิด Q1–Q3) | research-19 | **PASS** (SE รอบ 3 + Claude Verify + test) · เข้า `Scripts/` แล้ว · ต่อสาย = A-4 | §ค |
 | A-2 | ขยาย `cert_plan.py` ให้รับ variant comparators (แผน §1 C1) | research-19 | **PASS** (SE รอบ 3 + Claude Verify + test) · เข้า `Scripts/` แล้ว | §ง |
 | A-3 | รัน comparators c1restr · blk7 (1,900 draws · ~91.8–98.2 ชม. serial ถ้าอัตราเท่า c1full) | research-19 | gate 77 ก่อน draw แรก (ใน `run_d54e50e`) → **ใช้ fallback ของแผน §1: run dir ใหม่** · วินสั่งรันขนาน → 8 ชุด (`cert_shards.py` · branch `a3-shards`) | §จ |
-| A-4 | commit A: SPEC lineage · chunk 39 ไฟล์ · `mode_main` · runner · test (แผน §3) | research-19 | ร่าง SE PASS (รอบ 3) + Claude Verify · อยู่ใน branch `a4-commit-a` (`83caf0b`) · test A5 กำลังรันบน .19 | §ฉ |
+| A-4 | commit A: SPEC lineage · chunk 39 ไฟล์ · `mode_main` · runner · test (แผน §3) | research-19 | code `7fe74e6` · A5 21/21 ชุดไม่ล้ม · rg14 เต็ม STATE = PASS และเท่าชุดเดิม 50/50 · รอ SE ตรวจผลก่อนรวม main | §ฉ |
 | A-5 | `cert_report_v2` ครั้งที่ 2 | research-19 | วินสั่งแล้ว (1) | รอ A-3 |
 | A-6 | commit B = freeze-commit (budget 7/40) | research-19 | วินสั่งแล้ว (1) | รอ A-4 · A-5 |
 | A-7 | main → CLAIM | research-19 | วินสั่งแล้ว (1) | รอ A-6 |
@@ -24,7 +24,7 @@
 ## ข. ทางที่ยัง open ใน LEDGER (จัดลำดับหลัง A · แต่ละทาง = card ใหม่ที่ pre-register)
 | ทาง | ที่มาใน LEDGER | สถานะ |
 |---|---|---|
-| ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | CE-1 (ความไวก่อน) SE PASS · frozen `85bc03b` · รอคิวรัน |
+| ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | CE-1 (ความไวก่อน) SE PASS · frozen `85bc03b` · กำลังรัน (เริ่ม 10:50 UTC) |
 | adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | ยังไม่ออกแบบ |
 | representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 0 `e3df1c8` (branch `nl1`) · รอ SE รอบ 1 · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
 | discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 4 `e6af5d1` (branch `de1`) · **SE PASS** · รอการสอบเทียบบนโลกราคา → ขั้น 0 |

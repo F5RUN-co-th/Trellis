@@ -411,6 +411,16 @@ def _unit_checks():
             except ValueError: return False
         ok("valid_rundir run_x", v("run_x")); ok("valid_rundir run_smoke2", v("run_smoke2"))
         ok("valid_rundir smoke ✗", not v("smoke")); ok("valid_rundir python ✗", not v("python"))
+        B_ = S.BASE; f_ = lambda p: S.root_of(p + "/repo/Scripts/host19_state.py")
+        r_ = S.ROOT
+        try: S.ROOT = B_ + "/shard_03"; ok("main_record อยู่ที่ BASE ทุก shard", S.main_record_dir("a", "b").replace("\\", "/").startswith(B_ + "/main_record/"))
+        finally: S.ROOT = r_
+        ok("root_of shard", f_(B_ + "/shard_03/run_x") == B_ + "/shard_03"); ok("root_of base", f_(B_ + "/run_x") == B_)
+        ok("root_of นอกแบบ → BASE", all(f_(p) == B_ for p in (B_ + "/shard_3/run_x", B_ + "/x/shard_03/run_x", B_ + "/shard_03/x", "/tmp/shard_03/run_x", B_ + "/probe_x/full")))
+        S.ROOT = B_ + "/shard_03"
+        ok("other_root: ชุดอื่น = ไม่นับ", all(S.other_root(p) for p in (B_ + "/run_x", B_ + "/shard_04/run_x")))
+        ok("other_root: ชุดนี้/ว่าง/ผิดรูป = นับ", not any(S.other_root(p) for p in (B_ + "/shard_03/run_x", "", "/tmp/run_x", B_ + "/shard_4/run_x", B_ + "/shard_04/x")))
+        S.ROOT = os.path.realpath(d)
         ok("valid_rundir ROOT ✗", not v("")); ok("valid_rundir nested ✗", not v(os.path.join("run_x", "sub")))
         # attempt_label: end line ครบ field แต่ cause นอก enum → ToolError (front พิมพ์ label=TOOL)
         rd = os.path.join(d, "run_x"); os.makedirs(os.path.join(rd, "run"))
@@ -527,6 +537,12 @@ MUTATIONS = [                                                               # (�
     ("M10 may_spawn ไม่เช็ค B-part", "host19_state.py", 'if i is None or atts[i]["mode"] != "rg14" or atts[i]["cls"] != "PASS":', "if i is None:"),
     ("M11 judge ไม่เช็ค overlap", "host19_state.py", 'if o: ok, why = False, why + f" (k ทับ {o})"', "pass"),
     ("M12 RETRYABLE ไม่มี CUT", "host19_state.py", 'RETRYABLE = ("INFRA", "ABORT", "CUT")', 'RETRYABLE = ("INFRA", "ABORT")'),
+    ("M-R6 main_record แยกตาม shard", "host19_state.py", "root or BASE", "root or ROOT"),
+    ("M-R1 root_of ไม่ดูชื่อ shard", "host19_state.py", "and SHARD_RE.match(p[-5]) and", "and"),
+    ("M-R2 root_of ไม่ดู BASE", "host19_state.py", ' and "/".join(p[:-5]) == BASE: return', ": return"),
+    ("M-R3 root_of คืน BASE เสมอ", "host19_state.py", 'return "/".join(p[:-4])', "return BASE"),
+    ("M-R4 other_root ไม่ยกเว้นชุดตัวเอง", "host19_state.py", "return d != ROOT and bool(", "return bool("),
+    ("M-R5 other_root รับ path ผิดรูป", "host19_state.py", "bool(RUNDIR_RE.match(n)) and (d == BASE", "(True or d == BASE"),
     ("M13 card_consts ไม่นับ binding", "host19_state.py", "if binds[nm] != 1 or len(tops[nm]) != 1:", "if len(tops[nm]) != 1:"),
 ]
 

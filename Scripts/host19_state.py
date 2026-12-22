@@ -9,9 +9,20 @@ import บน Windows ได้: fcntl / /proc ใช้เฉพาะใน fu
 """
 import os, re, io, json, glob, ast, hashlib, functools, importlib.util
 
-ROOT = "/home/dev-ai/trellis-test"
-PY = ROOT + "/python/bin/python3.11"
+BASE = "/home/dev-ai/trellis-test"
+PY = BASE + "/python/bin/python3.11"
 RUNDIR_RE = re.compile(r"^run_[A-Za-z0-9_.-]+$")
+SHARD_RE = re.compile(r"^shard_[0-9]{2}$")
+
+
+def root_of(path):
+    """path = realpath แล้ว · ROOT ของ runner สำเนานี้ (lock · seq · run_*) · ไฟล์อยู่ที่ BASE/shard_NN/run_*/repo/Scripts/ → BASE/shard_NN · ที่อื่นทั้งหมด → BASE (พฤติกรรมเดิม)"""
+    p = path.replace("\\", "/").split("/")
+    if len(p) >= 6 and p[-3:-1] == ["repo", "Scripts"] and RUNDIR_RE.match(p[-4]) and SHARD_RE.match(p[-5]) and "/".join(p[:-5]) == BASE: return "/".join(p[:-4])
+    return BASE
+
+
+ROOT = root_of(os.path.realpath(__file__))
 SMOKE_PREFIX = "run_smoke"                                                  # t-* mode รันได้เฉพาะ RUNDIR ที่ชื่อขึ้นต้นด้วยนี้
 NPYOFF = "AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL AVX512_ICL AVX512_SPR"
 TEST_ENV = ("TRELLIS_TEST_KILLFAIL", "TRELLIS_TEST_RAISE_AFTER_REAP")      # fault injection · มีผลเฉพาะ mode t-*
@@ -185,7 +196,7 @@ def main_deadline():
 def main_record_dir(closure, spec_sha, root=None):
     """ที่เก็บ record ของตัวตน (นอก run_<x>/ → run dir ใหม่เห็นประวัติเดิม) · ชื่อจาก closure + SPEC + tag · data hash อยู่ใน ident ของ record:
     ข้อมูลต่างใต้ closure เดิม = ident ไม่ตรง → RecordError → rc 70 (ไม่เปิดตัวตนใหม่เงียบ) · judge หา dir ได้โดยไม่ต้องมี data hash ใน LOG"""
-    return os.path.join(root or ROOT, "main_record", hashlib.sha256(f"{closure}\n{spec_sha}\n{MAIN_TAG}".encode()).hexdigest()[:16])
+    return os.path.join(root or BASE, "main_record", hashlib.sha256(f"{closure}\n{spec_sha}\n{MAIN_TAG}".encode()).hexdigest()[:16])
 
 
 def _set(field): return set() if field in (None, "-") else set(field.split(","))
@@ -710,6 +721,12 @@ def environ_trellis(pid):
     return out
 
 
+def other_root(rundir):
+    """run dir ของ ROOT อื่นที่ถูกรูป (BASE/run_* · BASE/shard_NN/run_*) = งานของ runner อีกชุด · ไม่ใช่ของค้างของชุดนี้ · ว่าง/ผิดรูป → False (fail-closed: นับเป็นของค้าง)"""
+    d, n = os.path.split(rundir)
+    return d != ROOT and bool(RUNDIR_RE.match(n)) and (d == BASE or (os.path.dirname(d) == BASE and bool(SHARD_RE.match(os.path.basename(d)))))
+
+
 def trellis_env_procs(exclude=()):
     """process same uid ที่ environ มี TRELLIS_RUN_ID → ([(stat, env)], [(pid, comm) ที่อ่าน environ ไม่ได้]) · ที่เดียวของ C3/kill-orphan"""
     found, unread = [], []
@@ -717,7 +734,7 @@ def trellis_env_procs(exclude=()):
         if st["state"] == "Z" or st["pid"] in exclude or not same_uid(st["pid"]): continue
         e = environ_trellis(st["pid"])
         if e is None: unread.append((st["pid"], st["comm"]))
-        elif "TRELLIS_RUN_ID" in e: found.append((st, e))
+        elif "TRELLIS_RUN_ID" in e and not other_root(e.get("TRELLIS_RUNDIR", "")): found.append((st, e))
     return found, unread
 
 
