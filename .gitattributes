@@ -9,3 +9,6 @@ Scripts/cert_plan.py text eol=lf
 # กติกาสถานะของ main: sha ของไฟล์เข้า record (rules_sha) และรันบน .19 แบบ byte ดิบ
 Scripts/host19_main_state.py text eol=lf
 Scripts/host19_main_enum.py text eol=lf
+
+# chunk ที่ pin เข้า FROZEN_CERT ของ main (sha ราย byte · ad4_freeze.py --apply)
+Research/ad4_frozen_cert/** -text -diff

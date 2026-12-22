@@ -7,13 +7,13 @@ contingency (§0 N5) mechanical · rule R6 (§0 N4 verbatim ของวิน) 
 ⛔ certify v1 (ad4_cert_out/ · f99031e) = KNOWN-DEFECT (card §6.1 · F1 null-retention 27.8% · F2 calib-world ≠ H0 · F4 FAIL-loud ไม่ implement)
   · code ของ v1 = checkout f99031e (card §7.1 :148) · oracle CSV = read-only เสมอ (RG7) · ไฟล์นี้หลัง commit spec 8271163 = ขั้น 2 implement (วินอนุมัติ 2026-09-09)
 ขั้น 2 implement (§7 scope (1)-(16)): s1_quart(w, perms, segs, rotate_payoff, annual_fn=refit_annual) · refit_annual · label_perms 3 variant + legacy oracle
-  · p_one schema 36/37/39 · synth_h0_world / synth_h0_stress_world · cert_chunk v2 (newline="\\n" · os.replace · header identity) · cert_report_v2 (OPERATIVE block + NON-OP)
-  · mode_regress RG1-RG15 · governance: SEARCH 2012-2020 · lockbox/guard ไม่แตะ · quarterly บน real payoff = main เท่านั้น (mode_main = stub จนถึงขั้น 4a)
+  · p_one schema 41/42/44 · synth_h0_world / synth_h0_stress_world · cert_chunk v2 (newline="\\n" · os.replace · header identity) · cert_report_v2 (OPERATIVE block + NON-OP)
+  · mode_regress RG1-RG15 · governance: SEARCH 2012-2020 · lockbox/guard ไม่แตะ · quarterly บน real payoff = main เท่านั้น (mode_main · E-12 · ปฏิเสธรันจนกว่า FROZEN_CERT ถูก pin)
 modes: regress [--skip-rg14] · rg14 · cert_v2 <variant> <world> [cell] k0 k1 · pilot k0 k1 · cert_report_v2 · cert_report (v1 คู่เทียบ) · main
 runner: cert_v2/pilot บังคับ OPENBLAS/OMP/MKL_NUM_THREADS=1 (ตั้งก่อน import numpy)
 """
 import sys, time, os, io, ast as _ast, zlib, hashlib, json, subprocess
-if len(sys.argv) > 1 and sys.argv[1] in ("cert_v2", "pilot", "rg14", "regress"):
+if len(sys.argv) > 1 and sys.argv[1] in ("cert_v2", "pilot", "rg14", "regress", "main"):
     for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
         os.environ[_k] = "1"
 import numpy as np
@@ -28,7 +28,8 @@ from direction_at_real_exit import _rng
 PERM_ROOT = 20260723         # seed root (ประกาศ · v1 เดิม · RG7 oracle ผูก)
 ALPHA_NOM = 0.05
 B_LABEL = 40                 # legacy block-size (v1 · RG7 oracle เท่านั้น · ไม่ใช่ production)
-B_PERM, B_ESC = 1000, 5000
+B_PERM = 1000                # main · บรรทัดละค่า: supervisor อ่านด้วย AST (host19_state.main_deadline)
+B_ESC = 5000                 # escalation เมื่อ p ∈ [α/2, 2α] (ad2_card.py:131-136)
 CERT_N = 200
 CERT_N_POWER = 50            # [R3 ≥50]
 B0_CAL = 99
@@ -196,7 +197,7 @@ def _nanstat(a, kind):
 
 
 class RG12Collapse(RuntimeError):
-    """RG12 v6: null ยุบ (sd=0 หรือทุก draw == obs) ใน world ที่ไม่อยู่ใน RG12_NORAISE_WORLDS"""
+    """RG12 v6: null ยุบ (rg12_code > 0: ทุก draw == obs หรือ null ค่าเดียว) ใน world ที่ไม่อยู่ใน RG12_NORAISE_WORLDS"""
 
 
 class AD4(AD2):
@@ -541,6 +542,11 @@ def make_world(ad, world, cell, k):
     raise ValueError(world)
 
 
+def fmt_field(x):
+    """กฎ 6 ทศนิยม (card :91) · ใช้ทั้ง chunk และ probe ของ main"""
+    return f"{x:.6f}" if isinstance(x, float) else str(x)
+
+
 def cert_chunk(ad, variant, world, cell, k0, k1):
     """chunk-file `.tmp` (newline="\\n") → os.replace · header 2 บรรทัด (# identity · # schema) · row-count assert · oracle dir ไม่ถูกเปิดเขียน"""
     assert variant in VARIANTS and world in WORLDS
@@ -559,7 +565,7 @@ def cert_chunk(ad, variant, world, cell, k0, k1):
     for k in range(k0, k1):
         w = make_world(ad, world, cell, k); w.build_exp_caches()
         r = ad.p_one(w, null_tag(variant, world, cell, k), B0=B0_CAL, variant=variant, world=world)
-        vals = [str(k), null_tag(variant, world, cell, k)] + [f"{r[c]:.6f}" if isinstance(r[c], float) else str(r[c]) for c in cols[2:]]
+        vals = [str(k), null_tag(variant, world, cell, k)] + [fmt_field(r[c]) for c in cols[2:]]
         rows.append(",".join(vals))
         if world == "h0pilot":
             print(f"  [{variant}/h0pilot] k={k} · {time.time()-t0:.0f}s (persist เท่านั้น · ไม่พิมพ์ p/obs — RI-5)", flush=True)
@@ -646,6 +652,24 @@ def _wilson_upper(x, n, z=1.959964):
     return (p + z * z / (2 * n) + z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / d
 
 
+def decide_eligibility(pc, pv, cc, cv):
+    """§0 N2/N5: (eligible, ks_units, จำนวนแถวที่ยุบ, pooled) จาก p และ rg12_collapse ของ h0cal/h0val · ใช้ทั้ง report และ main"""
+    pooled = np.concatenate([pc, pv]); ku = ks_units_int(pooled); ncol = int((np.concatenate([cc, cv]) > 0).sum())
+    return bool(ku <= KS_T_UNITS * 100 and ncol == 0), ku, ncol, pooled
+
+
+def decide_alpha(pooled):
+    """§0 N3: (q05, α*_dec, rank threshold ที่ B0)"""
+    q05 = float(np.quantile(pooled, 0.05, method="linear")); a_dec = min(q05, ALPHA_NOM)
+    return q05, a_dec, int(np.floor(a_dec * (B0_CAL + 1)))
+
+
+def decide_ranks(p): return np.rint(p * (B0_CAL + 1)).astype(int)
+
+
+def decide_branch(mx, a_dec): return "FREE-KILL" if mx < a_dec else "ESTIMATION"   # §0 N4 (strict <)
+
+
 def cert_report_v2():
     registry_check(); annual_fn_ast_check(); rg9_check(verbose=False)
     ch = read_chunks()
@@ -657,7 +681,7 @@ def cert_report_v2():
         vals = {f_: hf[f_] for f_ in inv if f_ != "N"}
         if ref is None: ref = vals
         assert vals == ref, f"pooling invariant ต่างกัน {key}: {vals} vs {ref}"
-        assert hf["card_sha_runtime"] == SPEC_SHA, f"N11 card_sha_runtime ≠ SPEC_SHA ใน series {key}"
+        assert hf["card_sha_runtime"] == SPEC_SHA_CERT and hf["SPEC_SHA"] == SPEC_SHA_CERT, f"N11 card_sha_runtime/SPEC_SHA ≠ SPEC_SHA_CERT ใน series {key}"
         epochs.setdefault(hf["closure_sha"], []).append(key)
     def P(key, col="p"):
         return np.array([float(r[col]) for r in ch[key][2]])
@@ -673,10 +697,9 @@ def cert_report_v2():
         if len(pooled) < 2 * CERT_N:
             print(f"  eligibility {v}: pooled {len(pooled)}/400 (staging · ยังไม่ตัดสิน)"); continue
         assert not np.array_equal(pc, pv), f"RG12 collision p_cal == p_val ({v})"
-        ku = ks_units_int(pooled)
+        el, ku, ncol, pooled = decide_eligibility(pc, pv, P((v, "h0cal", None), "rg12_collapse"), P((v, "h0val", None), "rg12_collapse"))   # §0 N5 v6 · นับแถว (รหัส 1-3)
         assert isinstance(ku, (int, np.integer)), "RG12 ks_units ต้องเป็น int"
-        ncol = int((np.concatenate([P((v, "h0cal", None), "rg12_collapse"), P((v, "h0val", None), "rg12_collapse")]) > 0).sum())   # §0 N5 v6 · นับแถว (รหัส 1-3)
-        elig[v] = (ku <= KS_T_UNITS * 100 and ncol == 0, ku, pooled)
+        elig[v] = (el, ku, pooled)
         atoms = {a: float((np.rint(pooled * 100) <= a).mean()) for a in (1, 2, 5)}
         print(f"  eligibility {v}: ks_units={ku} vs KS_T_UNITS·100={KS_T_UNITS*100} · RG12 collapse rows={ncol} → {'eligible' if elig[v][0] else 'INELIGIBLE'}{' (N5: collapse ใน H0)' if ncol else ''} · atoms P(p≤.01/.02/.05)={atoms[1]:.3f}/{atoms[2]:.3f}/{atoms[5]:.3f}")
     main_null = None; pending = False
@@ -689,9 +712,8 @@ def cert_report_v2():
         print("  N5(0): ทุก variant ineligible ⇒ certify FAIL-loud · ไม่คำนวณ R6 · ไม่ charge · known-result → report วิน")
         raise SystemExit(2)
     pooled = elig[main_null][2]
-    q05 = float(np.quantile(pooled, 0.05, method="linear")); a_dec = min(q05, ALPHA_NOM)
+    q05, a_dec, thr = decide_alpha(pooled)
     srt = np.sort(pooled)
-    thr = int(np.floor(a_dec * (B0_CAL + 1))); assert isinstance(thr, int)
     print(f"  null ของ main = {main_null} (N5: {'PRIMARY eligible' if main_null == 'c1full' else 'contingency ' + main_null})")
     print(f"  α*_dec = min(q05 pooled N=400 = {q05:.4f}, {ALPHA_NOM}) = {a_dec:.4f} · order-stat bracket #12..#29 = [{srt[11]:.3f}, {srt[28]:.3f}] · rank threshold floor(α*·(B0+1)) = {thr}")
     def tie_loss(key):
@@ -703,12 +725,12 @@ def cert_report_v2():
         if not have(main_null, "flip", ci): continue
         pf = P((main_null, "flip", ci))
         if len(pf) < CERT_N_POWER: print(f"  [staging] cell {ci}: {len(pf)}/50"); continue
-        rank = np.rint(pf * (B0_CAL + 1)).astype(int)
+        rank = decide_ranks(pf)
         det[ci] = (float((rank <= thr).mean()), float((pf < a_dec).mean()), float((pf <= a_dec).mean()))
         tl[ci] = tie_loss((main_null, "flip", ci))
     if len(det) == len(POWER_CELLS):
         mx = max(d[0] for d in det.values())
-        branch = "FREE-KILL (structural — budget-exempt)" if mx < a_dec else "ESTIMATION (+1 ⇒ 7/40 ที่ main)"
+        branch = "FREE-KILL (structural — budget-exempt)" if decide_branch(mx, a_dec) == "FREE-KILL" else "ESTIMATION (+1 ⇒ 7/40 ที่ main)"
         print(f"  R6 (N4 verbatim · rank rule): empirical max detection ทั่ว 7 cells ของ null ของ main = {mx*100:.1f}% {'<' if mx < a_dec else '≥'} α*_dec {a_dec:.4f} → **{branch}** · charge = {'0 (exempt)' if mx < a_dec else '+1 ⇒ 7/40'}")
         if mx < a_dec:
             print(f"  scope-tag FREE-KILL (v6 C′ · ติดคู่ verdict): max tie-loss ข้าม 7 cells = {max(t[0] for t in tl.values())*100:.1f}% · max detection ใต้ p_gt = {max(t[1] for t in tl.values())*100:.1f}% (NON-OP sensitivity bound · ไม่เปลี่ยน branch)")
@@ -1095,15 +1117,119 @@ def pilot(ad, k0, k1):
     cert_chunk(ad, "c1full", "h0pilot", None, k0, k1)
 
 
-def mode_main(ad):
-    if not FROZEN_CERT:
-        raise SystemExit("⛔ freeze gate: ต้อง certify → pin FROZEN_CERT + วินสั่ง commit ก่อนรัน main")
-    annual_fn_ast_check(); rg9_check(verbose=False)
-    raise SystemExit("main: implement ขั้น 4a หลัง certify v2 (pattern AD-2 — estimation-primary + branch assert)")
+# ============================ main (card :144 ขั้น 4a · E-12) ============================
+# ลำดับ phase · rc · record · โมฆะ = host19_main_state.main_drive (ที่เดียว) · ที่นี่มีเฉพาะ: โหลด+ตัวตน (open_store) · gate (check) · การคำนวณ (compute)
+FROZEN_DIR = os.path.join(os.path.dirname(HERE), "Research", "ad4_frozen_cert", "c1full")   # สำเนาไบต์เดียวกันของ chunk ที่ OPERATIVE อ่าน
+MAIN_PROBES = (("h0cal", None, 0), ("flip", 0, 0), ("stable", None, 0))      # triple ที่ pin (card :114 Rec-4)
+MAIN_SLOTS = {0: "", 1: "Q≡A ทุกแถวบน real (la ≡ 0)", 2: "Q−A ≠ 0 แต่ไม่เปลี่ยนเมื่อหมุน label — test ไม่มี resolution",
+              3: "null เป็นค่าเดียว ≠ obs: p ∈ {1/(B+1), 1} (one-bit) · q95 = ค่าคงที่ (degenerate) · ไม่มี power"}   # card :144 E-12(b)
+
+
+class GateError(Exception):
+    """phase-0 ไม่ผ่าน (raise ไม่ใช่ assert: assert ถูกตัดใต้ python -O)"""
+
+
+def data_hash(ad):
+    """card :144 [G2 · G3]: X (<f8 + shape) · dayix (<i8) · yr (utf-8 คั่น LF) · Nemb (<i8) · rl · rs · pL · pS (<f8) ต่อกันตามลำดับนี้"""
+    h = hashlib.sha256(); h.update(np.ascontiguousarray(ad.X, "<f8").tobytes()); h.update(str(ad.X.shape).encode())
+    h.update(np.ascontiguousarray(ad.dayix, "<i8").tobytes()); h.update("\n".join(str(y) for y in ad.yr).encode("utf-8")); h.update(np.array([ad.Nemb], "<i8").tobytes())
+    for a in (ad.rl, ad.rs, ad.pL, ad.pS): h.update(np.ascontiguousarray(a, "<f8").tobytes())
+    return h.hexdigest()
+
+
+def main_gate_pins(fc, frozen_dir):
+    """re-derive คำตัดสินของ certify จาก chunk ที่ pin ด้วยสูตรเดียวกับ cert_report_v2 → เทียบ FROZEN_CERT ทุกค่า"""
+    P = {}
+    for fn, sha in fc["chunks_operative"]:
+        raw = io.open(os.path.join(frozen_dir, fn), "rb").read()
+        if hashlib.sha256(raw).hexdigest() != sha: raise GateError(f"{fn}: sha ≠ pin")
+        ln = raw.decode("utf-8").split("\n"); hf = json.loads(ln[0][2:]); cols = ln[1][len("# schema: "):].split(",")
+        if hf["variant"] != fc["null_of_main"] or hf["closure_sha"] != fc["closure_sha_cert"] or hf["card_sha_runtime"] != SPEC_SHA_CERT: raise GateError(f"{fn}: header ไม่ใช่ของ certify ที่ pin")
+        for l in ln[2:]:
+            if not l.strip(): continue
+            row = dict(zip(cols, l.split(","))); k = int(row["k"]); d = P.setdefault((hf["world"], None if hf["cell"] == "" else hf["cell"]), {})
+            if k in d: raise GateError(f"{fn}: k={k} ซ้ำ")
+            d[k] = (float(row["p"]), int(row["rg12_collapse"]))
+    need = {("h0cal", None): CERT_N, ("h0val", None): CERT_N, **{("flip", c): CERT_N_POWER for c in range(len(POWER_CELLS))}}
+    if {k: sorted(v) for k, v in P.items()} != {k: list(range(n)) for k, n in need.items()}: raise GateError("chunk ที่ pin ไม่ครบชุด OPERATIVE")
+    col = lambda key, i: np.array([P[key][k][i] for k in sorted(P[key])])
+    c, v = ("h0cal", None), ("h0val", None)
+    el, ku, ncol, pooled = decide_eligibility(col(c, 0), col(v, 0), col(c, 1), col(v, 1)); q05, a_dec, thr = decide_alpha(pooled)
+    mx = max(int((decide_ranks(col(("flip", i), 0)) <= thr).sum()) for i in range(len(POWER_CELLS)))
+    got = {"eligible": el, "ks_units": int(ku), "collapse_rows": ncol, "thr_rank": thr, "max_det_rank": mx, "branch": decide_branch(mx / CERT_N_POWER, a_dec)}
+    bad = [k for k, x in got.items() if fc[k] != x] + [k for k, x in (("q05", q05), ("alpha_dec", a_dec)) if not abs(fc[k] - x) < 1e-9]
+    if bad: raise GateError(f"FROZEN_CERT ไม่ตรงกับที่ derive ใหม่: {bad}")
+    if not el or got["branch"] != "ESTIMATION": raise GateError("certify ไม่ได้ให้ main รัน")
+
+
+def main_probe_row(ad, world, cell, k, variant):
+    """แถวของ chunk ที่คำนวณใหม่ใน memory (ห้าม cert_chunk: เขียนไฟล์) → [string ทุก field ตาม schema]"""
+    w = make_world(ad, world, cell, k); w.build_exp_caches(); tag = null_tag(variant, world, cell, k)
+    r = ad.p_one(w, tag, B0=B0_CAL, variant=variant, world=world)
+    return [str(k), tag] + [fmt_field(r[c]) for c in schema_for(world).split(",")[2:]]
+
+
+def d_acf(w, max_lag=40):
+    """d-ACF post-freeze (card :50/:127/:144 · NON-OPERATIVE descriptive · ไม่เลือก b ไม่เข้า verdict): d = rl − rs เฉลี่ยรายวัน · สูตรและ cutoff เดียวกับ ad1_card.mode_acf (R/feature-ACF)"""
+    from ad1_card import ACF_CUT
+    v = w.rl - w.rs; _, inv = np.unique(w.dayix, return_inverse=True); s = np.bincount(inv, weights=v) / np.bincount(inv); s = (s - s.mean()) / (s.std() + 1e-12)
+    ac = [float(np.mean(s[:-L] * s[L:])) for L in range(1, max_lag + 1)]; hit = [L for L, a in enumerate(ac, 1) if abs(a) < ACF_CUT]
+    return {"cut": ACF_CUT, "first_lag_below_cut": hit[0] if hit else None, "n_days": int(len(s)), "acf": ac}
+
+
+def main_check(ad, fc, frozen_dir=FROZEN_DIR):
+    """gate ของ phase-0 (card :144 · N7) · รันเฉพาะเมื่อจะคำนวณจริง"""
+    if not __debug__: raise GateError("python -O ตัด assert ของ gate ที่ใช้ร่วม")
+    if os.environ.get("OPENBLAS_NUM_THREADS") != "1": raise GateError("threads ≠ 1")
+    annual_fn_ast_check(); rg9_check(verbose=False); require_receipt()
+    if card_sha_runtime() != SPEC_SHA: raise GateError("card ≠ SPEC_SHA")
+    main_gate_pins(fc, frozen_dir)
+    if [tuple(x[:3]) for x in fc["probe3"]] != list(MAIN_PROBES): raise GateError("probe3 ไม่ใช่ triple ของ card :114")
+    for world, cell, k, want in fc["probe3"]:
+        if main_probe_row(ad, world, cell, k, fc["null_of_main"]) != want.split(","): raise GateError(f"code drift: {world}/{cell}/{k} ไม่ตรงที่ 6 ทศนิยม")
+
+
+def main_compute(ad, w, fc, tag, world="main", b_perm=B_PERM, b_esc=B_ESC):
+    """phase-1 → ผลทั้งหมดของ test (p · verdict · readout · slot) · ไม่ print/เขียนอะไร · w = ad ที่ main · world สังเคราะห์ = test เท่านั้น
+    escalation: เรียก p_one ใหม่ด้วย B = b_esc และ tag เดิม → rng เดิม → b_perm draw แรก = list เดิม (จ่าย perm ซ้ำ แลกกับไม่แตะ code path ที่ certify แล้ว)"""
+    variant, a_dec = fc["null_of_main"], fc["alpha_dec"]
+    one = lambda b: ad.p_one(w, tag, B0=b, variant=variant, world=world)
+    zero = ad.s1_quart(w, [0] * len(w.folds)); r = r0 = one(b_perm); B = b_perm
+    if a_dec / 2 <= r0["p"] <= 2 * a_dec: r, B = one(b_esc), b_esc
+    if not (zero == r0["obs"] == r["obs"]): raise RuntimeError("in-run identity: S1 ของ zero-shift / obs ไม่เท่ากันทุก bit")
+    if not all(np.isfinite(r[c]) for c in ("obs", "null_mean", "null_q95")): raise ValueError("S1/null ไม่ finite")   # NaN ใน obs ให้ p = 1/(B+1) เงียบ
+    rank = int(round(r["p"] * (B + 1))); thr = int(np.floor(a_dec * (B + 1))); code = r["rg12_collapse"]           # rank rule เดียวกับ certify (§0 N4)
+    return {"p": r["p"], "B": B, "rank": rank, "thr_rank": thr, "alpha_dec": a_dec, "verdict": "p < α*_dec" if rank <= thr else "p ≥ α*_dec",
+            "p_first": r0["p"], "B_first": b_perm, "escalated": B != b_perm, "obs": r["obs"], "null_mean": r["null_mean"],
+            "obs_minus_null": r["obs"] - r["null_mean"], "null_q95": r["null_q95"], "collapse_code": code, "scope_slot": MAIN_SLOTS[code],
+            "d_acf": d_acf(w), "branch": fc["branch"], "variant": variant, "world": world, "tag": tag,
+            "n_rows": int(sum(len(ti) - q for ti, q, _ in (ad.fold_seg(f[2]) for f in w.folds))), "readout": r,
+            "threads": os.environ.get("OPENBLAS_NUM_THREADS"), "numpy": np.__version__, "argv": sys.argv[1:], "warnoptions": list(sys.warnoptions)}
+
+
+def mode_main():
+    """→ rc 0/70/71/72 (host19_main_state) · ไม่มีค่าจาก real ใน stdout/stderr"""
+    import contextlib
+    import host19_state as S
+    MS = S.main_rules(); st, run = {}, {}
+    def open_store():
+        if not FROZEN_CERT:
+            print("⛔ freeze gate: ต้อง certify → pin FROZEN_CERT + วินสั่ง commit ก่อนรัน main", file=sys.stderr); raise GateError("FROZEN_CERT ว่าง")
+        run.update(run_id=os.environ["TRELLIS_RUN_ID"], run_dir=os.environ["TRELLIS_RUNDIR"], rules=MS.rules_sha())   # ไม่ผ่าน runner = KeyError = phase-0
+        ad = st["ad"] = AD4.__new__(AD4)
+        with contextlib.redirect_stdout(io.StringIO()): AD1.__init__(ad)
+        cl = closure_sha(); ident = {"closure_sha": cl, "SPEC_SHA": SPEC_SHA, "data_hash": data_hash(ad), "tag": S.MAIN_TAG}
+        return MS.FileStore(S.main_record_dir(cl, SPEC_SHA), ident, S.write_json_atomic, S.read_json)
+    def check():
+        try: main_check(st["ad"], FROZEN_CERT, FROZEN_DIR)
+        except GateError as e: print(f"[main] gate: {e}", file=sys.stderr); raise   # ข้อความของ GateError มีเฉพาะชื่อไฟล์/ชื่อ pin ของ certify
+    return MS.main_drive(open_store, check, run, lambda: main_compute(st["ad"], st["ad"], FROZEN_CERT, S.MAIN_TAG),
+                         lambda m: print(m, flush=True))
 
 
 # ---- pin block (commit spec 8271163 → v6 re-entry 09-24: SPEC_SHA reseal ด้วย pin_ad4.py --seal · trail = Progress Log · card §7(11)(12)(12b) · §0 N2 · N11 freeze · วินสั่ง apply 2026-09-09) ----
 SPEC_SHA    = "98f2e73b2202f77d29c102e27103afa57cca9ff39fd837fb11ce0ebddaf82bbb"              # sha256(LF-normalized card ณ commit spec) · seal/check = Scripts/pin_ad4.py (--seal/--check) · verify = card_scan.py --require-pin · ห้ามเขียนกลับลง card
+SPEC_SHA_CERT = "98f2e73b2202f77d29c102e27103afa57cca9ff39fd837fb11ce0ebddaf82bbb"          # §0 N11 [G2]: SPEC_SHA ณ certify = card_sha_runtime ของทุก chunk v2 · --seal ไม่แตะ
 KS_T_UNITS  = 23                     # eng16_ks.py part A · N=400 · B=200,000 · seed 20260903 · integer-lattice (t = 23/400)
 KS_ACHIEVED = 0.0475                 # achieved false-flag @t · integer convention · atom ที่ t = 1.26%
 RG14_TAGS   = tuple(f"ad4_rg14_w{k}" for k in range(50, 100))   # §7(12b) W=50 · v6: w50..w99 (w0..w49 ใช้กับ gate v5 แล้ว · w0..w10 เห็น contrast ที่ถูกแล้ว) · world = synth_stable_world(ad, _rng(tag, PERM_ROOT), rho=.10, nsig=4)
@@ -1119,6 +1245,7 @@ if __name__ == "__main__":
         cert_report_v2(); sys.exit(0)
     if mode == "cert_report":
         cert_report_v1(); sys.exit(0)
+    if mode == "main": sys.exit(mode_main())                                # โหลด real ใน open_store (phase-0) · ก่อนโหลดของ mode อื่น
     ad = AD4.__new__(AD4)
     AD1.__init__(ad)
     print(f"[AD4] v2 · SPEC_SHA {SPEC_SHA[:12]}… · card_sha_runtime {card_sha_runtime()[:12]}… · closure {closure_sha()[:12]}… · threads={os.environ.get('OPENBLAS_NUM_THREADS','?')} · quarterly-on-real ⛔ (synthetic เท่านั้น)")
@@ -1132,7 +1259,5 @@ if __name__ == "__main__":
         cert_chunk(ad, variant, world, cell, k0, k1)
     elif mode == "pilot":
         pilot(ad, int(args[0]), int(args[1]))
-    elif mode == "main":
-        mode_main(ad)
     else:
         raise SystemExit(f"unknown mode {mode}")

@@ -33,8 +33,8 @@ assert B1 == 100 and A.CERT_N == 200 and A.CERT_N_POWER == 50 and A.ALPHA_NOM ==
 def _header(variant, world, cell, N):
     # ฟิลด์ครบตาม pooling invariants ของ cert_report_v2 · ค่าเป็น fixture (ไม่อ้าง real)
     return {"variant": variant, "world": world, "cell": "" if cell is None else cell, "PERM_ROOT": A.PERM_ROOT, "B0": A.B0_CAL, "N": N,
-            "POWER_CELLS": str(A.POWER_CELLS).replace(" ", ""), "alpha_cap": A.ALPHA_NOM, "closure_sha": "fixture", "SPEC_SHA": A.SPEC_SHA,
-            "card_sha_runtime": A.SPEC_SHA, "git_head": "fixture", "dirty": 1, "n": 1, "NF": 1, "Nemb": 1, "fold_sizes": "[1]",
+            "POWER_CELLS": str(A.POWER_CELLS).replace(" ", ""), "alpha_cap": A.ALPHA_NOM, "closure_sha": "fixture", "SPEC_SHA": A.SPEC_SHA_CERT,
+            "card_sha_runtime": A.SPEC_SHA_CERT, "git_head": "fixture", "dirty": 1, "n": 1, "NF": 1, "Nemb": 1, "fold_sizes": "[1]",
             "prefix_sizes": "[1]", "X_sha": "fixture", "dayix_sha": "fixture", "numpy": np.__version__, "blas": "fixture", "threads": "1",
             "field_precision": "6dp"}
 

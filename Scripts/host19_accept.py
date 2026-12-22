@@ -14,14 +14,15 @@ gate record = note เท่านั้น (ไม่มี workload รัน)
 
 exit: 0 valid+RG14 PASS (+ post-B ทุก key OK ถ้ามี) · 10 valid+RG14 raise · 3 RG14 FAIL-loud instrument · 4 regress ล้มบน .19 (blocker วิน) ·
       5 operator abort · 6 invalid-infra (รันซ้ำได้ 1 ครั้ง) · 7 run dir ใหม่ (fingerprint ไม่ตรง / ไม่มีบรรทัดสด) ·
-      8 B-part PASS แต่ post-B (pilot/cert_v2) มี key ไม่ผ่าน (D-6: หยุดรายงานวิน) · 1 invalid-อื่น · 2 tool-error
+      8 B-part PASS แต่ post-B (pilot/cert_v2) มี key ไม่ผ่าน (D-6: หยุดรายงานวิน) ·
+      11 main โมฆะ (card :144 (a) · ไม่มี claim) · 12 main จบแล้วแต่ที่มามีปัญหา (วินตัดสินก่อนเปิดผล) · 1 invalid-อื่น · 2 tool-error
 """
 import os, sys, re, io, json, tempfile, shutil, traceback
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import host19_state as S
 
-ST = {"PASS": 0, "RAISE": 10, "FAILLOUD": 3, "REGRESS_FAIL": 4, "ABORT": 5, "INFRA": 6, "NEWDIR": 7, "POST_FAIL": 8, "INVALID": 1, "TOOL": 2}
+ST = {"PASS": 0, "RAISE": 10, "FAILLOUD": 3, "REGRESS_FAIL": 4, "ABORT": 5, "INFRA": 6, "NEWDIR": 7, "POST_FAIL": 8, "VOID": 11, "DISCLOSE": 12, "INVALID": 1, "TOOL": 2}
 TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$")
 
 
@@ -63,7 +64,8 @@ def main(argv):
         run_dir = argv[1]
         b_start, src = resolve_b_start(run_dir, argv[argv.index("--b-start") + 1] if "--b-start" in argv else None)
         print(f"[accept] b_start={b_start} (UTC · {src})")
-        state, notes = S.judge(run_dir, b_start, list(RG14_TAGS), SPEC_SHA, closure_sha())
+        state, notes = S.judge(run_dir, b_start, list(RG14_TAGS), SPEC_SHA, closure_sha(),
+                               record_dir=argv[argv.index("--main-record") + 1] if "--main-record" in argv else None)
         for n in notes: print("  " + n)
         print(f"[accept] STATE = {state}")
         if "--local-ck" in argv and state in ("PASS", "RAISE"):
@@ -514,14 +516,14 @@ def selftest():
 # ============================ mutation (r15 · code review F1/F3 class-fix: test ต้องจับการถอน predicate ทุกตัวที่ลงทะเบียน) ============================
 MUTATIONS = [                                                               # (ชื่อ, ไฟล์, ข้อความเดิม (ต้องมี 1 ที่), ข้อความใหม่)
     ("M1 (iii) ถอน guard abort/taken", "host19_state.py", 'if e["cause"] == "child-exit" and not abort_line and not taken:', 'if e["cause"] == "child-exit":'),
-    ("M2 (ii) ถอน guard abort/taken", "host19_state.py", "if post and not abort_line and not taken and died_cut(", "if post and died_cut("),
+    ("M2 (ii) ถอน guard abort/taken", "host19_state.py", "if ext and not abort_line and not taken and died_cut(", "if ext and died_cut("),
     ("M3 (iii) ถอน cc == INVALID", "host19_state.py", 'if post and cc == "INVALID" and e["rc"] in CUT_RC:', 'if post and e["rc"] in CUT_RC:'),
     ("M4 143 ∉ CUT_RC", "host19_state.py", "[128 + n for n in STOP_SIGNALS.values()]", "[128 + n for n in STOP_SIGNALS.values() if n != 15]"),
     ("M5 died_cut ไม่เทียบ boot", "host19_state.py", 'and o["boot_id"] != a["boot_id"] for o in recs)', "for o in recs)"),
     ("M6 died_cut ไม่ดู gate orphan-env", "host19_state.py", 'return bool(recs) and not env_gate_hit(a["run_id"], gates) and', "return bool(recs) and"),
-    ("M7 (i) ใช้กับ B-part", "host19_state.py", 'elif post and e["cause"] in CUT_CAUSES:', 'elif e["cause"] in CUT_CAUSES:'),
+    ("M7 (i) ใช้กับ B-part", "host19_state.py", 'elif ext and e["cause"] in CUT_CAUSES:', 'elif e["cause"] in CUT_CAUSES:'),
     ("M8 (iii) ใช้กับ B-part", "host19_state.py", 'if post and cc == "INVALID" and e["rc"] in CUT_RC:', 'if cc == "INVALID" and e["rc"] in CUT_RC:'),
-    ("M9 (ii) ใช้กับ B-part", "host19_state.py", "if post and not abort_line and not taken and died_cut(", "if not abort_line and not taken and died_cut("),
+    ("M9 (ii) ใช้กับ B-part", "host19_state.py", "if ext and not abort_line and not taken and died_cut(", "if not abort_line and not taken and died_cut("),
     ("M10 may_spawn ไม่เช็ค B-part", "host19_state.py", 'if i is None or atts[i]["mode"] != "rg14" or atts[i]["cls"] != "PASS":', "if i is None:"),
     ("M11 judge ไม่เช็ค overlap", "host19_state.py", 'if o: ok, why = False, why + f" (k ทับ {o})"', "pass"),
     ("M12 RETRYABLE ไม่มี CUT", "host19_state.py", 'RETRYABLE = ("INFRA", "ABORT", "CUT")', 'RETRYABLE = ("INFRA", "ABORT")'),

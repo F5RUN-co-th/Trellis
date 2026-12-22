@@ -49,7 +49,10 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `ad1_gate_calib` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0019
 - `ad2_card` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0020
 - `ad3_card` :: EXPERIMENT=live→CLAIM-0021
-- `ad4_card` :: ASSET(imported 5) :: EXPERIMENT=reproduce-only(certify v1 known-defect card §6.1 · B′ 09-03 · design v4 → certify v2 → เปลี่ยนเป็น live→claim เมื่อ freeze-commit)
+- `ad4_card` :: ASSET(imported 7) :: EXPERIMENT=reproduce-only(certify v1 known-defect card §6.1 · B′ 09-03 · design v4 → certify v2 → เปลี่ยนเป็น live→claim เมื่อ freeze-commit)
+- `ad4_freeze` :: ASSET(imported 1) :: EXPERIMENT=self-test(สร้าง FROZEN_CERT ของ AD-4 จาก output ที่ archive แล้ว · ไม่คำนวณสถิติ · `--apply` = commit B เท่านั้น)
+- `ad4_main_fixture` :: EXPERIMENT=self-test(mode main ของ AD-4 บน payoff สังเคราะห์ · gate ทุกตัวผ่าน main_check · mode_main ทั้งเส้นโดยแทน compute · ไม่มี S1 บน real · `--probe` = 3 draw code-drift)
+- `ad4_main_report` :: ASSET(imported 1) :: EXPERIMENT=self-test(จัดรูปผล main จาก completion record · เปิดเฉพาะ judge = PASS หรือ DISCLOSE ที่มีบันทึกของวิน · ไม่คำนวณสถิติ)
 - `ad4_report_aux` :: EXPERIMENT=reproduce-only(readout NON-OPERATIVE ที่ card AD-4 สั่งแต่ cert_report_v2 ไม่พิมพ์ · card :85 :86 :87 :88 :99 · ไม่เข้า branch/charge/verdict · รันบนสำเนาเดียวกับ cert_report_v2 · role เติมมือ: ไฟล์ไม่มี `__main__` จึงไม่มี disk-signal · คง byte ที่ผ่าน review f1a514b6)
 - `ad4_report_fixture` :: EXPERIMENT=self-test(fixture chunk สังเคราะห์ของ cert_report_v2 · card AD-4 §7(7) · ครอบ: eligibility KS⁺ (ขอบ = t · pooled ไม่ใช่ครึ่งเดียว) + collapse h0cal/h0val · ลำดับ N5 (pending/contingency/exit 2) · α*_dec (cap/ต่ำกว่า cap/linear) · rank threshold · R6 strict · tie-loss + scope-tag · collision assert · ไม่ครอบ: pooling-invariant · staging · N11 card_sha assert · h0stress · readout NON-OP อื่น · mutation 12/12 · นอก CLOSURE_FILES)
 - `archive_check` :: EXPERIMENT=self-test(archive gate (ก)–(ง) + โครงสร้าง chunk ของ archive ใต้ Scripts/ad4_cert_out_v2/ · spec host19_supervisor :116 · §13 R15-5 · `--self-test` fixture สังเคราะห์ · tool ของ repo แบบ ledger_check · ไม่ใช่ gate วิจัย · 2026-10-23)
@@ -99,12 +102,13 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `h0_features` :: EXPERIMENT=reproduce-only(h0-dataset builder · carried +532.8)
 - `h0_join_pnl` :: EXPERIMENT=reproduce-only(h0 PnL-join · carried)
 - `holdout_exness` :: EXPERIMENT=reproduce-only(v4 holdout +511.8 clock-corrected)
-- `host19_accept` :: ASSET(imported 1) :: EXPERIMENT=self-test(จัดสถานะ run regress/RG14 บน .19 ตามตาราง state Progress Log 2026-10-20 · `--selftest` positive control + mutation ต่อ predicate · เจ้าของ verdict ของ series + report 22-world · classifier/judge = host19_state (2026-10-21) · ไม่ใช่ gate วิจัย)
-- `host19_main_enum` :: EXPERIMENT=self-test(ไล่ทุกลำดับเหตุการณ์ของ main บน code จริงของ host19_main_state แล้วตรวจ invariant I1–I11 + FileStore · `--mutation` ทุก mutant ต้องถูกจับ + ตัวควบคุม · card AD-4 :144 · CLAUDE.md class-fix (จ) · ไม่ใช่ gate วิจัย · 2026-12-22)
-- `host19_main_state` :: EXPERIMENT=self-test(โมดูลกติกาสถานะของ main · predicate · ไม่มี __main__ · host19_main_enum โหลดตาม path จึงไม่ถูกนับเป็น import · ยังไม่ต่อเข้า runner = ขั้น A-4)
+- `host19_accept` :: ASSET(imported 3) :: EXPERIMENT=self-test(จัดสถานะ run regress/RG14 บน .19 ตามตาราง state Progress Log 2026-10-20 · `--selftest` positive control + mutation ต่อ predicate · เจ้าของ verdict ของ series + report 22-world · classifier/judge = host19_state (2026-10-21) · ไม่ใช่ gate วิจัย)
+- `host19_main_enum` :: ASSET(imported 1) :: EXPERIMENT=self-test(ไล่ทุกลำดับเหตุการณ์ของ main บน code จริงของ host19_main_state แล้วตรวจ invariant I1–I11 + FileStore · `--mutation` ทุก mutant ต้องถูกจับ + ตัวควบคุม · card AD-4 :144 · CLAUDE.md class-fix (จ) · ไม่ใช่ gate วิจัย · 2026-12-22)
+- `host19_main_real` :: EXPERIMENT=self-test(กติกาของ main ผ่าน classify_attempt/may_spawn/judge จริงบน LOG/record บนดิสก์ · R1–R5 · `--mutation` 17 + ตัวควบคุม · card AD-4 :144)
+- `host19_main_state` :: EXPERIMENT=self-test(โมดูลกติกาสถานะของ main · predicate · ไม่มี __main__ · host19_main_enum โหลดตาม path จึงไม่ถูกนับเป็น import · โหลดโดย host19_state.main_rules)
 - `host19_preflight` :: EXPERIMENT=self-test(ตัวตน input/env สำหรับ .19 · manifest จาก git blob ของ treeish + tar · reference จาก header_fields() · assert venue ที่วัดได้ · `venue --out` · Progress Log 2026-10-20/21)
-- `host19_run` :: EXPERIMENT=self-test(supervisor ทางเข้าเดียวของ preflight/regress/RG14 บน .19 · แทน `host19_run.sh` a47b192c (superseded · ไม่อยู่ใน manifest) · smoke2 บน .19 = gate · Progress Log 2026-10-21)
-- `host19_state` :: ASSET(imported 6)
+- `host19_run` :: ASSET(imported 1) :: EXPERIMENT=self-test(supervisor ทางเข้าเดียวของ preflight/regress/RG14 บน .19 · แทน `host19_run.sh` a47b192c (superseded · ไม่อยู่ใน manifest) · smoke2 บน .19 = gate · Progress Log 2026-10-21)
+- `host19_state` :: ASSET(imported 10)
 - `host19_watch` :: EXPERIMENT=self-test(ตีความ status check อ่านอย่างเดียวของ certify v2 A-1 บน .19 (stdin = output ssh + `ssh_rc=`) → OK/ALERT · spec host19_supervisor §14 A1-9 · `--selftest` case ต่อเกณฑ์ + ขอบ + negative control + main() + บรรทัด flip · `--mutation` ทุก mutant ใน MUTANTS ต้องถูก selftest จับ (CRASHED ไม่นับ) + control · จำนวน case/mutant = ผลสดของสองคำสั่งนี้ (ไม่คัดลอก · #11 F8) · คำสั่งเต็ม `python -I -B -X utf8 Scripts/host19_watch.py --selftest` (ไม่มี `-X utf8` บน console cp874 = UnicodeEncodeError exit 1 · #13 G3) · `A1_TOTAL` โหลดจาก cert_plan ตาม path (`spec_from_file_location` · rule g/k ของ ledger_check นับเฉพาะ import → dependency นี้ไม่ถูกนับเป็น imported ของ cert_plan · class เดียวกับ cert_plan → host19_state) · ไม่แตะ .19 · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-10-28)
 - `ks_oc` :: EXPERIMENT=reproduce-only(SUPERSEDED READING · KS⁺ threshold table float-convention 4.86% · authority = eng16_ks (integer-lattice + OC) · F-A8 รอบ 22)
 - `layer0_meanrev_pregate` :: EXPERIMENT=legacy→ARCHIVE

@@ -5,6 +5,7 @@ usage   PY -I -B Scripts/host19_run.py <rundir> <mode> [...]
   mode  preflight | regress | rg14            series B (front → supervisor แยก session → child chain)
         pilot                                  post-B: ad4_card.py pilot 0 30 (key ตายตัว c1full/h0pilot/-/0/30 · ไม่รับ args)
         cert_v2 <variant> <world> [cell] <k0> <k1>   post-B: 1 chunk ต่อการเรียก (certify v2 = serial · spec §13 D-1)
+        main                                   test ที่ main ของ card AD-4 (:144) · ไม่รับ args · ต้องอยู่ใน run dir ที่ไม่มี pilot/cert_v2
         abort "<reason>"                       ขอ abort run ที่กำลังรันใน RUNDIR นี้
         kill-orphan                            กู้ orphan/stale (ต้องไม่มี supervisor ที่ยัง alive)
         t-<name>                               smoke ของ supervisor เอง (เฉพาะ RUNDIR run_smoke*)
@@ -33,6 +34,7 @@ CMDS = {                                                                    # (r
     "rg14": lambda rd, key: ["Scripts/ad4_card.py", "rg14"],
     "pilot": lambda rd, key: ["Scripts/ad4_card.py", "pilot", "0", "30"],     # = S.PILOT_KEY (card :88)
     "cert_v2": lambda rd, key: _cert_argv(key),
+    "main": lambda rd, key: ["Scripts/ad4_card.py", "main"],
 }
 T_CMDS = {                                                                  # smoke ของ supervisor (§11) · python -c ใน child chain จริง
     "t-sleep": "import time; time.sleep(600)",
@@ -47,7 +49,7 @@ T_CMDS = {                                                                  # sm
     "t-spawnfail": "print('ไม่ควรรัน')",                                          # argv[0] ถูกแทนด้วย SPAWNFAIL_BIN → Popen raise = spawn-fail จริง
 }
 SPAWNFAIL_BIN = "/nonexistent/trellis-spawnfail"
-DEADLINE = {"rg14": (1800, 72 * 3600), "regress": (1800, 72 * 3600), "preflight": (600, 2 * 3600)}   # (cpu_stall s, wall_cap s) · POST_MODES = S.post_deadline(key)
+DEADLINE = {"rg14": (1800, 72 * 3600), "regress": (1800, 72 * 3600), "preflight": (600, 2 * 3600)}   # (cpu_stall s, wall_cap s) · B เท่านั้น · POST = S.post_deadline(key) · MAIN = S.main_deadline()
 T_DEADLINE = (20, 600)
 VENUE_WALL = 120
 LEAF_WAIT = 60
@@ -331,7 +333,7 @@ class Supervisor:
             if rec.get("regress") is not True: raise Gate(77, "state", "ไม่มี receipt regress=true")
             if self.next_att() == 1 and os.path.exists(os.path.join(cert, "rg14", "checkpoint_v6.json")):
                 raise Gate(77, "state", "มี checkpoint ก่อน rg14 ครั้งแรก")
-        if self.mode in S.POST_MODES:                                       # G-4: closure/SPEC ตรวจที่ child (ad4_card.py require_receipt) · chunk ซ้ำ = child assert
+        if S.mode_kind(self.mode) in ("POST", "MAIN"):                      # G-4: closure/SPEC ตรวจที่ child (ad4_card.py require_receipt) · chunk ซ้ำ = child assert
             try: rec = S.read_json(os.path.join(cert, "regress_receipt.json"))
             except (FileNotFoundError, ValueError): rec = {}
             if rec.get("regress") is not True or rec.get("rg14") is not True: raise Gate(77, "state", "ไม่มี receipt regress=true ∧ rg14=true")
@@ -422,6 +424,7 @@ class Supervisor:
             os.close(fd)                                                    # ผู้เขียน LOG ระหว่างรัน = child chain เท่านั้น
         self.write_current("running", log=os.path.basename(self.log_path), att=att)
         cpu_stall, wall = (T_DEADLINE if self.mode.startswith("t-") else S.post_deadline(self.key) if self.mode in S.POST_MODES
+                           else S.main_deadline() if self.mode == "main"
                            else DEADLINE[self.mode])
         why = self.wait_child(self.child, cpu_stall, wall, main=True)
         self.set_cause("child-exit" if why == "exit" else why)
@@ -657,6 +660,7 @@ def main(argv):
     if mode == "pilot":
         if rest: print("[run] pilot ไม่รับ args (key ตายตัว " + S.PILOT_KEY + ")"); return 77
         return front_run(rd, mode)
+    if mode == "main" and rest: print("[run] main ไม่รับ args"); return 77
     reason = rest[0] if rest else ""
     if any(ord(c) < 32 for c in reason) or S.ABORT_LINE.strip() in reason: print("[run] REASON มี control char หรือ token ต้องห้าม"); return 77
     if mode == "abort":

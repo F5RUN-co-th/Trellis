@@ -28,9 +28,10 @@ MODULES = ["ad4_card", "ad1_card", "ad2_card", "tp1_card", "direction_predictor"
            "ad1_gate_calib", "brain_v1_run", "dir_features", "dual_asian_sim", "entry_platform",
            "opportunity_unit_v3", "opportunity_unit_v4", "test_b_direction_decomp"]
 H0 = ["h0_day_facts_2012_2020.csv", "h0_pokefeat_2012_2020.csv", "h0_dcfeat_2012_2020.csv"]   # brain_v1_run.py:115-117
-HOST_FILES = ["Scripts/host19_run.py", "Scripts/host19_state.py", "Scripts/host19_preflight.py", "Scripts/host19_accept.py"]
+HOST_FILES = ["Scripts/host19_run.py", "Scripts/host19_state.py", "Scripts/host19_main_state.py", "Scripts/host19_preflight.py", "Scripts/host19_accept.py"]
 REF_FILES = ["Scripts/host19_ref/preflight_ref.json", "Scripts/host19_ref/preflight_ref_X.npy"]   # emit ก่อน manifest (ไม่มีวงจร: ref ไม่อ้าง manifest)
 CARD = "Plan/TRELLIS-010_card_AD4_fine_cadence.md"
+FROZEN_DIR = "Research/ad4_frozen_cert/c1full"                              # นอก Scripts/ad4_cert_out_v2 (venue + gate regress ห้ามมี dir นั้นก่อน regress)
 DISPATCH_ON = ["SSSE3", "SSE41", "POPCNT", "SSE42", "AVX", "F16C", "FMA3", "AVX2"]
 BASELINE = ["SSE", "SSE2", "SSE3"]
 EXIT_VENUE, EXIT_DATA, EXIT_TOOL = 77, 78, 2
@@ -47,12 +48,19 @@ def sha_bytes(p):
     return h.hexdigest()
 
 
+def frozen_chunks():
+    """path ของ chunk ที่ main ใช้ re-derive = FROZEN_CERT["chunks_operative"] ของ ad4_card (แหล่งเดียว · ยังไม่ pin = ว่าง) · อ่านจาก AST ไม่ import"""
+    import host19_state as S
+    return [f"{FROZEN_DIR}/{fn}" for fn, _ in S.card_consts(("FROZEN_CERT",), S.card_ast())["FROZEN_CERT"].get("chunks_operative", ())]
+
+
 def input_set():
     """(relpath ใน repo, path บนดิสก์ local) ของชุด input ที่ระบุชัด · M1 อยู่ที่ DATA_REL (relative ต่อ repo บน .19)"""
     out = [(f"Scripts/{m}.py", os.path.join(HERE, f"{m}.py")) for m in MODULES]
     out += [(CARD, os.path.join(REPO, CARD))]
     out += [(f"Research/h0/{f}", os.path.join(REPO, "Research", "h0", f)) for f in H0]
     out += [(f, os.path.join(REPO, f)) for f in HOST_FILES + REF_FILES]
+    out += [(f, os.path.join(REPO, f)) for f in frozen_chunks()]
     out += [(f"{DATA_REL}/XAUUSD_M1_{y}.csv", os.path.join(DATA_REL, f"XAUUSD_M1_{y}.csv")) for y in YEARS]
     return out
 

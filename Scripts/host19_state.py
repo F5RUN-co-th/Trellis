@@ -7,7 +7,7 @@ attempt_label (front/selftest/smoke ใช้ตัวเดียว) · resolv
 ห้าม import ad4_card หรือ numpy ที่ระดับ module (supervisor assert "numpy" not in sys.modules · front เรียก attempt_label)
 import บน Windows ได้: fcntl / /proc ใช้เฉพาะใน function
 """
-import os, re, io, json, glob, ast
+import os, re, io, json, glob, ast, hashlib, functools, importlib.util
 
 ROOT = "/home/dev-ai/trellis-test"
 PY = ROOT + "/python/bin/python3.11"
@@ -40,8 +40,11 @@ CAUSE_GATE = ("lock-busy", "resources", "state", "orphan-env", "stale-run", "ven
               "pre-lock-assert", "signal", "abort", "deadline-wall", "internal-error")
 VIOLS = ("escape", "leftover", "killfail", "internal")
 
-# post-B (§13 spec): pilot/cert_v2 ต่อจาก rg14 PASS ใน RUNDIR เดียว · ระบุ chunk ด้วย key <variant>/<world>/<cell|->/<k0>/<k1>
-POST_MODES = ("pilot", "cert_v2")
+# ชนิดของ mode = ตารางเดียว · B = series ก่อนจุดตัด · POST = chunk ต่อจาก rg14 PASS (§13 spec · key <variant>/<world>/<cell|->/<k0>/<k1>) · MAIN = test ที่ main (card :144 · ไม่มี key)
+MODE_KIND = {"preflight": "B", "regress": "B", "rg14": "B", "pilot": "POST", "cert_v2": "POST", "main": "MAIN"}
+POST_MODES = tuple(m for m, k in MODE_KIND.items() if k == "POST")
+MAIN_TAG = "ad4_v2_main"                                                    # tag ของตัวตน + seed ของ null ที่ main (card :144 "closure_sha/SPEC_SHA/data hash/tag")
+MAIN_STATE_FILE = "Scripts/host19_main_state.py"
 PILOT_KEY = "c1full/h0pilot/-/0/30"                                         # card :88 (pilot 30 draws) · ad4_card.py:516 · seed ad4_v2_h0pilot_{k}
 KEY_TOKEN = re.compile(r"^[a-z0-9_]+$")
 POST_CPU_STALL, POST_WALL_BASE, POST_WALL_PER_DRAW = 1800, 3600, 600        # G-1: wall = BASE + n·PER_DRAW (3.05×/draw ของ 197.0 s/draw ที่ pilot วัดบน .19 · c1full/h0)
@@ -157,6 +160,34 @@ class ToolError(Exception):
     """ข้อมูลอ่านไม่ได้ตาม grammar → exit TOOL (ไม่ใช่ verdict)"""
 
 
+def mode_kind(mode):
+    """"B" | "POST" | "MAIN" | "T" (smoke t-*) · mode ไม่รู้จัก → ToolError (ห้ามเดาเป็น B)"""
+    if mode.startswith("t-"): return "T"
+    if mode not in MODE_KIND: raise ToolError(f"mode ไม่รู้จัก: {mode}")
+    return MODE_KIND[mode]
+
+
+@functools.lru_cache(None)
+def main_rules():
+    """host19_main_state ข้างไฟล์นี้ (โหลดตาม path · ไม่ผ่าน sys.path → ไม่ได้สำเนาอื่น) · กติกาสถานะของ MAIN อยู่ที่นั่นที่เดียว"""
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.path.basename(MAIN_STATE_FILE))
+    spec = importlib.util.spec_from_file_location("host19_main_state", p); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+    return m
+
+
+def main_deadline():
+    """(cpu_stall s, wall_cap s) ของ main · จำนวน perm สูงสุด = B_PERM + B_ESC (escalation คำนวณ list เดิมซ้ำตั้งแต่ต้น · ad4_card.main_compute)
+    1 draw ของ certify = B0_CAL perm + obs → จำนวน draw เทียบเท่า + 3 draw ของ probe + 1 (obs · identity) · หน่วยเวลาเดียวกับ post_deadline"""
+    c = card_consts(("B_PERM", "B_ESC", "B0_CAL"), card_ast())
+    return POST_CPU_STALL, POST_WALL_BASE + (4 + -(-(c["B_PERM"] + c["B_ESC"]) // (c["B0_CAL"] + 1))) * POST_WALL_PER_DRAW
+
+
+def main_record_dir(closure, spec_sha, root=None):
+    """ที่เก็บ record ของตัวตน (นอก run_<x>/ → run dir ใหม่เห็นประวัติเดิม) · ชื่อจาก closure + SPEC + tag · data hash อยู่ใน ident ของ record:
+    ข้อมูลต่างใต้ closure เดิม = ident ไม่ตรง → RecordError → rc 70 (ไม่เปิดตัวตนใหม่เงียบ) · judge หา dir ได้โดยไม่ต้องมี data hash ใน LOG"""
+    return os.path.join(root or ROOT, "main_record", hashlib.sha256(f"{closure}\n{spec_sha}\n{MAIN_TAG}".encode()).hexdigest()[:16])
+
+
 def _set(field): return set() if field in (None, "-") else set(field.split(","))
 
 
@@ -203,7 +234,12 @@ def write_json_atomic(p, obj):
     tmp = f"{p}.{os.getpid()}.tmp"                                             # ชื่อไม่ซ้ำ: writer สองตัวพร้อมกันไม่ชน
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
     try:
-        os.write(fd, (json.dumps(obj, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8")); os.fsync(fd)
+        buf = memoryview((json.dumps(obj, ensure_ascii=False, sort_keys=True) + "\n").encode("utf-8"))
+        while buf:                                                          # os.write เขียนไม่ครบได้ (disk เต็ม/signal) โดยไม่ raise
+            k = os.write(fd, buf)
+            if k <= 0: raise OSError(f"เขียน {tmp} ไม่ได้ (เหลือ {len(buf)} byte)")
+            buf = buf[k:]
+        os.fsync(fd)
     finally:
         os.close(fd)
     os.replace(tmp, p)
@@ -308,8 +344,13 @@ def pilot_ok(post):
 
 
 def b_cut(atts):
-    """index ของ attempt สุดท้ายของ B (mode ∉ POST_MODES) ใน atts ที่เรียงตาม seq · None = ไม่มี · judge + may_spawn ใช้ตัวเดียว (R15-2)"""
-    return max((i for i, a in enumerate(atts) if a["mode"] not in POST_MODES), default=None)
+    """index ของ attempt สุดท้ายของ B ใน atts ที่เรียงตาม seq · None = ไม่มี · judge + may_spawn ใช้ตัวเดียว (R15-2) · t-* นับรวม (พฤติกรรมเดิม)"""
+    return max((i for i, a in enumerate(atts) if mode_kind(a["mode"]) in ("B", "T")), default=None)
+
+
+def main_hist(atts):
+    """[(cls, cause)] ของ MAIN ตาม seq = input ของ main_can_spawn/main_accept · ไม่มี end line = supervisor-died (reboot = CUT)"""
+    return [(a["cls"], a["end"]["cause"] if a["end"] else "supervisor-died") for a in atts if a["mode"] == "main"]
 
 
 def overlap(key, keys):
@@ -328,13 +369,18 @@ def may_spawn(mode, key, atts):
     (a) mode ของ B หลังมี post-B attempt = ย้ายจุดตัดของ judge → ห้าม (b) post: ประวัติ cls ของ key = [] หรือ [x ∈ RETRYABLE] (D-6 · key_ok)
     (c) cert_v2: pilot_ok · world ≠ h0pilot (d) cert_v2: [k0,k1) ไม่ทับ key อื่นของ (variant, world, cell) เดียวกันที่มี attempt ใดๆ (overlap)
     (e) r15 R15-2: post mode ต้องมี attempt สุดท้ายของ B = rg14 ที่ cls PASS (b_cut · เท่าเงื่อนไขของ judge)"""
-    post = [a for a in atts if a["mode"] in POST_MODES]
-    if mode not in POST_MODES:
-        return (False, f"มี post-B attempt แล้ว {len(post)} ตัว · mode {mode} ของ B หลัง post-B = series ใช้ไม่ได้") if post else (True, "")
+    post = [a for a in atts if a["mode"] in POST_MODES]; mains = main_hist(atts); kind = mode_kind(mode)
+    if kind in ("B", "T"):
+        n = len(post) + len(mains)
+        return (False, f"มี post-B attempt แล้ว {n} ตัว · mode {mode} ของ B หลัง post-B = series ใช้ไม่ได้") if n else (True, "")
+    if kind == "POST" and mains: return False, "มี main attempt แล้ว · run dir ของ main ไม่รับ pilot/cert_v2"
+    if kind == "MAIN" and post: return False, "มี pilot/cert_v2 แล้ว · main ต้องอยู่ใน run dir ของตัวเอง"
     i = b_cut(atts)
     if i is None or atts[i]["mode"] != "rg14" or atts[i]["cls"] != "PASS":
         last = "ไม่มี" if i is None else f"{atts[i]['mode']} {atts[i]['cls']}"
         return False, f"attempt สุดท้ายของ B = {last} · post-B ต้องตามหลัง rg14 PASS (R15-2)"
+    if kind == "MAIN":
+        return (True, "") if main_rules().main_can_spawn(mains) else (False, f"main มีประวัติ {mains} · รันต่อใน run dir นี้ไม่ได้ (host19_main_state.main_retryable)")
     hist = [a["cls"] for a in post if a["mode"] == mode and a["args"] == key]
     if not (hist == [] or (len(hist) == 1 and hist[0] in RETRYABLE)):
         return False, f"key {key} มีประวัติ {hist} · รันซ้ำได้ 1 ครั้งหลัง {'/'.join(RETRYABLE)} เท่านั้น (D-6)"
@@ -360,7 +406,11 @@ def _child_exit_class(a, t, exc, rundir):
         if a["mode"] == "preflight" and "[preflight] PASS" in t: return "OK"
         if a["mode"] in POST_MODES and chunk_attested(a, rundir)[0]: return "OK"
         if a["mode"].startswith("t-"): return "OK"                          # smoke mode ของ supervisor เอง
+    if a["mode"] == "main": return main_rules().main_class(e["rc"], main_line(a))
     return "INVALID"
+
+
+def main_line(a): return any(l.startswith(main_rules().COMPLETION_LINE) for l in a["lines"])
 
 
 def orphan_recs(rid, orphans): return [o for o in orphans if o.get("id") == rid]
@@ -387,10 +437,10 @@ def classify_attempt(a, rundir, gates=None, orphans=None):
     gates = read_gates(rundir) if gates is None else gates
     orphans = read_orphans(rundir) if orphans is None else orphans
     e = a["end"]
-    post = a["mode"] in POST_MODES
+    post = a["mode"] in POST_MODES; ext = post or a["mode"] == "main"       # ext = mode ที่ใช้ class CUT (ถูกตัดจากภายนอก)
     abort_line = any(l.startswith(ABORT_LINE) for l in a["lines"]); taken = taken_exists(rundir, a["run_id"])
     if e is None:
-        if post and not abort_line and not taken and died_cut(a, gates, orphans):
+        if ext and not abort_line and not taken and died_cut(a, gates, orphans):
             return "CUT", None, "supervisor-died · kill-orphan หลัง reboot ไม่มีเป้า (R15-1 ii)"
         return "INVALID", None, "supervisor-died (ไม่มี end line ครบ grammar + LF)"
     t = "\n".join(a["lines"]); exc, _ = last_exc(a["lines"])
@@ -400,7 +450,7 @@ def classify_attempt(a, rundir, gates=None, orphans=None):
         if post and cc == "INVALID" and e["rc"] in CUT_RC: cc, why = "CUT", why + " = 128+signal (R15-1 iii)"
     elif e["cause"] == "abort" and abort_line and taken: cc, why = "ABORT", "honored (บรรทัด + .taken)"
     elif e["cause"] == "abort" or abort_line or taken: cc, why = "INVALID", f"abort ไม่ครบ (cause={e['cause']} line={abort_line} taken={taken})"
-    elif post and e["cause"] in CUT_CAUSES: cc, why = "CUT", f"cause={e['cause']} (R15-1 i)"
+    elif ext and e["cause"] in CUT_CAUSES: cc, why = "CUT", f"cause={e['cause']} (R15-1 i)"
     else: cc, why = "INVALID", f"cause={e['cause']}"
     if e["viol"]: return "INVALID", cc, f"viol={','.join(sorted(e['viol']))}"
     if escape_after_end(a, gates, orphans): return "INVALID", cc, "escape-after-end"
@@ -429,9 +479,40 @@ def fp_diff(venue, atts):
     return sorted(k for k in FP_KEYS if f0[k] != f1[k])
 
 
-def judge(run_dir, b_start, rg14_tags, spec_sha, closure):
+def judge_main(run_dir, rg14_tags, spec_sha, closure, record_dir, atts):
+    """MAIN หลัง B-part ผ่าน → ("PASS" | "VOID" | "DISCLOSE" | "INVALID", notes) · กติกา = host19_main_state.main_accept · ที่นี่หา input จากดิสก์เท่านั้น
+    record_dir อ่านไม่ได้/ขัดกัน = INVALID · ที่มาของ start = run_id ใน run dir นี้ก่อน (ชื่อ directory เปลี่ยนได้ตอน archive) แล้วจึง sibling ชื่อเดิม · หาไม่พบ = ไม่อยู่ใน origins (main_issues เปิดเผย)"""
+    MS = main_rules(); hist = main_hist(atts)
+    try:
+        if not os.path.isdir(record_dir): raise MS.RecordError(f"ไม่มี {record_dir}")
+        ids = {json.dumps(read_json(p).get("ident"), sort_keys=True) for p in glob.glob(os.path.join(record_dir, "*.json"))}
+        if len(ids) != 1: raise MS.RecordError(f"ident ใน record ต้องมีชุดเดียว ได้ {len(ids)}")
+        ident = json.loads(ids.pop())
+        if (ident["closure_sha"], ident["SPEC_SHA"], ident["tag"]) != (closure, spec_sha, MAIN_TAG): raise MS.RecordError("ident ไม่ใช่ของ closure/SPEC/tag นี้")
+        rec = MS.FileStore(record_dir, ident, None, read_json).read()
+        state, why = MS.main_state(rec)
+    except (MS.RecordError, ValueError, KeyError, TypeError, AttributeError) as e:
+        return "INVALID", [f"record ของ main ใช้ไม่ได้: {type(e).__name__}: {e}"]
+    origins = {}
+    for n, st in rec["starts"].items():
+        rd = run_dir if any(a["run_id"] == st.get("run_id") and a["mode"] == "main" for a in atts) else os.path.join(os.path.dirname(os.path.realpath(run_dir)), os.path.basename(str(st.get("run_dir"))))
+        try:
+            xs = atts if rd == run_dir else read_attempts(rd)
+            hit = [a for a in xs if a["run_id"] == st.get("run_id") and a["mode"] == "main"]
+            if len(hit) != 1: continue
+            a = hit[0]; cls = a.get("cls") or classify_attempt(a, rd)[0]
+            b_ok = rd == run_dir or judge(rd, read_attempts(rd)[0]["ts"], rg14_tags, spec_sha, closure, b_only=True)[0] == "PASS"
+        except (ToolError, OSError): continue
+        origins[n] = (cls, b_ok, MS.main_child(a["end"]["rc"] if a["end"] and a["end"]["cause"] == "child-exit" else None, a["lines"]))
+    rules = read_json(os.path.join(run_dir, "manifest.json"))["files"][MAIN_STATE_FILE]   # กติกาที่ run dir นี้ใช้จริง (preflight ตรวจ manifest กับดิสก์แล้ว)
+    v = MS.main_accept(hist, rec, origins, rules); void, disc = MS.main_issues(rec, origins, rules) if rec["completion"] else ([], [])
+    return v, [f"main: hist={hist} · record={state} ({why}) · start {len(rec['starts'])} · charge {int(MS.charged(rec))}"] + [f"main โมฆะ: {x}" for x in void] + [f"main เปิดเผย: {x}" for x in disc]
+
+
+def judge(run_dir, b_start, rg14_tags, spec_sha, closure, record_dir=None, b_only=False):
     """verdict ของ series · B-part (ตาราง state (1)–(8) · ลำดับเดิมทุกขั้น) คำนวณบน prefix จนถึง attempt สุดท้ายของ B (preflight/regress/rg14) ·
     post-B (pilot/cert_v2 · spec §13) หลังจุดตัด: ทุก key ต้อง OK (RETRYABLE ก่อนหน้าได้ 1 ครั้งต่อ key · key_ok) ∧ ไม่มี k ทับ (overlap) → ไม่งั้น POST_FAIL ·
+    MAIN หลังจุดตัด = judge_main (อยู่กับ POST ใน run dir เดียวไม่ได้) · b_only = verdict ของ B-part อย่างเดียว (ใช้หาที่มาของผล main) ·
     fingerprint เดียวทั้ง series · รันบน .19 (CLAUDE.md §สนามรัน) หรือบน archive ที่ track แล้ว (path re-root ด้วย CERT_SUFFIX)"""
     atts_all = read_attempts(run_dir)
     notes = []
@@ -445,7 +526,7 @@ def judge(run_dir, b_start, rg14_tags, spec_sha, closure):
     cut = b_cut(atts_all)                                                   # attempt สุดท้ายของ B (ไม่ใช่ rg14 PASS ตัวแรก: ตาราง state เดิมตัดสินที่ attempt สุดท้าย)
     if cut is None: return "INVALID", notes + ["ไม่มี attempt ของ B (มีแต่ post-B)"]
     atts, post = atts_all[:cut + 1], atts_all[cut + 1:]
-    if any(a["mode"] in POST_MODES for a in atts): return "INVALID", notes + ["post-B attempt (pilot/cert_v2) ก่อน attempt สุดท้ายของ B"]
+    if any(mode_kind(a["mode"]) in ("POST", "MAIN") for a in atts): return "INVALID", notes + ["post-B attempt (pilot/cert_v2) ก่อน attempt สุดท้ายของ B"]
     by = {m: [a for a in atts if a["mode"] == m] for m in ("preflight", "regress", "rg14")}
     last = atts[-1]
     if last["cls"] in ("ABORT", "INFRA", "FAILLOUD", "REGRESS_FAIL", "INVALID"): return last["cls"], notes
@@ -489,8 +570,12 @@ def judge(run_dir, b_start, rg14_tags, spec_sha, closure):
         exp = (f"{e['dsd']:+.5f}", f"{e['dq95']:+.5f}", str(e["nd_alt2"]), str(e["nd_v5local"]), str(e["atom_alt2"]), str(e["atom_v5local"]))
         if val != exp: return "INVALID", notes + [f"world {k}: บรรทัดสด {val} ≠ checkpoint {exp}"]
     notes.append("ตรวจครบ: fingerprint คงที่ · card/SPEC/closure · receipt หลัง B start · 50 world มีบรรทัดสดตรง checkpoint")
-    if not post: return last["cls"], notes
+    if not post or b_only: return last["cls"], notes
     if last["cls"] != "PASS": return "INVALID", notes + [f"post-B หลัง rg14 {last['cls']}"]
+    if any(a["mode"] == "main" for a in post):
+        if any(a["mode"] != "main" for a in post): return "INVALID", notes + ["มีทั้ง main และ pilot/cert_v2 ใน run dir เดียว"]
+        v, more = judge_main(run_dir, rg14_tags, spec_sha, closure, record_dir or main_record_dir(closure, spec_sha), atts_all)
+        return v, notes + more
     keys = {}
     for a in post: keys.setdefault(a["args"], []).append(a)
     p_seq, bad = pilot_ok(post), []
