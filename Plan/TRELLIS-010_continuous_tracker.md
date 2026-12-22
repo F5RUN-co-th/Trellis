@@ -26,8 +26,8 @@
 |---|---|---|
 | ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | CE-1 (ความไวก่อน) SE PASS · frozen `85bc03b` · รอคิวรัน |
 | adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | ยังไม่ออกแบบ |
-| representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 0 `1e0e486` (branch `nl1`) · รอ DE-1 นิ่งก่อนส่ง SE เพราะใช้ข้อมูลชุดเดียวกัน · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
-| discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 4 `ddd3308` (branch `de1`) · SE รอบ 4 = PASS-with-changes · Q2 ส่งกลับ SE · รอการสอบเทียบบนโลกราคา |
+| representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 0 `e3df1c8` (branch `nl1`) · รอ SE รอบ 1 · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
+| discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 4 `e6af5d1` (branch `de1`) · **SE PASS** · รอการสอบเทียบบนโลกราคา → ขั้น 0 |
 | magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | ช่วงเปิดตลาดเฉพาะเรื่องทิศ ยุบเข้า DE-1 DRAFT 4 · ส่วน magnitude ยังไม่ออกแบบ (SO-1 `2bddb7d` FAIL · เลิกใช้) |
 | v4 Dual-Asian demo/forward | CLAIM-0012 | เลื่อนไปหลังงานวิจัยทั้งหมด (วินตัดสิน 2026-10-28) |
 
@@ -227,12 +227,13 @@
 | # | หลักฐานที่ Claude เปิดเอง | ผล | การจัดการ (`ddd3308`) |
 |---|---|---|---|
 | Q1 | `total()` นับเฉพาะ false alarm ของฉากที่ส่งมา | จริง | ต้องครบฉาก ≥ 300/100 โลก · power · code เดียวกัน · seed ไม่ซ้ำ |
-| Q2 | card §3 กติกา freeze · §8 ไม่บอกว่าเป็นข้อยกเว้น | จริง | บันทึกข้อยกเว้น · **ไม่รับ** "ให้วินรับก่อน" (กติกาของ Claude เอง ยังไม่ FREEZE ไม่เห็นผลด้านทิศ) → ส่งกลับ SE · ค้าง |
+| Q2 | card §3 กติกา freeze · §8 ไม่บอกว่าเป็นข้อยกเว้น | จริง | บันทึกข้อยกเว้น · **ไม่รับ** "ให้วินรับก่อน" (กติกาของ Claude เอง ยังไม่ FREEZE ไม่เห็นผลด้านทิศ) → ส่งกลับ SE → SE ถอนเงื่อนไข (ปิด) |
 | Q3 (C) | ขนาดตัวอย่างของเกณฑ์ | จริง | เพิ่มเป็น 400 โลก + false alarm รวม + rms ของ t เฉลี่ย |
 | Q4 (C) | `world()` ใส่สัญญาณบน x ดิบก่อนคูณขนาดรายช่วง | จริง | ใส่บนคะแนน |
 | Q5, Q7 (C) | card §5 §8 | จริง | แก้ถ้อยคำ |
 | Q6 (C) | drift ทำให้บางช่องติดได้ | รับตามเหตุผล (ไม่ได้รันเลขซ้ำ) | card ถัดไปต้องเทียบถือ long และดูรายปี · ไม่เพิ่มฉาก drift กลับข้าง |
 - **คิว .19:** `probe_de1/cal2.out` (selftest → check → 400 โลก → verdict) ต่อจาก selftest ของ NL-1 · คิวเดิม `cal.out` ยกเลิกโดยย้ายไฟล์ script ของมัน (จะจบด้วย error โดยตั้งใจ)
+- **SE ตรวจ Q1/Q2 ที่ `ddd3308` = PASS** · ลำดับงาน: (1) selftest + 400 โลกราคา `cal2.out` ต้อง `sum exit=0` · FAIL = หาสาเหตุ ห้ามเปลี่ยน seed (2) ขั้น 0 `de1_1.sh e6af5d1` เริ่มเองเมื่อ (1) ผ่าน → `step1.out` (3) Claude ตรวจผลขั้น 0 → ใส่บรรทัด FREEZE ใน card → commit (4) `test` ครั้งเดียว = budget 1 หน่วย → SE → claude-verify → CLAIM
 
 ## ญ. SO-1 (ฝั่งหา · branch `so1`)
 - **DRAFT 0:** ช่วง 02:00–05:00 ที่ DE-1 ไม่ครอบ · ตัวแปรวันก่อนหน้า 11 ตัว · เป้า = ทิศ และผลเฉลี่ยสองฝั่ง · ใช้เครื่องมือสถิติของ DE-1
