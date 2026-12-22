@@ -329,6 +329,7 @@ class Supervisor:
         if not (avail >= need and load1 < cap): raise Gate(76, "resources", f"MemAvailable_MB={avail} load1={load1} (ต้อง ≥ {need} · < {cap})")
         cert = os.path.join(self.repo, "Scripts", "ad4_cert_out_v2")
         if self.mode == "regress" and os.path.exists(cert): raise Gate(77, "state", "มี ad4_cert_out_v2 ก่อน regress")
+        if self.mode == "main" and S.ROOT != S.BASE: raise Gate(77, "state", f"main รันได้เฉพาะ run dir ใต้ {S.BASE} (lock เดียว · ประวัติเดียว)")
         if self.mode == "rg14":
             try: rec = S.read_json(os.path.join(cert, "regress_receipt.json"))
             except (FileNotFoundError, ValueError): rec = {}

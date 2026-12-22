@@ -196,7 +196,7 @@ def main_deadline():
 def main_record_dir(closure, spec_sha, root=None):
     """ที่เก็บ record ของตัวตน (นอก run_<x>/ → run dir ใหม่เห็นประวัติเดิม) · ชื่อจาก closure + SPEC + tag · data hash อยู่ใน ident ของ record:
     ข้อมูลต่างใต้ closure เดิม = ident ไม่ตรง → RecordError → rc 70 (ไม่เปิดตัวตนใหม่เงียบ) · judge หา dir ได้โดยไม่ต้องมี data hash ใน LOG"""
-    return os.path.join(root or ROOT, "main_record", hashlib.sha256(f"{closure}\n{spec_sha}\n{MAIN_TAG}".encode()).hexdigest()[:16])
+    return os.path.join(root or BASE, "main_record", hashlib.sha256(f"{closure}\n{spec_sha}\n{MAIN_TAG}".encode()).hexdigest()[:16])
 
 
 def _set(field): return set() if field in (None, "-") else set(field.split(","))

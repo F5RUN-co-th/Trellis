@@ -868,7 +868,7 @@ def mode_regress(ad, skip_rg14=False, only_rg14=False, workers=1, worlds=None):
                 assert np.array_equal(g_by[0], l_by[0]), "positive control: fold 2016 local ≠ Alt-2"
                 assert any(not np.array_equal(g_by[i], l_by[i]) for i in range(1, nf)), "positive control: ทุก fold ≥2017 local ≡ Alt-2 (แขนไม่ต่างกัน)"
             return True
-        if worlds: _rg14_worker(ad_, worlds, pair)
+        if worlds is not None: _rg14_worker(ad_, worlds, pair)
         else: _rg14_body(ad_, pair, identity, workers)
     annual_fn_ast_check(); ast_guard_selftest(); print("[AST] annual_fn call-site ≠ refit_annual = mode_regress เท่านั้น · positional ≤2 · ไม่มี */**args · def refit_annual 1 แห่ง · ไม่มี rebind/alias · self-test 7 mutation caught ✓")
     rg9_check()
@@ -1057,9 +1057,11 @@ def _rg14_world(ad, tag, pair_fn, identity=None):
 
 def _rg14_worker(ad, tags, pair_fn):
     """ลูกของ _rg14_body: คำนวณ world ที่ได้รับ → 1 บรรทัด JSON ต่อ world ทาง stdout · ไม่เขียนไฟล์ · ข้อผิดส่งชนิด + ข้อความให้แม่ raise (classifier อ่าน LOG ของแม่)"""
+    import select, traceback
     for tag in tags:
+        if select.select([sys.stdin], [], [], 0)[0]: return               # แม่ปิด stdin (ล้มแล้ว หรือแม่ตาย) → ไม่เริ่ม world ใหม่
         try: assert tag in RG14_TAGS, f"tag นอกชุด {tag}"; m = {"tag": tag, "entry": _rg14_world(ad, tag, pair_fn)}
-        except Exception as e: m = {"tag": tag, "error": "MemoryError" if isinstance(e, MemoryError) else type(e).__name__, "msg": str(e)}
+        except Exception as e: m = {"tag": tag, "error": "MemoryError" if isinstance(e, MemoryError) else type(e).__name__, "msg": str(e)}; traceback.print_exc()
         print(RG14_MARK + json.dumps(m, ensure_ascii=False), flush=True)
         if "error" in m: raise SystemExit(1)
 
@@ -1088,20 +1090,26 @@ def _rg14_body(ad, pair_fn, identity=None, workers=1):
         os.replace(tmp, ck_path)
         print(f"  [RG14] world {RG14_TAGS.index(tag)+1}/{W} Δsd={e_['dsd']:+.5f} Δq95={e_['dq95']:+.5f} · distinct {e_['nd_alt2']}/{e_['nd_v5local']} atom {e_['atom_alt2']}/{e_['atom_v5local']} · {time.time()-t0:.0f}s (checkpoint {len(ck)}/{W})", flush=True)
     shares = [todo[j::workers] for j in range(workers)]                   # ค่าของ world ขึ้นกับ tag เท่านั้น → การแบ่งไม่เปลี่ยนผล · แม่ = share 0 (มี identity ที่ world แรก)
-    kids = [(sh, subprocess.Popen([sys.executable, "-u", "-I", "-B", os.path.abspath(__file__), "rg14", "--worlds=" + ",".join(sh)], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, text=True, encoding="utf-8"))
+    kids = [(sh, subprocess.Popen([sys.executable, "-u", "-I", "-B", os.path.abspath(__file__), "rg14", "--worlds=" + ",".join(sh)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8"))
             for sh in shares[1:] if sh]                                   # stderr = ของแม่ (LOG) · group/environ เดียวกับแม่ → supervisor เห็นเป็น descendant · ไม่มีการส่ง signal ที่นี่
-    err = None
+    err, oom = None, False
+    def fail(e):                                                          # เหตุแรกเท่านั้น · พิมพ์ทันที · ปิด stdin ของลูกทุกตัว = "จบ world ปัจจุบันแล้วหยุด" (แม่รอไม่เกิน ~1 world < cpu_stall)
+        nonlocal err
+        if err is None: err = e; print(f"  [RG14] หยุด: {type(e).__name__}: {e}", flush=True)
+        for _, p_ in kids: p_.stdin.close()
     try:
         for n_, tag in enumerate(shares[0]): keep(tag, _rg14_world(ad, tag, pair_fn, identity if n_ == 0 else None))
-    except Exception as e: err = e                                        # รอลูกจบก่อน raise (ไม่ทิ้ง process ค้าง)
+    except Exception as e: fail(e)                                        # รอลูกจบก่อน raise (ไม่ทิ้ง process ค้าง)
     for sh, p in kids:
-        out = p.communicate()[0]; got = [json.loads(l[len(RG14_MARK):]) for l in out.splitlines() if l.startswith(RG14_MARK)]
+        out = p.stdout.read(); rc_ = p.wait(); oom |= rc_ == -9
         try:
+            got = [json.loads(l[len(RG14_MARK):]) for l in out.splitlines() if l.startswith(RG14_MARK)]
             for g in got:
                 if "error" in g: raise {"AssertionError": AssertionError, "MemoryError": MemoryError}.get(g["error"], RuntimeError)(g["msg"])
                 keep(g["tag"], g["entry"])
-            if p.returncode != 0 or [g["tag"] for g in got] != sh: raise RuntimeError(f"RG14 worker rc={p.returncode} ส่งผล {len(got)}/{len(sh)} world")
-        except Exception as e: err = err or e
+            if err is None and (rc_ != 0 or [g["tag"] for g in got] != sh): raise RuntimeError(f"RG14 worker rc={rc_} ส่งผล {len(got)}/{len(sh)} world")
+        except Exception as e: fail(e)
+    if oom and isinstance(err, RuntimeError): sys.exit(137)               # ลูกถูก SIGKILL → rc เดียวกับ process เดี่ยวที่ถูก OOM-kill · classifier ยังต้องเห็น oom_kill เพิ่มจึงเป็น INFRA
     if err is not None: raise err
     if set(ck) != tagset: raise RuntimeError(f"RG14: ครบ {len(ck)}/{W} world")
     dsd, dq = [ck[t_]["dsd"] for t_ in RG14_TAGS], [ck[t_]["dq95"] for t_ in RG14_TAGS]
@@ -1287,7 +1295,7 @@ if __name__ == "__main__":
     elif mode == "rg14":
         opt = dict(a.split("=", 1) for a in sys.argv[2:])                  # --workers=N (runner) · --worlds=tag,… (ลูกของ _rg14_body เท่านั้น)
         if set(opt) - {"--workers", "--worlds"} or len(opt) > 1: raise SystemExit(f"rg14 args: {sys.argv[2:]}")
-        mode_regress(ad, only_rg14=True, workers=int(opt.get("--workers", 1)), worlds=[t for t in opt.get("--worlds", "").split(",") if t])
+        mode_regress(ad, only_rg14=True, workers=int(opt.get("--workers", 1)), worlds=opt["--worlds"].split(",") if "--worlds" in opt else None)
     elif mode == "cert_v2":
         if len(args) == 5: variant, world, cell, k0, k1 = args[0], args[1], int(args[2]), int(args[3]), int(args[4])
         else: variant, world, cell, k0, k1 = args[0], args[1], None, int(args[2]), int(args[3])
