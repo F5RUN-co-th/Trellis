@@ -111,6 +111,22 @@
   - ยังไม่เคยรันจริง: `fan` · `start` · `work` · `replace` → หลัง `start` ดู `status` จนทุกชุดมี chunk แรก OK · ถ้ามี `replace` ต้องเก็บ sha ของ chunk ในชุดที่ปลด (แผน §1 `chunks_all`)
   - หลักฐาน: `Scripts/ad4_cert_out_v2/host19_a3_prep/`
 - **ผลบน .19:** `cert_shards --selftest` 48/48 (`f59b5f4`) · accept selftest 235/235 · mutation 19/19 (`c752934` · สองไฟล์นี้ไม่เปลี่ยนหลังจากนั้น) · smoke preflight สอง ROOT ทับเวลากัน rc 0 ทั้งคู่
+- **Claude Verify ฉบับเต็มของ SE A-3 (2026-12-22 · อ่าน `cert_shards.py` ที่ `f59b5f4` ทั้งไฟล์ใหม่):** แทนการตรวจแบบย่อครั้งก่อน
+
+| ข้อ | หลักฐานใน code | ผล | เกณฑ์ a–g ที่ตัดสิน |
+|---|---|---|---|
+| SH-1 python/ข้อมูลอยู่ที่ BASE | `PY = BASE/python` · `rd(i)` แยก ROOT ต่อชุด | ปิด · smoke สอง ROOT rc 0 | b d f |
+| SH-2 แยก variant · seed แยก | `assign` แบ่งครึ่งต่อ variant · `sh` เริ่มที่ 1 | ปิด · variant หนึ่งล้มไม่หยุดอีกตัว | a d |
+| SH-3 ไม่กินเครื่องร่วม | `CHUNK = 5` · `room` load < W+4 | ปิด · แลกกับ chunk มากขึ้น | d e g |
+| SH-4 gate 76 | `outcome` WAIT เฉพาะ gate 76 ที่ไม่มี `[run] end` | รับแบบปรับ: รอไม่จำกัดครั้ง เพราะไม่มี attempt เกิดขึ้น | b f g |
+| SH-5 plan ไม่คำนวณซ้ำ | `plan_load` อ่าน `plan.json` | ปิด | d |
+| SH-6 เวลา/อัตรา | `status` แสดง s/draw และเวลาที่เหลือ | รับแบบปรับ: ไม่หยุดประกาศเวลา | e |
+| SH-7 union = listed | `verify_union` + ชื่อ chunk ไม่ซ้ำข้ามชุด | ปิด | a d |
+| SH-8 env เทียบ Rec-4b | `env_diff` ทุก attempt ยกเว้น `host_sha` | ปิด · seed จริง = เท่ากัน | d f |
+| SH-9 seed รอ gate 76 | `seed` วน WAIT ที่ mode เดิม | ปิด · selftest ครบ 4 mode | b |
+| SH-10 `replace` | `replaceable` เป็นรายการอนุญาต | ปิด · enumerate ทุกคู่ | d f |
+| SH-11 | ไม่พบใน code จุดเดียวที่อ้างได้ | ไม่ได้ตรวจซ้ำในรอบนี้ | – |
+| SH-12 SH-13 | `replaceable` | residual class C (เข้มกว่าแผน) | e |
 
 ## ฉ. ขั้น A-4
 - **SE รอบ 1 (PASS-with-changes · A4-1…A4-11) → Claude Verify:** ข้อเท็จจริงตรงกับไฟล์ทั้ง 11 ข้อ · ไม่พบข้อผิดในสูตรของ `main_compute`
@@ -118,3 +134,14 @@
   - รับแบบปรับ: A4-1 ป้ายที่คาดคิดจากสิ่งที่ลงดิสก์ ไม่ใช่เหตุจริง (ตาม SE ตรงตัวจะผิดที่ `a_cut → ok`: record ไม่เห็น (a) จึงคำนวณต่อ แล้ว judge ให้ VOID) · A4-3 หาที่มาด้วย `run_id` ก่อนชื่อ · A4-6 คำนวณ d-ACF ใน `main_compute` ด้วยสูตร `ad1_card.mode_acf` · A4-11 ตรวจใน fixture แทนการเพิ่มใน `tag_universe` (tag เป็นค่าคงที่ · ไม่เปลี่ยน output ของ RG9)
 - **SE รอบ 2 (PASS-with-changes · N2-1…N2-5):** รับทั้งหมด (อยู่ในชุด test ทั้งสิ้น) · ถอน mutant S11 (สมมูล: `FileStore._load` โยน error เดียวกัน) → เหลือ 17 · **SE รอบ 3 = PASS ของร่าง** (ไม่ใช่ผล test)
 - **วิธีส่ง package ขึ้น .19 (2026-12-22):** guard_19 ปฏิเสธ tar (> 20 MB + มีคำต้องห้าม) · ไฟล์ที่ติดจริงมีไฟล์เดียวคือ `ad4_card.py` ฉบับใหม่ (ตัวแปรชื่อ `kill` · `~ t(df)`) · วินเปิด repo เป็น public → ใช้ทางของ spec supervisor :116: push branch → fresh clone บน .19 ไม่มี credential → ประกอบ run dir จาก clone + M1 ของ `run_d54e50e` · sha256 ตรง manifest 35/35
+- **rg14 แบบขนาน (branch `a4-rg14`):** งานทีละ world เดิม แบ่งให้ 8 process ภายใต้ supervisor เดียว
+  - SE รอบ 1 PASS-with-changes → F1 รับแบบปรับ (แม่ปิด stdin ลูกหยุดหลัง world ปัจจุบัน · ไม่แก้ supervisor · SE ถอน R1) · F2 F3 F6 F7 F8 รับ · F5 ไม่ทำ (class C)
+  - SE รอบ 2 (`6d431f2`): ส่วน rg14 PASS-with-changes [F9 = SCRIPT INDEX ขาดสองไฟล์] → แก้ที่ `7fe74e6` · `ledger_check` PASS · code ไม่เปลี่ยน
+  - residual class C: F10 (ออก 137 ทั้งที่มีข้อผิดอื่นร่วม) · F11 · F12 · F13 (ทดสอบจริงได้จาก run dir ใต้ `shard_91` หลัง rg14)
+  - fixture บน .19 ผ่านทั้งหมด (`probe_rg2/fixture.out`) · accept 236/236 · mutation 20/20 · **ยังรอ:** rg14 เต็ม 50 world เทียบกับ `checkpoint_v6_r5_2c58d3b8_complete.json`
+- **A5 ของ `83caf0b`:** ผ่านทุกข้อ · SE: ใช้รับรอง commit ที่จะรวมไม่ได้ (G3) → รับ · G1 (ไม่มีหลักฐานดิบของ main ก่อน rg14): หลักฐานมีอยู่ใน `run_83caf0b/run/gate.00000167.*.77.rec` แต่ไม่ได้ส่งให้ SE · G4 รับ
+- **A5 ของ `7fe74e6` (กำลังรัน · `probe_a5_7fe74e6/a5.out`):** ทุก test ใหม่ + run dir แยก `run_7fe74e6` ที่ทำ preflight → regress → main (ต้องได้ 77)
+
+## ช. CE-1 (ฝั่งหา · branch `ce1`)
+- **SE รอบ 1 ของ DRAFT 1 = FAIL · Claude Verify:** #1 จริง (`fit_signedR` ใช้ rl − rs) → รับ · #2 รับ เลื่อนไปขั้นที่สอง · #3 รับว่าเส้น 0.58 ผิด · ปรับ: ไม่ตั้งเส้นผ่าน ใช้กำไรเฉลี่ย v4 เป็นหน่วย · #4 #6 #7 #8 #9 #10 รับ · #5 รับแบบปรับ (δ คำนวณจาก score ที่กลับเครื่องหมายแล้ว) · สองขั้นและ positive control รับ
+- **DRAFT 2 (`8c4d6f2`):** วัดความไวก่อน · script selftest ผ่านบน .19 · หนึ่งโลก 21 s → 1.5 s โดยขั้นคัดตัวแปรให้ผลเท่าเดิม · SE รอบ 2 กำลังตรวจ · ยังไม่รันงานจริง
