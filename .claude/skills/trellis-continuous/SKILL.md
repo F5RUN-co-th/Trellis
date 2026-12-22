@@ -1,6 +1,6 @@
 ---
 name: trellis-continuous
-description: Continuous mode for any Trellis track Win names when turning the mode on (research on .19 · EA/MQL5 · docs/governance). It is a generic core plus a per-kind profile (§7). Each step goes plan → SE (mql5-ea-engineer) review → claude-verify → Claude decides → act only on PASS → record → next step, without waiting for Win's input until Win types "หยุด". Steps on the §6 hard-stop list and the profile's own hard-stops always wait for Win. Use only when Win turns the mode on (/trellis-continuous <track> [profile]) or when that mode's heartbeat fires.
+description: Continuous mode for any Trellis track Win names when turning the mode on (research on .19 · EA/MQL5 · docs/governance). It is a generic core plus a per-kind profile (§7). Each step goes plan → SE (mql5-ea-engineer) review → claude-verify → Claude decides → act only on PASS → record → next step, without waiting for Win's input until Win types "หยุด". Steps on the §6 hard-stop list and the profile's own hard-stops always wait for Win. Use only when Win turns the mode on (/trellis-continuous <track> [profile]) or when that mode's computed finish-time reminder fires.
 argument-hint: "[track] [profile: research-19 | ea-mql5 | docs]"
 ---
 
@@ -116,14 +116,21 @@ Stop, state exactly what is needed once, and keep working on every step that doe
   - an edit to CLAUDE.md itself (quote the text word for word for Win)
 
 ## Waiting
-- **Wake-ups:** waiting depends on the profile (§7).
-  - A long job (a .19 run or an SE review) gets one session-only `CronCreate` heartbeat running a read-only status check.
+- **Follow-up by computed finish time (Win 2026-12-22 · no recurring heartbeat):** a fixed-interval wake-up is wasteful, because most of them find nothing changed. Follow a run by calculating when it will finish:
+  1. **Measure the rate** when the job starts: units done ÷ elapsed time, or time one unit. If neither is possible, use the measured time of the same job in an earlier run and say so.
+  2. **Compute the finish time:** remaining units ÷ rate (the slowest shard decides), plus the queue ahead of it and the steps chained after it.
+  3. **Record it in the tracker:** job · measured basis · expected finish · when Claude looks · what it does next.
+  4. **Set one one-shot reminder** (`CronCreate` with `recurring: false`) a few minutes after that time. Its text carries the pass condition and the next step. Jobs that finish close together share one reminder.
+  5. **When it fires:** read the status once. Finished and passed → take the next step at once. Not finished → measure again, record how far off the estimate was, and set one new reminder. Non-zero exit or STOP → §6.
+  - An SE review reports by itself when it ends, so it gets no reminder.
+  - If the plan changes, delete reminders that no longer apply.
+  - Until the finish time, work on the next independent step (§5.6).
   - A wait on Win (tester, hard-stop) arms nothing: Win's next message is the event.
-  - A turn the heartbeat starts may carry out the next step only if every condition of that step holds and it is not on the §6 list.
+  - A turn the reminder starts may carry out the next step only if every condition of that step holds and it is not on the §6 list.
 - **Polling:** no long poll loop locally (CLAUDE.md §สนามรัน).
-- **Failed reads:** a failed read (ssh/parse) counts as a failure, never as a value. 5 failures in a row → stop and report.
-- **End state:** every turn ends in exactly one state: a heartbeat armed, waiting on Win (§6), or a stop Win ordered.
-- **Cron limits:** the cron lives only as long as the session ("dies when Claude exits"). The mode does not carry over to a new session: it starts off until Win types `/trellis-continuous` again. The tracker records where it stopped.
+- **Failed reads:** a failed read (ssh/parse) counts as a failure, never as a value. Set one new reminder for the next read; 5 failures in a row → stop and report.
+- **End state:** every turn ends in exactly one state: a finish-time reminder set or an SE review running, waiting on Win (§6), or a stop Win ordered.
+- **Cron limits:** a reminder lives only as long as the session ("dies when Claude exits"). The mode does not carry over to a new session: it starts off until Win types `/trellis-continuous` again. The tracker records where it stopped.
 
 ## Each report to Win
 Short, in Thai. The first line is the track line (`top-level track → interrupt → sub-loop → เหลืออะไร`). Then: the step · its profile · what was done · the evidence (raw output) · what runs now · the next step · Thailand time (from Windows `SE Asia Standard Time`) plus UTC for .19 events.
@@ -139,7 +146,7 @@ Each profile defines its self-check, its test / run, its rerun rule, how it wait
   - Light tasks run directly with `nice -n 19 … -I -B`.
   - Archive with `archive_check` + the gate in spec :116.
 - **Rerun rule:** rerun regress/RG14 when the closure changes (`CLOSURE_FILES` in `ad4_card.py` / a new `closure_sha`). Otherwise run the changed file's own harness and cite the last green receipt.
-- **Waiting:** heartbeat = a read-only status check of that run. For A-1-style runs this is `Scripts/host19_watch.py` with the full command in SUP §14 A1-9.
+- **Waiting:** one reminder at the computed finish time (§Waiting), then a read-only status check of that run. For A-1-style runs this is `Scripts/host19_watch.py` with the full command in SUP §14 A1-9.
 - **SE brief:** if the SE touches .19, the erfx and no-signal limits go first.
 - **Hard-stops (pre-registered research-integrity gates):**
   - running `cert_report_v2` or any other readout that reveals p / eligibility / branch (unblinding · SUP:245)
