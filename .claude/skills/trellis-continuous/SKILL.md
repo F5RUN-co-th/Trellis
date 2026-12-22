@@ -58,7 +58,7 @@ Every SE review (plan, revised plan, diff, run output, or Claude's work) is foll
 
 ## 3. Claude decides — SE advises
 Every SE proposal is weighed on criteria a–g (the head of `.claude/skills/claude-verify/SKILL.md`) with the decision principles there.
-- **Every finding or proposal Claude disagrees with, does not take, or takes in another form goes back to SE** with Claude's reasons and evidence. It goes in the next SE message, or at once if no SE round follows.
+- **Every finding or proposal Claude disagrees with, does not take, or takes in another form goes back to SE** with Claude's reasons and evidence. It goes in the next SE message, or at once if no SE round follows. Wording-only items under the stable-plan rule are the exception (`claude-verify` §4–§5): Claude decides, records it in the tracker, and the item does not stay open.
 - SE's answer is checked with `claude-verify`.
 - The item stays open in the tracker until that answer is verified. Claude never closes a disagreement on its own say.
 
