@@ -49,7 +49,8 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `ad1_gate_calib` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0019
 - `ad2_card` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0020
 - `ad3_card` :: EXPERIMENT=live→CLAIM-0021
-- `ad4_card` :: ASSET(imported 4) :: EXPERIMENT=reproduce-only(certify v1 known-defect card §6.1 · B′ 09-03 · design v4 → certify v2 → เปลี่ยนเป็น live→claim เมื่อ freeze-commit)
+- `ad4_card` :: ASSET(imported 5) :: EXPERIMENT=reproduce-only(certify v1 known-defect card §6.1 · B′ 09-03 · design v4 → certify v2 → เปลี่ยนเป็น live→claim เมื่อ freeze-commit)
+- `ad4_report_aux` :: EXPERIMENT=reproduce-only(readout NON-OPERATIVE ที่ card AD-4 สั่งแต่ cert_report_v2 ไม่พิมพ์ · card :85 :86 :87 :88 :99 · ไม่เข้า branch/charge/verdict · รันบนสำเนาเดียวกับ cert_report_v2 · role เติมมือ: ไฟล์ไม่มี `__main__` จึงไม่มี disk-signal · คง byte ที่ผ่าน review f1a514b6)
 - `ad4_report_fixture` :: EXPERIMENT=self-test(fixture chunk สังเคราะห์ของ cert_report_v2 · card AD-4 §7(7) · ครอบ: eligibility KS⁺ (ขอบ = t · pooled ไม่ใช่ครึ่งเดียว) + collapse h0cal/h0val · ลำดับ N5 (pending/contingency/exit 2) · α*_dec (cap/ต่ำกว่า cap/linear) · rank threshold · R6 strict · tie-loss + scope-tag · collision assert · ไม่ครอบ: pooling-invariant · staging · N11 card_sha assert · h0stress · readout NON-OP อื่น · mutation 12/12 · นอก CLOSURE_FILES)
 - `archive_check` :: EXPERIMENT=self-test(archive gate (ก)–(ง) + โครงสร้าง chunk ของ archive ใต้ Scripts/ad4_cert_out_v2/ · spec host19_supervisor :116 · §13 R15-5 · `--self-test` fixture สังเคราะห์ · tool ของ repo แบบ ledger_check · ไม่ใช่ gate วิจัย · 2026-10-23)
 - `asian_bo_sim` :: EXPERIMENT=legacy→ARCHIVE
