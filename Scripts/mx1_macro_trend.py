@@ -1,29 +1,36 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """mx1_macro_trend — card MX-1: แนวโน้มของดอกเบี้ย หุ้น หรือน้ำมันทายทิศทองวันถัดไปได้เกินกว่าแนวโน้มของทองและดอลลาร์ไหม (รายวัน 1979–2016 · sim) · โครงเดียวกับ fx1_dollar_lead.py
-usage: mx1_macro_trend.py --selftest | world <out.npz> <seed> <worlds> | sum <npz…> | power <dir> | test <dir> <out.txt>   (dir = ไฟล์ของ FX-1 และ DGS10.csv NASDAQCOM.csv DCOILWTICO.csv · test ต้องมีบรรทัด MX1-FREEZE ใน card และยังไม่มีไฟล์ผล)"""
+usage: mx1_macro_trend.py --selftest | world <out.npz> <seed> <worlds> | sum <npz…> | look <dir> | power <dir> | test <dir> <out.txt>   (dir = ไฟล์ของ FX-1 และ DGS10.csv NASDAQCOM.csv DCOILWTICO.csv · test ต้องมีบรรทัด MX1-FREEZE ใน card และยังไม่มีไฟล์ผล)"""
 import csv, os, sys
 from bisect import bisect_right
 from datetime import datetime
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import fx1_dollar_lead as F
 import numpy as np
-T = F.T; CARD = os.path.join(HERE, "..", "Plan", "TRELLIS-010_card_MX1_macro_trend.md"); SEED = 20270101; ALPHA = .05; MINW = 1000; SR = (.3, .4, .5, .6); GATE = .6; NPOW = 1000; NZERO = 3000; OWN = .5; STALE = 7; q252 = F.q252
-MK = {"DGS10": "ดอกเบี้ย", "NASDAQCOM": "หุ้น", "DCOILWTICO": "น้ำมัน"}; FULL = 2          # FULL = จำนวนตลาดแรกที่มีข้อมูลเต็มช่วงและต้องผ่านด่านความไว
+T = F.T; CARD = os.path.join(HERE, "..", "Plan", "TRELLIS-010_card_MX1_macro_trend.md"); SEED = 20270101; ALPHA = .05; MINW = 1000; SR = (.3, .4, .5, .6); GATE = .6; NPOW = 1000; NZERO = 3000; OWN = .5; q252 = F.q252
+MK = {"DGS10": "ดอกเบี้ย", "NASDAQCOM": "หุ้น", "DCOILWTICO": "น้ำมัน"}; FULL = 2; STALE = {"DGS10": 7, "NASDAQCOM": 7, "DCOILWTICO": 14}          # STALE = อายุสูงสุดของค่าล่าสุด (วันปฏิทิน · ช่องว่างจริงของน้ำมันในปี 1999 ยาวกว่าวันหยุด) · FULL = จำนวนตลาดแรกที่มีข้อมูลเต็มช่วงและต้องผ่านด่านความไว
 def code(): return F.sha((F.sha(open(os.path.abspath(__file__), "rb").read().replace(b"\r\n", b"\n")) + F.code()).encode())
 def names(d): return F.names(d) + [os.path.join(d, k + ".csv") for k in MK]
 def freeze_line(d): return "MX1-FREEZE sha256 " + F.sha((code() + "".join(F.sha(open(f, "rb").read()) for f in names(d))).encode())
 
 
-def asof(f, days, log):
-    """ค่าล่าสุดที่มี ณ วันนั้น (วันหยุดของสหรัฐใช้ค่าก่อนหน้า ไม่เกิน STALE วัน) · ก่อนค่าแรก = nan"""
+def asof(f, days, log, top):
+    """ค่าล่าสุดที่มี ณ วันนั้น (วันที่ไม่มีค่าใช้ค่าก่อนหน้า ไม่เกิน top วัน) · ก่อนค่าแรก = nan · คืนอายุของค่าด้วย"""
     r = [(datetime.strptime(a, "%Y-%m-%d"), float(b)) for a, b in list(csv.reader(open(f, encoding="utf-8")))[1:] if b.strip() not in ("", ".")]; k = [a for a, _ in r]; assert k == sorted(set(k)) and all(b > 0 for _, b in r), f"{f}: วันซ้ำ ไม่เรียง หรือค่าไม่เป็นบวก"
-    j = [bisect_right(k, t) - 1 for t in days]; old = max((t - k[i]).days for t, i in zip(days, j) if i >= 0); assert old <= STALE, f"{f}: ค่าค้าง {old} วัน"; v = np.array([r[i][1] if i >= 0 else np.nan for i in j]); return np.log(v) if log else v
+    j = [bisect_right(k, t) - 1 for t in days]; old = np.array([(t - k[i]).days if i >= 0 else 0 for t, i in zip(days, j)]); assert old.max() <= top, f"{f}: ค่าค้าง {old.max()} วัน"; v = np.array([r[i][1] if i >= 0 else np.nan for i in j]); return (np.log(v) if log else v), old
 
 
 def load(d):
     """แถว: ทอง ดอลลาร์ แล้วตาม MK (ผลต่างรายวัน · ดอกเบี้ยเป็นหน่วยจุด ที่เหลือเป็น log) · start = ผลต่างแรกที่ใช้ได้ของแต่ละตลาด"""
-    yr, lg, ld, _l, k = F.load(d); X = [asof(os.path.join(d, n + ".csv"), k, n != "DGS10") for n in MK]; start = [int(np.isnan(x).sum()) for x in X]; assert start[:FULL] == [0] * FULL; return yr, np.nan_to_num(np.diff(np.stack([lg, ld] + X), axis=-1)), start, k
+    yr, lg, ld, _l, k = F.load(d); X = [asof(os.path.join(d, n + ".csv"), k, n != "DGS10", STALE[n])[0] for n in MK]; start = [int(np.isnan(x).sum()) for x in X]; assert start[:FULL] == [0] * FULL; return yr, np.nan_to_num(np.diff(np.stack([lg, ld] + X), axis=-1)), start, k
+
+
+def look(d):
+    """ตรวจว่าโหลดไฟล์จริงได้ก่อนเริ่มงานยาว · ไม่คำนวณสถิติของกติกา"""
+    yr, R, start, k = load(d); print(f"[look] {R.shape[1]} ผลตอบแทน {k[0]:%Y-%m-%d} ถึง {k[-1]:%Y-%m-%d} · แถว {R.shape[0]}")
+    for n, s in zip(MK, start): old = asof(os.path.join(d, n + ".csv"), k, False, STALE[n])[1]; print(f"{n}: เริ่ม {k[s]:%Y-%m-%d} · วันที่ใช้ค่าเก่า {(old > 0).sum()} · เกิน 7 วัน {[f'{k[i]:%Y-%m-%d} ({old[i]})' for i in np.flatnonzero(old > 7)]}")
+    return 0
 
 
 def center(R, start):
@@ -129,6 +136,7 @@ def main(a):
     if m == "--selftest": return selftest()
     if m == "world" and len(f) == 3: world(f[0], int(f[1]), int(f[2])); return 0
     if m == "sum" and f: return total(f)
+    if m == "look" and len(f) == 1: return look(f[0])
     if m == "power" and len(f) == 1: return power(f[0])
     if m == "test" and len(f) == 2:
         if freeze_line(f[0]) not in open(CARD, encoding="utf-8").read().splitlines(): print("STOP ไม่มีบรรทัด MX1-FREEZE ของ code + ข้อมูลชุดนี้ใน card"); return 2
