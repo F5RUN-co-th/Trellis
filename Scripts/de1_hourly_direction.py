@@ -14,7 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from dir_features import FEATS, compute_features, session_derived
 USE = [i for i, f in enumerate(FEATS) if f not in ("tdir", "tdir_x_ret15")]    # tdir ไม่มีความหมายเมื่อไม่ผูกกับการทะลุ · tdir_x_ret15 ซ้ำ ret15
 NAMES = [FEATS[i] for i in USE]; SLOTS = tuple(range(6, 22)); BLOCKS = (("ทั้งวัน", 6, 21), ("06–11", 6, 11), ("12–16", 12, 16), ("17–21", 17, 21))
-CARD = 'TRELLIS-010_card_DE1_hourly_direction.md'; CODE = ('de1_hourly_direction', 'dir_features', 'opportunity_validation', 'opportunity_unit_v4', 'brain_v1_run')
+CARD = 'TRELLIS-010_card_DE1_hourly_direction.md'; CODE = ('de1_hourly_direction', 'dir_features', 'opportunity_validation', 'opportunity_unit_v4', 'opportunity_unit_v3', 'brain_v1_run', 'discovery_probe', 'dual_asian_sim', 'entry_platform')
 GUARD = 5                                                                      # เลื่อนอย่างน้อย 5 วันทั้งสองทาง: dist_pdh/dist_pdl วันนี้ขึ้นกับเมื่อวานโดยนิยาม
 B = 4000; SEED = 20261222; ALPHA = 0.05; Z80 = 0.841621; EALL, E10 = 0.797885, 2.062713   # E|x| ของ normal: ทุกครั้ง · เฉพาะ |x| สูงสุด 10%
 
@@ -23,6 +23,11 @@ def sha(b): return hashlib.sha256(b).hexdigest()
 
 
 def code_sha(): return sha("".join(sha(open(os.path.join(HERE, f + ".py"), "rb").read().replace(b"\r\n", b"\n")) for f in CODE).encode())
+
+
+def unlisted():
+    """script ของโปรเจกต์ที่โหลดอยู่จริงแต่ไม่อยู่ใน CODE (ต้องว่าง)"""
+    f = [os.path.abspath(m.__file__) for m in list(sys.modules.values()) if getattr(m, "__file__", None)]; return sorted({os.path.basename(q)[:-3] for q in f if os.path.dirname(q) == HERE and q.endswith(".py")} - set(CODE))
 
 
 def close_out(ctx, trig_trade):
@@ -56,6 +61,7 @@ def build(path, shard, ns):
             if a is None: miss["ไม่มีแท่งหรือประวัติไม่ถึง 240 แท่ง"] += 1; continue
             X[j, s] = np.array(compute_features(x["hh"], x["ll"], x["cc"], lt, st, *sd, a, x["pdh"], x["pdl"], x["R"], 1), float)[USE]
             r = [tr(x["iend"], int(gi[a]), d, x["R"]) for d in (1, -1)]; P[j, s] = [q[0] for q in r]; C[j, s] = r[0][1] or r[1][1]
+    assert not unlisted(), f"script นอก CODE: {unlisted()}"
     np.savez(path, X=X, P=P, C=C, R=np.array([x["R"] for x in days]), yr=np.array([int(x["yr"]) for x in days]), dts=np.array([x["dts"] for x in days]), part=np.array([shard, ns, len(every)]), code=code_sha()); print(f"shard {shard}: วัน {n} · เหตุการณ์ {int(np.isfinite(P[..., 0]).sum())} · ปิดที่แท่งสุดท้าย {int(C.sum())} · ข้าม {miss}")
 
 
@@ -170,7 +176,8 @@ def selftest():
     ok("การเลื่อน = 5 ถึง L−5 วันครบทุกค่า และอยู่ในปีเดิม", lag == {(2012, k) for k in range(5, 36)} | {(2013, k) for k in range(5, 21)})
     y = scores(np.repeat(g.normal(size=(65, 1)), S, 1), yr); ok("null() ไม่มีคู่จริง", np.abs(null(np.repeat(y[:, :, None], 2, 2), y, np.ones((65, S), bool), yr, g, 500)).max() < .9)
     n = 6000; yy = np.repeat(np.arange(2012, 2018), 1000); x = g.normal(size=(n, S)); k = np.repeat([1, 1, 2, 2, 5, 5], 1000)[:, None] * np.linspace(1, 3, S); d = k * (.1 * x + np.sqrt(.99) * g.normal(size=(n, S))); P = np.stack([d / 2, -d / 2], 2); e = econ(P, np.ones(n), scores(d, yy), [.1] * 4)[0]; got = (np.sign(x) * d / 2).mean(); ok(f"กำไรที่คาดเมื่อ sd ต่างกันตามปีและชั่วโมง {e['net_all']:.3f} ≈ ได้จริง {got:.3f}", abs(e["net_all"] / got - 1) < .06)
-    import tempfile
+    import tempfile, types, opportunity_validation
+    clean = unlisted(); sys.modules["_fake"] = types.SimpleNamespace(__file__=os.path.join(HERE, "not_listed.py")); seen = unlisted(); del sys.modules["_fake"]; ok("CODE ครอบทุก script ที่ build โหลด · script นอกรายการถูกจับ", clean == [] and seen == ["not_listed"])
     with tempfile.TemporaryDirectory() as td:
         fs = []
         for q in range(3): m = 4; f = os.path.join(td, f"s{q}.npz"); np.savez(f, X=np.zeros((m, S, len(USE))), P=np.zeros((m, S, 2)), C=np.zeros((m, S), bool), R=np.ones(m), yr=np.full(m, 2012), dts=np.array([f"2012-01-{q * 4 + i + 1:02d}" for i in range(m)]), part=np.array([q, 3, 12]), code=code_sha()); fs.append(f)
