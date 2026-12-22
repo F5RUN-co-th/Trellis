@@ -26,7 +26,7 @@
 |---|---|---|
 | ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | CE-1 (ความไวก่อน) SE PASS · frozen `85bc03b` · กำลังรัน (เริ่ม 10:50 UTC) |
 | adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | ยังไม่ออกแบบ |
-| representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 2 `4d5e8d5` (branch `nl1` · ทุกคู่ของตัวแปร หักตัวแปรเดี่ยว) · รอ SE รอบ 3 · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
+| representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 2 `b7d25cd` (branch `nl1` · ทุกคู่ของตัวแปร หักตัวแปรเดี่ยว) · **SE PASS** · รอสอบเทียบ 400 โลก · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
 | discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 4 `e6af5d1` (branch `de1`) · **SE PASS** · รอการสอบเทียบบนโลกราคา → ขั้น 0 |
 | magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | ช่วงเปิดตลาดเฉพาะเรื่องทิศ ยุบเข้า DE-1 DRAFT 4 · ส่วน magnitude = MG-1 DRAFT 0 `a3d9f91` (branch `mg1`) = SE FAIL · พักไว้หลังงานทิศ (SO-1 `2bddb7d` FAIL · เลิกใช้) |
 | v4 Dual-Asian demo/forward | CLAIM-0012 | เลื่อนไปหลังงานวิจัยทั้งหมด (วินตัดสิน 2026-10-28) |
@@ -189,6 +189,7 @@
 | เรียกว่าทำคู่กัน ทั้งที่ฝั่งหามีแค่งานออกแบบ | Honest Reporting | แยก "กำลังรัน" กับ "กำลังออกแบบ" ในรายงาน |
 | รัน selftest ของ DE-1, SO-1 และ NL-1 บนเครื่องวิน (22 ธ.ค. · NL-1 = ซ้ำหลังบันทึกข้อนี้แล้ว) | CLAUDE.md §สนามรัน | push branch → clone บน .19 → รันที่นั่น |
 | commit SO-1 `3b275a9` ทั้งที่ ledger_check FAIL (แก้แล้วใน `9a81dcb`) | Research DoD | ต่อคำสั่ง commit ด้วย `&&` หลัง ledger_check |
+| ส่งงานให้ SE ก่อนรัน code (MG-1 หยุดทุกโลก · NL-1 `4d5e8d5` selftest ตกเสมอ) | skill §5.4 self-check ก่อน | รัน selftest ส่วนเร็ว + `world` 1 โลกบน .19 ให้ผ่านก่อนส่งทุกครั้ง |
 | ตรวจผล SE แบบย่อ ไม่ครบ a–g | skill §2 | ตรวจทุกข้อก่อนเริ่มขั้นถัดไป (ของ A-3 ทำครบแล้ว §จ) |
 
 ## ฌ. DE-1 (ฝั่งหา · branch `de1`)
@@ -278,6 +279,8 @@
 | 6–11 (C) | — | ไม่ได้ตรวจทีละข้อ | code เดิมถูกแทน · ข้อ 11 ใส่ใน card |
 - **SE รอบ 2 (`687f571`) = PASS-with-changes** · Claude รับข้อ 1 (แยกเกณฑ์ความถูกต้องออกจากความไวที่จุดคุ้มทุน) และข้อ 3 (อ่านผลรายช่อง) · ข้อ 2 (สัญญาณเดี่ยวรั่วเข้าคู่) ใช้ทางเลือกของ SE = หักส่วนเชิงเส้นของตัวแปรเดี่ยวด้วยสัมประสิทธิ์จากวันก่อนหน้า + เกณฑ์รั่ว ≤ 10% · ข้อ 4–6 ใส่ใน card/code · ข้อ 7–8 ไม่แก้ (class C)
 - **DRAFT 2 `4d5e8d5`:** แก้ก่อนคิวสอบเทียบเดิมเริ่ม (ไม่มีผลใดถูกเห็น) · คิวใหม่ `probe_nl1/nl3.out` = 400 โลก (ใส่สัญญาณ 160) เริ่มหลัง CE-1 · 33.6 วิ/โลกที่ใส่สัญญาณ · รอบที่ 3 ของ card: ถ้าเจอ class B ใหม่ในสถิติ = เปลี่ยนวิธีตรวจ ไม่เปิดรอบ 4 แบบเดิม
+- **SE รอบ 3 = PASS ที่ `41d408d`** (การรั่วหลังหัก 1–3/44 ต่อตัว · เลขของ SE · สังเคราะห์) · ข้อ 1: selftest ของ `4d5e8d5` ตกเพราะเงื่อนไขที่ Claude เพิ่มห้ามคะแนนศูนย์ → Claude วัดแยก: คะแนนอดีตเท่ากันทุกค่า แล้วแก้ · รับข้อ 2, 3 ที่ `b7d25cd` ก่อนคิวเริ่ม (test การหักช่วง 02–05: ถอนการหัก → BAD · code จริง → OK · สถิติไม่เปลี่ยน) · ข้อ 4, 5 = residual class C
+- **ลำดับต่อ:** `nl3.out` ต้อง `sum exit=0` → ขั้น `power` บน npz ของ DE-1 → บรรทัด NL1-FREEZE → `test` ครั้งเดียว · power ช่องใดตกแบบเฉียด = รายงานตามจริง ห้ามแก้เกณฑ์
 
 ## ฏ. MG-1 (ฝั่งหา · branch `mg1`)
 - **DRAFT 0 `a3d9f91`:** หาเงื่อนไขที่ผลเฉลี่ยสุทธิของ long และ short เป็นบวก (กำไรโดยไม่รู้ทิศ) บนข้อมูลของ DE-1 · 158 ช่อง · max t ด้านเดียว · **ไม่ใช่ card หาทิศ** ใช้เป็นตัวเลือกเวลาเทรดได้ถ้าพบ
