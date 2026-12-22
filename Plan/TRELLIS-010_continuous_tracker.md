@@ -140,7 +140,7 @@
   - residual class C: F10 (ออก 137 ทั้งที่มีข้อผิดอื่นร่วม) · F11 · F12 · F13 (ทดสอบจริงได้จาก run dir ใต้ `shard_91` หลัง rg14)
   - fixture บน .19 ผ่านทั้งหมด (`probe_rg2/fixture.out`) · accept 236/236 · mutation 20/20 · **ยังรอ:** rg14 เต็ม 50 world เทียบกับ `checkpoint_v6_r5_2c58d3b8_complete.json`
 - **A5 ของ `83caf0b`:** ผ่านทุกข้อ · SE: ใช้รับรอง commit ที่จะรวมไม่ได้ (G3) → รับ · G1 (ไม่มีหลักฐานดิบของ main ก่อน rg14): หลักฐานมีอยู่ใน `run_83caf0b/run/gate.00000167.*.77.rec` แต่ไม่ได้ส่งให้ SE · G4 รับ
-- **A5 ของ `7fe74e6` (กำลังรัน · `probe_a5_7fe74e6/a5.out`):** ทุก test ใหม่ + run dir แยก `run_7fe74e6` ที่ทำ preflight → regress → main (ต้องได้ 77)
+- **A5 ของ `7fe74e6` (`probe_a5_7fe74e6/a5.out`):** judge เก่า/ใหม่เท่ากัน 11 ชุด · `cert_report_v2` sha ตรง · accept 236/236 · mutation: accept 20/20, enum, real และ cert_plan ทุก shard rc 0 · preflight → regress rc 0 → main ก่อน rg14 = gate 77 (`run_7fe74e6`) · **ยังเหลือ:** `fixture_probe` และ rg14 เต็ม (`shard_91` · เริ่ม 10:04 UTC)
 
 - **rg14 เต็มบน .19:** run dir ของ code เก่า (`shard_90`) ได้ gate 76 (load 8.68 ≥ 7) = ไม่มี attempt · ไม่ใช้ต่อเพราะ code ถูกแทนแล้ว · run dir ของ `6d431f2` (`shard_91`) มีตัวรอเครื่องว่าง `rg2_go.sh` (วนเฉพาะ gate 76)
 
@@ -160,4 +160,6 @@
 | 7 positive control | รับบางส่วน: เพิ่ม GBM และ corr · การเทียบทั้งเส้นใช้หลักฐานของ SE | e |
 | 8 9 | รับ (ถ้อยคำ · ข้อจำกัด) | – |
 - **DRAFT 3 (`2e5c2ef`):** selftest บน .19 ผ่านทั้งหมด รวมกรณีที่ report ต้องหยุดและ `verdict()` ทุกจำนวน · SE รอบ 3 ตรวจเฉพาะส่วนที่เปลี่ยน · ยังไม่รันงานจริง
-
+- **SE รอบ 3 (PASS-with-changes · 5 ข้อ) → Claude Verify:** ข้อ 1 จริง (`direction_at_real_exit.py:235-237` ผลลบ = lift < 0 ทุก seed และไม่มีขอบล่าง > 0) → รับ · ข้อ 2 จริง (`verdict()` คืนข้อแรกข้อเดียว) → รับ · ข้อ 3 จริง (`world` และ `t_corr` ใช้อันดับภายในกลุ่มเหมือนกัน) → รับ · ข้อ 4 5 รับ (ρ = 0.05 · กติกาเมื่อ false alarm เกินเพดาน)
+- **เปลี่ยนวิธีตรวจ (รอบ ≥ 3 ยังพบ class B):** กติกาตัดสินตรวจด้วยตารางความจริงที่เขียนแยก ไล่ทุกจำนวน ไม่ใช้การอ่านร้อยแก้วซ้ำ
+- **DRAFT 4 (`8db3c99`):** selftest บน .19 ผ่านทั้งหมด · 17,840 โลก · SE ปิด 3 ข้อกำลังตรวจ · จะรันครั้งเดียวด้วย `ce1_wait.sh` หลัง rg14 เต็มจบ (เหลือครึ่งเครื่องให้งานร่วม)
