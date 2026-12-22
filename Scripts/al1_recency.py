@@ -21,18 +21,19 @@ def daily(Zx, Ze, Y):
     return [np.concatenate([q[i] for q in out], 1) for i in range(5)]
 
 
-def judge(Zx, Ze, Y, g, n, chunk=50):
+def judge(Zx, Ze, Y, g, n, chunk=100):
     """→ p รวม · t ของทุกสถิติ (POOL แล้ว SINGLE) · p ของสองกลุ่ม · T หลังหัก · การสลับคอลัมน์แรก = ข้อมูลจริง"""
     N, X1, X2, Y0, T = daily(Zx, Ze, Y); A, B, C = N.sum(0), X1.sum(0), X2.sum(0); det = A * C - B * B; fit = lambda u, v: ((C * u - B * v) / det, (A * v - B * u) / det)
     a, b = fit(Y0.sum(0), T.sum(0)); E, T = Y0 - a * N - b * X1, T - a * X1 - b * X2; d = np.arange(len(T)); Q = np.vstack([np.zeros(NC), np.cumsum(T ** 2, 0)]); act = np.vstack([np.zeros(NC), np.cumsum(T != 0, 0)]); sd = np.sqrt(Q[:-1] / np.maximum(act[:-1], 1)); W = []
-    for h in HS: q = np.sqrt(np.maximum(Q[d] - Q[np.maximum(0, d - h)], 0)); w = sd * q; W.append(np.where((act[:-1] >= WARM) & (w > 1e-12), 1 / np.where(w > 1e-12, w, 1), 0).astype(np.float32)[..., None])
+    for h in HS: q = np.sqrt(np.maximum(Q[d] - Q[np.maximum(0, d - h)], 0)); w = sd * q; W.append(np.where((act[:-1] >= WARM) & (w > 1e-12), 1 / np.where(w > 1e-12, w, 1), 0).astype(np.float32))
     S = g.integers(0, 2, (len(T), n + 1)) * 2 - 1; S[:, 0] = 1; tp, ts = [], []
     for i in range(0, n + 1, chunk):
-        s = S[:, i:i + chunk]; u, v = fit((E.T @ s).T[..., :], (T.T @ s).T[..., :]); V = (T[..., None] * s[:, None] - X1[..., None] * u.T[None] - X2[..., None] * v.T[None]).astype(np.float32); K = np.concatenate([np.zeros((1,) + V.shape[1:]), np.cumsum(V, 0, dtype=float)]); p1, s1 = [], []
-        for h, w in zip(HS, W):
-            G = w * V * (K[d] - K[np.maximum(0, d - h)]).astype(np.float32); P = np.einsum("dkf,kb->dbf", G, MEMBER, optimize=True)
-            for q, o in ((P, p1), (G, s1)): z = np.sqrt((q.astype(float) ** 2).sum(0)); o.append(q.sum(0, dtype=float) / np.where(z > 0, z, 1))
-        tp.append(np.concatenate(p1)); ts.append(np.concatenate(s1))
+        s = S[:, i:i + chunk]; F = s.shape[1]; u, v = fit((E.T @ s).T, (T.T @ s).T); s = s.astype(np.float32); P = np.zeros((len(HS), len(BLK), len(T), F), np.float32); s1 = np.zeros((len(HS), NC, F)); K = np.zeros((len(T) + 1, F), np.float32)
+        for k in range(NC):                                                     # ทีละช่อง ให้ข้อมูลอยู่ใน cache
+            V = T[:, [k]].astype(np.float32) * s - X1[:, [k]].astype(np.float32) * u[:, k].astype(np.float32) - X2[:, [k]].astype(np.float32) * v[:, k].astype(np.float32); np.cumsum(V, 0, out=K[1:]); j = int(MEMBER[k].argmax())
+            for a_, h in enumerate(HS):
+                G = K[:-1].copy(); G[h:] -= K[:-1 - h]; G *= V; G *= W[a_][:, [k]]; P[a_, j] += G; z = np.sqrt(np.einsum("df,df->f", G, G)); s1[a_, k] = G.sum(0) / np.where(z > 0, z, 1)
+        z = np.sqrt((P.astype(float) ** 2).sum(2)); tp.append((P.sum(2, dtype=float) / np.where(z > 0, z, 1)).reshape(-1, F)); ts.append(s1.reshape(-1, F))
     tp, ts = np.concatenate(tp, 1), np.concatenate(ts, 1); M = np.stack([tp.max(0), ts.max(0)]); r = np.stack([(q[None] >= q[:, None]).mean(1) if n < 3000 else 1 - np.searchsorted(np.sort(q), q, "left") / len(q) for q in M]); m = r.min(0)
     return float((m <= m[0]).mean()), np.concatenate([tp[:, 0], ts[:, 0]]), r[:, 0], T
 
