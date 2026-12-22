@@ -409,6 +409,13 @@ def _unit_checks():
             except ValueError: return False
         ok("valid_rundir run_x", v("run_x")); ok("valid_rundir run_smoke2", v("run_smoke2"))
         ok("valid_rundir smoke ✗", not v("smoke")); ok("valid_rundir python ✗", not v("python"))
+        B_ = S.BASE; f_ = lambda p: S.root_of(p + "/repo/Scripts/host19_state.py")
+        ok("root_of shard", f_(B_ + "/shard_03/run_x") == B_ + "/shard_03"); ok("root_of base", f_(B_ + "/run_x") == B_)
+        ok("root_of นอกแบบ → BASE", all(f_(p) == B_ for p in (B_ + "/shard_3/run_x", B_ + "/x/shard_03/run_x", B_ + "/shard_03/x", "/tmp/shard_03/run_x", B_ + "/probe_x/full")))
+        S.ROOT = B_ + "/shard_03"
+        ok("other_root: ชุดอื่น = ไม่นับ", all(S.other_root(p) for p in (B_ + "/run_x", B_ + "/shard_04/run_x")))
+        ok("other_root: ชุดนี้/ว่าง/ผิดรูป = นับ", not any(S.other_root(p) for p in (B_ + "/shard_03/run_x", "", "/tmp/run_x", B_ + "/shard_4/run_x", B_ + "/shard_04/x")))
+        S.ROOT = os.path.realpath(d)
         ok("valid_rundir ROOT ✗", not v("")); ok("valid_rundir nested ✗", not v(os.path.join("run_x", "sub")))
         # attempt_label: end line ครบ field แต่ cause นอก enum → ToolError (front พิมพ์ label=TOOL)
         rd = os.path.join(d, "run_x"); os.makedirs(os.path.join(rd, "run"))
