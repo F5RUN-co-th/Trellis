@@ -42,6 +42,11 @@
 | ~16:00–~22:00 | preflight · regress · rg14 ของ closure ใหม่ (~5.8 ชม. · rg14 ยังทีละงาน) | ใช้ core ที่เหลือ | เตรียม CLAIM |
 | หลัง ~22:00 | main (เวลาไม่มีค่าวัด) | ต่อ | CLAIM หลัง main |
 
+- **2026-12-22 · วินถามว่าลดเวลา test ดีที่สุดแล้วหรือยัง → ยัง:**
+  - `rg14` รันทีละ world ทั้งที่ 50 world อิสระต่อ tag และมี checkpoint ราย world (`ad4_card.py:1051-1073`) → ทำให้ขนานใน commit A ก่อน freeze (closure เปลี่ยนที่ freeze อยู่แล้ว) · ต้องแก้คู่กับ gate checkpoint (`host19_run.py:334`) และบรรทัดสดใน judge (`host19_state.py:559-571`) · นำ `root_of`/`other_root` ของ `a3-shards` เข้ามาด้วย · SE + A5 ซ้ำ
+  - A5: `fixture_probe` (23 นาที) ขวางชุด mutation ที่ไม่ขึ้นต่อกัน → รอบถัดไปรันพร้อมกัน
+  - เวลาของ main ประมาณได้จาก s/draw ของ pilot (B0 = 99) ไม่ใช่ "ไม่มีข้อมูล"
+  - ไม่แตะ: สูตร fit ของ AD-4 (closure · ผลต้องตรงทุก byte) · seed ที่กำลังรัน · จำนวนชุด 8
 - **CE-1:** SE รอบ 1 ของ DRAFT 1 = **FAIL** (#1–#10 class B) · ยังไม่ Claude Verify
 
 ## ค. ขั้น A-1
