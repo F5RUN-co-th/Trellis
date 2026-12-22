@@ -28,7 +28,7 @@
 | adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | ยังไม่ออกแบบ |
 | representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 0 `e3df1c8` (branch `nl1`) · รอ SE รอบ 1 · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
 | discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 4 `e6af5d1` (branch `de1`) · **SE PASS** · รอการสอบเทียบบนโลกราคา → ขั้น 0 |
-| magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | ช่วงเปิดตลาดเฉพาะเรื่องทิศ ยุบเข้า DE-1 DRAFT 4 · ส่วน magnitude ยังไม่ออกแบบ (SO-1 `2bddb7d` FAIL · เลิกใช้) |
+| magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | ช่วงเปิดตลาดเฉพาะเรื่องทิศ ยุบเข้า DE-1 DRAFT 4 · ส่วน magnitude = MG-1 DRAFT 0 `a3d9f91` (branch `mg1`) · ยังไม่รัน selftest ยังไม่ผ่าน SE (SO-1 `2bddb7d` FAIL · เลิกใช้) |
 | v4 Dual-Asian demo/forward | CLAIM-0012 | เลื่อนไปหลังงานวิจัยทั้งหมด (วินตัดสิน 2026-10-28) |
 
 ## ข2. ลำดับงานคู่ขนาน (2026-12-22 16:30 เวลาไทย · เวลา = ประมาณการ ไม่ใช่เกณฑ์)
@@ -254,3 +254,7 @@
 
 ## ฎ. NL-1 (ฝั่งหา · branch `nl1`)
 - **DRAFT 0 `1e0e486`:** LightGBM (parameter เดิมของ `gate_c_wf.gbm()`) เรียนจากปีก่อนหน้า ทาย 2014–2020 บนเหตุการณ์รายชั่วโมงของ DE-1 · p ด้านเดียวจากการสลับเครื่องหมายทั้งวัน · ลอง 1 โลกสังเคราะห์บน .19: สัญญาณแบบผลคูณ corr 0.15 โมเดล p 0.0005 ทดสอบทีละตัว p 0.84 · selftest เต็มเข้าคิว (`probe_nl1/self.out`)
+
+## ฏ. MG-1 (ฝั่งหา · branch `mg1`)
+- **DRAFT 0 `a3d9f91`:** หาเงื่อนไขที่ผลเฉลี่ยสุทธิของ long และ short เป็นบวก (กำไรโดยไม่รู้ทิศ) บนข้อมูลของ DE-1 · 158 ช่อง · max t ด้านเดียว · **ไม่ใช่ card หาทิศ** ใช้เป็นตัวเลือกเวลาเทรดได้ถ้าพบ
+- selftest และโลกราคา 200 โลกเข้าคิวต่อจากขั้น 0 ของ DE-1 (`probe_mg1/self.out`) · ส่ง SE หลังเห็นผลนี้
