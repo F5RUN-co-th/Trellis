@@ -8,7 +8,7 @@
 
 ## 0. ข้อเท็จจริงที่แผนนี้ตั้งอยู่ (frozen · ไม่ตัดสินใหม่)
 - branch R6 = **ESTIMATION** · null ของ main = c1full · α*_dec 0.0500 · thr 5 · ผลอยู่ที่ `Scripts/ad4_cert_out_v2/report_d54e50e/` (commit `44bcbe0` · `d3e0b3e`)
-- branch rule-determined ไม่มี human-choice (card :77) · วินสั่ง freeze = ยอมรับ charge +1 ⇒ 7/40 (card :78 · :142)
+- branch rule-determined ไม่มี human-choice (card :77) · วินสั่ง freeze = ยอมรับ charge +1 ⇒ 7/40 (card :78 · :142) · **[2026-12-22] เลข 7/40 ทุกจุดในไฟล์นี้ = เลขที่จองไว้เดิม · หน่วยที่ 7 ถูกใช้โดย DE-1 แล้ว → ตอน freeze ใช้เลขถัดไปตามที่ LEDGER charge จริง (ยังเป็น +1 เท่าเดิม)**
 - เงื่อนไข freeze (card :4): spec + prediction + FROZEN_CERT + branch อยู่ใน commit ที่วินสั่ง **ก่อน** P&L-touch run
 - นิยาม FROZEN_CERT (card :144): SHA-256 ของทุก chunk v2 + reproduce 3 draws ตามกฎ 6 ทศนิยม ที่ main เป็น code-drift probe · triple ที่ pin ไว้ card :114 = `(c1full, h0cal, k=0)` · `(c1full, flip, c0, k=0)` · `(c1full, stable, k=0)`
 - N11 G2 (card :18): หลัง `cert_report_v2` แก้ card ได้เฉพาะ §8 + errata · `SPEC_SHA_CERT` / `SPEC_SHA` แยก · ต้อง implement ที่ขั้น 4a ก่อน reseal
