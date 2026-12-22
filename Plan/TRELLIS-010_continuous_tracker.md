@@ -26,7 +26,7 @@
 |---|---|---|
 | ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | CE-1 (ความไวก่อน) SE PASS · frozen `85bc03b` · จบ · CLAIM-0023 · corr ตรงบนไม้ v4 พักไว้ (§ฌ) |
 | adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | การกลับทิศที่ไม่เป็นคาบบนทุกชั่วโมง = AL-1 (§ฒ · อัตราพบผิดผ่านแล้ว 1,800 โลก · รอความไว) · ที่เหลือรอผล AD-4 |
-| representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 2 `b7d25cd` (branch `nl1` · ทุกคู่ของตัวแปร หักตัวแปรเดี่ยว) · จบ · CLAIM-0025 · ผลเฉพาะบางช่วงของวัน = NL-2 (§ฏ0) · event-functional: EV-1 จบ CLAIM-0026 → EV-2 รอสอบเทียบ · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
+| representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 2 `b7d25cd` (branch `nl1` · ทุกคู่ของตัวแปร หักตัวแปรเดี่ยว) · จบ · CLAIM-0025 · ผลเฉพาะบางช่วงของวัน = NL-2 (§ฏ0) · event-functional: EV-1 จบ CLAIM-0026 · EV-2 จบ CLAIM-0027 · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
 | discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 4 `e6af5d1` (branch `de1`) · **SE PASS** · สอบเทียบ PASS · FROZEN `2b6667c` · จบ · CLAIM-0024 · ต่อด้วย card DE-2 เมื่อมีข้อมูลใหม่ |
 | magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | ช่วงเปิดตลาดเฉพาะเรื่องทิศ ยุบเข้า DE-1 DRAFT 4 · ส่วน magnitude = MG-1 DRAFT 0 `a3d9f91` (branch `mg1`) = SE FAIL · พักไว้หลังงานทิศ (SO-1 `2bddb7d` FAIL · เลิกใช้) |
 | v4 Dual-Asian demo/forward | CLAIM-0012 | เลื่อนไปหลังงานวิจัยทั้งหมด (วินตัดสิน 2026-10-28) |
@@ -326,6 +326,11 @@
 - **สอบเทียบ + `power` + `test` (22 ธ.ค. · 12:22–12:25 UTC):** `sum exit=0` · `power exit=0` · freeze `5e044d2` ก่อน `test` · `test` ครั้งเดียว exit 0 · หน่วย budget ที่ 8 · ผลอยู่ใน LEDGER CLAIM-0025 (ร่าง · `find-1` `b844099`) · SE กำลังตรวจ
 
 - **SE execution review = ผลการรัน PASS · claim PASS-with-changes → claude-verify PASS** · ข้อ 1–7 จริงทุกข้อ รับทั้งหมด (scope แคบลง: หลังหักตัวแปรเดี่ยว + คงที่ทั้งวัน) · Gate: PASS (แผนนิ่ง) · CLAIM-0023/0024/0025 เข้า main แล้ว · residual: ผลของคู่เฉพาะช่วงเวลา (ต้องมี card และ budget แยก)
+
+## ฑ2. EV-2 จบ (23 ธ.ค. 03:17 ไทย)
+- สอบเทียบ PASS (`sum` ครั้งเดียว) → build + `power` → SE PASS-with-changes [ถ้อยคำ 2 ข้อ] → claude-verify คำนวณแยกตรง → FROZEN `abb2b47` → `test` ครั้งเดียว exit 0 → SE คำนวณซ้ำตรงทุกไม้ → CLAIM แก้ 4 ข้อ → claude-verify คำนวณซ้ำตรง (ช่วงหลังต้นทุน การตัดวันสุดขั้ว รายปี) · ตารางเข้าช้า = ค่าของ Engineer ไม่ได้รันซ้ำ · Gate: PASS
+- ผล = LEDGER CLAIM-0027 · budget 10/40 · ด่านก่อนใช้ budget บนข้อมูลใหม่ตรึงใน card §6
+- DE-2 `check` บน SEARCH = PASS (20:04 UTC · 65 วิ)
 
 ## ฒ2. AL-1 ความคืบหน้า (23 ธ.ค. 02:42 ไทย)
 - **อัตราพบผิด (`al1_size.py sum` · ครั้งเดียว 19:41 UTC) = exit 0:** สี่แถวรวม 1,800 โลก 0.046–0.054 ต่ำกว่าเพดาน 0.0603 → เส้นตัดสิน 0.05 คงเดิม · บันทึกใน card `aa82775`
