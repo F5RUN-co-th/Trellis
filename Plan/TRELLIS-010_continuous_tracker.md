@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | A-1 | กติกาสถานะของ main เป็น predicate + enumerator (ปิด Q1–Q3) | research-19 | **PASS** (SE รอบ 3 + Claude Verify + test) · เข้า `Scripts/` แล้ว · ต่อสาย = A-4 | §ค |
 | A-2 | ขยาย `cert_plan.py` ให้รับ variant comparators (แผน §1 C1) | research-19 | **PASS** (SE รอบ 3 + Claude Verify + test) · เข้า `Scripts/` แล้ว | §ง |
-| A-3 | รัน comparators c1restr · blk7 (1,900 draws · ~91.8–98.2 ชม. serial ถ้าอัตราเท่า c1full) | research-19 | รอ A-2 | แผน §1 C5 |
+| A-3 | รัน comparators c1restr · blk7 (1,900 draws · ~91.8–98.2 ชม. serial ถ้าอัตราเท่า c1full) | research-19 | **หยุดที่ gate 77 ก่อน draw แรก · รอวินสั่ง** (runner STOP = D-6 ไม่อยู่ในคำสั่งล่วงหน้า) | §จ |
 | A-4 | commit A: SPEC lineage · chunk 39 ไฟล์ · `mode_main` · runner · test (แผน §3) | research-19 | รอ A-1 | – |
 | A-5 | `cert_report_v2` ครั้งที่ 2 | research-19 | วินสั่งแล้ว (1) | รอ A-3 |
 | A-6 | commit B = freeze-commit (budget 7/40) | research-19 | วินสั่งแล้ว (1) | รอ A-4 · A-5 |
@@ -77,3 +77,5 @@
 | 3 | ประกาศ cost จาก s/draw ที่วัดได้ | – | – |
 | 4 | `all c1restr` → sha256 ของ chunk → `all blk7` → sha256 → `final` | check ครบ 3 variant PASS | กติกาแผน §1 |
 | 5 | accept + archive | accept PASS · `archive_check` PASS | หยุดรายงานวิน |
+- **2026-12-22 08:22:37 UTC · `phase1 c1restr` = STOP rc 77 (seq 164):** `env fingerprint ต่างจาก attempt แรกของ RUNDIR: sha_libc.so.6,sha_libm.so.6` · libc6 ของ .19 = `2.39-0ubuntu8.13` (ตอน R-A/A-1 = `8.9`) · ไม่มี attempt ไม่มี chunk ของ comparator · blk7 ไม่ถูกเริ่ม · `check` c1full หลังเหตุ = PASS 1150 draws
+- **ทางสำรองที่ลงทะเบียนแล้ว (แผน §1 fallback):** run dir ใหม่ที่ commit เดิม → R-A (≈ 7.4 ชม.) + pilot → 3 draw ของ c1full แบบ Rec-4 (ป้าย MATCH/MISMATCH) → comparators 1,900 draws · ต้องมี driver ฉบับ run dir ใหม่ (H1) + SE ก่อน · ความเสี่ยงที่เหลือ: libc6 เปลี่ยนอีกระหว่างรัน = หยุดแบบเดิม
