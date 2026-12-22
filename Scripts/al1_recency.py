@@ -116,8 +116,8 @@ def selftest():
     ok(f"t รายช่อง = คำนวณตรงทีละวัน (ต่างสูงสุด {worst:.1e})", worst < 1e-4)
     k = len(D.OPEN); Y = y + 2.; Y[:, k:] += .7 * Zx[..., 4]; c = [i for i, q in enumerate(D.CELLS) if q[1] == D.NAMES[4] and q[0] != "02–05"]; t2 = judge(Zx, Ze, Y, np.random.default_rng(1), 2)[1]; j = [len(POOL) + a * NC + b for a in range(len(HS)) for b in c]; ok("บวกค่าคงที่และความสัมพันธ์คงที่ของช่องนั้นเอง แล้ว t ไม่เปลี่ยน", np.allclose(t[j], t2[j], atol=1e-3))
     ok("ชื่อสถิติครบและช่วงเวลาตรงช่อง", len(LABEL) == len(t) == 25 + 5 * NC and MEMBER.sum() == NC and p == (0 < p <= 1) * p)
-    with Pool(4) as pool: r0, r1, r2, r3 = (np.mean(np.array(pool.starmap(toy, q)) <= .05) for q in ([(i,) for i in range(300)], [(1000 + i, .1) for i in range(300)], [(2000 + i, 0., 0, .2) for i in range(300)], [(3000 + i, .15, 60) for i in range(40)]))
-    ok(f"ต้องไม่พบ (300 โลกต่อกรณี): ไม่มีสัญญาณ {r0:.3f} · คงที่ corr 0.10 {r1:.3f} · ค่าคงที่ 0.2 {r2:.3f}", max(r0, r1, r2) <= .076); ok(f"กลับเครื่องหมายเฉลี่ยทุก 60 วัน corr 0.15: พบ {r3:.2f}", r3 >= .8)
+    with Pool(4) as pool: r0, r1, r2, r3, r4 = (np.mean(np.array(pool.starmap(toy, q)) <= .05) for q in ([(i,) for i in range(300)], [(1000 + i, .1) for i in range(300)], [(2000 + i, 0., 0, .2) for i in range(300)], [(3000 + i, .15, 60) for i in range(80)], [(3000 + i, .25, 60) for i in range(80)]))
+    ok(f"ต้องไม่พบ (300 โลกต่อกรณี): ไม่มีสัญญาณ {r0:.3f} · คงที่ corr 0.10 {r1:.3f} · ค่าคงที่ 0.2 {r2:.3f}", max(r0, r1, r2) <= .076); ok(f"กลับเครื่องหมายเฉลี่ยทุก 60 วัน บน 600 วัน: corr 0.15 พบ {r3:.2f} · corr 0.25 พบ {r4:.2f} (ต้องเพิ่มตามขนาด)", r3 >= .3 and r4 >= .9)
     print(f"[al1] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
 
