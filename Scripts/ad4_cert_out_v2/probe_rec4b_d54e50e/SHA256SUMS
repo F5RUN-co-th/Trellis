@@ -1,0 +1,11 @@
+# probe_rec4b_d54e50e = Rec-4b (registered a63c216 before running · Progress Log 2026-12-22) · same 3 pinned draws as Rec-4 under libc6 2.39-0ubuntu8.13 on .19 · fresh copy of run_d54e50e/repo outside the run dir (manifest 34/34) · 2026-12-22 08:29:35-08:38:34 UTC · 3/3 MATCH · sha computed on .19 before pull
+# repo copy itself not archived · originals = host19_d54e50e_a1/repo/Scripts/ad4_cert_out_v2/c1full/ · RI (card :145): do not display chunk/LOG content
+03048b7f3bf8b459c8345d6fdcab15455b7329fa45abfc1b580dc6e7b4785be8  rec4b.py
+d0dcba12bf717eeb196ce5ec669ba321cfaabca4c56a2c16fbcdca018bf78ddb  rec4b.out
+2271e84a2802a3742a723fca8c8450de56391855f70e3e215f1a8761eff4f5af  cert_v2.rec4b_h0cal.log
+1d088abb704b762dff6ceab7c2cd35d7a221dc22d0610be3c452e5f93e90b4cb  cert_v2.rec4b_flip_c0.log
+ecee4a94a57fc39a2188fcf1fd2f37eb6bdd35ec21808557629461789ef86010  cert_v2.rec4b_stable.log
+a38b1f36a9de3f93c022d695eb7236a69813540daf39c4ecc73b015d33e4b9db  repo/Scripts/ad4_cert_out_v2/c1full/h0cal_0_1.csv
+c0cf0a17aaad120a6bda85e5dea0fefae56dc6cd3a5b012b1eb95bdef0f44af0  repo/Scripts/ad4_cert_out_v2/c1full/flip_c0_0_1.csv
+2d41faeeb9b696797a02fbda77585c77a854143280630d525c6efa29900db413  repo/Scripts/ad4_cert_out_v2/c1full/stable_0_1.csv
+67d092a4bed7b31690ac265e27678324fcd84fbdb70816d3555a0ad7a73bfa60  gate.00000164.1797927752368632088.77.rec

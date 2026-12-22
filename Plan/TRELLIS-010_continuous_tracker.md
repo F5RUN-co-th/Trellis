@@ -16,7 +16,7 @@
 | A-1 | กติกาสถานะของ main เป็น predicate + enumerator (ปิด Q1–Q3) | research-19 | **PASS** (SE รอบ 3 + Claude Verify + test) · เข้า `Scripts/` แล้ว · ต่อสาย = A-4 | §ค |
 | A-2 | ขยาย `cert_plan.py` ให้รับ variant comparators (แผน §1 C1) | research-19 | **PASS** (SE รอบ 3 + Claude Verify + test) · เข้า `Scripts/` แล้ว | §ง |
 | A-3 | รัน comparators c1restr · blk7 (1,900 draws · ~91.8–98.2 ชม. serial ถ้าอัตราเท่า c1full) | research-19 | **หยุดที่ gate 77 ก่อน draw แรก · รอวินสั่ง** (runner STOP = D-6 ไม่อยู่ในคำสั่งล่วงหน้า) | §จ |
-| A-4 | commit A: SPEC lineage · chunk 39 ไฟล์ · `mode_main` · runner · test (แผน §3) | research-19 | รอ A-1 | – |
+| A-4 | commit A: SPEC lineage · chunk 39 ไฟล์ · `mode_main` · runner · test (แผน §3) | research-19 | ร่างแก้ตาม SE รอบ 1 แล้ว (ผ่าน syntax · ยังไม่รัน test) · SE รอบ 2 กำลังตรวจ | §ฉ |
 | A-5 | `cert_report_v2` ครั้งที่ 2 | research-19 | วินสั่งแล้ว (1) | รอ A-3 |
 | A-6 | commit B = freeze-commit (budget 7/40) | research-19 | วินสั่งแล้ว (1) | รอ A-4 · A-5 |
 | A-7 | main → CLAIM | research-19 | วินสั่งแล้ว (1) | รอ A-6 |
@@ -79,3 +79,9 @@
 | 5 | accept + archive | accept PASS · `archive_check` PASS | หยุดรายงานวิน |
 - **2026-12-22 08:22:37 UTC · `phase1 c1restr` = STOP rc 77 (seq 164):** `env fingerprint ต่างจาก attempt แรกของ RUNDIR: sha_libc.so.6,sha_libm.so.6` · libc6 ของ .19 = `2.39-0ubuntu8.13` (ตอน R-A/A-1 = `8.9`) · ไม่มี attempt ไม่มี chunk ของ comparator · blk7 ไม่ถูกเริ่ม · `check` c1full หลังเหตุ = PASS 1150 draws
 - **ทางสำรองที่ลงทะเบียนแล้ว (แผน §1 fallback):** run dir ใหม่ที่ commit เดิม → R-A (≈ 7.4 ชม.) + pilot → 3 draw ของ c1full แบบ Rec-4 (ป้าย MATCH/MISMATCH) → comparators 1,900 draws · ต้องมี driver ฉบับ run dir ใหม่ (H1) + SE ก่อน · ความเสี่ยงที่เหลือ: libc6 เปลี่ยนอีกระหว่างรัน = หยุดแบบเดิม
+- **Rec-4b (2026-12-22 · 3 draw ของ c1full ใต้ libc6 8.13) = MATCH 3/3** → ความเสี่ยงของ gate 3-draw ใน main จาก libc6 8.13 ปิดสำหรับ 3 draw นี้ · A-3 ยังรอวินสั่ง (gate 77 ไม่เปลี่ยน)
+
+## ฉ. ขั้น A-4
+- **SE รอบ 1 (PASS-with-changes · A4-1…A4-11) → Claude Verify:** ข้อเท็จจริงตรงกับไฟล์ทั้ง 11 ข้อ · ไม่พบข้อผิดในสูตรของ `main_compute`
+  - รับ: A4-2 (`chunks_all` รวม h0pilot) · A4-4 (สร้าง `preflight_ref` ใหม่ใน commit A) · A4-5 (test ผ่าน `main_check` และ `mode_main` ทั้งเส้น) · A4-7 · A4-8 · A4-9 (เฉพาะ `GateError`) · A4-10
+  - รับแบบปรับ: A4-1 ป้ายที่คาดคิดจากสิ่งที่ลงดิสก์ ไม่ใช่เหตุจริง (ตาม SE ตรงตัวจะผิดที่ `a_cut → ok`: record ไม่เห็น (a) จึงคำนวณต่อ แล้ว judge ให้ VOID) · A4-3 หาที่มาด้วย `run_id` ก่อนชื่อ · A4-6 คำนวณ d-ACF ใน `main_compute` ด้วยสูตร `ad1_card.mode_acf` · A4-11 ตรวจใน fixture แทนการเพิ่มใน `tag_universe` (tag เป็นค่าคงที่ · ไม่เปลี่ยน output ของ RG9)
