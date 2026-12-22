@@ -1,0 +1,14 @@
+# probe_rec4_d54e50e = Rec-4 (card AD-4 :91/:114 · Progress Log 2026-12-22) · repeat 3 pinned draws (c1full h0cal k0 · flip c0 k0 · stable k0) in a copy of run_d54e50e/repo outside the run dir on .19 · pulled 2026-12-22 via tar · sha computed on .19 before pull
+# attempt 1 (rec4.py · rec4.out) stopped at the resource gate 03:20:15 UTC (load1 42.25) before any draw · attempt 2 (rec4r2.py · rec4r2.out) reuses the same copy (manifest re-verified 34/34) · 04:47:15-04:56:14 UTC · 3/3 MATCH
+# repo copy itself not archived (byte-identical to run_d54e50e manifest · already in host19_d54e50e_a1/) · only the 3 repeat chunks under repo/Scripts/ad4_cert_out_v2/c1full/ · originals = host19_d54e50e_a1/repo/Scripts/ad4_cert_out_v2/c1full/
+# RI (card :145): no command may display chunk/LOG content of cert until cert_report_v2 runs
+3380a7c4f9e6cde23a7d10591cfafae01278ae19bafb3e6b3b032617627e608f  rec4.py
+88933e02b2c3cea9c9812520f5a7b53d65cc0f9541b45ef538b67aa019591732  rec4.out
+57e65facbc71b21434cefbd31195e61e59ec10b5fe75885b435e3dad37bdcbcc  rec4r2.py
+66490016f14cc3f2f2f9466c15da3c2f156519d64432777624011525f57523e8  rec4r2.out
+23422c407131b97c61121ccfa9395c50766d7425a80b524c7b1f2792a9233d61  cert_v2.rec4r2_h0cal.log
+4b28b9d78abfb75c5414751819a09cc104ca5a007b0eb1b3691eb282aa8ddab8  cert_v2.rec4r2_flip_c0.log
+bbbdcbaf664783285573ab893a2cf85aa0f59b73389d7da93b9469f259f9a341  cert_v2.rec4r2_stable.log
+a38b1f36a9de3f93c022d695eb7236a69813540daf39c4ecc73b015d33e4b9db  repo/Scripts/ad4_cert_out_v2/c1full/h0cal_0_1.csv
+c0cf0a17aaad120a6bda85e5dea0fefae56dc6cd3a5b012b1eb95bdef0f44af0  repo/Scripts/ad4_cert_out_v2/c1full/flip_c0_0_1.csv
+2d41faeeb9b696797a02fbda77585c77a854143280630d525c6efa29900db413  repo/Scripts/ad4_cert_out_v2/c1full/stable_0_1.csv

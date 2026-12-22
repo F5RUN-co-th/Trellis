@@ -1,0 +1,10 @@
+04:47:15 copy: manifest files 34 mismatched 0 c1full_absent=True
+04:47:15 env keys: GIT_CEILING_DIRECTORIES HOME LANG MKL_NUM_THREADS NPY_DISABLE_CPU_FEATURES OMP_NUM_THREADS OPENBLAS_CORETYPE OPENBLAS_NUM_THREADS OPENBLAS_VERBOSE PATH TZ
+04:47:15 h0cal: MemAvailable_MB=29554 load1=0.31
+04:50:10 h0cal: rc=0 174s sha256 original=a38b1f36a9de3f93c022d695eb7236a69813540daf39c4ecc73b015d33e4b9db repeat=a38b1f36a9de3f93c022d695eb7236a69813540daf39c4ecc73b015d33e4b9db -> MATCH
+04:50:10 flip_c0: MemAvailable_MB=29522 load1=1.27
+04:53:08 flip_c0: rc=0 179s sha256 original=c0cf0a17aaad120a6bda85e5dea0fefae56dc6cd3a5b012b1eb95bdef0f44af0 repeat=c0cf0a17aaad120a6bda85e5dea0fefae56dc6cd3a5b012b1eb95bdef0f44af0 -> MATCH
+04:53:08 stable: MemAvailable_MB=29503 load1=1.72
+04:56:14 stable: rc=0 186s sha256 original=2d41faeeb9b696797a02fbda77585c77a854143280630d525c6efa29900db413 repeat=2d41faeeb9b696797a02fbda77585c77a854143280630d525c6efa29900db413 -> MATCH
+04:56:14 Rec-4: 3/3 MATCH -> PASS
+04:56:14 exit 0
