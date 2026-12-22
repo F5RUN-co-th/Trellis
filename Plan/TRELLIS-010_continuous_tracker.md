@@ -31,6 +31,19 @@
 | magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | ยังไม่ออกแบบ |
 | v4 Dual-Asian demo/forward | CLAIM-0012 | เลื่อนไปหลังงานวิจัยทั้งหมด (วินตัดสิน 2026-10-28) |
 
+## ข2. ลำดับงานคู่ขนาน (2026-12-22 16:30 เวลาไทย · เวลา = ประมาณการ ไม่ใช่เกณฑ์)
+ฐานเวลา: R-A + pilot รอบก่อน (`run_d54e50e` · start ts) regress 20 นาที · rg14 5 ชม. 26 นาที · รวม pilot ~7.4 ชม. · comparators 250 draws × ~195 s ต่อชุดที่ยาวสุด + 50 chunk × ~21 s ≈ 13.8 ชม. (อัตราของ c1full)
+
+| เวลาไทย | .19 พิสูจน์ | .19 หา | เครื่องวิน (Claude/SE) |
+|---|---|---|---|
+| 22 ธ.ค. 16:23–~23:50 | seed ของ A-3 (1 งาน) + test A5 ของ A-4 (4 งาน) | จับเวลา + ความไวของ CE-1 หลังแบบผ่าน SE | แก้ CE-1 · ตรวจ A-4 · ออกแบบ card ex-ante trigger |
+| ~00:15–~14:00 (23 ธ.ค.) | comparators 8 ชุด | งานเบาเท่านั้น (load1 < 12) | card ถัดไป |
+| 23 ธ.ค. ~14:00–~16:00 | check · accept · readout ครั้งที่ 2 | งานหนักของ card ที่ freeze แล้ว | SE + verify → freeze-commit 7/40 |
+| ~16:00–~22:00 | preflight · regress · rg14 ของ closure ใหม่ (~5.8 ชม. · rg14 ยังทีละงาน) | ใช้ core ที่เหลือ | เตรียม CLAIM |
+| หลัง ~22:00 | main (เวลาไม่มีค่าวัด) | ต่อ | CLAIM หลัง main |
+
+- **CE-1:** SE รอบ 1 ของ DRAFT 1 = **FAIL** (#1–#10 class B) · ยังไม่ Claude Verify
+
 ## ค. ขั้น A-1
 - **รอบ review ของ A3/A4:** 6 รอบด้วยร้อยแก้ว → เปลี่ยนวิธีเป็น predicate + enumerator (CLAUDE.md class-fix (จ))
 - **ข้อค้างจาก Engineer (ฉบับแก้ 4 · PASS-with-changes · ยังไม่ Claude Verify · คัดจากข้อความส่งต่อ session ไม่ใช่ report เต็ม):**
