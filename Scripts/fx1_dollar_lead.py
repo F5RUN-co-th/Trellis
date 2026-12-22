@@ -108,7 +108,7 @@ def selftest():
     Z = np.c_[np.ones(len(y)), G]; r = [v - Z @ np.linalg.lstsq(Z, v, rcond=None)[0] for v in (D, y)]; q = r[0] * r[1]; ok("หักแนวโน้มทอง = OLS", np.isclose(stat(D, G, y), q.sum() / np.sqrt((q ** 2).sum()))); ok("บวกแนวโน้มทองเข้า D หรือ y แล้ว t ไม่เปลี่ยน", np.isclose(stat(D + G @ [.3, 1, -2], G, y + G @ [1, .5, 2] + 3), stat(D, G, y)))
     f = flips(g, 1, 2500)[0]; ok("สลับพร้อมกันคงความสัมพันธ์วันเดียวกัน", np.isclose(((a - a.mean()) * f * (b - b.mean()) * f).sum(), ((a - a.mean()) * (b - b.mean())).sum()) and -.55 < np.corrcoef(a, b)[0, 1] < -.25)
     ok("ทิศของสกุลเงิน: ปอนด์กลับด้าน", FX == {"USS": -1, "JYD": 1, "SFD": 1, "ERD": 1}); f = flips(g, 60, 2500); e, x = (a - a.mean()) * f, b * f; r0 = inject(e, 0., x, vol, 0.); r1 = inject(e, 0., x, vol, .15); t0, t1 = stat(*parts(r0, x, vol)), stat(*parts(r1, x, vol)); ok("ใส่ 0 = ไม่เปลี่ยน", np.allclose(r0, e)); ok(f"ใส่สัญญาณ 0.15 ต่อวัน t เพิ่ม {np.mean(t1 - t0):.1f}", np.mean(t1 - t0) > 4)
-    w = T.inject(e.copy(), 0., .15)[0]; ok(f"แนวโน้มของทองเองที่แรงไม่ทำให้ดอลลาร์ถูกพบ (t เฉลี่ย {stat(*parts(w, x, vol)).mean():+.2f})", abs(stat(*parts(w, x, vol)).mean()) < .6)
+    w = T.inject(e.copy(), 0., 2 * OWN / q252)[0]; v = stat(*parts(w, x, vol)); z = T.stat(*(lambda P: (P[1].mean(-1), P[2]))(parts(w, x, vol))); ok(f"แนวโน้มของทองเองที่แรง (1.0 ต่อปี · t ของทองเอง {z.mean():+.2f}) ไม่ทำให้ดอลลาร์ถูกพบ (t เฉลี่ย {v.mean():+.2f})", z.mean() > 1.5 and abs(v.mean()) < 3 / np.sqrt(len(v)))
     print(f"[fx1] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
 
