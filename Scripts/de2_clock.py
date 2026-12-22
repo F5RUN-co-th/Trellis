@@ -35,7 +35,7 @@ def judge(days, E, want, y0, y1):
         for s, k in (("หนาว", np.isin(mo, (11, 12, 1, 2))), ("ร้อน", np.isin(mo, (4, 5, 6, 7, 8, 9)))):
             k = k & (yr == y)
             if k.sum() < MIN_DAYS: row.append(f"{s} {k.sum()} วัน ✗ น้อยไป"); bad += 1; continue
-            a, e, n = best(E[k]); w = a if want is None else want; c, u, v = (np.nanmedian(E[k][:, w + q]) for q in (0, -60, 60)); r = min(u, v) / c if c > 0 else np.inf; off = want is not None and not (abs(a - want) <= TOL and r >= RATIO); bad += bool(off); row.append(f"{s} {hh(a)} ต่าง {e:.1f} bp ห่าง 1 ชม. {r:.1f} เท่า ({n} วัน){' ✗' if off else ''}")
+            a, e, n = best(E[k]); w = a if want is None else want; Q = E[k][:, [w, w - 60, w + 60]]; full = np.isfinite(Q).sum(0).min() >= MIN_DAYS; c, u, v = np.nanmedian(Q, 0) if full else (np.nan,) * 3; r = np.min([u, v]) / c if full and c > 0 else (np.inf if full else np.nan); off = want is not None and not (abs(a - want) <= TOL and r >= RATIO); bad += bool(off); row.append(f"{s} {hh(a)} ต่าง {e:.1f} bp ห่าง 1 ชม. {r:.1f} เท่า ({n} วัน){' ✗' if off else ''}")
         print(y, " · ".join(row))
     a, e, n = best(E); print(f"รวม {hh(a)} = นาที {a} ต่าง {e:.1f} bp ({n} วัน)" + ("" if want is None else f" · {'FAIL' if bad else 'PASS'}")); return 1 if bad else 0
 
@@ -45,9 +45,9 @@ def selftest():
     g = np.random.default_rng(1); d0 = int(np.datetime64("2004-01-01", "D").astype(int)); days = [d for d in range(d0, d0 + 366) if (d + 4) % 7 in range(1, 6)]; p = 400 * np.exp(np.cumsum(g.normal(0, 2e-4, (len(days), 1440)).ravel())).reshape(-1, 1440); bad = []
     def ok(n, c): bad.extend([] if c else [n]); print("  OK " if c else "  BAD", n)
     with tempfile.TemporaryDirectory() as td:
-        def write(shift): q = os.path.join(td, f"m{shift}.csv"); open(q, "w", encoding="utf-8").write("\n".join(f"{str(np.datetime64(d * 1440 + m + (shift if 120 <= j <= 190 else 0), 'm')).replace('-', '.').replace('T', chr(9))}:00\t{p[j, m]:.2f}\t0\t0\t0\t1\t0\t0" for j, d in enumerate(days) for m in range(60, 1300))); return q
+        def write(shift, hole=None): q = os.path.join(td, f"m{shift}{hole}.csv"); open(q, "w", encoding="utf-8").write("\n".join(f"{str(np.datetime64(d * 1440 + m + (shift if 120 <= j <= 190 else 0), 'm')).replace('-', '.').replace('T', chr(9))}:00\t{p[j, m]:.2f}\t0\t0\t0\t1\t0\t0" for j, d in enumerate(days) for m in range(60, 1300) if hole is None or not hole <= m < hole + 12)); return q
         fx = os.path.join(td, "f.csv"); open(fx, "w").write("DATE,X\n" + "\n".join(f"{np.datetime64(d, 'D').astype(object):%d %b %Y},{p[j, 1020]:.2f}" for j, d in enumerate(days))); F = fixes(fx); run = lambda s, w, y=2004: judge(*table([write(s)], F), w, 2004, y)
-        ok("นาฬิกาถูก = ผ่าน", run(0, 1020) == 0); ok("ฤดูร้อนเลื่อน 60 นาที = ไม่ผ่าน", run(60, 1020) == 1); ok("คาดผิดเวลา = ไม่ผ่าน", run(0, 750) == 1); ok("ปีในช่วงที่ไม่มีข้อมูล = ไม่ผ่าน", run(0, 1020, 2005) == 1)
+        ok("นาฬิกาถูก = ผ่าน", run(0, 1020) == 0); ok("ฤดูร้อนเลื่อน 60 นาที = ไม่ผ่าน", run(60, 1020) == 1); ok("คาดผิดเวลา = ไม่ผ่าน", run(0, 750) == 1); ok("ไม่มีแท่งที่ -60 หรือ +60 นาที = ไม่ผ่าน", all(judge(*table([write(0, h)], F), 1020, 2004, 2004) == 1 for h in (954, 1074))); ok("ปีในช่วงที่ไม่มีข้อมูล = ไม่ผ่าน", run(0, 1020, 2005) == 1)
     print(f"[de2_clock] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
 

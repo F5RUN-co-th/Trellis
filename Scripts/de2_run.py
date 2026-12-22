@@ -8,7 +8,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import de1_hourly_direction as D
 import numpy as np
-CARD = "TRELLIS-010_card_DE2_run.md"; SEED = 20261223; SHIFT = 10227; YEARS = 28; H0, H1 = 12, 16; CUT = 1.645; RHO = (0., .03, .042, .059); SPAN = ("2003-05-05", "2010-12-31"); SHARE, HOURS = .8, .9
+CARD = "TRELLIS-010_card_DE2_run.md"; SEED = 20261223; SHIFT = 10227; YEARS = 28; H0, H1 = 12, 16; CUT = 1.645; RHO = (0., .03, .042, .059); SPAN = ("2003-05-05", "2010-12-31"); SHARE, HOURS, GAP = .8, .9, 5
 
 
 def code(): return D.sha((D.code_sha() + D.sha(open(os.path.join(HERE, "de2_run.py"), "rb").read().replace(b"\r\n", b"\n"))).encode())
@@ -37,13 +37,13 @@ def spans():
 def build(path, shard, ns, files):
     from opportunity_validation import build_days, trig_trade
     ctx = ctx_of(files); every = build_days(ctx); days = every[shard::ns]; fast = {k: v.tolist() if k in ("o", "h", "l", "c", "sp", "hour", "dow") else v for k, v in ctx.items()}; X, E, P, C, miss = D.rows(ctx, days, D.close_out(fast, trig_trade))
-    np.savez(path, info=info(ctx), X=X, P=P, C=C, R=np.array([x["R"] for x in days]), day=np.array([int(np.datetime64(x["dts"], "D").astype(int)) - SHIFT for x in days]), part=np.array([shard, ns, len(every)]), code=code(), src=D.sha("".join(D.sha(open(f, "rb").read()) for f in files).encode()))
+    np.savez(path, info=info(ctx), bars=np.unique(ctx["day"]) - SHIFT, X=X, P=P, C=C, R=np.array([x["R"] for x in days]), day=np.array([int(np.datetime64(x["dts"], "D").astype(int)) - SHIFT for x in days]), part=np.array([shard, ns, len(every)]), code=code(), src=D.sha("".join(D.sha(open(f, "rb").read()) for f in files).encode()))
     print(f"shard {shard}: วัน {len(days)} · เหตุการณ์ {int(np.isfinite(P[..., 0]).sum())} · ปิดที่แท่งสุดท้าย {int(C.sum())} · ข้าม {miss}")
 
 
 def load(files):
     Z = [np.load(f) for f in files]; q = np.array([z["part"] for z in Z]); assert sorted(q[:, 0]) == list(range(q[0, 1])) and (q[:, 1:] == q[0, 1:]).all(), "shard ไม่ครบ"; assert {str(z["code"]) for z in Z} == {code()} and len({str(z["src"]) for z in Z}) == 1, "code หรือข้อมูลคนละชุด"
-    A = {k: np.concatenate([z[k] for z in Z]) for k in ("X", "P", "C", "R", "day")}; o = np.argsort(A["day"]); A = {k: v[o] for k, v in A.items()}; assert len(np.unique(A["day"])) == len(o) == q[0, 2], "จำนวนวันไม่ครบ"; A["info"] = Z[0]["info"]; A["yr"] = A["day"].astype("M8[D]").astype("M8[Y]").astype(int) + 1970; return A
+    A = {k: np.concatenate([z[k] for z in Z]) for k in ("X", "P", "C", "R", "day")}; o = np.argsort(A["day"]); A = {k: v[o] for k, v in A.items()}; assert len(np.unique(A["day"])) == len(o) == q[0, 2], "จำนวนวันไม่ครบ"; A["info"], A["bars"] = Z[0]["info"], Z[0]["bars"]; A["yr"] = A["day"].astype("M8[D]").astype("M8[Y]").astype(int) + 1970; return A
 
 
 def check(old, new):
@@ -62,6 +62,15 @@ def share(A):
     k = len(D.OPEN) + H0 - D.DAY[0]; n = np.isfinite(A["P"][:, k:k + H1 - H0 + 1]).all(2).sum(1); return {y: n[A["yr"] == y].sum() / (np.busday_count(a, b) * (H1 - H0 + 1)) for y, a, b in spans()}
 
 
+def hole(bars, a, b):
+    """ช่วงวันทำการติดกันที่ยาวที่สุดใน [a, b) ที่ไม่มีแท่ง รวมหัวและท้ายช่วง → (จำนวนวัน, วันแรก) · 2011–2020 มากสุด 2"""
+    d = np.arange(a, b); d = d[np.is_busday(d)]; no = ~np.isin(d.astype("M8[D]").astype(int), bars); n = best = 0; at = None
+    for i, v in enumerate(no):
+        n = n + 1 if v else 0
+        if n > best: best, at = n, str(d[i - n + 1])
+    return best, at
+
+
 def use(A):
     """ปีแรกที่ใช้ = ปีแรกซึ่งปีนั้นและทุกปีหลังจากนั้นมีเหตุการณ์ ≥ SHARE และชั่วโมงที่มีแท่ง ≥ HOURS · ตัดหลังคำนวณคะแนนแล้ว (ปีก่อนหน้าเป็นประวัติได้)"""
     s = share(A); hc = {int(r[0]): r[1] for r in A["info"]}; y0 = None
@@ -69,6 +78,8 @@ def use(A):
         if s[y] < SHARE or hc[y] < HOURS: break
         y0 = y
     if y0 is None: raise SystemExit("[de2] STOP: ไม่มีปีที่ข้อมูลครบพอ")
+    g, at = hole(A["bars"], [a for y, a, _b in spans() if y == y0][0], np.datetime64(SPAN[1]) + 1)
+    if g > GAP: raise SystemExit(f"[de2] STOP: วันทำการไม่มีแท่งติดกัน {g} วัน เริ่ม {at} (เพดาน {GAP})")
     return y0, A["yr"] >= y0
 
 
@@ -92,7 +103,7 @@ def power(files):
     A = load(files); z, P = cell(A); y0, m = use(A); z, P = z[m], P[m]; g = np.random.default_rng(SEED + 1); ok = z != 0; y = P[..., 0] - P[..., 1]; sd, sx = (np.sqrt((v[ok] ** 2).mean()) for v in (y, z)); T = (z * y).sum(1); G = sd / sx * (z ** 2).sum(1); s = np.abs(z) >= CUT; cost = np.where(s, P.mean(2), 0).sum(1); half = np.where(s, np.sign(z) * y / 2, 0).sum(1); gain = np.where(s, np.abs(z), 0).sum(1) / sx * sd / 2; out = {}
     print(f"[DE-2] ปี {y0} ขึ้นไป · วัน {len(z)} · วันที่มีคะแนน {int(ok.any(1).sum())} · เหตุการณ์ {int(ok.sum())} · ไม้ของเกณฑ์รอง {int(s.sum())} · ต้นทุน (โยนเหรียญ) {-P[ok].mean():.4f} R")
     for r in RHO: f = g.integers(0, 2, (4000, len(z))) * 2. - 1; S = f * T + r * G; t = S.sum(1) / np.sqrt((S ** 2).sum(1)); N = cost + f * half + r * gain; q = N.mean(1) / (N.std(1, ddof=1) / np.sqrt(N.shape[1])); out[r] = (t > 1.645).mean(); print(f"corr {r}: เกณฑ์หลักผ่าน {out[r]:.3f} · เกณฑ์รอง (ก) ผ่าน {(q > 1.645).mean():.3f} · กำไรสุทธิคาด {(cost.sum() + r * gain.sum()) / max(s.sum(), 1):+.4f} R/ไม้")
-    print(f"เงื่อนไข ≥ 0.80 ที่ corr 0.059: {'ผ่าน' if out[.059] >= .8 else 'ไม่ผ่าน = หยุด ไม่ test ไม่ลดเกณฑ์ ไม่เปลี่ยนช่วงปี'}"); print(freeze_line(files)); return 0 if out[.059] >= .8 else 1
+    print(f"เงื่อนไข ≥ 0.80 ที่ corr 0.059: {'ผ่าน' if out[.059] >= .8 else 'ไม่ผ่าน = หยุด ไม่ test ไม่ลดเกณฑ์ ไม่เปลี่ยนช่วงปี'}"); print(freeze_line(files) if out[.059] >= .8 else "ไม่พิมพ์บรรทัด freeze"); return 0 if out[.059] >= .8 else 1
 
 
 def freeze_line(files): return "DE2-FREEZE sha256 " + D.sha((code() + "".join(sorted(D.sha(open(f, "rb").read()) for f in files))).encode())
@@ -110,11 +121,11 @@ def selftest():
     a = np.arange(np.datetime64("2003-01-01"), np.datetime64("2021-01-01")); b = a + SHIFT; ymd = lambda v: [(int(str(x)[:4]), str(x)[4:]) for x in v]; ok("เลื่อน 28 ปี: วันเดือนและวันในสัปดาห์เดิมทุกวัน 2003–2020", all(q == (y + YEARS, r) for (y, r), q in zip(ymd(a), ymd(b))) and SHIFT % 7 == 0 and calendar.isleap(2032))
     g = np.random.default_rng(3); n = 2000; z = g.normal(size=(n, 5)) * (g.random((n, 5)) < .9); y = g.normal(size=(n, 5)); mk = lambda q: np.stack([q / 2 - .02, -q / 2 - .02], 2); T, net, lng, k = day_sums(z, mk(y)); i = np.argwhere(np.abs(z) >= CUT); ok("เกณฑ์รองตรงกับการนับทีละไม้", np.isclose(net.sum(), sum(np.sign(z[j, h]) * y[j, h] / 2 - .02 for j, h in i)) and np.isclose(lng.sum(), sum(y[j, h] / 2 - .02 for j, h in i)) and k.sum() == len(i))
     t = lambda r: (lambda S: S.sum() / np.sqrt((S ** 2).sum()))(day_sums(z, mk(y + r * z))[0]); F = flips(T, 20000, np.random.default_rng(1)); ok(f"null: 5% บน = {np.quantile(F, .95):.2f} · ใส่ผลบวก t {t(.1):+.1f} ผลลบ {t(-.1):+.1f}", abs(np.quantile(F, .95) - 1.645) < .06 and t(.1) > 5 and t(-.1) < -5)
-    d = np.arange(np.datetime64("2004-01-01"), np.datetime64("2011-01-01")); d = d[np.is_busday(d)].astype(int); yr = d.astype("M8[D]").astype("M8[Y]").astype(int) + 1970; P = np.zeros((len(d), len(D.SLOTS), 2)); q = np.flatnonzero(yr == 2005); P[q[:len(q) // 2]] = np.nan; hc = np.array([[y, 1., 0, 0, 0] for y in range(2003, 2011)]); A = dict(P=P, day=d, yr=yr, info=hc); y0, m = use(A); ok("ปีแรกที่ใช้ = หลังปีที่ข้อมูลไม่ครบปีสุดท้าย", y0 == 2006 and set(yr[m]) == {2006, 2007, 2008, 2009, 2010} and abs(share(A)[2005] - .5) < .01 and share(A)[2003] == 0)
+    d = np.arange(np.datetime64("2004-01-01"), np.datetime64("2011-01-01")); d = d[np.is_busday(d)].astype(int); yr = d.astype("M8[D]").astype("M8[Y]").astype(int) + 1970; P = np.zeros((len(d), len(D.SLOTS), 2)); q = np.flatnonzero(yr == 2005); P[q[:len(q) // 2]] = np.nan; hc = np.array([[y, 1., 0, 0, 0] for y in range(2003, 2011)]); A = dict(P=P, day=d, yr=yr, info=hc, bars=np.arange(12000, 15100)); y0, m = use(A); ok("ปีแรกที่ใช้ = หลังปีที่ข้อมูลไม่ครบปีสุดท้าย", y0 == 2006 and set(yr[m]) == {2006, 2007, 2008, 2009, 2010} and abs(share(A)[2005] - .5) < .01 and share(A)[2003] == 0)
     def stop(A):
         try: return use(A)[0]
         except SystemExit: return "หยุด"
-    k = yr != 2008; low = hc.copy(); low[4, 1] = .89; ok("ปีที่ไม่มีแถวเลยหรือชั่วโมงขาดเกิน = ไม่ผ่าน", use(dict(P=P[k], day=d[k], yr=yr[k], info=hc))[0] == 2009 and stop(dict(P=P[yr < 2010], day=d[yr < 2010], yr=yr[yr < 2010], info=hc)) == "หยุด" and use(dict(A, info=low))[0] == 2008)
+    k = yr != 2008; low = hc.copy(); low[4, 1] = .89; ok("ปีที่ไม่มีแถวเลยหรือชั่วโมงขาดเกิน = ไม่ผ่าน", use(dict(P=P[k], day=d[k], yr=yr[k], info=hc, bars=A["bars"]))[0] == 2009 and stop(dict(P=P[yr < 2010], day=d[yr < 2010], yr=yr[yr < 2010], info=hc, bars=A["bars"])) == "หยุด" and use(dict(A, info=low))[0] == 2008); e = int(np.datetime64("2010-12-31", "D").astype(int)); cutb = lambda a, b: dict(A, bars=np.r_[np.arange(12000, a), np.arange(b, 15100)]); ok("วันทำการหายติดกันเกิน 5 หรือไฟล์จบก่อนกำหนด = หยุด · หายในปีที่ไม่ใช้ = ผ่าน", stop(cutb(e - 21, 15100)) == "หยุด" and stop(cutb(e - 600, e - 590)) == "หยุด" and stop(cutb(e - 600, e - 596)) == 2006 and stop(cutb(12600, 12700)) == 2006)
     print(f"[de2_run] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
 
