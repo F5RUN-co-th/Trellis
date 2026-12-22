@@ -6,7 +6,7 @@ import csv, hashlib, os, sys
 from datetime import datetime
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); CARD = os.path.join(HERE, "..", "Plan", "TRELLIS-010_card_TD1_daily_trend.md")
-LOOK = (20, 60, 250); V = 60; SEED = 20261230; ALPHA = .05; LAST = "2017-05-26"; YEAR = 252; MINW = 1000; SR = (0., .2, .3, .4, .5); GATE = .5          # LOOK = หน้าต่างแนวโน้ม (วันทำการ) · V = วันที่ใช้วัดความผันผวน · SR = กำไรต่อความเสี่ยงต่อปีก่อนต้นทุนที่ใส่ในการวัดความไว
+LOOK = (20, 60, 250); V = 60; SEED = 20261230; ALPHA = .05; LAST = "2017-05-26"; YEAR = 252; MINW = 1000; SR = (0., .2, .3, .4, .5); GATE = .5; NPOW = 3000          # LOOK = หน้าต่างแนวโน้ม (วันทำการ) · V = วันที่ใช้วัดความผันผวน · SR = กำไรต่อความเสี่ยงต่อปีก่อนต้นทุนที่ใส่ในการวัดความไว
 sha = lambda b: hashlib.sha256(b).hexdigest()
 def code(): return sha(open(os.path.abspath(__file__), "rb").read().replace(b"\r\n", b"\n"))
 def freeze_line(f): return "TD1-FREEZE sha256 " + sha((code() + sha(open(f, "rb").read())).encode())
@@ -72,8 +72,8 @@ def total(files):
 def power(f):
     """ข้อมูลจริงที่สลับเครื่องหมายแล้วเท่านั้น · ไม่พิมพ์ t ของข้อมูลจริง"""
     yr, lp = load(f); r = np.diff(lp); m = r.mean(); e = r - m; g = np.random.default_rng(SEED); M = null(r, g, 4000); cut = np.quantile(M, 1 - ALPHA); print(f"[SIM 1979–2017] {len(r)} ผลตอบแทน · {len(days(len(r)))} วันตัดสิน · เกณฑ์ t {cut:.2f} · ค่าเฉลี่ยใต้ null {M.mean():+.2f}"); hit = {}
-    for s in SR: R, vol = inject(e * (g.integers(0, 2, (600, len(e))) * 2. - 1), m, s / np.sqrt(YEAR)); hit[s] = (stat(*parts(R, vol)) > cut).mean(); print(f"กำไรต่อความเสี่ยง {s:.1f} ต่อปี (corr {s / np.sqrt(YEAR):.3f}): พบ {hit[s]:.2f}")
-    ok = hit[GATE] >= .8 and hit[0.] <= .05 + 2 * np.sqrt(.05 * .95 / 600); print(freeze_line(f) if ok else f"ไม่ถึง 80% ที่ {GATE} หรือพบเกินเมื่อไม่มีสัญญาณ = หยุด ไม่ test"); return 0 if ok else 1
+    for s in SR: hit[s] = np.mean([(stat(*parts(*inject(e * (g.integers(0, 2, (600, len(e))) * 2. - 1), m, s / np.sqrt(YEAR)))) > cut).mean() for _ in range(NPOW // 600)]); print(f"กำไรต่อความเสี่ยง {s:.1f} ต่อปี (corr {s / np.sqrt(YEAR):.3f}): พบ {hit[s]:.3f}")
+    ok = hit[GATE] >= .8 and hit[0.] <= .05 + 2 * np.sqrt(.05 * .95 / NPOW); print(freeze_line(f) if ok else f"ไม่ถึง 80% ที่ {GATE} หรือพบเกินเมื่อไม่มีสัญญาณ = หยุด ไม่ test"); return 0 if ok else 1
 
 
 def test(f):
