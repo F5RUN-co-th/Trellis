@@ -72,6 +72,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `cert_plan` :: ASSET(imported 1) :: EXPERIMENT=self-test(certify v2 บน .19 · `--variant c1full|c1restr|blk7` (2026-12-22 · ไม่ระบุ = c1full A-1): เลือก chunk ถัดไป (`next`) + ตรวจความครบ (`check`) จาก record ของ RUNDIR ด้วยกติกาของ host19_state · spec host19_supervisor §14 A1-3′ · `--selftest` fixture ผ่าน builder ของ host19_accept · `--mutation` ทุก mutant ที่ลงทะเบียนต้องถูกจับด้วยกรณีที่ประกาศ (2026-10-26) · host19_state ของ RUNDIR โหลดตาม path · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-10-25)
 - `cert_shards` :: EXPERIMENT=self-test(แบ่ง comparators ของ certify v2 เป็นหลายชุดขนานจาก seed เดียว · ใช้กติกาเลือก/ตรวจ chunk ของ cert_plan · จำนวน draw และ seed เท่าแบบทีละงาน · `--selftest` · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-12-22)
 - `ce1_power_map` :: EXPERIMENT=live→CLAIM-0023(card CE-1 · ความไวของ pipeline ทิศบนโลกที่จัดคู่ payoff ใหม่ · ไม่ทดสอบความสัมพันธ์จริง · 2026-12-22)
+- `ct1_positions` :: EXPERIMENT=pre-registered DRAFT(card CT-1 · การถือครองทองของนักเก็งกำไร COT → ทิศทองวันถัดไป · ยังไม่ freeze · ไม่ charge budget)
 - `de1_hourly_direction` :: ASSET(imported 5) :: EXPERIMENT=live→CLAIM-0024(card DE-1 · ทิศถึงสิ้นวันจากตัวแปร OHLC ทุกชั่วโมง · ขั้น 0 ความไวและต้นทุน · ขั้น 1 ทดสอบครั้งเดียวหลัง freeze · 2026-12-22)
 - `de1_price_world` :: ASSET(imported 3) :: EXPERIMENT=self-test(card DE-1 · สอบเทียบสถิติบนราคา M1 ที่ไม่มีอะไรให้ทำนาย · synthetic · 2026-12-22)
 - `diag_analyze` :: EXPERIMENT=legacy→ARCHIVE
@@ -97,7 +98,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `ev2_first` :: EXPERIMENT=live→CLAIM-0027(card EV-2 · ข้ามเลขกลมครั้งแรกของวันแล้วไปต่อไหม · 2 ช่อง · 2026-12-23)
 - `exhaustion_fade` :: EXPERIMENT=live→CLAIM-0003
 - `fade_dataset` :: EXPERIMENT=live→CLAIM-0003
-- `fx1_dollar_lead` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0031(card FX-1 · แนวโน้มดอลลาร์ทายทิศทองวันถัดไปเกินกว่าแนวโน้มทอง · 2026-12-23)
+- `fx1_dollar_lead` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0031(card FX-1 · แนวโน้มดอลลาร์ทายทิศทองวันถัดไปเกินกว่าแนวโน้มทอง · 2026-12-23)
 - `gate1_mi_ceiling` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0007
 - `gate2_population` :: EXPERIMENT=live→CLAIM-0007
 - `gate_c_wf` :: ASSET(imported 5) :: EXPERIMENT=live→CLAIM-0007
