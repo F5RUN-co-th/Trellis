@@ -1,0 +1,35 @@
+  OK  66 รูปแบบ ชื่อไม่ซ้ำ
+  OK  S1: ชุด payoff และกำไร v4 คงเดิมทุกกลุ่ม
+  OK  S1: δ เพิ่มตาม ρ [-0.    0.46  1.44  3.31]
+  OK  S1: δ quadrature 1.44 ≈ จำลอง 1.42
+  OK  S2: ชุด payoff และกำไร v4 คงเดิมทุกกลุ่ม
+  OK  S2: δ เพิ่มตาม ρ [-0.    0.46  1.44  3.31]
+  OK  S2: δ quadrature 1.44 ≈ จำลอง 1.42
+  OK  S3: ชุด payoff และกำไร v4 คงเดิมทุกกลุ่ม
+  OK  S3: δ เพิ่มตาม ρ [-0.    0.46  1.44  3.31]
+  OK  S3: δ quadrature 1.44 ≈ จำลอง 1.42
+  OK  S4: ชุด payoff และกำไร v4 คงเดิมทุกกลุ่ม
+  OK  S4: δ เพิ่มตาม ρ [-0.    0.46  1.44  3.31]
+  OK  S4: δ quadrature 1.44 ≈ จำลอง 1.42
+  OK  S5: ชุด payoff และกำไร v4 คงเดิมทุกกลุ่ม
+  OK  S5: δ เพิ่มตาม ρ [-0.    0.46  1.44  3.31]
+  OK  S5: δ quadrature 1.44 ≈ จำลอง 1.42
+  OK  gate เร็ว = sign_gate เดิม (เลือก [3, 4])
+  OK  mde: จุดตัด 0.80 · ไม่ถึง = inf · PAVA
+  OK  แกน LS: score สูง → long ดีกว่า
+  OK  แกน FL: score สูง → ฝั่งตรงข้าม v4 ดีกว่า
+  OK  positive control: T_lin ขยับตาม δ [3.3  3.27 3.33] vs [ 0.   0.  -0.7]
+  OK  positive control: T_gbm ขยับตาม δ [3.28 3.28 3.32] vs [-0.46 -0.48 -0.29]
+  OK  positive control: corr ขยับตาม δ [8.94 8.95 9.05] vs [0.34 0.44 0.64]
+  OK  ci_low ≈ day_ci เดิม
+  OK  report: ครบ → 66 × 3 ช่อง
+  OK  report หยุด: ขาด draw
+  OK  report หยุด: ขาดทั้ง shard
+  OK  report หยุด: draw ซ้ำ
+  OK  report หยุด: ครึ่งตรวจของ ρ = 0 ต่างจากครึ่งตั้งเกณฑ์
+  OK  report หยุด: nan
+  OK  report หยุด: ไฟล์ไม่จบ
+  OK  side
+  OK  verdict = ตารางความจริงทุกจำนวน · ชุดที่เกิดได้ ['A', 'AB', 'B', 'C', 'D']
+  OK  fold: train ก่อน test
+[ce1] selftest ALL PASS
