@@ -56,6 +56,7 @@ Every SE proposal is weighed on criteria a–g (the head of `.claude/skills/clau
 
 ## 4. Gate
 - **SE PASS** with reasons and evidence that passed claude-verify → go on.
+- **Work-order summary (Win 2026-12-22):** when SE PASS + claude-verify PASS, give the work-order summary (`claude-verify` §6 item 9) in the report and record it in the tracker, then go on without stopping. Steps on the §6 list and the profile's hard-stops are marked "รอวินสั่ง" in the summary and still wait.
 - **PASS-with-changes whose every required change is a non-material doc edit** → apply the edits, run claude-verify on the applied text, then go on with no new SE round.
 - **Anything else** (a Material change, a code or design change, FAIL) → revise with the accepted findings and go back to §2. Do not implement.
   - Material → SE reviews only the changed scope and its impact (CLAUDE.md Gate state).

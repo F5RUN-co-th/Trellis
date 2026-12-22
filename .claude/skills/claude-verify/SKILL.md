@@ -54,11 +54,11 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 - If this file was opened through the plain words ("Claude Verify …") rather than `/claude-verify`, the tool block in the frontmatter may not apply, but the limits in this section still do.
 - **If the same message also orders an edit, commit or run:** this turn stays verify only. Record the order in the report as a Win override, in the CLAUDE.md format `YYYY-MM-DD — Win override <finding/card-id> · Scope: … · Reason: … · Risk accepted: …`. Write it to the Progress Log in the next step, and carry the order out on Win's next message unless that message countermands it.
 - Wherever this file and CLAUDE.md differ, CLAUDE.md wins (Authority Map: rules = CLAUDE.md).
-- The report ends with exactly `หยุดรอคำสั่ง`. No "shall I continue", no next-step suggestion, no option menu that steers.
+- The report ends with exactly `หยุดรอคำสั่ง`. No "shall I continue", no next-step suggestion, no option menu that steers. The work-order summary in §6 item 9 is not a next-step suggestion: it describes a passed plan and does not start it.
 - **Allowed send-back (Win 2026-12-22):** sending an Engineer what Claude disagrees with (§4) is a message, not a file change. It is done in this turn.
   - **Default:** SendMessage to the Engineer instance that wrote the review. Check first with ListAgents that it is reachable. That instance already holds its findings and reasoning, so it can answer Claude's counter-argument directly, with nothing lost in a handoff.
   - **Fallback:** a new `mql5-ea-engineer` only when the original cannot be reached (for example, the review came from an earlier session, or it is an external report Win pasted). State in the report why the original was not used. Brief the new agent on the disputed items only, and include the original finding as it was written, Claude's reasons, and the evidence. Do not steer it toward Claude's view (Working Rule 10.1).
-- **Exception — invoked from `trellis-continuous`:** the verify stays read-only as above, but the report does not end with `หยุดรอคำสั่ง`. Claude goes on with the next step of the mode (the revised plan to SE, or implementation after a PASS). The hard-stops in §6 of `trellis-continuous` still apply.
+- **Exception — invoked from `trellis-continuous`:** the verify stays read-only as above, but the report does not end with `หยุดรอคำสั่ง`. Claude goes on with the next step of the mode (the revised plan to SE, or implementation after a PASS). The hard-stops in §6 of `trellis-continuous` still apply. The work-order summary (§6 item 9) is still given; "Then stop" there does not apply in this mode.
 
 ## 1. Load
 1. Read `CLAUDE.md` from disk; the copy in context may be stale. At minimum read §Communication Pattern (the "วินสั่ง Claude Verify" bullet, Gate state, Material vs Non-material, Convergence), §Working Loop (class A/B/C), §Authority Order, and §Verify ≠ Self-grading.
@@ -123,7 +123,11 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 6. The fix plan as the **exact artifact text or diff**, quoted inline. Draft files are written only in the step Win orders next.
 7. Win override log (if any, §0).
 8. Two-layer transparency: what the pipeline or script produced vs what was LLM judgment, and who made that judgment.
-9. `หยุดรอคำสั่ง`
+9. **ลำดับการทำงาน (Win 2026-12-22)** — depends on the Engineer's latest verdict and this verify:
+   - **Engineer PASS + Claude Verify PASS:** summarize the plan in detail, one row per step in execution order: `ลำดับ | ทำอะไร | ไฟล์/เครื่องที่แตะ | เกณฑ์ผ่าน | ถ้าไม่ผ่านทำอย่างไร | เวลา (เฉพาะที่มีค่าวัดจริง) | ต้องรอวินสั่งแยกไหม`. Then stop.
+   - **Engineer PASS + Claude Verify not PASS:** send back to the Engineer at once with reasons and evidence (§4) so the plan is corrected until it passes. No work-order summary yet. When the Engineer returns PASS and the Claude Verify of that answer is PASS, give the summary as in the first case, then stop.
+   - **Engineer not PASS + Claude Verify not PASS:** report under the existing rules. No work-order summary.
+10. `หยุดรอคำสั่ง`
 
 ## 7. Self-check before sending
 - Every claim has evidence or a label. Do not write "ครบ / ทั้งหมด / ไม่มีเลย / ตรงตัว / verbatim / PASS" without a full check whose output is attached.
