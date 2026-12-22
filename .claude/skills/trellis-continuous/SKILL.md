@@ -53,6 +53,7 @@ When information is incomplete, there are several options, or something is ambig
 
 ## 2. SE review → claude-verify, every time
 Every SE review (plan, revised plan, diff, run output, or Claude's work) is followed by the `claude-verify` skill on that report. In this mode the §0 exception applies: the verify itself is read-only, then the mode goes on with the next step instead of ending with `หยุดรอคำสั่ง`. Facts are checked against the real artifact.
+- **Record after the verify, not during it:** when the verify ends, write its result to the tracker (items sent back stay open), then take the next step.
 - The brief to SE follows Working Rule 10.1 (Claude's work only · no leading framing · challenge the premise).
 - Any SE that touches .19 gets the erfx and no-signal limits as the first item of its brief.
 
@@ -68,7 +69,7 @@ Every SE proposal is weighed on criteria a–g (the head of `.claude/skills/clau
 - **PASS-with-changes that meets the stable-plan rule** (`claude-verify` §5: only wording is left, required tests passed) → counts as PASS: give the work-order summary, apply the wording, read it back (wording inside code: rerun its existing tests once), then go on with no new SE round and no extra verify.
 - **Anything else** (a Material change, a code or design change, FAIL) → revise with the accepted findings and go back to §2. Do not implement.
   - Material → SE reviews only the changed scope and its impact (CLAUDE.md Gate state).
-- **Convergence:** if every new finding in a round is class C, or lies in a mechanism an earlier round added, close the round and declare the residual in the tracker.
+- **Convergence:** close the round and declare the residual in the tracker when every new finding is class C or a repeat of a closed item. A finding in a mechanism an earlier round added is judged like any other: class A/B, Material = Y or a failed test keeps the round open. If that mechanism is itself only class C, narrow its scope (Rule 14) instead of opening more rounds on it.
 - A step is not done while an item Claude disagreed with is still open.
 
 ## 5. The loop
@@ -76,12 +77,13 @@ Every SE proposal is weighed on criteria a–g (the head of `.claude/skills/clau
 2. **Plan** the step in depth. Follow the plan; do not re-analyse what it already settles.
    - For a bug or defect, include S-n → RC-n before the fix.
    - Include every mechanism's anchor and downside.
-   - Include the commands to run, with their preconditions (host · closure · run dir · ETA).
+   - Include the commands to run, with their preconditions (host · closure · run dir · ETA with its basis, or ไม่มีข้อมูล).
 3. **SE review** → §2 → §3 → §4.
 4. **Implement** (after PASS), following the step's profile (§7):
    - self-check → the profile's test / run → the profile's rerun rule.
    - Commit code as commit A, whose tree equals the tested tree.
 5. **Step done → SE review of the work just done.**
+   - Docs that change a claim, number, conclusion, scope or criterion: draft the text before this SE review so the same round covers it. Docs that only record a reviewed result: self-check and read back.
    - **Not PASS** → back to 2–4.
    - **PASS** → update the master plan, tracker, STATUS, Progress Log, and the LEDGER where the profile requires it, in a separate docs commit after commit A. `ledger_check` must PASS. Then start the next step.
    - A step that did not pass is recorded as not passed, never as done.

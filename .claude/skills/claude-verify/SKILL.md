@@ -1,6 +1,6 @@
 ---
 name: claude-verify
-description: Claude Verify step of the Trellis 3-Phase Gate. Use it every time a Claude Verify is done on an SE / Engineer (mql5-ea-engineer) or external deep review of a plan, a fix plan, or Claude's work. Check every finding against the real artifact, evaluate every SE proposal against criteria a-g, decide as the technical owner, write a Thai report, then STOP. Trigger: Win's order (/claude-verify, or the words "Claude Verify" / "Claude-Verify"). Never start a verify that Win did not order (an active trellis-continuous mode counts as the order).
+description: Claude Verify step of the Trellis 3-Phase Gate. Use it every time a Claude Verify is done on an SE / Engineer (mql5-ea-engineer) or external deep review of a plan, a fix plan, run output, or Claude's work. Check every finding against the real artifact, evaluate every SE proposal against criteria a-g, decide as the technical owner, write a Thai report, then STOP. Trigger: Win's order (/claude-verify, or the words "Claude Verify" / "Claude-Verify"). Never start a verify that Win did not order (an active trellis-continuous mode counts as the order).
 disallowed-tools: Edit Write MultiEdit NotebookEdit
 argument-hint: "[report/plan ที่จะ verify · ไฟล์/claim ที่วินชี้]"
 ---
@@ -33,7 +33,7 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
   ใช้หลักการเลือกแนวทางที่มีคุณภาพโดยรวมสูงสุดภายใต้ข้อจำกัดจริง โดยรักษาความสามารถสำคัญของระบบทุกด้านตามข้อกำหนด
 
 **How this applies in Trellis:**
-- **Item 1:** every Claude Verify of an SE deep review (plan, fix plan, or Claude's work) runs through this skill; ad-hoc verifies are not allowed. The trigger is unchanged. After an Engineer report the output is relay + `รอคำสั่ง` (CLAUDE.md:73), and the verify starts when Win orders it.
+- **Item 1:** every Claude Verify of an SE deep review (plan, fix plan, run output, or Claude's work) runs through this skill; ad-hoc verifies are not allowed. The trigger is unchanged. After an Engineer report the output is relay + `รอคำสั่ง` (CLAUDE.md:73), and the verify starts when Win orders it.
 - **Item 2:** apply §3 step 10 + §4 to every proposal.
 - In Trellis, the criteria map like this:
   - a = goal / anchor (S-n · TRELLIS-010 DIRECTION edge)
@@ -86,7 +86,7 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 7. **Numbers:** every number must come from a script or tool output run in this round, labeled with its field (sim / MT5 tester / synthetic-certify / .19). Claude never types a summary number itself. Do not promote evidence across sources silently.
 8. **Earlier Claude claims:** re-check any earlier claim of Claude's that the finding touches. If Claude was wrong, say so once, plainly. A correction changes only that one fact; do not flip the rest of the model.
 9. **Self-grading:** if the work being verified is Claude's own (script, sim, plan), declare it as self-assessment, not independent verification (§Verify ≠ Self-grading).
-10. **Every SE proposal (fix / recommendation)** must be scored against **criteria a–g** (Win 2026-12-22, top of this file), one line per criterion with evidence, or `n/a` with the reason. Then give a disposition:
+10. **Every SE proposal (fix / recommendation)** must be assessed against **criteria a–g** (Win 2026-12-22, top of this file), one line per criterion with evidence, or `n/a` with the reason. Then give a disposition:
     - **รับ** (take as is)
     - **รับแบบปรับ** (take in another form; say how and why)
     - **ไม่รับ** (do not take; give the reason)
@@ -113,7 +113,7 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 - Ledger columns: ID · first round · Tag · Material · Class · status · latest gate verdict on the current revision. With no plan doc, the report is the ledger. Findings the reviewer already checked with nothing found count as coverage and are not re-checked.
 - **Gate state:** the latest verdict is the state. A revision Claude made after a FAIL or PASS-with-changes is still unverified. Never announce "แผนพร้อม" or "ปิดครบ" while the latest verdict is not PASS, except under the stable-plan rule below.
 - **Stable plan = close the round (Win 2026-12-22):** when no open item changes a result, criterion, number or code behaviour, every remaining in-scope item is wording only (class C is outside the round: declare it as residual), and the required tests have passed, the plan counts as PASS in this turn, even if the Engineer's label is PASS-with-changes. Report the Engineer's real label next to it. Quote the wording edits, verify them here, and list them as step 1 of the work-order summary; after Win's order, apply them, read them back, and go straight on. No new Engineer round and no extra verify. Wording inside code: rerun its existing tests once. A new wording suggestion never opens a round; only a material finding or a failed test does. In doubt = material. An item the Engineer tagged Material = Y is never reclassified as wording by Claude alone: it goes back to the Engineer (§4).
-- **Convergence:** if every new finding this round is class C, or lies in a mechanism an earlier round added, close the round and declare the residual. State it only as a fact, never as a proposal to finish.
+- **Convergence:** close the round and declare the residual when every new finding is class C or a repeat of a closed item. A finding in a mechanism an earlier round added is judged like any other: class A/B, Material = Y or a failed test keeps the round open. If that mechanism is itself only class C, narrow its scope (Rule 14) instead of opening more rounds on it. State it only as a fact, never as a proposal to finish.
 
 ## 6. Report (Thai)
 1. Track line · anchor line
@@ -124,7 +124,7 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 6. The fix plan as the **exact artifact text or diff**, quoted inline. Draft files are written only in the step Win orders next.
 7. Win override log (if any, §0).
 8. Two-layer transparency: what the pipeline or script produced vs what was LLM judgment, and who made that judgment.
-9. **ลำดับการทำงาน (Win 2026-12-22)** — only when a plan or fix plan is verified (not finished work); depends on the Engineer's latest verdict and this verify. A PASS-with-changes that meets the stable-plan rule (§5) counts as Engineer PASS here:
+9. **ลำดับการทำงาน (Win 2026-12-22)** — only when a plan or fix plan is verified (not finished work); depends on the Engineer's latest verdict and this verify. A PASS-with-changes that meets the stable-plan rule (§5) passes the gate here; never rewrite the Engineer's verdict. Report both: `Engineer: PASS-with-changes · Claude Verify: PASS · Gate: PASS (แผนนิ่ง)`:
    - **Engineer PASS + Claude Verify PASS:** summarize the plan in detail, one row per step in execution order: `ลำดับ | ทำอะไร | ไฟล์/เครื่องที่แตะ | เกณฑ์ผ่าน | ถ้าไม่ผ่านทำอย่างไร | เวลา (เฉพาะที่มีค่าวัดจริง) | ต้องรอวินสั่งแยกไหม`. Then stop.
    - **Engineer PASS + Claude Verify not PASS:** send back to the Engineer at once with reasons and evidence (§4) so the plan is corrected until it passes. No work-order summary yet. When the Engineer returns PASS and the Claude Verify of that answer is PASS, give the summary as in the first case, then stop.
    - **Engineer not PASS + Claude Verify not PASS:** report under the existing rules. No work-order summary.
