@@ -61,7 +61,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `c7_tick_features` :: EXPERIMENT=legacy→ARCHIVE
 - `c9_dc_features` :: EXPERIMENT=legacy→ARCHIVE
 - `card_scan` :: EXPERIMENT=self-test(doc-integrity tooling · N10/N13/(A)-(I) SSOT ของ PATTERNS · card AD-4 §0 N10/N13 · รันก่อน commit)
-- `cert_plan` :: EXPERIMENT=self-test(certify v2 A-1 บน .19: เลือก chunk ถัดไป (`next`) + ตรวจความครบ (`check`) จาก record ของ RUNDIR ด้วยกติกาของ host19_state · spec host19_supervisor §14 A1-3′ · `--selftest` fixture ผ่าน builder ของ host19_accept · `--mutation` ทุก mutant ที่ลงทะเบียนต้องถูกจับด้วยกรณีที่ประกาศ (2026-10-26) · host19_state ของ RUNDIR โหลดตาม path · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-10-25)
+- `cert_plan` :: EXPERIMENT=self-test(certify v2 บน .19 · `--variant c1full|c1restr|blk7` (2026-12-22 · ไม่ระบุ = c1full A-1): เลือก chunk ถัดไป (`next`) + ตรวจความครบ (`check`) จาก record ของ RUNDIR ด้วยกติกาของ host19_state · spec host19_supervisor §14 A1-3′ · `--selftest` fixture ผ่าน builder ของ host19_accept · `--mutation` ทุก mutant ที่ลงทะเบียนต้องถูกจับด้วยกรณีที่ประกาศ (2026-10-26) · host19_state ของ RUNDIR โหลดตาม path · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-10-25)
 - `diag_analyze` :: EXPERIMENT=legacy→ARCHIVE
 - `dir_features` :: ASSET(imported 1)
 - `direction_at_real_exit` :: ASSET(imported 9) :: EXPERIMENT=live→CLAIM-0010
@@ -100,9 +100,11 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `h0_join_pnl` :: EXPERIMENT=reproduce-only(h0 PnL-join · carried)
 - `holdout_exness` :: EXPERIMENT=reproduce-only(v4 holdout +511.8 clock-corrected)
 - `host19_accept` :: ASSET(imported 1) :: EXPERIMENT=self-test(จัดสถานะ run regress/RG14 บน .19 ตามตาราง state Progress Log 2026-10-20 · `--selftest` positive control + mutation ต่อ predicate · เจ้าของ verdict ของ series + report 22-world · classifier/judge = host19_state (2026-10-21) · ไม่ใช่ gate วิจัย)
+- `host19_main_enum` :: EXPERIMENT=self-test(ไล่ทุกลำดับเหตุการณ์ของ main บน code จริงของ host19_main_state แล้วตรวจ invariant I1–I11 + FileStore · `--mutation` ทุก mutant ต้องถูกจับ + ตัวควบคุม · card AD-4 :144 · CLAUDE.md class-fix (จ) · ไม่ใช่ gate วิจัย · 2026-12-22)
+- `host19_main_state` :: EXPERIMENT=self-test(โมดูลกติกาสถานะของ main · predicate · ไม่มี __main__ · host19_main_enum โหลดตาม path จึงไม่ถูกนับเป็น import · ยังไม่ต่อเข้า runner = ขั้น A-4)
 - `host19_preflight` :: EXPERIMENT=self-test(ตัวตน input/env สำหรับ .19 · manifest จาก git blob ของ treeish + tar · reference จาก header_fields() · assert venue ที่วัดได้ · `venue --out` · Progress Log 2026-10-20/21)
 - `host19_run` :: EXPERIMENT=self-test(supervisor ทางเข้าเดียวของ preflight/regress/RG14 บน .19 · แทน `host19_run.sh` a47b192c (superseded · ไม่อยู่ใน manifest) · smoke2 บน .19 = gate · Progress Log 2026-10-21)
-- `host19_state` :: ASSET(imported 5)
+- `host19_state` :: ASSET(imported 6)
 - `host19_watch` :: EXPERIMENT=self-test(ตีความ status check อ่านอย่างเดียวของ certify v2 A-1 บน .19 (stdin = output ssh + `ssh_rc=`) → OK/ALERT · spec host19_supervisor §14 A1-9 · `--selftest` case ต่อเกณฑ์ + ขอบ + negative control + main() + บรรทัด flip · `--mutation` ทุก mutant ใน MUTANTS ต้องถูก selftest จับ (CRASHED ไม่นับ) + control · จำนวน case/mutant = ผลสดของสองคำสั่งนี้ (ไม่คัดลอก · #11 F8) · คำสั่งเต็ม `python -I -B -X utf8 Scripts/host19_watch.py --selftest` (ไม่มี `-X utf8` บน console cp874 = UnicodeEncodeError exit 1 · #13 G3) · `A1_TOTAL` โหลดจาก cert_plan ตาม path (`spec_from_file_location` · rule g/k ของ ledger_check นับเฉพาะ import → dependency นี้ไม่ถูกนับเป็น imported ของ cert_plan · class เดียวกับ cert_plan → host19_state) · ไม่แตะ .19 · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-10-28)
 - `ks_oc` :: EXPERIMENT=reproduce-only(SUPERSEDED READING · KS⁺ threshold table float-convention 4.86% · authority = eng16_ks (integer-lattice + OC) · F-A8 รอบ 22)
 - `layer0_meanrev_pregate` :: EXPERIMENT=legacy→ARCHIVE

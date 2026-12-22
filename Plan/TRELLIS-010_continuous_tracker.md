@@ -1,0 +1,79 @@
+# TRELLIS-010 continuous tracker — หา edge ด้านทิศทางของ XAUUSD ให้ครบทุกทาง
+
+- **เปิดโหมด:** วินสั่ง 2026-12-22 · **master plan:** `Plan/TRELLIS-010_brain_research_workflow.md` + LEDGER `CURRENT FRONTIER` · **profile เริ่มต้น:** `research-19`
+- **คำสั่งวินล่วงหน้า (2026-12-22 · ตอบคำถามก่อนเริ่ม 4 ข้อ · ถ้อยคำ = ตัวเลือกที่วินเลือก):**
+  1. AD-4: "สั่งครบทั้ง 4 ขั้น" = readout ครั้งที่ 2 · freeze-commit (7/40) · main บน real 2016–2020 · CLAIM · แต่ละขั้นต้องผ่าน SE + Claude Verify ก่อน ไม่ผ่าน = ไม่ทำขั้นนั้น
+  2. งบทดสอบ: "รันได้จนครบทุกทาง" = freeze + รัน card ใน §ข ได้ · ไม่เกิน 40 ใบ · pre-register ก่อนรัน · ผ่าน SE + Claude Verify · รายงานทุกใบ
+  3. ข้อมูลใหม่: "เฉพาะข้อมูลฟรี" = หลังทดสอบข้อมูลในมือครบ · ไม่สมัครบัญชี ไม่จ่ายเงิน
+  4. Git: "commit และ push" = ทุกขั้นที่ผ่านการตรวจ → origin/main · รวม CLAUDE.md · skill 2 ไฟล์ · agent ที่แก้ค้าง
+  - ไม่อยู่ในคำสั่ง (ยังห้าม): lockbox 2024–26 · guard 2021–23 · demo/live · runner STOP (D-6)
+- **ผลวิจัย** อยู่ที่ LEDGER เท่านั้น
+- **ป้าย "รอวินสั่ง"** = hard-stop ใน `.claude/skills/trellis-continuous/SKILL.md` §6/§7
+
+## ก. AD-4 (fine-cadence)
+| ขั้น | งาน | profile | สถานะ | หลักฐาน / gate |
+|---|---|---|---|---|
+| A-1 | กติกาสถานะของ main เป็น predicate + enumerator (ปิด Q1–Q3) | research-19 | **PASS** (SE รอบ 3 + Claude Verify + test) · เข้า `Scripts/` แล้ว · ต่อสาย = A-4 | §ค |
+| A-2 | ขยาย `cert_plan.py` ให้รับ variant comparators (แผน §1 C1) | research-19 | **PASS** (SE รอบ 3 + Claude Verify + test) · เข้า `Scripts/` แล้ว | §ง |
+| A-3 | รัน comparators c1restr · blk7 (1,900 draws · ~91.8–98.2 ชม. serial ถ้าอัตราเท่า c1full) | research-19 | รอ A-2 | แผน §1 C5 |
+| A-4 | commit A: SPEC lineage · chunk 39 ไฟล์ · `mode_main` · runner · test (แผน §3) | research-19 | รอ A-1 | – |
+| A-5 | `cert_report_v2` ครั้งที่ 2 | research-19 | วินสั่งแล้ว (1) | รอ A-3 |
+| A-6 | commit B = freeze-commit (budget 7/40) | research-19 | วินสั่งแล้ว (1) | รอ A-4 · A-5 |
+| A-7 | main → CLAIM | research-19 | วินสั่งแล้ว (1) | รอ A-6 |
+
+## ข. ทางที่ยัง open ใน LEDGER (จัดลำดับหลัง A · แต่ละทาง = card ใหม่ที่ pre-register)
+| ทาง | ที่มาใน LEDGER | สถานะ |
+|---|---|---|
+| ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | ยังไม่ออกแบบ |
+| adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | ยังไม่ออกแบบ |
+| representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | ยังไม่ออกแบบ · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
+| discovery ด้วย ex-ante trigger | CLAIM-0004 | ยังไม่ออกแบบ |
+| magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | ยังไม่ออกแบบ |
+| v4 Dual-Asian demo/forward | CLAIM-0012 | เลื่อนไปหลังงานวิจัยทั้งหมด (วินตัดสิน 2026-10-28) |
+
+## ค. ขั้น A-1
+- **รอบ review ของ A3/A4:** 6 รอบด้วยร้อยแก้ว → เปลี่ยนวิธีเป็น predicate + enumerator (CLAUDE.md class-fix (จ))
+- **ข้อค้างจาก Engineer (ฉบับแก้ 4 · PASS-with-changes · ยังไม่ Claude Verify · คัดจากข้อความส่งต่อ session ไม่ใช่ report เต็ม):**
+  - Q1 (B สูง) may_spawn ไม่ห้าม MAIN หลัง INVALID แต่ judge ต้องการตัวก่อนหน้า ∈ {INFRA, CUT} → อาจไม่มี run dir ใด accept ได้
+  - Q2 (B) นับ infra จาก marker ผิดหน่วย ต้องนับจากบันทึก attempt ของ phase-1
+  - Q3 (ก B · ข C) attempt 5 ถูกตัดหรือได้ rc 70 → ต้องมีทางต่อ
+  - Q4/Q5 (C) snapshot record ทุกครั้งที่ปิด run dir · ถ้อยคำเพดาน 5
+- **การตัดสินทางเทคนิคในร่างแรก (ข้อ 3 และ 4 ถูกแทนด้วยผลของ SE รอบ 1 ข้างล่าง):**
+  1. โมดูลแยก `Scripts/host19_main_state.py` (เพิ่มใน HOST_FILES · นอก CLOSURE_FILES: แก้กติกาสถานะต้องไม่เปลี่ยนตัวตนของ test ที่แตะ real แล้ว)
+  2. marker `real_observed` = record ของ attempt ที่ n เอง (`start.<n>`) → หน่วยนับเดียว (Q2)
+  3. (a) คำนวณจาก record ไม่มีไฟล์แยก → ไม่ต้องมี attempt ที่ 5 เป็นกรณีพิเศษ (Q3 · Q5)
+  4. เรียกซ้ำหลังมี completion = สร้างรายงานใหม่จาก record แล้ว rc 0 (แผนแก้ 4 ให้ rc 70) ตาม card :144 phase-2
+  5. may_spawn และ judge ใช้ `main_can_spawn` ตัวเดียว (Q1)
+  6. **ต่างจากแผน:** stop rule เทียบกับทุก attempt ก่อนหน้า (แผน = ครั้งก่อนครั้งเดียว) · rc 70 รันซ้ำได้ (แผน :79 = INVALID) · ABORT รันซ้ำได้ (แผน :80 = INFRA/CUT เท่านั้น) · ไม่เทียบ class กับ record ราย attempt (แผน :84)
+- **ผลรันบน .19 (2026-12-22 · `probe_main_state/` · module sha `4b7f4875…` · self-assessment ของ Claude):**
+  - รอบ 1 (enum `ab9a0693…`): I1–I6 OK · mutation ไม่จบใน 540 s
+  - รอบ 2 (enum `cc17f7c9…`): I1–I6 OK แต่ mutation หลุด 4/18 (X7 · X9 · X12 · X15) → invariant ไม่พอ
+  - รอบ 3 (enum `5622f973…`): เพิ่ม I7–I9 + เหตุการณ์อ่าน record ล้ม → I1–I9 OK · 6,502 state · 3,280,480 เหตุการณ์ · mutation 18/18 · รวม 18.8 s
+- **Claude ผิด:** ใช้ `timeout` บน .19 = ส่ง signal ไป process (ของตัวเอง) ขัดกฎห้ามส่ง signal → จำกัดเวลาใน script แทน
+- **guard_19 deny 2 ครั้ง (upload):** ต้นทางอยู่ในตัวแปร shell · ค่าของ `-o BatchMode=yes` ถูกอ่านเป็นชื่อไฟล์ → ใช้ path เต็ม ไม่ใส่ `-o` · วินชี้ (2026-12-22) ว่าเรื่องเทคนิคแบบนี้ Claude แก้แล้วทำต่อ ไม่หยุดถาม
+- **SE รอบ 1 (PASS-with-changes · #1–#10) → Claude Verify:** ข้อเท็จจริง #1–#8 และ #10 ตรง code · #9 ตรงบางส่วน (tracker ถูก update หลัง SE เริ่มอ่าน)
+  - #1 ปรับ: ตัดการสร้างรายงานออกจาก main · #2 ปรับ: สถานะ `DISCLOSE` · #3 ปรับ: `void.json` ถาวร + sha ของกติกา (ต่าง = DISCLOSE) · #4 รับ + ปิดช่อง "(a) บันทึกไม่ได้ + runner INVALID → PASS ใน run dir ใหม่"
+  - #5 #6 #7 รับ → ทำใน A-4 (Q1 ยังไม่ปิดจนถึงตอนนั้น) · #8 รับบางส่วน · #10 class C (residual)
+- **SE รอบ 2 (PASS-with-changes · R2-1…R2-5):** รับ R2-1 (คำตัดสินต่อเหตุกำหนดก่อนแตะ real: (a) ที่หาย = VOID) · R2-2 (ชนิดของ exception ออก LOG ก่อนแตะ store) · R2-3 · R2-4/R2-5 เป็นข้อบังคับใน docstring · ไม่รับ `may_spawn` ข้าม run dir (ผลเป็น VOID แล้วทุกทาง · ดรอป = อาจคำนวณเปล่า 1 รอบ · SE เห็นด้วยรอบ 3)
+- **SE รอบ 3 = PASS** · R3-1…R3-3 เป็น class C → ทำใน A-4
+- **ผล test ที่ sha สุดท้าย (.19 · module `3a39fccd…` · enum `24dbf10d…`):** I1–I11 · Q · FS ผ่าน · 1,560,220 state · mutation 39/39 (38 ข้อผิด + ตัวควบคุม)
+- **เงื่อนไขปิด A-4:** ตรวจจำนวน byte ใน `write_json_atomic` · โหลด real ใน `open_store` · enum ขับ `classify_attempt`/`may_spawn`/`judge` จริง · `origins`/`main_child` จาก LOG จริง · `rules` จาก run dir ที่ถูกตัดสิน · judge จับ `RecordError` · p/verdict/readout คำนวณใน `compute()` · script รายงานเปิดได้เฉพาะ PASS หรือ DISCLOSE ที่มีบันทึกของวิน · R3-1 (`_keep_void` เช็ค n) · R3-2 (ตัดหลัง A_LINE)
+- **residual:** record หายทั้ง directory · snapshot ของ record (Q4) · record + LOG + rc หายพร้อมกันแยก (a) จาก infra ไม่ได้
+
+## ง. ขั้น A-2
+- **SE รอบ 1 (PASS-with-changes · F1–F7) → Claude Verify:** จริงตามที่อ้างทั้ง 7 ข้อ
+  - F1 รับ (parser เข้มงวด) · F2 ปรับ (driver ใหม่ `c_comp_d54e50e.sh` แทนการขยาย watch) · F3 ปรับ (กติกาอยู่ในแผน freeze-commit §1) · F4 F5 F6 รับ · F7 หมายเหตุ: `check` ของ c1full เทียบ verdict/draws/series ไม่เทียบ sha ของ output
+- **Claude ผิด:** ข้อมูลทดสอบอ่าน `PLANS` ตัวเดียวกับ code ที่ถูก mutate → M29 หลุดในรอบแรก
+- **test ของ driver (ตัวแทน cert_plan/runner ใน `/tmp/trlrev.*` · .19):** 19/19 · driver sha `05d7f3df…`
+- **SE รอบ 2 (PASS-with-changes · G1–G4):** รับทั้งหมด · G1 mutant M32 อยู่นอกส่วนที่ mutate ได้ → ย้าย `parse_opts` · G2 นิยาม "ครบ" และชุด chunk ขัดกันในแผน → แก้ §1
+- **SE รอบ 3 = PASS** · H1 (class C · residual): driver ตรึง `run_d54e50e` → ถ้าต้องใช้ fallback run dir ใหม่ ต้องทำ driver ฉบับใหม่และตรวจตอนนั้น
+- **ผล test ที่ sha สุดท้าย (.19 · `312f54dc…`):** selftest 90/90 · mutation 33/33 + M0 ทุก shard · `check` c1full PASS 1150 draws 11 series · `host19_watch` selftest 41/41
+
+## จ. ขั้น A-3 (ลำดับงาน)
+| ลำดับ | ทำอะไร | เกณฑ์ผ่าน | ไม่ผ่าน |
+|---|---|---|---|
+| 1 | commit + push แผน/code ก่อน draw แรก | `ledger_check` PASS | หยุดแก้ |
+| 2 | `phase1 c1restr` → `phase1 blk7` (10 + 10 draws) | driver exit 0 · c1full ยัง PASS | หยุดรายงานวิน (D-6) |
+| 3 | ประกาศ cost จาก s/draw ที่วัดได้ | – | – |
+| 4 | `all c1restr` → sha256 ของ chunk → `all blk7` → sha256 → `final` | check ครบ 3 variant PASS | กติกาแผน §1 |
+| 5 | accept + archive | accept PASS · `archive_check` PASS | หยุดรายงานวิน |

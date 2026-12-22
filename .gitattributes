@@ -6,3 +6,6 @@ Scripts/ad4_cert_out_v2/**/*.csv -text -diff
 Scripts/ad4_cert_out_v2/**/cert_v2.*.log -text -diff
 # cert_plan.py ถูก upload ไป .19 แบบ byte ดิบ (sha พิมพ์โดย driver · host19_supervisor §14) → working tree ต้องเป็น LF แม้ core.autocrlf=true
 Scripts/cert_plan.py text eol=lf
+# กติกาสถานะของ main: sha ของไฟล์เข้า record (rules_sha) และรันบน .19 แบบ byte ดิบ
+Scripts/host19_main_state.py text eol=lf
+Scripts/host19_main_enum.py text eol=lf
