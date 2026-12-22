@@ -1,0 +1,15 @@
+days 2313 cells 79
+no relation rho 0.0: DE-1 passes 0.056 | A walk-forward 2015-20 pass 0.005, given DE-1 passed 0.039 (n 2226), net/trade -0.0215 R, right cell 0.01 | known cell 10% rule: 9 years 0.01, 3 new years 0.02 | corr test one cell, 3 new years 0.05
+12-16 rho 0.03: DE-1 passes 0.172 | A walk-forward 2015-20 pass 0.016, given DE-1 passed 0.069 (n 1373), net/trade -0.0150 R, right cell 0.08 | known cell 10% rule: 9 years 0.17, 3 new years 0.10 | corr test one cell, 3 new years 0.25
+12-16 rho 0.042: DE-1 passes 0.336 | A walk-forward 2015-20 pass 0.040, given DE-1 passed 0.107 (n 2685), net/trade -0.0076 R, right cell 0.13 | known cell 10% rule: 9 years 0.35, 3 new years 0.17 | corr test one cell, 3 new years 0.38
+12-16 rho 0.059: DE-1 passes 0.704 | A walk-forward 2015-20 pass 0.148, given DE-1 passed 0.208 (n 5629), net/trade +0.0089 R, right cell 0.24 | known cell 10% rule: 9 years 0.69, 3 new years 0.34 | corr test one cell, 3 new years 0.61
+06-16 rho 0.03: DE-1 passes 0.355 | A walk-forward 2015-20 pass 0.017, given DE-1 passed 0.042 (n 2837), net/trade -0.0109 R, right cell 0.04 | known cell 10% rule: 9 years 0.16, 3 new years 0.10 | corr test one cell, 3 new years 0.25
+06-16 rho 0.042: DE-1 passes 0.680 | A walk-forward 2015-20 pass 0.058, given DE-1 passed 0.082 (n 5437), net/trade -0.0014 R, right cell 0.06 | known cell 10% rule: 9 years 0.35, 3 new years 0.17 | corr test one cell, 3 new years 0.38
+06-16 rho 0.059: DE-1 passes 0.959 | A walk-forward 2015-20 pass 0.179, given DE-1 passed 0.186 (n 7672), net/trade +0.0111 R, right cell 0.07 | known cell 10% rule: 9 years 0.69, 3 new years 0.33 | corr test one cell, 3 new years 0.59
+rule |x|>=0 share 1.0 power 0.03: 0.00 0.042: 0.02 0.059: 0.09
+rule |x|>=0.5 share 0.617 power 0.03: 0.03 0.042: 0.09 0.059: 0.34
+rule |x|>=1.0 share 0.323 power 0.03: 0.08 0.042: 0.21 0.059: 0.55
+rule |x|>=1.28 share 0.201 power 0.03: 0.11 0.042: 0.29 0.059: 0.64
+rule |x|>=1.645 share 0.103 power 0.03: 0.16 0.042: 0.35 0.059: 0.68
+rule |x|>=2.0 share 0.051 power 0.03: 0.18 0.042: 0.35 0.059: 0.65
+rule weight (|x|-0.9)+ share 0.37 power 0.03: 0.13 0.042: 0.34 0.059: 0.71

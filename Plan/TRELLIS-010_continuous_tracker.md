@@ -24,10 +24,10 @@
 ## ข. ทางที่ยัง open ใน LEDGER (จัดลำดับหลัง A · แต่ละทาง = card ใหม่ที่ pre-register)
 | ทาง | ที่มาใน LEDGER | สถานะ |
 |---|---|---|
-| ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | CE-1 (ความไวก่อน) SE PASS · frozen `85bc03b` · รันจบ exit 0 (12:01 UTC) · ร่าง CLAIM-0023 อยู่ SE |
+| ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | CE-1 (ความไวก่อน) SE PASS · frozen `85bc03b` · จบ · CLAIM-0023 · corr ตรงบนไม้ v4 พักไว้ (§ฌ) |
 | adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | ยังไม่ออกแบบ |
-| representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 2 `b7d25cd` (branch `nl1` · ทุกคู่ของตัวแปร หักตัวแปรเดี่ยว) · **SE PASS** · รอสอบเทียบ 400 โลก · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
-| discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 4 `e6af5d1` (branch `de1`) · **SE PASS** · สอบเทียบ PASS · FROZEN `2b6667c` · `test` รันแล้ว 12:03 UTC · ร่าง CLAIM-0024 อยู่ SE |
+| representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 2 `b7d25cd` (branch `nl1` · ทุกคู่ของตัวแปร หักตัวแปรเดี่ยว) · จบ · CLAIM-0025 · event-functional = งานออกแบบถัดไป · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
+| discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 4 `e6af5d1` (branch `de1`) · **SE PASS** · สอบเทียบ PASS · FROZEN `2b6667c` · จบ · CLAIM-0024 · ต่อด้วย card DE-2 เมื่อมีข้อมูลใหม่ |
 | magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | ช่วงเปิดตลาดเฉพาะเรื่องทิศ ยุบเข้า DE-1 DRAFT 4 · ส่วน magnitude = MG-1 DRAFT 0 `a3d9f91` (branch `mg1`) = SE FAIL · พักไว้หลังงานทิศ (SO-1 `2bddb7d` FAIL · เลิกใช้) |
 | v4 Dual-Asian demo/forward | CLAIM-0012 | เลื่อนไปหลังงานวิจัยทั้งหมด (วินตัดสิน 2026-10-28) |
 
@@ -283,7 +283,9 @@
 | 06–21 ทุกครั้ง | 0.00 | 0.01 | 0.12 | −0.0077 / +0.0032 R |
 | 06–21 เฉพาะ 10% | 0.23 | 0.58 | 0.95 | +0.0104 / +0.0385 R |
 
-  อ่าน: เทรดทุกครั้ง = ไม่คุ้มทำ · เฉพาะ 10% พิสูจน์ได้ก็ต่อเมื่อขนาดจริงใกล้ค่าที่พบ (ซึ่งน่าจะสูงเกินจริง) → ร่าง card ต้องตอบเรื่องนี้ก่อนใช้ budget
+  อ่านแต่ละแถวด้วย corr ที่พบของแถวนั้นเอง: 12–16 = 0.059 · 06–21 = 0.042 (ช่อง 0.95 จึงไม่ใช่ค่าที่ใช้ได้) · เทรดทุกครั้ง = ไม่คุ้มทำ · เฉพาะ 10% พิสูจน์ได้ก็ต่อเมื่อขนาดจริงใกล้ค่าที่พบ (ซึ่งน่าจะสูงเกินจริง) → ร่าง card ต้องตอบเรื่องนี้ก่อนใช้ budget
+
+- **แนวทางหลัง DE-1 (SE: ทาง A walk-forward บน SEARCH = FAIL · B ตรึงสมมติฐานรอข้อมูลใหม่ = PASS-with-changes · C ข้อมูลฟรีก่อนปี 2011 = PASS-with-changes) → claude-verify (เปิด `w1.py`/`.out` เอง เลขตรง) → Claude ตัดสิน:** ไม่ทำ A · ทำ B = card DE-2 · C อยู่หลังทดสอบข้อมูลในมือครบ (คำสั่งวินข้อ 3) และหยุดถ้าต้องสมัครบัญชี · ปี 2011 มีในมือแล้ว (`Gloo/Data/XAUUSD_M1_2011.csv`) แต่ปีเดียว power ต่ำ ใช้รวมกับข้อมูลก่อนหน้าเท่านั้น
 
 ## ญ. SO-1 (ฝั่งหา · branch `so1`)
 - **DRAFT 0:** ช่วง 02:00–05:00 ที่ DE-1 ไม่ครอบ · ตัวแปรวันก่อนหน้า 11 ตัว · เป้า = ทิศ และผลเฉลี่ยสองฝั่ง · ใช้เครื่องมือสถิติของ DE-1
