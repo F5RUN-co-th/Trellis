@@ -16,7 +16,7 @@
 | A-1 | กติกาสถานะของ main เป็น predicate + enumerator (ปิด Q1–Q3) | research-19 | **PASS** (SE รอบ 3 + Claude Verify + test) · เข้า `Scripts/` แล้ว · ต่อสาย = A-4 | §ค |
 | A-2 | ขยาย `cert_plan.py` ให้รับ variant comparators (แผน §1 C1) | research-19 | **PASS** (SE รอบ 3 + Claude Verify + test) · เข้า `Scripts/` แล้ว | §ง |
 | A-3 | รัน comparators c1restr · blk7 (1,900 draws · ~91.8–98.2 ชม. serial ถ้าอัตราเท่า c1full) | research-19 | gate 77 ก่อน draw แรก (ใน `run_d54e50e`) → **ใช้ fallback ของแผน §1: run dir ใหม่** · วินสั่งรันขนาน → 8 ชุด (`cert_shards.py` · branch `a3-shards`) | §จ |
-| A-4 | commit A: SPEC lineage · chunk 39 ไฟล์ · `mode_main` · runner · test (แผน §3) | research-19 | code `7fe74e6` · A5 21/21 ชุดไม่ล้ม · rg14 เต็ม STATE = PASS และเท่าชุดเดิม 50/50 · รอ SE ตรวจผลก่อนรวม main | §ฉ |
+| A-4 | commit A: SPEC lineage · chunk 39 ไฟล์ · `mode_main` · runner · test (แผน §3) | research-19 | **PASS · รวมเข้า main แล้ว (`5d9dceb`)** · A5 ไม่มีชุดล้ม · rg14 เต็ม STATE = PASS และเท่าชุดเดิม 50/50 | §ฉ |
 | A-5 | `cert_report_v2` ครั้งที่ 2 | research-19 | วินสั่งแล้ว (1) | รอ A-3 |
 | A-6 | commit B = freeze-commit (budget 7/40) | research-19 | วินสั่งแล้ว (1) | รอ A-4 · A-5 |
 | A-7 | main → CLAIM | research-19 | วินสั่งแล้ว (1) | รอ A-6 |
@@ -39,7 +39,7 @@
 | 22 ธ.ค. 16:23–~23:50 | seed ของ A-3 (1 งาน) + test A5 ของ A-4 (4 งาน) | จับเวลา + ความไวของ CE-1 หลังแบบผ่าน SE | แก้ CE-1 · ตรวจ A-4 · ออกแบบ card ex-ante trigger |
 | ~00:15–~14:00 (23 ธ.ค.) | comparators 8 ชุด | งานเบาเท่านั้น (load1 < 12) | card ถัดไป |
 | 23 ธ.ค. ~14:00–~16:00 | check · accept · readout ครั้งที่ 2 | งานหนักของ card ที่ freeze แล้ว | SE + verify → freeze-commit 7/40 |
-| ~16:00–~22:00 | preflight · regress · rg14 ของ closure ใหม่ (~5.8 ชม. · rg14 ยังทีละงาน) | ใช้ core ที่เหลือ | เตรียม CLAIM |
+| ~16:00–~22:00 | preflight · regress · rg14 ของ closure ใหม่ (rg14 แบบขนานวัดจริง 44 นาที · regress ~18 นาที) | ใช้ core ที่เหลือ | เตรียม CLAIM |
 | หลัง ~22:00 | main (เวลาไม่มีค่าวัด) | ต่อ | CLAIM หลัง main |
 
 - **2026-12-22 · วินถามว่าลดเวลา test ดีที่สุดแล้วหรือยัง → ยัง:**
@@ -137,10 +137,21 @@
 - **rg14 แบบขนาน (branch `a4-rg14`):** งานทีละ world เดิม แบ่งให้ 8 process ภายใต้ supervisor เดียว
   - SE รอบ 1 PASS-with-changes → F1 รับแบบปรับ (แม่ปิด stdin ลูกหยุดหลัง world ปัจจุบัน · ไม่แก้ supervisor · SE ถอน R1) · F2 F3 F6 F7 F8 รับ · F5 ไม่ทำ (class C)
   - SE รอบ 2 (`6d431f2`): ส่วน rg14 PASS-with-changes [F9 = SCRIPT INDEX ขาดสองไฟล์] → แก้ที่ `7fe74e6` · `ledger_check` PASS · code ไม่เปลี่ยน
-  - residual class C: F10 (ออก 137 ทั้งที่มีข้อผิดอื่นร่วม) · F11 · F12 · F13 (ทดสอบจริงได้จาก run dir ใต้ `shard_91` หลัง rg14)
-  - fixture บน .19 ผ่านทั้งหมด (`probe_rg2/fixture.out`) · accept 236/236 · mutation 20/20 · **ยังรอ:** rg14 เต็ม 50 world เทียบกับ `checkpoint_v6_r5_2c58d3b8_complete.json`
+  - residual class C: F10 (ออก 137 ทั้งที่มีข้อผิดอื่นร่วม) · F11 · F12 · ~~F13~~ (ปิด · `shard_92/run_m` gate 77)
+  - fixture บน .19 ผ่านทั้งหมด (`probe_rg2/fixture.out`) · accept 236/236 · mutation 20/20 · rg14 เต็มเทียบ `checkpoint_v6_r5_2c58d3b8_complete.json` = 50/50 เท่ากัน
 - **A5 ของ `83caf0b`:** ผ่านทุกข้อ · SE: ใช้รับรอง commit ที่จะรวมไม่ได้ (G3) → รับ · G1 (ไม่มีหลักฐานดิบของ main ก่อน rg14): หลักฐานมีอยู่ใน `run_83caf0b/run/gate.00000167.*.77.rec` แต่ไม่ได้ส่งให้ SE · G4 รับ
-- **A5 ของ `7fe74e6` (`probe_a5_7fe74e6/a5.out`):** judge เก่า/ใหม่เท่ากัน 11 ชุด · `cert_report_v2` sha ตรง · accept 236/236 · mutation: accept 20/20, enum, real และ cert_plan ทุก shard rc 0 · preflight → regress rc 0 → main ก่อน rg14 = gate 77 (`run_7fe74e6`) · **ยังเหลือ:** `fixture_probe` และ rg14 เต็ม (`shard_91` · เริ่ม 10:04 UTC)
+- **A5 ของ `7fe74e6` (`probe_a5_7fe74e6/a5.out`):** judge เก่า/ใหม่เท่ากัน 11 ชุด · `cert_report_v2` sha ตรง · accept 236/236 · mutation: accept 20/20, enum, real และ cert_plan ทุก shard rc 0 · preflight → regress rc 0 → main ก่อน rg14 = gate 77 (`run_7fe74e6`) · `fixture_probe` 60/60 · rg14 เต็ม PASS (`shard_91`)
+- **SE ตรวจผล + tree ที่ `5d9dceb` = PASS** · claude-verify = PASS · **รวมเข้า origin/main แล้ว** (fast-forward `d12a85a` → `5d9dceb`)
+
+| # | หลักฐานที่ Claude เปิดเอง | ผล | การจัดการ |
+|---|---|---|---|
+| H1 (C) | โฟลเดอร์หลักฐานไม่มี fixture.out | จริง | เพิ่ม `rg14_fixture.out` `rg14_rg2.out` |
+| H2 (C) | `probe_rg2/clone` HEAD = `6d431f2` · script .py ทุกไฟล์ใน `shard_91` ตรงกับ clone (cmp) | จริงว่า archive ไม่ระบุ · commit ยืนยันแล้ว | เพิ่ม `rg14_manifest.json` + Progress Log |
+| H3 (C) | `a5b.py:48,51` ตัดสองรายการแรกและไม่นับ runner | จริง | แก้ถ้อยคำ |
+| H4 (C) | ข้อความเก่า 4 จุดใน tracker | จริง | แก้แล้ว |
+| H5 (C) | card CE-1 ใน main ยังเป็น DRAFT 1 | จริง | ใส่บรรทัดชี้ `ce1` `85bc03b` |
+| H6 (C) | `git merge-tree` ชนที่ LEDGER ทั้ง 3 branch | จริง | แก้ตอนรวม แล้วสร้าง index ใหม่ |
+- **ข้อห้ามจน comparators จบ (SE §5):** ห้ามรัน `ad4_main_fixture.py --probe` บน .19 (ตั้ง run id ปลอม ทำให้ chunk ถัดไปถูกปฏิเสธ) · ห้ามคัดลอก code ใหม่ทับ `shard_*/run_a3` · **จนถึง commit B:** ห้ามรวม branch ที่แก้ `CLOSURE_FILES`/`HOST_FILES`
 
 - **rg14 เต็มบน .19:** run dir ของ code เก่า (`shard_90`) ได้ gate 76 (load 8.68 ≥ 7) = ไม่มี attempt · ไม่ใช้ต่อเพราะ code ถูกแทนแล้ว · run dir ของ `6d431f2` (`shard_91`) มีตัวรอเครื่องว่าง `rg2_go.sh` (วนเฉพาะ gate 76)
 - **rg14 เต็มแบบขนาน (code `6d431f2` · .19 · 10:04:49–10:48:24 UTC):** exit 0 · verdict PASS · เทียบ checkpoint ของชุดเดิม 50/50 world ทุกค่าเท่ากัน (ยกเว้น closure_sha ที่ไม่เทียบ)

@@ -1,0 +1,14 @@
+accept rc=0
+mutation rc=0
+[run] supervisor pid=856316 ns=1797932618829202232 mode=preflight
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=preflight.1.log
+[run] label verdict=OK child_class=OK (rc=0) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+2026-12-22 09:44:10 preflight exit=0
+[run] supervisor pid=856612 ns=1797932650595391722 mode=regress
+[run] end rc=0 cause=child-exit viol=- note=['environ-unreadable=3'] log=regress.1.log
+[run] label verdict=OK child_class=OK (rc=0) · ป้ายชั่วคราว: ใช้ตัดสินไปต่อ/หยุด/รันซ้ำ
+2026-12-22 10:03:42 regress exit=0
+fixture rc=0
+[run] supervisor pid=864875 ns=1797933822947908193 mode=rg14
+[run] gate rc=76 cause=resources reason=MemAvailable_MB=29230 load1=7.24 (ต้อง ≥ 22528 · < 7) viol=[]
+2026-12-22 10:03:43 rg14 exit=76

@@ -1,0 +1,13 @@
+  OK  serial ครบ 
+  OK  par3 = serial ทุกค่า 
+  OK  par5 = serial ทุกค่า 
+  OK  resume = serial · บรรทัดสดเฉพาะ world ที่คำนวณ 
+  OK  assert: rc 1 · ชนิดของ error ตรง · ไม่มี receipt · world อื่นไม่เพี้ยน 
+  OK  memory: rc 1 · ชนิดของ error ตรง · ไม่มี receipt · world อื่นไม่เพี้ยน 
+  OK  die: rc 1 · ชนิดของ error ตรง · ไม่มี receipt · world อื่นไม่เพี้ยน 
+  OK  silent: rc 1 · ชนิดของ error ตรง · ไม่มี receipt · world อื่นไม่เพี้ยน 
+  OK  other: rc 1 · ชนิดของ error ตรง · ไม่มี receipt · world อื่นไม่เพี้ยน 
+  OK  parent: rc 1 · ชนิดของ error ตรง · ไม่มี receipt · world อื่นไม่เพี้ยน 
+  OK  parent: ลูกหยุดหลัง world ปัจจุบัน (ไม่เริ่ม world ถัดไป) 
+  OK  oomkid: rc 137 · ไม่มี receipt 
+[rg14 fixture] ALL PASS
