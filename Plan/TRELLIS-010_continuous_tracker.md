@@ -31,16 +31,17 @@
 | magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | ช่วงเปิดตลาดเฉพาะเรื่องทิศ ยุบเข้า DE-1 DRAFT 4 · ส่วน magnitude = MG-1 DRAFT 0 `a3d9f91` (branch `mg1`) · ยังไม่รัน selftest ยังไม่ผ่าน SE (SO-1 `2bddb7d` FAIL · เลิกใช้) |
 | v4 Dual-Asian demo/forward | CLAIM-0012 | เลื่อนไปหลังงานวิจัยทั้งหมด (วินตัดสิน 2026-10-28) |
 
-## ข2. ลำดับงานคู่ขนาน (2026-12-22 16:30 เวลาไทย · เวลา = ประมาณการ ไม่ใช่เกณฑ์)
-ฐานเวลา: R-A + pilot รอบก่อน (`run_d54e50e` · start ts) regress 20 นาที · rg14 5 ชม. 26 นาที · รวม pilot ~7.4 ชม. · comparators 250 draws × ~195 s ต่อชุดที่ยาวสุด + 50 chunk × ~21 s ≈ 13.8 ชม. (อัตราของ c1full)
+## ข2. ลำดับงานคู่ขนาน (ปรับ 2026-12-22 18:15 เวลาไทย · เวลา = ประมาณการ ไม่ใช่เกณฑ์)
+ฐานเวลา (วัดแล้ว): seed rg14 14/50 world ใน 5,187 วิ = 370 วิ/world · pilot 30 draws × ~195 วิ · comparators ชุดยาวสุด 250 draws ≈ 13.8 ชม. · regress ~18 นาที · rg14 แบบขนาน 44 นาที · main ≈ 1.95 วิ/การสลับ × 1,000 (ไม่ขยาย) ถึง 6,000 (ขยาย) = 0.5–3.3 ชม. (คำนวณจาก pilot · ยังไม่เคยวัด main · เพดาน runner 11.7 ชม.)
 
 | เวลาไทย | .19 พิสูจน์ | .19 หา | เครื่องวิน (Claude/SE) |
 |---|---|---|---|
-| 22 ธ.ค. 16:23–~23:50 | seed ของ A-3 (1 งาน) + test A5 ของ A-4 (4 งาน) | จับเวลา + ความไวของ CE-1 หลังแบบผ่าน SE | แก้ CE-1 · ตรวจ A-4 · ออกแบบ card ex-ante trigger |
-| ~00:15–~14:00 (23 ธ.ค.) | comparators 8 ชุด | งานเบาเท่านั้น (load1 < 12) | card ถัดไป |
-| 23 ธ.ค. ~14:00–~16:00 | check · accept · readout ครั้งที่ 2 | งานหนักของ card ที่ freeze แล้ว | SE + verify → freeze-commit 7/40 |
-| ~16:00–~22:00 | preflight · regress · rg14 ของ closure ใหม่ (rg14 แบบขนานวัดจริง 44 นาที · regress ~18 นาที) | ใช้ core ที่เหลือ | เตรียม CLAIM |
-| หลัง ~22:00 | main (เวลาไม่มีค่าวัด) | ต่อ | CLAIM หลัง main |
+| 22 ธ.ค. ถึง ~19:15 | seed A-3 | CE-1 · DE-1 สอบเทียบ + ขั้น 0 · NL-1/MG-1 selftest | SE ตรวจ NL-1 และ MG-1 |
+| ~19:15–~23:30 | seed A-3 | DE-1 test · NL-1/MG-1 ขั้น 0 และ test เมื่อผ่าน SE | SE + verify + CLAIM ของ CE-1, DE-1 |
+| ~23:40–~14:00 (23 ธ.ค.) | comparators 8 ชุด | งานเบาเท่านั้น (load1 < 12) | NL-1/MG-1 · ออกแบบ event-functional และ adaptive |
+| 23 ธ.ค. ~14:00–~15:00 | check · accept · readout ครั้งที่ 2 | ว่าง | SE + verify → freeze-commit 7/40 |
+| ~15:00–~16:15 | preflight · regress · rg14 ของ closure ใหม่ | ใช้ core ที่เหลือ | เตรียม CLAIM |
+| ~16:15–~19:30 | main | ใช้ core ที่เหลือ | SE + verify → CLAIM |
 
 - **2026-12-22 · วินถามว่าลดเวลา test ดีที่สุดแล้วหรือยัง → ยัง:**
   - `rg14` รันทีละ world ทั้งที่ 50 world อิสระต่อ tag และมี checkpoint ราย world (`ad4_card.py:1051-1073`) → ทำให้ขนานใน commit A ก่อน freeze (closure เปลี่ยนที่ freeze อยู่แล้ว) · ต้องแก้คู่กับ gate checkpoint (`host19_run.py:334`) และบรรทัดสดใน judge (`host19_state.py:559-571`) · นำ `root_of`/`other_root` ของ `a3-shards` เข้ามาด้วย · SE + A5 ซ้ำ
@@ -276,4 +277,4 @@
 | CE-1 | 5,439/17,840 โลกใน 1,253 วิ = 4.3 โลก/วิ | 18:59 | 19:03 |
 | DE-1 สอบเทียบ + ขั้น 0 | 17.1 วิ/โลก × 100 โลกต่อ process + คิวก่อนหน้า | ~18:58 | 19:03 |
 | MG-1 selftest + 200 โลก | 17.1 วิ/โลก × 50 ต่อ process | ~19:14 | คำนวณใหม่ตอน 19:03 |
-| seed A-3 | รอบก่อน ~7.4 ชม. · เริ่ม 09:24 UTC | ~23:50 | 23:52 |
+| seed A-3 | rg14 370 วิ/world เหลือ 36 + pilot ~1.6 ชม. (11:15 UTC) | ~23:31 (เดิมคาด 23:50 จากรอบก่อน) | 23:37 |
