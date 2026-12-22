@@ -59,7 +59,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `archive_check` :: EXPERIMENT=self-test(archive gate (ก)–(ง) + โครงสร้าง chunk ของ archive ใต้ Scripts/ad4_cert_out_v2/ · spec host19_supervisor :116 · §13 R15-5 · `--self-test` fixture สังเคราะห์ · tool ของ repo แบบ ledger_check · ไม่ใช่ gate วิจัย · 2026-10-23)
 - `asian_bo_sim` :: EXPERIMENT=legacy→ARCHIVE
 - `brain_v1_ceiling` :: EXPERIMENT=legacy→ARCHIVE
-- `brain_v1_run` :: ASSET(imported 23) :: EXPERIMENT=reproduce-only(canonical-walker · regression 1487/1487)
+- `brain_v1_run` :: ASSET(imported 25) :: EXPERIMENT=reproduce-only(canonical-walker · regression 1487/1487)
 - `c10_ms_features` :: EXPERIMENT=legacy→ARCHIVE
 - `c6_poke_features` :: EXPERIMENT=legacy→ARCHIVE
 - `c7_tick_features` :: EXPERIMENT=legacy→ARCHIVE
@@ -68,8 +68,10 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `cert_plan` :: ASSET(imported 1) :: EXPERIMENT=self-test(certify v2 บน .19 · `--variant c1full|c1restr|blk7` (2026-12-22 · ไม่ระบุ = c1full A-1): เลือก chunk ถัดไป (`next`) + ตรวจความครบ (`check`) จาก record ของ RUNDIR ด้วยกติกาของ host19_state · spec host19_supervisor §14 A1-3′ · `--selftest` fixture ผ่าน builder ของ host19_accept · `--mutation` ทุก mutant ที่ลงทะเบียนต้องถูกจับด้วยกรณีที่ประกาศ (2026-10-26) · host19_state ของ RUNDIR โหลดตาม path · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-10-25)
 - `cert_shards` :: EXPERIMENT=self-test(แบ่ง comparators ของ certify v2 เป็นหลายชุดขนานจาก seed เดียว · ใช้กติกาเลือก/ตรวจ chunk ของ cert_plan · จำนวน draw และ seed เท่าแบบทีละงาน · `--selftest` · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-12-22)
 - `ce1_power_map` :: EXPERIMENT=self-test(card CE-1 · ความไวของ pipeline ทิศบนโลกที่จัดคู่ payoff ใหม่ · ไม่ทดสอบความสัมพันธ์จริง · 2026-12-22)
+- `de1_hourly_direction` :: ASSET(imported 1) :: EXPERIMENT=self-test(card DE-1 · ทิศถึงสิ้นวันจากตัวแปร OHLC ทุกชั่วโมง · ขั้น 0 ความไวและต้นทุน · ขั้น 1 ทดสอบครั้งเดียวหลัง freeze · 2026-12-22)
+- `de1_price_world` :: EXPERIMENT=self-test(card DE-1 · สอบเทียบสถิติบนราคา M1 ที่ไม่มีอะไรให้ทำนาย · synthetic · 2026-12-22)
 - `diag_analyze` :: EXPERIMENT=legacy→ARCHIVE
-- `dir_features` :: ASSET(imported 2)
+- `dir_features` :: ASSET(imported 4)
 - `direction_at_real_exit` :: ASSET(imported 10) :: EXPERIMENT=live→CLAIM-0010
 - `direction_predictor` :: ASSET(imported 7) :: EXPERIMENT=superseded→CLAIM-0005
 - `direction_predictor_v1` :: ASSET(imported 6) :: EXPERIMENT=superseded→CLAIM-0006
@@ -125,8 +127,8 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `opportunity_unit` :: EXPERIMENT=live→CLAIM-0001
 - `opportunity_unit_v2` :: EXPERIMENT=superseded→CLAIM-0002
 - `opportunity_unit_v3` :: ASSET(imported 1) :: EXPERIMENT=superseded→CLAIM-0002
-- `opportunity_unit_v4` :: ASSET(imported 6) :: EXPERIMENT=live→CLAIM-0002
-- `opportunity_validation` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0013
+- `opportunity_unit_v4` :: ASSET(imported 8) :: EXPERIMENT=live→CLAIM-0002
+- `opportunity_validation` :: ASSET(imported 3) :: EXPERIMENT=live→CLAIM-0013
 - `pin_ad4` :: EXPERIMENT=self-test(seal/check ของ pin block ad4_card.py · card AD-4 §7(11)(12)(12b) · commit spec · F2 รอบ 24)
 - `r13_sigma` :: EXPERIMENT=reproduce-only(σ-generator readout sd(log σ)/ramp-share · card AD-4 §7(5) · synthetic)
 - `stage0_join` :: ASSET(imported 2) :: EXPERIMENT=reproduce-only(stage0-join · carried h0)
