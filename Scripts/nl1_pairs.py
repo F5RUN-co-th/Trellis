@@ -12,6 +12,7 @@ CARD = "TRELLIS-010_card_NL1_pairs.md"; SEED = 20261224; MINW = 160; RHO = (.03,
 pairs = lambda names: [(i, j) for i in range(len(names)) for j in range(i, len(names))]
 PX, PE = pairs(D.NAMES), pairs(D.ONAMES); CELLS = [("06–21", D.NAMES[i], D.NAMES[j]) for i, j in PX] + [("02–05", D.ONAMES[i], D.ONAMES[j]) for i, j in PE]
 INJ = [("06–21", "clv", "vol30"), ("06–21", "ret60", "vol30"), ("06–21", "dist_pdh", "dist_pdh"), ("02–05", "ret5d", "open_ret")]      # สัญญาณที่ใส่ในโลกราคา
+where = lambda q: next(i for i, c in enumerate(CELLS) if c[0] == q[0] and {c[1], c[2]} == {q[1], q[2]})
 
 
 def cross(Z, P):
@@ -51,7 +52,7 @@ def world(path, seed, W):
         g = np.random.default_rng([seed, w]); X, E, P, R, _ = PW.world(g, 1, .02); y = (P[..., 0] - P[..., 1]) / R[:, None]; y = np.where(np.isfinite(y), y, 0); a, b, A, B = scores(X, E); Zx, Ze = D.trail(X), D.trail(E)
         T, _n = parts(A, B, y); u = D.tstat(T); t.append(u); p.append(D.pval(D.null(T, g, 1000), u).min())
         for q in INJ:
-            c = CELLS.index(q); raw, sl = (a[..., c], slice(k, None)) if c < len(PX) else (b[..., c - len(PX)], slice(0, k))
+            c = where(q); raw, sl = (a[..., c], slice(k, None)) if c < len(PX) else (b[..., c - len(PX)], slice(0, k))
             for r in RHO: v = y.copy(); v[:, sl] = inject(y[:, sl], raw, r); U, _n = parts(A, B, v); V, _n = D.parts(Zx, Ze, v); hit.append(D.pval(D.null(U, g, 500), D.tstat(U)).min() <= .05); one.append(D.pval(D.null(V, g, 500), D.tstat(V)).min() <= .05)
     np.savez(path, p=p, t=t, hit=np.reshape(hit, (W, len(INJ), len(RHO))), one=np.reshape(one, (W, len(INJ), len(RHO))), code=code(), seed=seed); print(f"{path}: {W} โลก", flush=True)
 
@@ -89,7 +90,7 @@ def selftest():
     bad = []
     def ok(n, c): bad.extend([] if c else [n]); print("  OK " if c else "  BAD", n)
     g = np.random.default_rng(3); X, E = g.normal(size=(200, len(D.DAY), len(D.USE))), g.normal(size=(200, len(D.OPEN), len(D.ONAMES))); X[5, 3, 2] = np.nan; a, b, A, B = scores(X, E); X2, E2 = X.copy(), E.copy(); X2[150:], E2[150:] = 9, 9; q = scores(X2, E2); z = D.trail(X); i = PX.index((2, 4))
-    ok("คะแนนของวันก่อนหน้าไม่เปลี่ยนเมื่ออนาคตเปลี่ยน", np.array_equal(A[:150], q[2][:150]) and np.array_equal(B[:150], q[3][:150])); ok("ผลคูณตรงกับที่คำนวณเอง", np.allclose(a[100, 5, i], z[100, 5, 2] * z[100, 5, 4]) and np.allclose(a[100, 5, PX.index((2, 2))], abs(z[100, 5, 2])) and len(CELLS) == 219)
+    ok("คะแนนของวันก่อนหน้าไม่เปลี่ยนเมื่ออนาคตเปลี่ยน", np.array_equal(A[:150], q[2][:150]) and np.array_equal(B[:150], q[3][:150])); ok("ผลคูณตรงกับที่คำนวณเอง", np.allclose(a[100, 5, i], z[100, 5, 2] * z[100, 5, 4]) and np.allclose(a[100, 5, PX.index((2, 2))], abs(z[100, 5, 2])) and len(CELLS) == 219 and [set(CELLS[where(c)][1:]) for c in INJ] == [set(c[1:]) for c in INJ])
     y = g.normal(size=(200, len(D.SLOTS))); T, N = parts(A, B, y); ok("ช่อง = ผลรวม คะแนน × y ของชั่วโมงในช่วงนั้น", np.allclose(T[:, i], (A[..., i] * y[:, 4:]).sum(1)) and np.allclose(T[:, len(PX) + 5], (B[..., 5] * y[:, :4]).sum(1)))
     with Pool(4) as pool: r = pool.starmap(quick, [(i, 0.) for i in range(200)] + [(900 + i, .1) for i in range(20)])
     fa = np.mean([v[0] <= .05 for v in r[:200]]); ok(f"ไม่มีสัญญาณ (มี drift): พบ {fa:.3f} (200 โลก)", fa <= .081); hit = [v[0] <= .05 and v[1] == PX.index((3, 7)) for v in r[200:]]; ok(f"สัญญาณผลคูณ corr 0.10: พบและชี้คู่ถูก {np.mean(hit):.2f} (20 โลก)", np.mean(hit) >= .8)
