@@ -25,7 +25,7 @@
 | ทาง | ที่มาใน LEDGER | สถานะ |
 |---|---|---|
 | ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | CE-1 (ความไวก่อน) SE PASS · frozen `85bc03b` · จบ · CLAIM-0023 · corr ตรงบนไม้ v4 พักไว้ (§ฌ) |
-| adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | การกลับทิศที่ไม่เป็นคาบบนทุกชั่วโมง = AL-1 (§ฒ · อัตราพบผิดผ่านแล้ว 1,800 โลก · รอความไว) · ที่เหลือรอผล AD-4 |
+| adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | การกลับทิศที่ไม่เป็นคาบบนทุกชั่วโมง = AL-1 จบ CLAIM-0028 (ขอบเขตตาม `supported` เท่านั้น) · ที่เหลือรอผล AD-4 |
 | representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 2 `b7d25cd` (branch `nl1` · ทุกคู่ของตัวแปร หักตัวแปรเดี่ยว) · จบ · CLAIM-0025 · ผลเฉพาะบางช่วงของวัน = NL-2 (§ฏ0) · event-functional: EV-1 จบ CLAIM-0026 · EV-2 จบ CLAIM-0027 · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
 | discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 4 `e6af5d1` (branch `de1`) · **SE PASS** · สอบเทียบ PASS · FROZEN `2b6667c` · จบ · CLAIM-0024 · ต่อด้วย card DE-2 เมื่อมีข้อมูลใหม่ |
 | magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | ช่วงเปิดตลาดเฉพาะเรื่องทิศ ยุบเข้า DE-1 DRAFT 4 · ส่วน magnitude = MG-1 DRAFT 0 `a3d9f91` (branch `mg1`) = SE FAIL · พักไว้หลังงานทิศ (SO-1 `2bddb7d` FAIL · เลิกใช้) |
@@ -335,6 +335,7 @@
 ## ฒ2. AL-1 ความคืบหน้า (23 ธ.ค. 02:42 ไทย)
 - **อัตราพบผิด (`al1_size.py sum` · ครั้งเดียว 19:41 UTC) = exit 0:** สี่แถวรวม 1,800 โลก 0.046–0.054 ต่ำกว่าเพดาน 0.0603 → เส้นตัดสิน 0.05 คงเดิม · บันทึกใน card `aa82775`
 - **ความไว:** `Research/find/al1_power.py` (`252d0ff`) แบ่ง 24 แถว × 100 ชุดรันขนาน · ตารางและ `judge()` เดิม ต่างเฉพาะสายเลขสุ่ม · วัดได้ 2 วิ/ชุด → ~20 นาทีที่ 4 core แทน ~80 นาที
+- **จบ (03:45 ไทย):** ความไว PASS → SE PASS → เทียบสูตรอันดับ 60 ชุดตรง → FROZEN `964327c` → `test` ครั้งเดียว exit 0 → SE คำนวณซ้ำตรง 62 ค่า · CLAIM แก้ 3 ข้อ → claude-verify คำนวณด้านลบซ้ำตรง · Gate: PASS · budget 11/40
 - **คิวฝั่งหาบน .19 (ทีละงาน ไม่เกิน 4 core):** EV-2 (~20:05 UTC) → DE-2 `check` → AL-1 ความไว (`probe_al1/pw.sh`) → NL-2 สอบเทียบ · รอด้วยไฟล์ `.done` ของงานก่อนหน้า
 
 ## ฏ0. NL-2 (ฝั่งหา · branch `nl2`)
