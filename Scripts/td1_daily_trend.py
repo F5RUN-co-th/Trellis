@@ -29,7 +29,7 @@ def parts(r, vol):
 
 def stat(S, y):
     """t ของความสัมพันธ์สัญญาณกับผลตอบแทน หลังหักค่าเฉลี่ยของทั้งสองฝั่ง: การถือ long ตลอดไม่ได้คะแนน"""
-    q = (S - S.mean(-1, keepdims=True)) * (y - y.mean(-1, keepdims=True)); return q.sum(-1) / np.sqrt((q ** 2).sum(-1))
+    q = (S - S.mean(-1, keepdims=True)) * (y - y.mean(-1, keepdims=True)); n = np.sqrt((q ** 2).sum(-1)); assert (n > 0).all() and np.isfinite(q).all(), "สัญญาณไม่เคยเปลี่ยน หรือมี nan"; return q.sum(-1) / n
 
 
 def null(r, g, n):
@@ -44,7 +44,7 @@ def pval(M, t): return float((1 + (M >= t).sum()) / (len(M) + 1))          # ด
 def inject(e, m, rho):
     """ใส่แนวโน้มที่ไปต่อจริง: ผลตอบแทนของวันที่ถือ = เดิม + rho × ความผันผวน × สัญญาณมาตรฐาน · สัญญาณคิดจากราคาที่มีผลนั้นแล้ว"""
     B, n = e.shape; vol = vols(e[0]); r = e + m; c = np.zeros((B, n + 1)); K = max(LOOK); c[:, 1:K + 1] = np.cumsum(r[:, :K], 1); unit = np.sqrt(5 / 9)          # unit = ขนาดปกติของค่าเฉลี่ยเครื่องหมายสามหน้าต่าง (โดยประมาณ)
-    r[:, K] += 0; c[:, K + 1] = c[:, K] + r[:, K]
+    c[:, K + 1] = c[:, K] + r[:, K]
     for i in range(K, n - 1): r[:, i + 1] += rho * vol[i - V] * signal(c, i) / unit; c[:, i + 2] = c[:, i + 1] + r[:, i + 1]
     return r, vol
 
@@ -91,7 +91,10 @@ def selftest():
     g = np.random.default_rng(1); r = garch(g, 1500); m = r.mean(); vol = vols(r - m); S, y = parts(r, vol); i = days(1500); c = np.r_[0., np.cumsum(r)]; k = 400
     ok("สัญญาณ = เครื่องหมายของราคาวันตัดสินเทียบ L วันก่อน", np.isclose(S[k], np.mean([np.sign(c[i[k]] - c[i[k] - L]) for L in LOOK]))); ok("ผลตอบแทน = จาก fixing i+1 ถึง i+2 หารความผันผวน 60 วันก่อน i", np.isclose(y[k], (c[i[k] + 2] - c[i[k] + 1]) / np.sqrt(np.mean((r - m)[i[k] - V:i[k]] ** 2))))
     q = r.copy(); q[i[k]:] = .05; S2, _ = parts(q, vol); ok("สัญญาณไม่ใช้ราคาหลังวันตัดสิน", np.array_equal(S[:k + 1], S2[:k + 1]) and not np.array_equal(S, S2)); q = r.copy(); q[i[k]] += .1; ok("ราคาวันถัดไปไม่กระทบสัญญาณและผลของวันนั้น", np.isclose(parts(q, vol)[1][k], y[k]) and parts(q, vol)[0][k] == S[k])
-    up = np.full(1500, .001) + g.normal(0, 1e-3, 1500); ok("แนวโน้มขึ้นคงที่ไม่ทำให้พบ", pval(null(up, g, 400), observed(up)) > .01); ok("t ไม่เปลี่ยนเมื่อบวกค่าคงที่ใน y", np.isclose(stat(S, y), stat(S, y + 3)))
+    up = [pval(null(u, g, 100), observed(u)) for u in g.normal(.0012, .01, (200, 1500))]; ok(f"แนวโน้มขึ้นคงที่ที่แรง (1.9 ต่อปี) พบผิด {np.mean(np.array(up) <= .05):.3f} จาก 200 ชุด", np.mean(np.array(up) <= .05) <= .05 + 3 * np.sqrt(.05 * .95 / 200))
+    try: stat(np.ones(9), g.normal(size=9)); z = False
+    except AssertionError: z = True
+    ok("สัญญาณที่ไม่เคยเปลี่ยน = หยุด ไม่ใช่ nan", z); ok("t ไม่เปลี่ยนเมื่อบวกค่าคงที่ใน y", np.isclose(stat(S, y), stat(S, y + 3)))
     e = (r - m) * (g.integers(0, 2, (40, 1500)) * 2. - 1); z = inject(e.copy(), m, 0.)[0]; ok("ใส่ 0 = ไม่เปลี่ยน", np.allclose(z, e + m)); R, v = inject(e.copy(), m, .15); ok("ใส่สัญญาณแล้ว t สูงขึ้นชัด", stat(*parts(R, v)).mean() > stat(*parts(z, v)).mean() + 2)
     print(f"[td1] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
