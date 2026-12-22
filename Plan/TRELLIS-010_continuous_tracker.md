@@ -125,7 +125,7 @@
 | SH-8 env เทียบ Rec-4b | `env_diff` ทุก attempt ยกเว้น `host_sha` | ปิด · seed จริง = เท่ากัน | d f |
 | SH-9 seed รอ gate 76 | `seed` วน WAIT ที่ mode เดิม | ปิด · selftest ครบ 4 mode | b |
 | SH-10 `replace` | `replaceable` เป็นรายการอนุญาต | ปิด · enumerate ทุกคู่ | d f |
-| SH-11 | ไม่พบใน code จุดเดียวที่อ้างได้ | ไม่ได้ตรวจซ้ำในรอบนี้ | – |
+| SH-11 comment ของ `room()` | comment ระบุ "คุม load รวมของเครื่อง … นับรวมงานของเราเอง" ตรงกับ `load1 < W + 4` | ปิด | d |
 | SH-12 SH-13 | `replaceable` | residual class C (เข้มกว่าแผน) | e |
 
 ## ฉ. ขั้น A-4
