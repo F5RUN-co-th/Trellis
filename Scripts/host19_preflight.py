@@ -194,7 +194,8 @@ def venue(strict_paths):
     if sys.float_repr_style != "short": errs.append("float_repr_style")
     if strict_paths:
         import ssl, _hashlib, zlib  # noqa: F401
-        root = os.path.realpath(os.path.join(REPO, "..", ".."))           # trellis-test/<run>/repo → trellis-test
+        import host19_state as S
+        root = os.path.realpath(S.BASE)                                     # ที่อยู่ของ python (เดิม REPO/../.. = ROOT ของ run dir · ใน shard_NN ไม่ใช่ที่เดียวกัน)
         for k in ("executable", "numpy_file", "scipy_file"):
             if not os.path.realpath(v[k]).startswith(root + os.sep): errs.append(f"{k} อยู่นอก {root}: {v[k]}")
         if sys.flags.isolated != 1: errs.append("ไม่ได้รันด้วย -I")

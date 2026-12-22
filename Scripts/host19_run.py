@@ -31,7 +31,7 @@ CMDS = {                                                                    # (r
     "preflight": lambda rd, key: ["Scripts/host19_preflight.py", "check", "--ref", "Scripts/host19_ref/preflight_ref.json",
                                   "--manifest", os.path.join(rd, "manifest.json")],
     "regress": lambda rd, key: ["-W", "error::RuntimeWarning", "Scripts/ad4_card.py", "regress", "--skip-rg14"],
-    "rg14": lambda rd, key: ["Scripts/ad4_card.py", "rg14"],
+    "rg14": lambda rd, key: ["Scripts/ad4_card.py", "rg14", f"--workers={RG14_W}"],
     "pilot": lambda rd, key: ["Scripts/ad4_card.py", "pilot", "0", "30"],     # = S.PILOT_KEY (card :88)
     "cert_v2": lambda rd, key: _cert_argv(key),
     "main": lambda rd, key: ["Scripts/ad4_card.py", "main"],
@@ -48,6 +48,7 @@ T_CMDS = {                                                                  # sm
     "t-envclr": "import subprocess, time; subprocess.Popen(['setsid', '-f', 'env', '-i', 'sleep', '300']); time.sleep(600)",
     "t-spawnfail": "print('ไม่ควรรัน')",                                          # argv[0] ถูกแทนด้วย SPAWNFAIL_BIN → Popen raise = spawn-fail จริง
 }
+RG14_W = 8                                                                  # world อิสระต่อ tag → แม่ 1 + ลูก 7 (ครึ่งเครื่อง · probe_c2/bench2.out)
 SPAWNFAIL_BIN = "/nonexistent/trellis-spawnfail"
 DEADLINE = {"rg14": (1800, 72 * 3600), "regress": (1800, 72 * 3600), "preflight": (600, 2 * 3600)}   # (cpu_stall s, wall_cap s) · B เท่านั้น · POST = S.post_deadline(key) · MAIN = S.main_deadline()
 T_DEADLINE = (20, 600)
@@ -324,7 +325,8 @@ class Supervisor:
 
     def gates(self):
         avail, load1 = S.mem_load()
-        if not (avail >= 8192 and load1 < 14): raise Gate(76, "resources", f"MemAvailable_MB={avail} load1={load1}")
+        need, cap = (8192 + (RG14_W - 1) * 2048, 14 - (RG14_W - 1)) if self.mode == "rg14" else (8192, 14)   # RSS ~1.56 GB ต่อ process
+        if not (avail >= need and load1 < cap): raise Gate(76, "resources", f"MemAvailable_MB={avail} load1={load1} (ต้อง ≥ {need} · < {cap})")
         cert = os.path.join(self.repo, "Scripts", "ad4_cert_out_v2")
         if self.mode == "regress" and os.path.exists(cert): raise Gate(77, "state", "มี ad4_cert_out_v2 ก่อน regress")
         if self.mode == "rg14":
