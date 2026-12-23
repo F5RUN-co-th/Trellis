@@ -359,6 +359,19 @@ def b_cut(atts):
     return max((i for i, a in enumerate(atts) if mode_kind(a["mode"]) in ("B", "T")), default=None)
 
 
+def b_part(atts):
+    """ลำดับ attempt ของ B จนถึงจุดตัด → (None, "") = ครบลำดับ (ตัวสุดท้าย rg14 PASS/RAISE) | (state, เหตุ) · judge + may_spawn ใช้ตัวเดียว: ด่านก่อน spawn post-B ปล่อยเฉพาะลำดับที่ judge รับ
+    (freeze-commit B1 2026-12-23: may_spawn เคยดูแค่ rg14 PASS ตัวท้าย → main เริ่มได้ทั้งที่ preflight/regress ไม่ผ่าน แล้ว judge ให้ INVALID หลังแตะข้อมูลจริง)"""
+    if not atts: return "INVALID", "ไม่มี attempt ของ B"
+    last = atts[-1]; of = lambda m: [a["cls"] for a in atts if a["mode"] == m]
+    if last["cls"] in ("ABORT", "INFRA", "FAILLOUD", "REGRESS_FAIL", "INVALID"): return last["cls"], f"attempt สุดท้ายของ B = {last['mode']} {last['cls']}"
+    if "REGRESS_FAIL" in of("regress"): return "REGRESS_FAIL", "มี regress ที่ REGRESS_FAIL"
+    if "OK" not in of("preflight"): return "INVALID", "ไม่มี preflight PASS"
+    if "OK" not in of("regress"): return "INVALID", "ไม่มี regress PASS"
+    if last["mode"] != "rg14" or last["cls"] not in ("PASS", "RAISE"): return "INVALID", "attempt สุดท้ายไม่ใช่ rg14 PASS/raise"
+    return None, ""
+
+
 def main_hist(atts):
     """[(cls, cause)] ของ MAIN ตาม seq = input ของ main_can_spawn/main_accept · ไม่มี end line = supervisor-died (reboot = CUT)"""
     return [(a["cls"], a["end"]["cause"] if a["end"] else "supervisor-died") for a in atts if a["mode"] == "main"]
@@ -379,7 +392,7 @@ def may_spawn(mode, key, atts):
     """gate คู่ของ judge (ที่เดียว · runner gates() เรียกก่อน venue/LOG) · atts = ทุก attempt ของ RUNDIR ที่มี a["cls"] แล้ว → (ok, why)
     (a) mode ของ B หลังมี post-B attempt = ย้ายจุดตัดของ judge → ห้าม (b) post: ประวัติ cls ของ key = [] หรือ [x ∈ RETRYABLE] (D-6 · key_ok)
     (c) cert_v2: pilot_ok · world ≠ h0pilot (d) cert_v2: [k0,k1) ไม่ทับ key อื่นของ (variant, world, cell) เดียวกันที่มี attempt ใดๆ (overlap)
-    (e) r15 R15-2: post mode ต้องมี attempt สุดท้ายของ B = rg14 ที่ cls PASS (b_cut · เท่าเงื่อนไขของ judge)"""
+    (e) r15 R15-2: post mode ต้องมี attempt สุดท้ายของ B = rg14 ที่ cls PASS (b_cut) และลำดับของ B ผ่าน b_part (ฟังก์ชันเดียวกับ judge)"""
     post = [a for a in atts if a["mode"] in POST_MODES]; mains = main_hist(atts); kind = mode_kind(mode)
     if kind in ("B", "T"):
         n = len(post) + len(mains)
@@ -390,6 +403,8 @@ def may_spawn(mode, key, atts):
     if i is None or atts[i]["mode"] != "rg14" or atts[i]["cls"] != "PASS":
         last = "ไม่มี" if i is None else f"{atts[i]['mode']} {atts[i]['cls']}"
         return False, f"attempt สุดท้ายของ B = {last} · post-B ต้องตามหลัง rg14 PASS (R15-2)"
+    st, why = b_part(atts[:i + 1])
+    if st: return False, f"B-part = {st} · {why} · post-B เริ่มไม่ได้"
     if kind == "MAIN":
         return (True, "") if main_rules().main_can_spawn(mains) else (False, f"main มีประวัติ {mains} · รันต่อใน run dir นี้ไม่ได้ (host19_main_state.main_retryable)")
     hist = [a["cls"] for a in post if a["mode"] == mode and a["args"] == key]
@@ -539,12 +554,8 @@ def judge(run_dir, b_start, rg14_tags, spec_sha, closure, record_dir=None, b_onl
     atts, post = atts_all[:cut + 1], atts_all[cut + 1:]
     if any(mode_kind(a["mode"]) in ("POST", "MAIN") for a in atts): return "INVALID", notes + ["post-B attempt (pilot/cert_v2) ก่อน attempt สุดท้ายของ B"]
     by = {m: [a for a in atts if a["mode"] == m] for m in ("preflight", "regress", "rg14")}
-    last = atts[-1]
-    if last["cls"] in ("ABORT", "INFRA", "FAILLOUD", "REGRESS_FAIL", "INVALID"): return last["cls"], notes
-    if any(a["cls"] == "REGRESS_FAIL" for a in by["regress"]): return "REGRESS_FAIL", notes
-    if not any(a["cls"] == "OK" for a in by["preflight"]): return "INVALID", notes + ["ไม่มี preflight PASS"]
-    if not any(a["cls"] == "OK" for a in by["regress"]): return "INVALID", notes + ["ไม่มี regress PASS"]
-    if last["mode"] != "rg14" or last["cls"] not in ("PASS", "RAISE"): return "INVALID", notes + ["attempt สุดท้ายไม่ใช่ rg14 PASS/raise"]
+    last = atts[-1]; st, why = b_part(atts)
+    if st: return st, notes + ([why] if st == "INVALID" and last["cls"] != "INVALID" else [])
     fps = [fp(a) for a in atts_all]                                         # B-part + post-B = fingerprint ชุดเดียว (gate pilot+certify)
     if any(f is None for f in fps): return "INVALID", notes + ["attempt ไม่มี [venue]"]
     if any(f != fps[0] for f in fps): return "NEWDIR", notes + ["env fingerprint ต่างข้าม attempt"]

@@ -374,6 +374,16 @@ def _unit_checks():
     for c in ("RAISE", "INFRA", "INVALID"):
         ok(f"may_spawn pilot หลัง rg14 {c} ✗", not ms("pilot", S.PILOT_KEY, B3[:2] + [A("rg14", 3, c)]))
     ok("may_spawn pilot ไม่มี B ✗", not ms("pilot", S.PILOT_KEY, []))
+    # freeze-commit B1: ทุกลำดับ ≤ 4 ของ B → pilot/main เริ่มได้ ⟺ oracle (เขียนแยกจาก b_part โดยตั้งใจ) · และ main เริ่มได้ ⇒ b_part (ที่ judge ใช้) รับ
+    ALPHA = [("preflight", c) for c in ("OK", "INVALID", "INFRA")] + [("regress", c) for c in ("OK", "REGRESS_FAIL", "INVALID", "CUT")] + [("rg14", c) for c in ("PASS", "RAISE", "INVALID", "INFRA")]
+    import itertools
+    nb, wrong, allowed = 0, [], 0
+    for n_ in range(5):
+        for s_ in itertools.product(ALPHA, repeat=n_):
+            xs = [A(m, i + 1, c) for i, (m, c) in enumerate(s_)]; want = bool(s_) and s_[-1] == ("rg14", "PASS") and ("preflight", "OK") in s_ and ("regress", "OK") in s_ and ("regress", "REGRESS_FAIL") not in s_
+            got = (ms("pilot", S.PILOT_KEY, xs), ms("main", None, xs)); nb += 1; allowed += want
+            if got != (want, want) or (want and S.b_part(xs)[0] is not None): wrong.append(s_)
+    ok(f"B1 ทุกลำดับของ B {nb} แบบ (อนุญาต {allowed}): pilot/main เริ่มได้ ⟺ preflight OK ∧ regress OK ∧ ไม่มี REGRESS_FAIL ∧ ท้าย rg14 PASS", nb == sum(len(ALPHA) ** k for k in range(5)) and allowed > 0 and not wrong)
     ok("b_cut = attempt สุดท้ายของ B", S.b_cut(B3 + [PL]) == 2 and S.b_cut([PL]) is None)
     # R15-3: overlap ตัวเดียว (judge + gate)
     ok("overlap ทับ", S.overlap("c1full/h0cal/-/5/15", [CK]) == CK); ok("overlap ติดกัน = None", S.overlap("c1full/h0cal/-/10/20", [CK]) is None)
@@ -535,6 +545,10 @@ MUTATIONS = [                                                               # (�
     ("M8 (iii) ใช้กับ B-part", "host19_state.py", 'if post and cc == "INVALID" and e["rc"] in CUT_RC:', 'if cc == "INVALID" and e["rc"] in CUT_RC:'),
     ("M9 (ii) ใช้กับ B-part", "host19_state.py", "if ext and not abort_line and not taken and died_cut(", "if not abort_line and not taken and died_cut("),
     ("M10 may_spawn ไม่เช็ค B-part", "host19_state.py", 'if i is None or atts[i]["mode"] != "rg14" or atts[i]["cls"] != "PASS":', "if i is None:"),
+    ("M-B1a may_spawn ไม่ใช้ b_part", "host19_state.py", "    st, why = b_part(atts[:i + 1])\n    if st: return False,", "    st, why = b_part(atts[:i + 1])\n    if False: return False,"),
+    ("M-B1b b_part ไม่ดู preflight", "host19_state.py", 'if "OK" not in of("preflight"):', "if False:"),
+    ("M-B1c b_part ไม่ดู regress", "host19_state.py", 'if "OK" not in of("regress"):', "if False:"),
+    ("M-B1d b_part ไม่ดู REGRESS_FAIL", "host19_state.py", 'if "REGRESS_FAIL" in of("regress"):', "if False:"),
     ("M11 judge ไม่เช็ค overlap", "host19_state.py", 'if o: ok, why = False, why + f" (k ทับ {o})"', "pass"),
     ("M12 RETRYABLE ไม่มี CUT", "host19_state.py", 'RETRYABLE = ("INFRA", "ABORT", "CUT")', 'RETRYABLE = ("INFRA", "ABORT")'),
     ("M-R6 main_record แยกตาม shard", "host19_state.py", "root or BASE", "root or ROOT"),
