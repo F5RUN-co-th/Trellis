@@ -8,7 +8,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import de1_hourly_direction as D
 import numpy as np
-CARD = "TRELLIS-010_card_DE2_run.md"; SEED = 20261223; SHIFT = 10227; YEARS = 28; H0, H1 = 12, 16; CUT = 1.645; RHO = (0., .03, .042, .059); SPAN = ("2003-05-05", "2010-12-31"); SHARE, HOURS, GAP = .8, .9, 5
+CARD = "TRELLIS-010_card_DE2_run.md"; SEED = 20261223; SHIFT = 10227; YEARS = 28; H0, H1 = 12, 16; CUT = 1.645; RHO = (0., .03, .042, .059); SPAN = ("2003-05-05", "2010-12-31"); SHARE, HOURS, GAP = .8, .9, 5; LAST = 18627          # 2020-12-31
 
 
 def code(): return D.sha((D.code_sha() + D.sha(open(os.path.join(HERE, "de2_run.py"), "rb").read().replace(b"\r\n", b"\n"))).encode())
@@ -17,6 +17,7 @@ def code(): return D.sha((D.code_sha() + D.sha(open(os.path.join(HERE, "de2_run.
 def ctx_of(files):
     """ctx รูปแบบเดียวกับ load_ctx() จากไฟล์ M1 ที่ระบุ · ปฏิทินเลื่อน 28 ปี · เวลาต้องเพิ่มขึ้นเสมอ"""
     L = [r.split("\t") for f in files for r in open(f, encoding="utf-8").read().splitlines()]; t = np.array([p[0].replace(".", "-") + "T" + p[1][:5] for p in L], "M8[m]").astype(np.int64) + SHIFT * 1440; assert (np.diff(t) > 0).all(), "เวลาซ้ำหรือไม่เรียง"
+    if t[-1] // 1440 - SHIFT > LAST: raise SystemExit("[de2] STOP: ไฟล์ M1 มีแท่งหลังปี 2020 (guard/lockbox)")
     A = np.array([[float(v) for v in (p[2], p[3], p[4], p[5], p[8])] for p in L]); day = t // 1440; return dict(t=t.astype("M8[m]"), tmin=t, o=A[:, 0], h=A[:, 1], l=A[:, 2], c=A[:, 3], sp=A[:, 4], hour=(t // 60) % 24, day=day, dow=(day + 4) % 7)
 
 
@@ -118,7 +119,13 @@ def test(files):
 def selftest():
     bad = []
     def ok(n, c): bad.extend([] if c else [n]); print("  OK " if c else "  BAD", n)
-    import calendar
+    import calendar, tempfile
+    def ctx(*T):
+        with tempfile.TemporaryDirectory() as q:
+            p = os.path.join(q, "a.csv"); open(p, "w", encoding="utf-8").write("".join(f"{s}\t1\t2\t0\t1\t5\t0\t30\n" for s in T))
+            try: return len(ctx_of([p])["o"])
+            except SystemExit: return "หยุด"
+    ok("ไฟล์ M1 ที่มีแท่งหลังปี 2020 = หยุดตั้งแต่อ่าน", [ctx("2005.01.03\t10:00:00", e) for e in ("2020.12.31\t23:59:00", "2021.01.01\t00:00:00", "2024.05.01\t10:00:00")] == [2, "หยุด", "หยุด"])
     a = np.arange(np.datetime64("2003-01-01"), np.datetime64("2021-01-01")); b = a + SHIFT; ymd = lambda v: [(int(str(x)[:4]), str(x)[4:]) for x in v]; ok("เลื่อน 28 ปี: วันเดือนและวันในสัปดาห์เดิมทุกวัน 2003–2020", all(q == (y + YEARS, r) for (y, r), q in zip(ymd(a), ymd(b))) and SHIFT % 7 == 0 and calendar.isleap(2032))
     g = np.random.default_rng(3); n = 2000; z = g.normal(size=(n, 5)) * (g.random((n, 5)) < .9); y = g.normal(size=(n, 5)); mk = lambda q: np.stack([q / 2 - .02, -q / 2 - .02], 2); T, net, lng, k = day_sums(z, mk(y)); i = np.argwhere(np.abs(z) >= CUT); ok("เกณฑ์รองตรงกับการนับทีละไม้", np.isclose(net.sum(), sum(np.sign(z[j, h]) * y[j, h] / 2 - .02 for j, h in i)) and np.isclose(lng.sum(), sum(y[j, h] / 2 - .02 for j, h in i)) and k.sum() == len(i))
     t = lambda r: (lambda S: S.sum() / np.sqrt((S ** 2).sum()))(day_sums(z, mk(y + r * z))[0]); F = flips(T, 20000, np.random.default_rng(1)); ok(f"null: 5% บน = {np.quantile(F, .95):.2f} · ใส่ผลบวก t {t(.1):+.1f} ผลลบ {t(-.1):+.1f}", abs(np.quantile(F, .95) - 1.645) < .06 and t(.1) > 5 and t(-.1) < -5)
