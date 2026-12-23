@@ -1,19 +1,21 @@
 # -*- coding: utf-8 -*-
 """review_gate — ตรวจบันทึกการ review ก่อนเปิดผล (test) ของ card ฝั่งหา · บันทึกไม่ครบหรือไม่ตรงกับ code บนดิสก์ = ไม่เรียก test
-usage: review_gate.py check <บันทึก.json> [script]     ตรวจอย่างเดียว · exit 0/1
+usage: review_gate.py check <บันทึก.json> <script>     ตรวจอย่างเดียว · exit 0/1
        review_gate.py run <บันทึก.json> <script> test <args…>     ตรวจ แล้วเรียก script เมื่อผ่านเท่านั้น
        review_gate.py sha <ไฟล์…> | template | --selftest
-บันทึก = Plan/reviews/<card>.json · เฉพาะรอบล่าสุดที่ตัดสิน · ตรวจว่ามีข้อมูลและตรงกับไฟล์ ไม่ได้ตรวจว่าคิดถูก (กันลืม ไม่กันเจตนาหลบ)"""
+บันทึก = Plan/reviews/<card>.json · verdict ข้อค้าง และไฟล์ = รอบล่าสุด · finding ข้อเสนอ a–g และตัวเลข = ทุกรอบ · ตรวจว่ามีข้อมูลและตรงกับไฟล์ ไม่ได้ตรวจว่าคิดถูก (กันลืม ไม่กันเจตนาหลบ)
+files = sha ที่ Engineer พิมพ์ในรายงาน ห้ามแก้ · changed = ไฟล์ที่แก้หลัง verdict {ไฟล์: {sha, why}}: card ได้เมื่อมีเหตุแผนนิ่ง · Scripts/ ต้องมีรอบใหม่หรือ win_override
+ไม่ครอบ: เรียก test ตรง · เลขที่เข้า LEDGER หลังเปิดผล · ข้อมูล .npz (บรรทัด FREEZE ผูกไว้แล้ว)"""
 import hashlib, io, json, os, re, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); AG = tuple("abcdefg"); RESULT = ("Verified", "Contradicted", "Partially", "Inferred", "ไม่ได้ตรวจ"); DECIDE = ("รับ", "รับแบบปรับ", "ไม่รับ", "ดีกว่าแผนเดิม")
-TEMPLATE = {"card": "", "card_file": "Plan/….md", "rounds": [{"round": 1, "engineer": "", "utc": "", "verdict": "PASS | PASS-with-changes | FAIL", "stable_plan": "", "win_override": "", "open": [], "files": {"Scripts/….py": "sha256"},
+TEMPLATE = {"card": "", "script": "Scripts/….py", "card_file": "Plan/….md", "rounds": [{"round": 1, "engineer": "", "utc": "", "verdict": "PASS | PASS-with-changes | FAIL", "stable_plan": "", "win_override": "", "open": [], "files": {"Scripts/….py": "sha256"}, "changed": {},
             "findings": [{"id": "", "result": " | ".join(RESULT), "evidence": ""}], "proposals": [dict({"id": "", "decision": " | ".join(DECIDE)}, **{k: "" for k in AG})], "numbers": [{"value": "", "checked": "claude | engineer", "how": ""}]}]}
 
 
 def sha(p, card=False):
     """LF · card: ไม่นับบรรทัด FREEZE ซึ่งเพิ่มหลัง PASS"""
     b = open(p, "rb").read().replace(b"\r\n", b"\n")
-    return hashlib.sha256(re.sub(rb"(?m)^[A-Z0-9]*-?FREEZE sha256 [0-9a-f]{64}\n?", b"", b) if card else b).hexdigest()
+    return hashlib.sha256(re.sub(rb"(?m)\n*^[A-Z0-9]*-?FREEZE sha256 [0-9a-f]{64}$", b"", b).rstrip(b"\n") if card else b).hexdigest()
 
 
 def full(x): return isinstance(x, str) and bool(x.strip())
@@ -22,7 +24,7 @@ def rounds(rec): return rec.get("rounds") or []
 
 def schema(rec):
     """→ รายการข้อผิดของบันทึกเอง (ไม่ดูไฟล์)"""
-    bad = [f"ไม่มี {k}" for k in ("card", "card_file") if not full(rec.get(k))]; R = rounds(rec)
+    bad = [f"ไม่มี {k}" for k in ("card", "card_file", "script") if not full(rec.get(k))]; R = rounds(rec)
     if not R: return bad + ["ไม่มีรอบ review"]
     if [r.get("round") for r in R] != list(range(1, len(R) + 1)): bad.append("เลขรอบไม่เรียงจาก 1")
     r = R[-1]; bad += [f"รอบล่าสุดไม่มี {k}" for k in ("engineer", "utc") if not full(r.get(k))]; v = r.get("verdict")
@@ -30,15 +32,22 @@ def schema(rec):
     elif v != "PASS" and not full(r.get("win_override")) and not (v == "PASS-with-changes" and full(r.get("stable_plan"))): bad.append(f"verdict ล่าสุด = {v} และไม่มีเหตุแผนนิ่งหรือคำสั่งวิน")
     if r.get("open") != []: bad.append(f"ยังมีข้อค้าง {r.get('open')!r}")
     if not r.get("files"): bad.append("ไม่มีรายการไฟล์ที่ Engineer ตรวจ")
-    for k in ("findings", "proposals", "numbers"):
-        if not isinstance(r.get(k), list): bad.append(f"ไม่มีรายการ {k} (ไม่มีข้อให้ใส่ [])"); continue
-        ids = [x.get("id") for x in r[k]] if k != "numbers" else []
-        if len(set(ids)) != len(ids) or not all(map(full, ids)): bad.append(f"{k}: id ว่างหรือซ้ำ")
-        for x in r[k]:
-            n = x.get("id") or x.get("value")
-            if k == "findings" and not (x.get("result") in RESULT and full(x.get("evidence"))): bad.append(f"finding {n}: ไม่มีผลตรวจหรือหลักฐาน")
-            if k == "proposals" and not (x.get("decision") in DECIDE and all(full(x.get(c)) for c in AG)): bad.append(f"ข้อเสนอ {n}: a–g หรือคำตัดสินไม่ครบ")
-            if k == "numbers" and not (full(x.get("value")) and x.get("checked") in ("claude", "engineer") and full(x.get("how"))): bad.append(f"ตัวเลข {n}: ไม่มีสถานะหรือวิธี")
+    for f, c in (r.get("changed") or {}).items():
+        if not (isinstance(c, dict) and full(c.get("sha")) and full(c.get("why"))): bad.append(f"changed {f}: ไม่มี sha หรือเหตุผล")
+        if f not in (r.get("files") or {}): bad.append(f"changed {f}: Engineer ไม่ได้ตรวจไฟล์นี้")
+        if not full(r.get("win_override")) and not (f == rec.get("card_file") and full(r.get("stable_plan"))): bad.append(f"{f} แก้หลัง verdict ต้องมีรอบใหม่")
+    for r in R:
+        w = f"รอบ {r.get('round')}: "
+        if r.get("verdict") != "PASS" and not r.get("findings"): bad.append(w + "ไม่ใช่ PASS แต่ไม่มี finding")
+        for k in ("findings", "proposals", "numbers"):
+            if not isinstance(r.get(k), list): bad.append(w + f"ไม่มีรายการ {k} (ไม่มีข้อให้ใส่ [])"); continue
+            ids = [x.get("id") for x in r[k]] if k != "numbers" else []
+            if len(set(ids)) != len(ids) or not all(map(full, ids)): bad.append(w + f"{k}: id ว่างหรือซ้ำ")
+            for x in r[k]:
+                n = x.get("id") or x.get("value")
+                if k == "findings" and not (x.get("result") in RESULT and full(x.get("evidence"))): bad.append(w + f"finding {n}: ไม่มีผลตรวจหรือหลักฐาน")
+                if k == "proposals" and not (x.get("decision") in DECIDE and all(full(x.get(c)) for c in AG)): bad.append(w + f"ข้อเสนอ {n}: a–g หรือคำตัดสินไม่ครบ")
+                if k == "numbers" and not (full(x.get("value")) and x.get("checked") in ("claude", "engineer") and full(x.get("how"))): bad.append(w + f"ตัวเลข {n}: ไม่มีสถานะหรือวิธี")
     return bad
 
 
@@ -50,19 +59,29 @@ def needed(root, script):
     return sorted({x for x in r.stdout.split("\n") if x.startswith("Scripts/")})
 
 
-def check(path, script=None, root=ROOT):
+def check(path, script, root=ROOT):
     rec = json.load(io.open(path, encoding="utf-8")); bad = schema(rec)
     if not rounds(rec): return bad
-    F = rounds(rec)[-1].get("files") or {}; card = rec.get("card_file")
+    F = dict(rounds(rec)[-1].get("files") or {}); card = rec.get("card_file"); F.update({f: c.get("sha") for f, c in (rounds(rec)[-1].get("changed") or {}).items()})
+    if os.path.basename(str(rec.get("script"))) != os.path.basename(script): bad.append(f"บันทึกนี้เป็นของ {rec.get('script')} ไม่ใช่ {script}")
     if card not in F: bad.append("รายการไฟล์ไม่มี card")
     for f, h in F.items():
         p = os.path.join(root, f)
         if not os.path.isfile(p): bad.append(f"ไม่มีไฟล์ {f}")
         elif sha(p, f == card) != h: bad.append(f"{f} เปลี่ยนหลัง verdict")
-    if script: bad += [f"{f} ถูกใช้โดย test แต่ไม่อยู่ในรายการที่ตรวจ" for f in needed(root, script) if f not in F]
+    bad += [f"{f} ถูกใช้โดย test แต่ไม่อยู่ในรายการที่ตรวจ" for f in needed(root, script) if f not in F]
     g = subprocess.run(["git", "-C", root, "status", "--porcelain", "--", os.path.abspath(path)] + list(F), capture_output=True, text=True)
-    if g.returncode or g.stdout.strip(): bad.append("บันทึกหรือไฟล์ที่ตรวจยังไม่ commit")
+    u = subprocess.run(["git", "-C", root, "ls-files", "--error-unmatch", "--", os.path.abspath(path)] + list(F), capture_output=True, text=True)
+    if g.returncode or g.stdout.strip() or u.returncode: bad.append("บันทึกหรือไฟล์ที่ตรวจยังไม่ commit")
     return bad
+
+
+def note(path):
+    """พิมพ์สิ่งที่คนอ่านควรเห็นก่อนใช้งบ"""
+    R = rounds(json.load(io.open(path, encoding="utf-8")))
+    for r in R:
+        un = [x.get("id") for x in r.get("findings") or [] if x.get("result") == "ไม่ได้ตรวจ"]; en = [x.get("value") for x in r.get("numbers") or [] if x.get("checked") == "engineer"]
+        print(f"  รอบ {r.get('round')} {r.get('verdict')} · finding {len(r.get('findings') or [])} · ไม่ได้ตรวจ {un} · เลขของ Engineer ที่ Claude ไม่ได้ตรวจ {en} · แก้หลัง verdict {list(r.get('changed') or {})}")
 
 
 def selftest():
@@ -73,7 +92,7 @@ def selftest():
         w = lambda f, s: (os.makedirs(os.path.dirname(os.path.join(d, f)), exist_ok=True), io.open(os.path.join(d, f), "w", encoding="utf-8", newline="").write(s))
         git = lambda *a: subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t", *a], capture_output=True, check=True)
         w("Scripts/zz_dep.py", "A = 1\n"); w("Scripts/zz_t.py", "import sys, zz_dep\nif __name__ == '__main__': open(sys.argv[2], 'w').write('ran'); sys.exit(0)\n"); w("Plan/c.md", "card\n"); git("init", "-q"); F = ["Scripts/zz_dep.py", "Scripts/zz_t.py", "Plan/c.md"]
-        good = {"card": "ZZ", "card_file": "Plan/c.md", "rounds": [{"round": 1, "engineer": "e", "utc": "t", "verdict": "PASS", "open": [], "files": {f: sha(os.path.join(d, f), f == "Plan/c.md") for f in F}, "findings": [{"id": "F1", "result": "Verified", "evidence": "x"}], "proposals": [dict({"id": "P1", "decision": "รับ"}, **{k: "x" for k in AG})], "numbers": [{"value": "1", "checked": "claude", "how": "x"}]}]}
+        good = {"card": "ZZ", "script": "Scripts/zz_t.py", "card_file": "Plan/c.md", "rounds": [{"round": 1, "engineer": "e", "utc": "t", "verdict": "PASS", "open": [], "files": {f: sha(os.path.join(d, f), f == "Plan/c.md") for f in F}, "findings": [{"id": "F1", "result": "Verified", "evidence": "x"}], "proposals": [dict({"id": "P1", "decision": "รับ"}, **{k: "x" for k in AG})], "numbers": [{"value": "1", "checked": "claude", "how": "x"}]}]}
         p = os.path.join(d, "Plan/reviews/ZZ.json")
         def put(rec): w("Plan/reviews/ZZ.json", json.dumps(rec, ensure_ascii=False)); git("add", "-A"); git("commit", "-q", "--allow-empty", "-m", "x")
         put(good); ok("บันทึกครบ = ผ่าน", check(p, "zz_t.py", d) == [])
@@ -81,12 +100,18 @@ def selftest():
         m("FAIL", lambda r, x: x.update(verdict="FAIL")); m("PASS-with-changes ไม่มีเหตุ", lambda r, x: x.update(verdict="PASS-with-changes")); m("FAIL อ้างแผนนิ่ง", lambda r, x: x.update(verdict="FAIL", stable_plan="x")); m("มีข้อค้าง", lambda r, x: x.update(open=["F1"])); m("ไม่มีช่องข้อค้าง", lambda r, x: x.pop("open"))
         for k in AG: m(f"ข้อเสนอขาด {k}", lambda r, x, k=k: x["proposals"][0].update({k: " "}))
         m("ข้อเสนอไม่มีคำตัดสิน", lambda r, x: x["proposals"][0].pop("decision")); m("finding ไม่มีหลักฐาน", lambda r, x: x["findings"][0].update(evidence="")); m("finding id ซ้ำ", lambda r, x: x["findings"].append(x["findings"][0])); m("เลขไม่มีสถานะ", lambda r, x: x["numbers"][0].pop("checked")); m("ไม่มีรายการ findings", lambda r, x: x.pop("findings"))
-        m("ไม่มีรอบ", lambda r, x: r.update(rounds=[])); m("เลขรอบข้าม", lambda r, x: x.update(round=2)); m("รอบล่าสุด FAIL แม้รอบก่อน PASS", lambda r, x: r["rounds"].append(dict(x, round=2, verdict="FAIL"))); m("ไฟล์ที่ test ใช้ไม่อยู่ในรายการ", lambda r, x: x["files"].pop("Scripts/zz_dep.py")); m("ไม่มี card ในรายการ", lambda r, x: x["files"].pop("Plan/c.md"))
+        m("ไม่มีรอบ", lambda r, x: r.update(rounds=[])); m("เลขรอบข้าม", lambda r, x: x.update(round=2)); m("บันทึกของ script อื่น", lambda r, x: r.update(script="Scripts/zz_dep.py")); m("รอบก่อน FAIL ว่างเปล่า", lambda r, x: r.update(rounds=[dict(x, verdict="FAIL", findings=[], proposals=[]), dict(x, round=2)])); m("รอบก่อนขาด a–g", lambda r, x: r.update(rounds=[dict(x, verdict="FAIL", proposals=[{"id": "P", "decision": "รับ"}]), dict(x, round=2)])); m("แผนนิ่งแต่ไม่มี finding", lambda r, x: x.update(verdict="PASS-with-changes", stable_plan="x", findings=[])); m("รอบล่าสุด FAIL แม้รอบก่อน PASS", lambda r, x: r["rounds"].append(dict(x, round=2, verdict="FAIL"))); m("ไฟล์ที่ test ใช้ไม่อยู่ในรายการ", lambda r, x: x["files"].pop("Scripts/zz_dep.py")); m("ไม่มี card ในรายการ", lambda r, x: x["files"].pop("Plan/c.md"))
+        s = copy.deepcopy(good); s["rounds"] = [dict(s["rounds"][0], verdict="FAIL"), dict(s["rounds"][0], round=2)]; put(s); ok("FAIL ที่บันทึกครบ แล้ว PASS = ผ่าน", check(p, "zz_t.py", d) == [])
         s = copy.deepcopy(good); s["rounds"][0].update(verdict="PASS-with-changes", stable_plan="ถ้อยคำอย่างเดียว"); put(s); ok("แผนนิ่งที่มีเหตุ = ผ่าน", check(p, "zz_t.py", d) == [])
-        put(good); w("Plan/c.md", "card\nZZ-FREEZE sha256 " + "a" * 64 + "\n"); git("commit", "-qam", "f"); ok("เพิ่มบรรทัด FREEZE ใน card = ยังผ่าน", check(p, "zz_t.py", d) == [])
+        put(good); z = "ZZ-FREEZE sha256 " + "a" * 64
+        for n1, c, y in (("เพิ่ม FREEZE", f"card\n{z}\n", 1), ("เพิ่มบรรทัดว่าง + FREEZE", f"card\n\n{z}\n", 1), ("CRLF", f"card\r\n\r\n{z}\r\n", 1), ("FREEZE แล้วมีข้อความต่อท้าย", f"card\n\n{z}\nx\n", 0), ("ข้อความในบรรทัด FREEZE", f"card\n{z} x\n", 0)):
+            w("Plan/c.md", c); git("commit", "-qam", "f"); ok(("ผ่าน: " if y else "ตก: ") + n1, (check(p, "zz_t.py", d) == []) == bool(y))
         w("Plan/c.md", "card แก้\n"); git("commit", "-qam", "f"); ok("ตก: card เปลี่ยน", check(p, "zz_t.py", d)); w("Plan/c.md", "card\n"); w("Scripts/zz_dep.py", "A = 2\n"); git("commit", "-qam", "f"); ok("ตก: code เปลี่ยนหลัง verdict", check(p, "zz_t.py", d))
+        c2 = lambda f, **k: (lambda s: (s["rounds"][0].update(changed={f: {"sha": sha(os.path.join(d, f), f == "Plan/c.md"), "why": "x"}}, **k), put(s)))(copy.deepcopy(good)); D1 = "Scripts/zz_dep.py"
+        c2(D1); ok("ตก: code ใน changed แต่ไม่มีรอบใหม่", check(p, "zz_t.py", d)); c2(D1, verdict="PASS-with-changes", stable_plan="x"); ok("ตก: code ใน changed อ้างแผนนิ่ง", check(p, "zz_t.py", d)); c2(D1, win_override="วินสั่ง"); ok("code ใน changed + คำสั่งวิน = ผ่าน", check(p, "zz_t.py", d) == []); w(D1, "A = 1\n"); w("Plan/c.md", "card ถ้อยคำ\n")
+        c2("Plan/c.md"); ok("ตก: card ใน changed ไม่มีเหตุแผนนิ่ง", check(p, "zz_t.py", d)); c2("Plan/c.md", verdict="PASS-with-changes", stable_plan="ถ้อยคำ"); ok("card ใน changed + แผนนิ่ง = ผ่าน", check(p, "zz_t.py", d) == []); w("Plan/c.md", "card\n"); w(D1, "A = 2\n"); put(good)
         out = os.path.join(d, "out"); ok("run: ไม่ผ่าน = ไม่เรียก test", main(["run", p, "zz_t.py", "test", out], d) == 1 and not os.path.exists(out))
-        w("Scripts/zz_dep.py", "A = 1\n"); git("commit", "-qam", "f"); ok("run: ผ่าน = เรียก test", main(["run", p, "zz_t.py", "test", out], d) == 0 and os.path.exists(out)); w("Plan/reviews/ZZ.json", json.dumps(good)); ok("ตก: บันทึกยังไม่ commit", check(p, "zz_t.py", d))
+        w("Scripts/zz_dep.py", "A = 1\n"); git("commit", "-qam", "f"); ok("run: ผ่าน = เรียก test", main(["run", p, "zz_t.py", "test", out], d) == 0 and os.path.exists(out)); w("Plan/reviews/ZZ.json", json.dumps(good)); ok("ตก: บันทึกยังไม่ commit", check(p, "zz_t.py", d)); q = os.path.join(d, "Plan/reviews/IG.json"); w(".git/info/exclude", "IG.json\n"); git("checkout", "-q", "--", "."); w("Plan/reviews/IG.json", json.dumps(good)); ok("ตก: บันทึกถูก git ignore", check(q, "zz_t.py", d))
     print(f"[review_gate] selftest {'ALL PASS' if all(n) else 'FAIL'} ({sum(n)}/{len(n)})"); return 0 if all(n) else 1
 
 
@@ -96,8 +121,8 @@ def main(a, root=ROOT):
     if a[:1] == ["sha"] and len(a) > 1:
         for f in a[1:]: print(json.dumps(f.replace("\\", "/")) + ": " + json.dumps(sha(os.path.join(root, f), "/TRELLIS-010_card_" in f.replace("\\", "/"))) + ",")
         return 0
-    if (a[:1] == ["check"] and len(a) in (2, 3)) or (a[:1] == ["run"] and len(a) > 3 and a[3] == "test"):
-        bad = check(a[1], a[2] if len(a) > 2 else None, root); [print("  ✗", b) for b in bad]; print(f"[review_gate] {'STOP' if bad else 'PASS'} {os.path.basename(a[1])}", flush=True)
+    if (a[:1] == ["check"] and len(a) == 3) or (a[:1] == ["run"] and len(a) > 3 and a[3] == "test"):
+        bad = check(a[1], a[2], root); [print("  ✗", b) for b in bad]; note(a[1]); print(f"[review_gate] {'STOP' if bad else 'PASS'} {os.path.basename(a[1])}", flush=True)
         if bad or a[0] == "check": return 1 if bad else 0
         return subprocess.run([sys.executable, "-B", os.path.join(root, "Scripts", os.path.basename(a[2]))] + a[3:]).returncode
     print(__doc__); return 2
