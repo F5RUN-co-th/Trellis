@@ -76,8 +76,11 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `cert_shards` :: EXPERIMENT=self-test(แบ่ง comparators ของ certify v2 เป็นหลายชุดขนานจาก seed เดียว · ใช้กติกาเลือก/ตรวจ chunk ของ cert_plan · จำนวน draw และ seed เท่าแบบทีละงาน · `--selftest` · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-12-22)
 - `ce1_power_map` :: EXPERIMENT=live→CLAIM-0023(card CE-1 · ความไวของ pipeline ทิศบนโลกที่จัดคู่ payoff ใหม่ · ไม่ทดสอบความสัมพันธ์จริง · 2026-12-22)
 - `ct1_positions` :: EXPERIMENT=reproduce-only(card CT-1 · การถือครองทองของนักเก็งกำไร COT → ทิศทองวันถัดไป · หยุดก่อน `test` เพราะความไวไม่ถึงเกณฑ์ · ไม่ได้คำนวณผลบนข้อมูลจริง · ไม่ charge budget)
-- `de1_hourly_direction` :: ASSET(imported 5) :: EXPERIMENT=live→CLAIM-0024(card DE-1 · ทิศถึงสิ้นวันจากตัวแปร OHLC ทุกชั่วโมง · ขั้น 0 ความไวและต้นทุน · ขั้น 1 ทดสอบครั้งเดียวหลัง freeze · 2026-12-22)
-- `de1_price_world` :: ASSET(imported 5) :: EXPERIMENT=self-test(card DE-1 · สอบเทียบสถิติบนราคา M1 ที่ไม่มีอะไรให้ทำนาย · synthetic · 2026-12-22)
+- `de1_hourly_direction` :: ASSET(imported 6) :: EXPERIMENT=live→CLAIM-0024(card DE-1 · ทิศถึงสิ้นวันจากตัวแปร OHLC ทุกชั่วโมง · ขั้น 0 ความไวและต้นทุน · ขั้น 1 ทดสอบครั้งเดียวหลัง freeze · 2026-12-22)
+- `de1_price_world` :: ASSET(imported 6) :: EXPERIMENT=self-test(card DE-1 · สอบเทียบสถิติบนราคา M1 ที่ไม่มีอะไรให้ทำนาย · synthetic · 2026-12-22)
+- `de2_clock` :: EXPERIMENT=live(card DE-2 · พิสูจน์นาฬิกา M1 ด้วยราคา fixing)
+- `de2_data` :: EXPERIMENT=live(card DE-2 · ดาวน์โหลด tick ฟรีและแปลง M1 · ยังไม่ดึงข้อมูลใหม่)
+- `de2_run` :: ASSET(imported 1) :: EXPERIMENT=live(card DE-2 · posrange 12–16 บนข้อมูลใหม่ · ยังไม่รัน test)
 - `diag_analyze` :: EXPERIMENT=legacy→ARCHIVE
 - `dir_features` :: ASSET(imported 4)
 - `direction_at_real_exit` :: ASSET(imported 10) :: EXPERIMENT=live→CLAIM-0010
@@ -136,7 +139,8 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `magnitude_at_trigger` :: EXPERIMENT=live→CLAIM-0014
 - `mr_sim` :: EXPERIMENT=legacy→ARCHIVE
 - `mut_battery` :: EXPERIMENT=self-test(mutation battery ของ card_scan · tempdir mirror · exit 1 ถ้า MISSED)
-- `ms1_states` :: EXPERIMENT=live→CLAIM-0036(card MS-1 · ตัวแปรรายชั่วโมง × สภาพตลาดหลายวัน · 204 ช่อง · 2026-12-23)
+- `ms1_states` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0036(card MS-1 · ตัวแปรรายชั่วโมง × สภาพตลาดหลายวัน · 204 ช่อง · 2026-12-23)
+- `ms2_run` :: EXPERIMENT=live(card MS-2 · โมเมนตัมระหว่างวันอ่อนลงเมื่อผันผวนสูง บนข้อมูลก่อนปี 2011 · ยังไม่รัน test)
 - `mx1_macro_trend` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0032(card MX-1 · แนวโน้มดอกเบี้ย/หุ้น/น้ำมัน → ทิศทองวันถัดไป)
 - `rr1_real_era` :: EXPERIMENT=live→CLAIM-0035(card RR-1 · ดอกเบี้ยที่แท้จริง → ทิศทองวันถัดไป)
 - `nl1_pairs` :: ASSET(imported 3) :: EXPERIMENT=live→CLAIM-0025(card NL-1 · ทุกคู่ของตัวแปร DE-1 ทายทิศถึงสิ้นวันไหม · 2026-12-22)
@@ -145,7 +149,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `opportunity_unit_v2` :: EXPERIMENT=superseded→CLAIM-0002
 - `opportunity_unit_v3` :: ASSET(imported 1) :: EXPERIMENT=superseded→CLAIM-0002
 - `opportunity_unit_v4` :: ASSET(imported 8) :: EXPERIMENT=live→CLAIM-0002
-- `opportunity_validation` :: ASSET(imported 4) :: EXPERIMENT=live→CLAIM-0013
+- `opportunity_validation` :: ASSET(imported 6) :: EXPERIMENT=live→CLAIM-0013
 - `pin_ad4` :: EXPERIMENT=self-test(seal/check ของ pin block ad4_card.py · card AD-4 §7(11)(12)(12b) · commit spec · F2 รอบ 24)
 - `r13_sigma` :: EXPERIMENT=reproduce-only(σ-generator readout sd(log σ)/ramp-share · card AD-4 §7(5) · synthetic)
 - `review_gate` :: UNCONSUMED :: EXPERIMENT=tooling→(ตรวจบันทึก review ก่อนเรียก test ของ card ฝั่งหา · ไม่ใช่ผลวิจัย · 2026-12-23)
