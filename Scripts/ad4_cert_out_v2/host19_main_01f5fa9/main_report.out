@@ -1,0 +1,7 @@
+[main report] judge = PASS
+[OPERATIVE · card §0 N4] p = 0.4226 (rank 423 · B=1000) · α*_dec = 0.0500 · threshold rank 50 → p ≥ α*_dec
+[scope] branch=ESTIMATION · null=c1full · rows=610
+[ESTIMATION] S1 = +0.0137 $/ไม้ · null mean = -0.0067 · point−null = +0.0205 · null q95 (MDE floor) = +0.2105
+[guard G1] อ่าน point เทียบ null mean ไม่ใช่เทียบ 0 · [G2] null q95 = detectability floor ไม่ใช่ SESOI · ห้าม claim equivalence-to-zero · [G3] point บวกคู่กับ p ≥ α*_dec ไม่ใช่ evidence · R6 ไม่ใช่ power ของ instrument (card :131)
+[NON-OPERATIVE · d-ACF post-freeze] รายวัน n=1486 · lag แรกที่ |ACF| < 0.1 = 1 · lag 1-5 = -0.0503 +0.0458 +0.0135 +0.0354 +0.0245
+[NON-OPERATIVE] S1_Q2=-0.1357 · S1_Q2_eo=-0.1357 · S1_Q3=-0.1314 · S1_Q3_eo=-0.1314 · S1_Q4=0.2944 · S1_Q4_eo=0.2944 · S1_f2016=-0.5973 · S1_f2017=0.0231 · S1_f2018=0.2038 · S1_f2019=0.2508 · S1_f2020=0.1702 · atom_max=2 · infl_max_null_mean=0.1116 · infl_max_null_q95=0.1988 · infl_max_obs=0.0534 · infl_top5_null_mean=0.3507 · infl_top5_null_q95=0.5126 · infl_top5_obs=0.2300 · n_distinct=999 · n_ties=0 · n_zero=0 · nm_Q2=-0.0101 · nm_Q2_eo=0.0937 · nm_Q3=0.0281 · nm_Q3_eo=-0.0393 · nm_Q4=-0.0367 · nm_Q4_eo=-0.0367 · nm_eo=0.0052 · null_mean=-0.0067 · null_q95=0.2105 · null_sd=0.1318 · obs=0.0137 · obs_zero=0 · p=0.4226 · p_Q4only=0.0350 · p_gt=0.4226 · q95_eo=0.1976 · rg12_collapse=0 · sd_eo=0.1210
