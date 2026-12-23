@@ -36,7 +36,7 @@ def one(d, s, t, get):
 
 
 def day(d, s, t):
-    """(แท่งของวัน UTC ที่ตัดชั่วโมง 17:00–17:59 นิวยอร์กออก, จำนวนที่ตัด) · ชั่วโมงนั้นตลาดโลหะปิด ต้นทางมีราคาหลงในบางวัน (card SV-1 §3)"""
+    """(แท่งของวัน UTC ที่ตัดชั่วโมง 17:00–17:59 นิวยอร์กออก, จำนวนที่ตัด) · ชั่วโมงนั้นตลาดโลหะปิด ต้นทางมีแท่งที่น่าสงสัยในบางวัน (card SV-1 §3)"""
     k = decode(open(path(d, s, t) + ".bi5", "rb").read()); h = np.array([(t.replace(tzinfo=timezone.utc) + timedelta(hours=i)).astimezone(ZoneInfo("America/New_York")).hour for i in range(24)]); m = h[k["s"].astype(np.int64) // 3600] != 17; return k[m], int((~m).sum())
 
 
