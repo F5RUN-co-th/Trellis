@@ -7,7 +7,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import dc2_run as C, ev2_first as F
 import numpy as np
-R2, E1, D = C.R2, C.E1, C.D; SEED = 20270306; LEVEL, NEED, MU = .05, .8, .0178; COL = ("kind", "w", "R", "two", "pos", "r60", "sp", "tmin"); ROW = COL + ("j", "avg", "open")
+R2, E1, D = C.R2, C.E1, C.D; CARD = "TRELLIS-010_card_EV2_run.md"; SEED = 20270306; LEVEL, NEED, MU = .05, .8, .0178; COL = ("kind", "w", "R", "two", "pos", "r60", "sp", "tmin"); ROW = COL + ("j", "avg", "open")
 
 
 def code(): return D.sha((C.code() + F.code() + D.sha(open(os.path.join(HERE, "ev2_run.py"), "rb").read().replace(b"\r\n", b"\n"))).encode())
@@ -27,14 +27,17 @@ def main_rows(A):
 def check(old, tick, files):
     """2012–2020 ผ่านทางนี้ต้องเท่า npz ที่ freeze ของ EV-2 ทุกค่า · t ผ่านเส้นทางตัดสินต้องเท่า CLAIM-0027 (SEARCH เปิดผลแล้ว)"""
     O = dict(np.load(old)); T = {int(np.datetime64(r.split(",")[0].replace(" ", "T"), "m").astype(int)) + R2.SHIFT * 1440: float(r.split(",")[1]) for r in open(tick, encoding="utf-8").read().splitlines()[1:]}
-    N = rows(R2.ctx_of(files), T); n = N["date"][N["j"]] >= int(np.datetime64("2012-01-01", "D").astype(int)); bad = [k for k in COL if not np.array_equal(O[k], N[k][n])] + ([] if np.array_equal(O["date"][O["j"]], N["date"][N["j"][n]]) else ["วัน"]); t = -C.tval(C.daily(main_rows(N), 2012)[0]); bad += [] if round(t, 2) == 2.25 else ["t"]
-    print(f"[ev2 check] เหตุการณ์ {len(O['j'])} · t บน SEARCH {t:+.3f} (CLAIM-0027: +2.25) · ที่ไม่ตรง {bad} · {'FAIL' if bad else 'PASS'}"); return 1 if bad else 0
+    N = rows(R2.ctx_of(files), T); n = N["date"][N["j"]] >= int(np.datetime64("2012-01-01", "D").astype(int)); bad = [k for k in COL if not np.array_equal(O[k], N[k][n])] + ([] if np.array_equal(O["date"][O["j"]], N["date"][N["j"][n]]) else ["วัน"]); t = -C.tval(C.daily(main_rows(N), 2012)[0]); bad += [] if round(t, 2) == 2.25 else ["t"]; w = C.daily(main_rows(N), 2012)[0]; cut = [round(trim(w, q), 2) for q in (5, 20)]; bad += [] if abs(cut[0] - 1.37) < .011 and cut[1] == .87 else ["t ตัดวันใหญ่"]
+    print(f"[ev2 check] เหตุการณ์ {len(O['j'])} · t บน SEARCH {t:+.3f} (CLAIM-0027: +2.25) · ตัด 5 / 20 วันใหญ่สุด {cut} (CLAIM-0027: 1.37 / 0.87) · ที่ไม่ตรง {bad} · {'FAIL' if bad else 'PASS'}"); return 1 if bad else 0
 
 
 def build(path, folder, files):
     ctx = R2.ctx_of(files); A = rows(ctx); T = C.first_ticks(folder, np.unique(A["tmin"])); L = A["tmin"].tolist(); miss = sum(t not in T for t in L); off = sum(abs(T[t][0] - o) > .011 for t, o in zip(L, A["open"]) if t in T); print(f"เหตุการณ์ {len(L)} · ไม่มี tick {miss} · bid ของ tick แรกไม่ตรง open {off}")
     if miss or off: raise SystemExit("[ev2n] STOP: tick ดิบไม่ตรงกับ M1 (M1 ต้องสร้างจาก tick ชุดเดียวกัน)")
     A = rows(ctx, {t + R2.SHIFT * 1440: s for t, (_b, s) in T.items()}); np.savez(path, code=code(), src=D.sha("".join(D.sha(open(f, "rb").read()) for f in files).encode()), **A); print(f"{path}: วัน {len(A['date'])}")
+
+
+def trim(T, k): return -C.tval(T[np.argsort(-np.abs(T), kind="stable")[k:]])                                  # t (ไปต่อ = บวก) เมื่อตัด k วันที่ใหญ่สุดไม่ว่าทิศใด
 
 
 def load(f, de2):
@@ -53,7 +56,7 @@ def power(f, de2):
 
 def test(f, de2):
     A, y0, _s = load(f, de2); B = main_rows(A); T, N, yr, k = C.daily(B, y0); t, p = C.decide(T); m = k[B["j"]]; w = -B["w"][m]; P = B["two"][m] / B["R"][m][:, None]; net = np.where(w > 0, P[:, 0], P[:, 1]); z = (A["date"].astype("M8[D]").astype("M8[Y]").astype(int) + 1970 >= y0)[A["j"]]; v = E1.versus(dict({c: A[c][z] for c in ROW}, date=A["date"]), "2ชม")
-    print(f"[EV2N] ปี {y0} ขึ้นไป · วัน {len(T)} · ไม้ {int(N.sum())} · t {-t:+.2f} · p ด้านเดียว (ไปต่อ) {p:.5f} · {'ผ่าน' if p <= LEVEL else 'ไม่ผ่าน'} ที่ {LEVEL} · ไปต่อเฉลี่ย {-T.sum() / N.sum() / 2:+.4f} R/ไม้ก่อนต้นทุน · หลังต้นทุน {net.mean():+.4f} R/ไม้ (รายงานอย่างเดียว) · t ของระดับ 10$ ลบระดับหลอก 5$ {v:+.2f} (รายงานอย่างเดียว)\nรายปี (Σ ทิศ × y): " + " · ".join(f"{q} {-T[yr == q].sum():+.2f}" for q in np.unique(yr)))
+    print(f"[EV2N] ปี {y0} ขึ้นไป · วัน {len(T)} · ไม้ {int(N.sum())} · t {-t:+.2f} · p ด้านเดียว (ไปต่อ) {p:.5f} · {'ผ่าน' if p <= LEVEL else 'ไม่ผ่าน'} ที่ {LEVEL} · ไปต่อเฉลี่ย {-T.sum() / N.sum() / 2:+.4f} R/ไม้ก่อนต้นทุน · หลังต้นทุน {net.mean():+.4f} R/ไม้ (รายงานอย่างเดียว) · t ของระดับ 10$ ลบระดับหลอก 5$ {v:+.2f} (รายงานอย่างเดียว) · ตัด 5 / 20 วันใหญ่สุด t {trim(T, 5):+.2f} / {trim(T, 20):+.2f} (รายงานอย่างเดียว)\nรายปี (Σ ทิศ × y): " + " · ".join(f"{q} {-T[yr == q].sum():+.2f}" for q in np.unique(yr)))
     return p <= LEVEL
 
 
@@ -62,6 +65,7 @@ def selftest():
     bad = []
     def ok(n, c): bad.extend([] if c else [n]); print("  OK " if c else "  BAD", n, flush=True)
     g = np.random.default_rng(12); ctx = E1.scene(g, "clust", 300); A = rows(ctx); B = F.assemble(ctx); ok(f"แถว ({len(A['j'])}) เท่า EV-2 และวันที่เลื่อนกลับ", all(np.array_equal(A[k], B[k]) for k in COL if k != "tmin") and np.array_equal(A["date"] + R2.SHIFT, B["date"]) and np.array_equal(A["tmin"] + R2.SHIFT * 1440, B["tmin"])); M = main_rows(A); ok("เฉพาะระดับ 10$ และกลับทิศครั้งเดียว", len(M["j"]) == (A["kind"] == 0).sum() < len(A["j"]) and np.array_equal(M["w"], -A["w"][A["kind"] == 0]))
+    ok("card ที่ review_gate ใช้ = card ของ EV2N ในลำดับ", CARD == dict(R2.Q.ORDER)["EV2N"]); u = np.r_[np.full(10, -1.), np.full(5, -50.), 40.]; ok("ตัดวันใหญ่สุดไม่ว่าทิศใด และเครื่องหมายไปต่อ = บวก", np.isclose(trim(u, 0), 220 / np.sqrt(10 + 5 * 2500 + 1600)) and np.isclose(trim(u, 6), np.sqrt(10)))
     n = 1500; yr = np.repeat(np.arange(2003, 2009), 250); d = np.array([(np.datetime64(f"{y}-01-01") + i).astype(int) for y in range(2003, 2009) for i in range(250)]); j = np.repeat(np.arange(n), 4); kind = np.tile([0, 0, 1, 1], n)
     def made(mu, fake=0., early=0.): w = g.choice([-1., 1.], 4 * n); R = 1 + g.random(4 * n); y = 2 * w * np.where(yr[j] < 2005, early, np.where(kind == 0, mu, fake)) + g.normal(size=4 * n) * .3; O = np.ones(4 * n); return dict(kind=kind, j=j, w=w, R=R, two=np.c_[y * R / 2, -y * R / 2], pos=O, r60=O, sp=O, tmin=O, avg=O, open=O, date=d, full=np.ones((n, 2)))
     keep = globals()["load"]
