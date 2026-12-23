@@ -21,7 +21,7 @@
 | A-6 | commit B = freeze-commit (budget +1 ตามลำดับใน LEDGER) | research-19 | วินสั่งแล้ว (1) | รอ A-4 · A-5 · `ad4_freeze.py` แก้แล้ว: เลข budget จาก LEDGER · หยุดเมื่อ chunk ไม่ตรง `report_inputs.txt` · ถ้ามี variant ไม่ครบต้องแก้ code ก่อน (Engineer J4) · ส่วนเครื่องของ commit B = `host19_a5/commit_b.py` (Engineer PASS ที่ `560721f` · Claude Verify PASS §ฉ2 · ซ้อมบน clone ชั่วคราวด้วย chunk ปลอมผ่าน) · เหลือวันจริง: archive ของ report ครั้งที่ 2 → `commit_b.py` → แถว budget + LEDGER + STATUS → `ledger_check` → `preflight_ref` ใหม่ → commit · ซ้อมเพิ่ม 23 ธ.ค. 10:26 ไทย: emit rc 0 (13 วิ · เปลี่ยนเฉพาะ SPEC_SHA, card_sha_runtime, closure_sha) · manifest + tar rc 0 (74 ไฟล์ · frozen 39 · M1 10) · ยังไม่เคยซ้อม: `check` ของชุดใหม่บน .19 และ chunk จริงของ comparators |
 | A-7 | main → CLAIM | research-19 | วินสั่งแล้ว (1) | รอ A-6 |
 
-## ฑ3. การตรวจสอบการทำงานทั้งหมด (วินสั่ง 23 ธ.ค. ~13:35 ไทย)
+## ฑ3. การตรวจสอบการทำงานทั้งหมด (วินสั่ง 23 ธ.ค. ~13:15 ไทย)
 - **คำสั่งวิน:** "ขอ ให้ engineer ตรวจสอบการทำงานทั้งหมด เพราะ claude อาจจะไม่มีความน่าเชื่อถือ"
 - **ผู้ตรวจ:** Engineer ใหม่ 4 ตัวที่ไม่เคย review งานนี้
 
