@@ -68,3 +68,5 @@
 
 ## 6. คำทำนาย (ก่อนรัน)
 p > 0.05
+
+MS1-FREEZE sha256 c2a87dedee1b398554c0bc91ea69f61e2453b37bdcd1eac1bd425ab5481b599c
