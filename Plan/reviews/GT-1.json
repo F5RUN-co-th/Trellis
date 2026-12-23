@@ -15,6 +15,7 @@
     "Scripts/jt1_joint.py": "e6c9e4dbdf54d190e3cffa2ae299fbb66ff026a9fa8d6e5267a9e965ebd5cd73",
     "Scripts/nl1_pairs.py": "763e6a29a6fd26947adf601bd341b248a0368c0306dfc9881ef09b7b93a21f0e",
     "Scripts/de1_hourly_direction.py": "53e457f953823fcd1fcbd04bcc26322c90a828ca71faf79ce1a89afd05f1a836",
+    "Plan/TRELLIS-010_card_GT1_triples.md": "c9f7730c197a03390b480ac250088fe699b9554dfa4e34ee1cb1909c5dbe9147",
     "Scripts/gt1_triples.py": "19027d9082fe892b29cc4ed26df0135e63f4bac1ce176388a2e31f1ba639e67d"
    },
    "findings": [
