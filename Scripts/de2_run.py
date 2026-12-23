@@ -7,11 +7,12 @@ cover และ power ไม่คำนวณและไม่พิมพ์�
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import de1_hourly_direction as D
+import pre2011_seq as Q
 import numpy as np
 CARD = "TRELLIS-010_card_DE2_run.md"; SEED = 20261223; SHIFT = 10227; YEARS = 28; H0, H1 = 12, 16; CUT = 1.645; RHO = (0., .03, .042, .059); SPAN = ("2003-05-05", "2010-12-31"); SHARE, HOURS, GAP = .8, .9, 5; LAST = 18627          # 2020-12-31
 
 
-def code(): return D.sha((D.code_sha() + D.sha(open(os.path.join(HERE, "de2_run.py"), "rb").read().replace(b"\r\n", b"\n"))).encode())
+def code(): return D.sha((D.code_sha() + "".join(D.sha(open(os.path.join(HERE, x), "rb").read().replace(b"\r\n", b"\n")) for x in ("de2_run.py", "pre2011_seq.py"))).encode())
 
 
 def ctx_of(files):
@@ -114,6 +115,7 @@ def freeze_line(files): return "DE2-FREEZE sha256 " + D.sha((code() + "".join(so
 def test(files):
     A = load(files); z, P = cell(A); y0, m = use(A); z, P, yr = z[m], P[m], A["yr"][m]; T, net, lng, n = day_sums(z, P); y = P[..., 0] - P[..., 1]; t = T.sum() / np.sqrt((T ** 2).sum()); p = (1 + (flips(T, 200000, np.random.default_rng(SEED)) >= t).sum()) / 200001; c = T.sum() / np.sqrt((z ** 2).sum() * (y ** 2).sum()); print(f"[DE-2] ปี {y0} ขึ้นไป · วัน {len(T)} · เกณฑ์หลัก: t {t:+.2f} · p ด้านเดียว {p:.4f} · corr {c:+.4f} · {'ผ่าน' if p <= .05 else 'ไม่ผ่าน'}\nรายปี (Σ คะแนน × y): " + " · ".join(f"{q} {T[yr == q].sum():+.2f}" for q in np.unique(yr)))
     if p <= .05: a, b = up(net), up(net - lng); print(f"เกณฑ์รอง: ไม้ {n.sum()} · สุทธิ {net.sum() / n.sum():+.4f} R/ไม้ t {a:+.2f} · เทียบถือ long เวลาเดียวกัน {(net - lng).sum() / n.sum():+.4f} R/ไม้ t {b:+.2f} · {'ผ่าน' if min(a, b) > 1.645 else 'ไม่ผ่าน'}\nสุทธิรายปี (R): " + " · ".join(f"{q} {net[yr == q].sum():+.2f}" for q in np.unique(yr)))
+    return p <= .05
 
 
 def selftest():
@@ -147,13 +149,7 @@ def main(a):
     if m == "cover" and f: return cover(f)
     if m == "power" and f: return power(f)
     if m == "test" and f:
-        if freeze_line(f) not in open(os.path.join(HERE, "..", "Plan", CARD), encoding="utf-8").read().splitlines(): print("STOP ไม่มีบรรทัด DE2-FREEZE ของ code + npz ชุดนี้ใน card"); return 2
-        try: out = open(os.path.join(os.path.dirname(os.path.abspath(f[0])), "de2_test_result.txt"), "x", encoding="utf-8")
-        except FileExistsError: print("STOP เคยรันแล้ว: มีไฟล์ผลอยู่"); return 2
-        keep = sys.stdout; sys.stdout = out
-        try: test(f)
-        finally: sys.stdout = keep; out.close()
-        print(open(out.name, encoding="utf-8").read()); return 0
+        return Q.run("DE2", freeze_line(f), str(np.load(f[0])["src"]), lambda: test(f))
     print(__doc__); return 2
 
 

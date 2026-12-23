@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """dc2_run — ช่อง D/2ชม ของ EV-1 (ราคาย้อนสวนหลังแท่งยืนยัน DC) บน M1 ก่อนปี 2011 (sim) · นิยาม exit และ null = ev1_events ไม่แก้ · ปฏิทินที่เลื่อน = de2_run
-usage: dc2_run.py --selftest | check <ev1 npz> <ev1 tick.csv> <m1.csv…> | build <out.npz> <โฟลเดอร์ tick ดิบ> <m1.csv…> | cover <npz> <de2 npz…> | power <npz> <de2 npz…> | test <npz> <de2_test_result.txt> <de2 npz…>
-cover และ power ไม่พิมพ์ทิศหรือผล · test ต้องมีบรรทัด DC2-FREEZE ใน card, DE-2 ต้องผ่านแล้ว และยังไม่มีไฟล์ผล"""
+usage: dc2_run.py --selftest | check <ev1 npz> <ev1 tick.csv> <m1.csv…> | build <out.npz> <โฟลเดอร์ tick ดิบ> <m1.csv…> | cover <npz> <de2 npz…> | power <npz> <de2 npz…> | test <npz> <de2 npz…>
+cover และ power ไม่พิมพ์ทิศหรือผล · test เปิดได้ตามลำดับใน pre2011_seq เท่านั้น"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import de2_data as DD, de2_run as R2, ev1_events as E1
@@ -13,6 +13,8 @@ D = R2.D; CARD = "TRELLIS-010_card_DC2_run.md"; SEED = 20270304; LEVEL = .05; NE
 
 def code(): return D.sha((R2.code() + E1.code() + "".join(D.sha(open(os.path.join(HERE, f), "rb").read().replace(b"\r\n", b"\n")) for f in ("de2_data.py", "dc2_run.py"))).encode())
 def freeze_line(files): return "DC2-FREEZE sha256 " + D.sha((code() + str(LEVEL) + "".join(sorted(D.sha(open(f, "rb").read()) for f in files))).encode())
+
+def stop_line(files, x): return f"DC2-STOP power {min(x, .999):.3f} " + freeze_line(files)[len("DC2-FREEZE "):]
 
 
 def first_ticks(folder, minutes):
@@ -94,17 +96,13 @@ def cover(f, de2): A, y0, s = load(f, de2); T, N, _y, _k = daily(A, y0); print("
 def power(f, de2):
     A, y0, _s = load(f, de2); T, N, _y, k = daily(A, y0); g = np.random.default_rng(SEED + 1); m = k[A["j"]]; c = -(A["two"][m].mean(1) / A["R"][m]).mean(); out = 0; print(f"[DC2] ปี {y0} ขึ้นไป · วัน {len(T)} · เหตุการณ์ {int(N.sum())} · ต้นทุน (โยนเหรียญ) {c:.4f} R/ไม้")
     for mu in (0, MU / 2, .75 * MU, MU): a, b = find(T, N, mu, g); out = a if LEVEL == .05 else b; print(f"ผลย้อน {mu:.4f} R/ไม้: พบ {a:.3f} ที่ 5% · {b:.3f} ที่ 2.5%")
-    ok = out >= NEED; print(f"ระดับ {LEVEL}: {'ผ่าน' if ok else 'ไม่ผ่าน = หยุด ไม่ test'} (ต้อง ≥ {NEED} ที่ {MU})"); print(freeze_line([f] + de2) if ok else "ไม่พิมพ์บรรทัด freeze"); return 0 if ok else 1
+    ok = out >= NEED; print(f"ระดับ {LEVEL}: {'ผ่าน' if ok else 'ไม่ผ่าน = หยุด ไม่ test'} (ต้อง ≥ {NEED} ที่ {MU})"); print(freeze_line([f] + de2) if ok else stop_line([f] + de2, out)); return 0 if ok else 1
 
 
 def test(f, de2):
     A, y0, _s = load(f, de2); T, N, yr, k = daily(A, y0); t, p = decide(T); m = k[A["j"]]; w = A["w"][m]; P = A["two"][m] / A["R"][m][:, None]; net = np.where(w > 0, P[:, 1], P[:, 0]); r = E1.partial(dict(A, kind=np.zeros(len(A["j"]))), m, "2ชม")
     print(f"[DC2] ปี {y0} ขึ้นไป · วัน {len(T)} · ไม้ {int(N.sum())} · t {t:+.2f} · p ด้านเดียว (ย้อน) {p:.5f} · {'ผ่าน' if p <= LEVEL else 'ไม่ผ่าน'} ที่ {LEVEL} · ย้อนเฉลี่ย {-T.sum() / N.sum() / 2:+.4f} R/ไม้ก่อนต้นทุน · t หลังหัก posrange, ret60 {r:+.2f}\nเทรดสวนหลังต้นทุน {net.mean():+.4f} R/ไม้ (รายงานอย่างเดียว) · รายปี (Σ ทิศ × y): " + " · ".join(f"{q} {T[yr == q].sum():+.2f}" for q in np.unique(yr)))
-
-
-def passed(path):
-    """DE-2 ผ่านเกณฑ์หลักแล้วไหม (บรรทัดแรกของไฟล์ผล)"""
-    return open(path, encoding="utf-8").read().splitlines()[0].endswith("· ผ่าน")
+    return p <= LEVEL
 
 
 def selftest():
@@ -126,7 +124,6 @@ def selftest():
     with tempfile.TemporaryDirectory() as q:
         os.makedirs(os.path.join(q, "2005")); k = np.zeros(6, DD.REC); k["ms"] = [500, 61000, 61500, 62000, 180000, 181000]; k["bid"] = [430000, 430100, 460000, 430110, 430200, 430210]; k["ask"] = k["bid"] + 450; h = datetime(2005, 7, 5, 9); open(DD.path(q, h) + ".bi5", "wb").write(lzma.compress(k.tobytes(), lzma.FORMAT_ALONE)); s0 = int(np.datetime64("2005-07-05T12:00", "m").astype(int)); r = first_ticks(q, [s0, s0 + 1, s0 + 2, s0 + 3, s0 + 60]); ok("tick แรกของนาที: 09:00 UTC = 12:00 server ฤดูร้อน · นาทีไม่มี tick = ไม่มีค่า", r == {s0: (430.0, 45.0), s0 + 1: (430.1, 45.0), s0 + 3: (430.2, 45.0)})
         k["bid"][1] = 460000; k["ask"] = k["bid"] + 450; open(DD.path(q, h) + ".bi5", "wb").write(lzma.compress(k.tobytes(), lzma.FORMAT_ALONE)); ok("tick แรกที่เสียถูกข้าม", first_ticks(q, [s0 + 1]) == {s0 + 1: (430.11, 45.0)})
-        for i, (s, e) in enumerate((("t +2.0 · corr +0.05 · ผ่าน\nx", True), ("t +0.1 · corr +0.00 · ไม่ผ่าน\nx · ผ่าน", False))): z = os.path.join(q, f"r{i}"); open(z, "w", encoding="utf-8").write(s); ok(f"อ่านผล DE-2: {'ผ่าน' if e else 'ไม่ผ่าน'}", passed(z) == e)
     print(f"[dc2_run] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
 
@@ -138,15 +135,8 @@ def main(a):
     if m == "build" and len(f) >= 3: build(f[0], f[1], f[2:]); return 0
     if m == "cover" and len(f) >= 2: return cover(f[0], f[1:])
     if m == "power" and len(f) >= 2: return power(f[0], f[1:])
-    if m == "test" and len(f) >= 3:
-        if freeze_line([f[0]] + f[2:]) not in open(os.path.join(HERE, "..", "Plan", CARD), encoding="utf-8").read().splitlines(): print("STOP ไม่มีบรรทัด DC2-FREEZE ของ code + npz ชุดนี้ใน card"); return 2
-        if not passed(f[1]): print("STOP DE-2 ไม่ผ่าน = ใบนี้ไม่ได้ทดสอบ"); return 2
-        try: out = open(os.path.join(os.path.dirname(os.path.abspath(f[0])), "dc2_test_result.txt"), "x", encoding="utf-8")
-        except FileExistsError: print("STOP เคยรันแล้ว: มีไฟล์ผลอยู่"); return 2
-        keep = sys.stdout; sys.stdout = out
-        try: test(f[0], f[2:])
-        finally: sys.stdout = keep; out.close()
-        print(open(out.name, encoding="utf-8").read()); return 0
+    if m == "test" and len(f) >= 2:
+        return R2.Q.run("DC2", freeze_line(f), str(np.load(f[0])["src"]), lambda: test(f[0], f[1:]))
     print(__doc__); return 2
 
 

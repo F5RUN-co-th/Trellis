@@ -131,6 +131,7 @@ def leak(Z, S, z, y, B=100000, r=(.05, .08)):
 def test(files):
     A, y0, m, (_Z, _S, z), y = data(files); T, k = daily(z, y); b = blocks(T); t = tval(b); n = len(b); p = pval(t, n); true = pval(t * np.sqrt((n - 1) / (n - t * t)), n); e = (z != 0) & (y != 0); c = T.sum() / np.sqrt((z[e] ** 2).sum() * (y[e] ** 2).sum()); yr = A["yr"][m][k]
     print(f"[MS-2] ปี {y0} ขึ้นไป · วัน {len(T)} · ช่วง {len(b)} · t {t:+.3f} · p ด้านเดียว (ลบ) ที่ใช้ตัดสินและเทียบ BH {p:.5f} (ค่าแท้เมื่อหักค่าเฉลี่ย {true:.6f} รายงานอย่างเดียว) · corr {c:+.4f} · {'ผ่าน' if p <= LEVEL else 'ไม่ผ่าน'} ที่ {LEVEL}\nรายปี (Σ คะแนน × y): " + " · ".join(f"{q} {T[yr == q].sum():+.2f}" for q in np.unique(yr)))
+    return p <= LEVEL
 
 
 def selftest():
@@ -162,13 +163,7 @@ def main(a):
     if m == "cover" and f: return cover(f)
     if m == "gate" and f: return gate(f)
     if m == "test" and f:
-        if freeze_line(f) not in open(os.path.join(HERE, "..", "Plan", CARD), encoding="utf-8").read().splitlines(): print("STOP ไม่มีบรรทัด MS2-FREEZE ของ code + npz ชุดนี้ใน card"); return 2
-        try: out = open(os.path.join(os.path.dirname(os.path.abspath(f[0])), "ms2_test_result.txt"), "x", encoding="utf-8")
-        except FileExistsError: print("STOP เคยรันแล้ว: มีไฟล์ผลอยู่"); return 2
-        keep = sys.stdout; sys.stdout = out
-        try: test(f)
-        finally: sys.stdout = keep; out.close()
-        print(open(out.name, encoding="utf-8").read()); return 0
+        return R2.Q.run("MS2", freeze_line(f), str(np.load(f[0])["src"]), lambda: test(f))
     print(__doc__); return 2
 
 
