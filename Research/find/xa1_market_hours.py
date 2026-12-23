@@ -1,8 +1,9 @@
-# FXCM clock from the market's own schedule (New York 17:00 week open/close and daily rollover). Currency data only; no gold, no outcome.
+# FXCM clock from the market's own schedule (New York 17:00 week open/close and daily rollover). Currency data only; no gold, no outcome. Written by the reviewer (Engineer) for card XA-1.
+# usage: python xa1_market_hours.py <fx.npz>
 import numpy as np, collections, sys
 from datetime import datetime,timezone,timedelta,date
 from zoneinfo import ZoneInfo
-sys.stdout.reconfigure(encoding='utf-8'); Z=np.load('se_nl1/de1d/fx.npz'); E,N=ZoneInfo('EET'),ZoneInfo('America/New_York')
+sys.stdout.reconfigure(encoding='utf-8'); Z=np.load(sys.argv[1]); E,N=ZoneInfo('EET'),ZoneInfo('America/New_York')
 def off(h): d=datetime(1970,1,1)+timedelta(hours=int(h)); a=d.replace(tzinfo=E); return int((a.astimezone(N).replace(tzinfo=None)-d).total_seconds())//60
 for s in('EURUSD','USDJPY'):
     t,p=Z[s+'_t'],Z[s+'_p']; h,i=np.unique(t//60,return_inverse=True); ny=t+np.array([off(x) for x in h])[i]; g=np.diff(ny); k=np.flatnonzero(g>24*60)
