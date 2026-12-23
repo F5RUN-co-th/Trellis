@@ -485,6 +485,12 @@ Engineer สร้างผลของห้าใบซ้ำด้วย code
   - **R2-1:** a กันข้อมูลจริงเสียเปล่า · b จริง · c ใช้ `judge` ตัวจริงทั้งก้อน · d พึ่งการทำตาม จึงผูกเป็นคำสั่งเดียว `host19_accept.py <run_dir> && host19_run.py <run_dir> main` · e ไม่แก้ code · f ไม่มี · g ให้ runner เรียก `judge` เองต้องแก้ HOST_FILES อีกรอบ ไม่คุ้มกับช่องที่แคบ → **รับตามข้อความ** · residual: คนเรียก `main` ตรงยังข้ามได้
   - main ที่รันซ้ำหลังถูกตัด: `accept` จะไม่ใช่ PASS เพราะมี attempt ของ main แล้ว → ใช้ผล accept ครั้งแรกของ run dir เดียวกัน (`may_spawn` ห้ามเพิ่ม attempt ของ B หลัง main เริ่ม) · ข้อนี้ Claude เติมเอง ส่ง Engineer ตรวจพร้อมขั้นรัน
 
+- **freeze แล้ว (23 ธ.ค.):** `575a1e9` รวมเป็น `01f5fa9` บน main · 17/40 · SPEC_SHA `e8994943…`
+  - ทดสอบบน .19 (`probe_b2`): accept 237/237 · mutation ของ accept 24/24 · enum PASS · real 33/33 · mutation ของ real 4 ส่วน rc 0 · judge เก่า/ใหม่เท่ากัน 11 run dir · `cert_plan` selftest 90/90
+  - `cert_plan` เคยล้ม 25/90 กับด่านใหม่ เพราะ fixture มีแต่ rg14 ไม่มี preflight/regress → เติมใน fixture (`4edb1ed`)
+  - หลัง seal: `cert_report_v2` ในสำเนาสองชุดได้ sha เท่า archive (`ec9fcde2…`, `9c5e5088…`) (`probe_frz/post_seal.out`)
+  - `run_01f5fa9` = clone ของ main + M1 · 74 ไฟล์ไม่ตรง 0 · preflight rc 0 08:01:30 UTC · ลำดับถัดไป regress → rg14 → accept (`probe_frz/frz_go.sh` หยุดเมื่อ rc ≠ 0 · ไม่เริ่ม main)
+
 ## ช. CE-1 (ฝั่งหา · branch `ce1`)
 - **SE รอบ 1 ของ DRAFT 1 = FAIL · Claude Verify:** #1 จริง (`fit_signedR` ใช้ rl − rs) → รับ · #2 รับ เลื่อนไปขั้นที่สอง · #3 รับว่าเส้น 0.58 ผิด · ปรับ: ไม่ตั้งเส้นผ่าน ใช้กำไรเฉลี่ย v4 เป็นหน่วย · #4 #6 #7 #8 #9 #10 รับ · #5 รับแบบปรับ (δ คำนวณจาก score ที่กลับเครื่องหมายแล้ว) · สองขั้นและ positive control รับ
 - **DRAFT 2 (`8c4d6f2`):** วัดความไวก่อน · script selftest ผ่านบน .19 · หนึ่งโลก 21 s → 1.5 s โดยขั้นคัดตัวแปรให้ผลเท่าเดิม
