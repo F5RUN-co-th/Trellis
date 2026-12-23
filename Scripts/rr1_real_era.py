@@ -38,13 +38,20 @@ def learned(q):
     n = q.shape[-1]; c = F.level(q); a = LEARN + LAG - 1; return np.sign(c[..., LEARN:LEARN + n - a] - c[..., :n - a]) * q[..., a:]
 
 
-def tval(q): return q.sum(-1) / np.sqrt((q ** 2).sum(-1))
+def clear(G, *v):
+    """F.clear · ถ้าตัวควบคุมซ้ำกันพอดี (เช่น แนวโน้มทองชี้ทางเดียวทุกวัน) ใช้ pseudo-inverse = หักเท่าที่ตัวควบคุมบอกได้ · กรณีปกติได้ค่าเดิมทุก bit"""
+    try: return F.clear(G, *v)
+    except np.linalg.LinAlgError: pass
+    Z = np.concatenate([np.ones(G.shape[:-1] + (1,)), G], -1); V = np.stack(v, -1); Zt = np.swapaxes(Z, -1, -2); b = np.linalg.pinv(Zt @ Z, rcond=1e-10, hermitian=True) @ (Zt @ V); return b, np.moveaxis(V - Z @ b, -1, 0)
+
+
+def tval(q): n = np.sqrt((q ** 2).sum(-1)); assert (n > 0).all() and np.isfinite(q).all(), "ไม่มีส่วนที่ต่างจากตัวควบคุม หรือมี nan"; return q.sum(-1) / n
 
 
 def stats(R, vol, start, low):
     """t สี่ตัว (ด้านเดียว บวก = ทองขึ้นตามที่คาด/ตามทิศที่เรียน)"""
-    Z, X, y = M.parts(R, vol); x = np.broadcast_to(low[T.days(R.shape[-1])], y.shape); o = [F.stat(x, Z, y)]
-    for j, s in enumerate(start): _b, (u, e) = F.clear(Z[..., s:, :], X[..., s:, j], y[..., s:]); o.append(tval(learned(u * e)))
+    Z, X, y = M.parts(R, vol); x = np.broadcast_to(low[T.days(R.shape[-1])], y.shape); _b, (u, e) = clear(Z, x, y); o = [tval(u * e)]
+    for j, s in enumerate(start): _b, (u, e) = clear(Z[..., s:, :], X[..., s:, j], y[..., s:]); o.append(tval(learned(u * e)))
     return np.stack(o, -1)
 
 
@@ -59,7 +66,7 @@ def era(n, years): return np.where((np.arange(n) // (252 * years)) % 2 == 0, 1.,
 
 def put(R, vol, x, s, rho, f):
     """ผลตอบแทนทองของวันที่ถือ += rho × ความผันผวน × f(วันตัดสิน) × (ส่วนของ x ที่ไม่อยู่ในตัวควบคุม ปรับเป็นขนาด 1) · แนวโน้มทองคิดจากราคาที่มีผลนั้นแล้ว"""
-    R = R.copy(); r = R[:, 0]; Z, _X, y = M.parts(R, vol); b, (u, _e) = F.clear(Z[:, s:], x[:, s:], y[:, s:]); b = b[..., 0].mean(0); sd = np.sqrt((u ** 2).mean()); c = F.level(r); i0 = T.days(r.shape[1])
+    R = R.copy(); r = R[:, 0]; Z, _X, y = M.parts(R, vol); b, (u, _e) = clear(Z[:, s:], x[:, s:], y[:, s:]); b = b[..., 0].mean(0); sd = np.sqrt((u ** 2).mean()); c = F.level(r); i0 = T.days(r.shape[1])
     for k in range(s, len(i0)): i = i0[k]; v = f[k] * (x[:, k] - b[0] - F.signs(c, np.array([i]))[:, 0] @ b[1:4] - Z[:, k, 3] * b[4]) / sd; r[:, i + 1] += rho * vol[i - T.V] * v; c[:, i + 2] = c[:, i + 1] + r[:, i + 1]
     return R
 
@@ -110,7 +117,7 @@ def test(d):
     for n, x in zip(NAME, t): print(f"{n}: t {x:+.3f} · p ปรับแล้ว {T.pval(N, x):.4f}")
     vol = T.vols(R[0] - R[0].mean()); Z, X, y = M.parts(R, vol); i = T.days(R.shape[1]); Y = yr[i + 2]; print("บรรยายเท่านั้น (ไม่ใช้ตัดสิน):")
     for j, n in enumerate(NAME):
-        s = 0 if j == 0 else start[j - 1]; x = low[i] if j == 0 else X[:, j - 1]; _b, (u, e) = F.clear(Z[s:], x[s:], y[s:]); q = u * e; L = q if j == 0 else learned(q); a = len(y) - len(L)
+        s = 0 if j == 0 else start[j - 1]; x = low[i] if j == 0 else X[:, j - 1]; _b, (u, e) = clear(Z[s:], x[s:], y[s:]); q = u * e; L = q if j == 0 else learned(q); a = len(y) - len(L)
         print(f"{n}: ราย 5 ปี t ทิศคงที่ " + " ".join(f"{b} {tval(q[w]):+.1f}" for b in range(1980, 2020, 5) for w in [(Y[s:] >= b) & (Y[s:] < b + 5)] if w.sum() > 250) + ("" if j == 0 else " | เรียนทิศ " + " ".join(f"{b} {tval(L[w]):+.1f}" for b in range(1980, 2020, 5) for w in [(Y[a:] >= b) & (Y[a:] < b + 5)] if w.sum() > 250)))
 
 
@@ -124,6 +131,11 @@ def selftest():
     rate = [(datetime(1970, 1, 1) + timedelta(days=i), 5.) for i in range(3000)]; cpi = [(datetime(1968 + i // 12, i % 12 + 1, 1), 100. if i < 85 else 110.) for i in range(130)]; dd = [datetime(1975, 3, 31), datetime(1975, 4, 1)]; o = real_low(rate, cpi, dd); ok("เงินเฟ้อของ ก.พ. 1975 ใช้ได้ตั้งแต่ 1 เม.ย. (ช้าสองเดือน) และทำให้ดอกเบี้ยแท้จริงต่ำ", o[1] == 1 and o[0] == 0)
     n = 6000; R, start = M.fake(g, n, True); low = fake_low(R); E, m = M.center(R, start); vol = T.vols(E[0]); i = T.days(n); k = 3500; s0 = stats(R, vol, start, low); Z, X, y = M.parts(R, vol); A = np.c_[np.ones(len(y)), Z]; r = [u - A @ np.linalg.lstsq(A, u, rcond=None)[0] for u in (low[i], y)]; ok("t ของดอกเบี้ยแท้จริง = OLS หักตัวควบคุม", np.isclose(s0[0], tval(r[0] * r[1])))
     r = [u - A @ np.linalg.lstsq(A, u, rcond=None)[0] for u in (X[:, 1], y)]; ok("t ของหุ้นเรียนทิศ = คำนวณตรง", np.isclose(s0[2], tval(learned(r[0] * r[1]))))
+    G = np.stack([Z, Z]); G[0, :, 2] = 1.; _b, (u, e) = clear(G, np.stack([X[:, 1]] * 2), np.stack([y] * 2)); w = []
+    for D in (G[0][:, [0, 1, 3]], Z): D = np.c_[np.ones(len(y)), D]; r = [v - D @ np.linalg.lstsq(D, v, rcond=None)[0] for v in (X[:, 1], y)]; w.append(tval(r[0] * r[1]))
+    try: F.clear(G, X[:, 1] + G[..., 0], G[..., 0]); hit = False
+    except np.linalg.LinAlgError: hit = True
+    ok("ตัวควบคุมซ้ำกันพอดี = ตัดตัวที่ซ้ำออก (และตัวเดิมล้มจริง)", hit and np.allclose(tval(u * e), w))
     B = M.flip(E, m, g, 40); t0 = stats(B, vol, start, low); x = np.broadcast_to(low[i], (40, len(i))); ok("ใส่ 0 = ไม่เปลี่ยน", np.allclose(put(B, vol, x, 0, 0., era(len(i), 0)), B)); u = (stats(put(B, vol, x, 0, .1, era(len(i), 0)), vol, start, low) - t0).mean(0); ok(f"ใส่ที่ดอกเบี้ยแท้จริง: t เปลี่ยน {np.round(u, 1)}", u[0] > 3)
     X = M.parts(B, vol)[1]
     for e in (0, 10): u = stats(put(B, vol, X[..., 1], start[1], .12, era(len(i), e)), vol, start, low).mean(0); ok(f"ใส่ที่หุ้น {'ทิศคงที่' if not e else 'กลับทิศทุก 10 ปี'}: t เฉลี่ย {np.round(u, 1)}", u[2] > 3 and abs(u[3]) < 1)
