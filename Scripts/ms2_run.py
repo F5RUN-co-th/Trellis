@@ -50,7 +50,7 @@ def score(X, E, R, m):
 
 
 def blocks(v): return np.add.reduceat(v, np.arange(0, v.shape[-1], BLOCK), -1)
-def tval(b): return b.sum(-1) / np.sqrt((b ** 2).sum(-1))
+def tval(b): return b.sum(-1) / np.sqrt((b ** 2).sum(-1))                                         # ไม่หักค่าเฉลี่ย ตาม card §2: เข้มกว่าป้าย (พบผิดจริงราว 4.2% ที่ป้าย 5% เมื่อ 19–21 ช่วง)
 def pval(t, n): return student.cdf(t, n - 1)                                                       # ด้านเดียว ทิศลบ
 
 
@@ -133,13 +133,13 @@ def test(files):
 def selftest():
     bad = []
     def ok(n, c): bad.extend([] if c else [n]); print("  OK " if c else "  BAD", n, flush=True)
-    g = np.random.default_rng(5); n = 700; X = g.normal(size=(n, len(D.DAY), S1.NF)); E = g.normal(size=(n, S1.K, len(D.ONAMES))); R = np.exp(.2 * g.normal(size=n)); vol = np.exp(np.cumsum(g.normal(size=n)) * .05); E[..., D.ONAMES.index("pd_range")] = (vol / R)[:, None]; E[..., D.ONAMES.index("ret20d")] = (g.normal(size=n) / R)[:, None]; m = np.arange(n) >= 330
-    Z, S, z = score(X, E, R, m); X2, R2_ = X.copy(), R.copy(); X2[:80] = g.normal(size=X2[:80].shape); z2 = score(X2, E, R, m)[2]; ok("แถวประวัติที่ไกลเกินอันดับไม่กระทบคะแนน", np.array_equal(z, z2))
+    g = np.random.default_rng(5); n = 2200; X = g.normal(size=(n, len(D.DAY), S1.NF)); E = g.normal(size=(n, S1.K, len(D.ONAMES))); R = np.exp(.2 * g.normal(size=n)); vol = np.exp(np.cumsum(g.normal(size=n)) * .05); E[..., D.ONAMES.index("pd_range")] = (vol / R)[:, None]; E[..., D.ONAMES.index("ret20d")] = (g.normal(size=n) / R)[:, None]; m = np.arange(n) >= 580
+    Z, S, z = score(X, E, R, m); X2, R2_ = X.copy(), R.copy(); X2[:80] = g.normal(size=X2[:80].shape); z2 = score(X2, E, R, m)[2]; ok("แถวประวัติที่ไกลเกินอันดับสองชั้น (250+250 วัน) ไม่กระทบคะแนน", np.array_equal(z, z2))
     f = 3 * Z[..., FIVE[2]] + 2 * Z[..., FIVE[4]]; e = z != 0; cor = lambda a: abs((a * f)[e].sum() / np.sqrt((a[e] ** 2).sum() * (f[e] ** 2).sum())); A = S1.scores(X, E, R)[2]["06–21", S1.ST[VOL]][m][..., FIVE]; early = np.where((A != 0).all(2), A.mean(2), 0.); print(f"     ผลเดี่ยวคงที่ที่เหลือ: ตัดปีก่อนหัก {cor(z):.4f} · หักก่อนตัดปี {cor(early):.4f}"); ok("ตัดปีก่อนหัก: ผลเดี่ยวเส้นตรงที่คงที่ไม่เหลือ และการหักก่อนตัดปีเหลือมากกว่า", cor(z) < .01 < cor(early))
     hand = [sum(range(0, 90)), sum(range(90, 180)), sum(range(180, 200))]; b = blocks(np.arange(200.)); ok("ช่วง 90 วัน ช่วงท้ายไม่ครบคงไว้ และ t ตรงนิยาม", list(b) == hand and np.isclose(tval(b), sum(hand) / np.sqrt(sum(h * h for h in hand))))
-    T = g.normal(size=1800); p = pval(tval(blocks(flips(g, T, 20000))), 20); ok(f"ไม่มีผล: พบ {(p <= .05).mean():.3f} ที่ 5%", abs((p <= .05).mean() - .05) < .01); ok("ทิศ: ผลลบ = p เล็ก ผลบวก = p ใหญ่", pval(tval(blocks(T - .4)), 20) < .001 and pval(tval(blocks(T + .4)), 20) > .999)
+    T = g.normal(size=1800); p = pval(tval(blocks(flips(g, T, 20000))), 20); ok(f"ไม่มีผล: พบ {(p <= .05).mean():.3f} ที่ 5%", .036 < (p <= .05).mean() < .047); ok("ทิศ: ผลลบ = p เล็ก ผลบวก = p ใหญ่", pval(tval(blocks(T - .4)), 20) < .001 and pval(tval(blocks(T + .4)), 20) > .999)
     y = np.where(g.random(z.shape) < .95, g.normal(size=z.shape), 0.); T, k = daily(z, y); ok("ผลรวมรายวันนับเฉพาะเหตุการณ์ที่มีคะแนนและผล", np.isclose(T.sum(), sum(z[i, j] * y[i, j] for i, j in np.argwhere((z != 0) & (y != 0)))) and k.sum() == len(T))
-    q = leak_of(Z, S, z, y, 0, 1, 4000, (0., .3), False); ok(f"รั่ว: 110 แบบ · corr 0 พบ {q[0].max(0).max(0)[0]:.3f} · corr 0.3 กลับทิศพบมากกว่าคงที่ ({q[1, 2, :, 0].max():.3f} เทียบ {q[1, 0, :17, 0].max():.3f})", q.shape == (2, 5, 22, 2) and q[0].max(0).max(0)[0] < .08 and q[1, 2, :, 0].max() > q[1, 0, :17, 0].max())
+    q = leak_of(Z, S, z, y, 0, 1, 4000, (0., .3), False); ok(f"รั่ว: 110 แบบ · corr 0 พบ {q[0].max(0).max(0)[0]:.3f} · corr 0.3 กลับทิศพบมากกว่าคงที่ ({q[1, 2, :, 0].max():.3f} เทียบ {q[1, 0, :17, 0].max():.3f})", q.shape == (2, 5, 22, 2) and (q[0, ..., 0] > .03).all() and (q[0, ..., 0] < .06).all() and q[1, 2, :, 0].max() > q[1, 0, :17, 0].max())
     P = np.zeros((n, len(D.SLOTS), 2)); d = np.arange(np.datetime64("2003-05-05"), np.datetime64("2011-01-01")); d = d[np.is_busday(d)].astype(int); yr = d.astype("M8[D]").astype("M8[Y]").astype(int) + 1970; P = np.zeros((len(d), len(D.SLOTS), 2)); P[np.ix_(yr == 2005, range(S1.K, S1.K + 6))] = np.nan; info = np.array([[v, 1., 0, 0, 0] for v in range(2003, 2011)]); B = dict(P=P, yr=yr, info=info, bars=np.arange(12000, 15100)); ok("ปีที่ขาด 06–11 ถูกตัดแม้ DE-2 (12–16) ให้ผ่าน", R2.use(B)[0] == 2003 and use(B)[0] == 2006 and use(dict(B, info=info * np.where((info[:, :1] == 2008) & (np.arange(5) == 1), .5, 1)))[0] == 2009)
     print(f"[ms2_run] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
