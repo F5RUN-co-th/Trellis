@@ -15,6 +15,8 @@ CELL = [c for c in combinations(range(F), 3)] + [(i, j) for i in range(F) for j 
 
 
 def name(c): q = [D.NAMES[i] for i in c]; return "×".join(q) if len(c) == 3 else f"|{q[0]}|×{q[1]}"
+KIND = np.array(["สามตัว" if len(c) == 3 else "ตัวเดียว" if c[0] == c[1] else "สองตัว" for c in CELL])
+def out(r, se, z, v): return abs(r) + z * se < v      # ตัด corr ขนาด v ออก: 1.96 = รายช่อง · เกณฑ์ max |t| = พร้อมกันทุกช่อง
 def code(): return D.sha((J.code() + D.sha(open(os.path.abspath(__file__), "rb").read().replace(b"\r\n", b"\n"))).encode())
 def freeze_line(files): return "GT1-FREEZE sha256 " + D.sha((code() + D.freeze_line(files)).encode())
 
@@ -34,7 +36,7 @@ def null(c, g, B):
     w = c / np.sqrt((c ** 2).sum(0)); return np.concatenate([abs((g.integers(0, 2, (1000, len(c))) * 2. - 1) @ w).max(1) for _ in range(B // 1000)])
 
 
-def judge(c, g, B): t = tee(c); return t, (1 + (null(c, g, B) >= abs(t).max() - 1e-9).sum()) / (B + 1)
+def judge(c, g, B): t = tee(c); m = null(c, g, B); return t, (1 + (m >= abs(t).max() - 1e-9).sum()) / (B + 1), np.quantile(m, 1 - LEVEL)
 
 
 def world(path, seed, W):
@@ -73,10 +75,11 @@ def gate(worlds, files, B=1000, C=2000):
 
 
 def test(files):
-    X, (y, d, n, U, _q, _h) = data(files); c = day(U, y, d, n); t, p = judge(c, np.random.default_rng(SEED), 200000); s0 = np.sqrt((y ** 2).mean()); r = c.sum(0) / (len(y) * s0); se = np.sqrt((c ** 2).sum(0)) / (len(y) * s0); yr = X["yr"]
-    print(f"[GT-1] {n} วัน · {len(y)} เหตุการณ์ · {len(CELL)} คะแนน · max |t| {abs(t).max():.3f} · p {p:.5f} · {'พบความสัมพันธ์' if p <= LEVEL else 'ไม่พบ'} ที่ {LEVEL} (สลับ 200,000 ครั้ง)")
-    for i in np.argsort(-abs(t))[:10]: s = np.sign(t[i]); v = np.sort(s * c[:, i])[::-1]; print(f"{name(CELL[i])}: t {t[i]:+.2f} · corr {r[i]:+.4f} (se {se[i]:.4f}) · ปีที่ทิศเดียวกัน {sum(s * c[yr == a, i].sum() > 0 for a in np.unique(yr))}/{len(np.unique(yr))} · ตัด 5 / 20 วันที่หนุนมากสุด t {v[5:].sum() / np.sqrt((v[5:] ** 2).sum()):.2f} / {v[20:].sum() / np.sqrt((v[20:] ** 2).sum()):.2f}")
-    np.savez(os.path.join(os.path.dirname(os.path.abspath(files[0])), "gt1_cells.npz"), t=t, r=r, se=se, cell=[name(c) for c in CELL]); return p <= LEVEL
+    X, (y, d, n, U, _q, _h) = data(files); c = day(U, y, d, n); t, p, cut = judge(c, np.random.default_rng(SEED), 200000); s0 = np.sqrt((y ** 2).mean()); r = c.sum(0) / (len(y) * s0); se = np.sqrt((c ** 2).sum(0)) / (len(y) * s0); yr = X["yr"]
+    print(f"[GT-1] {n} วัน · {len(y)} เหตุการณ์ · {len(CELL)} คะแนน · max |t| {abs(t).max():.3f} (เกณฑ์ {cut:.3f}) · p {p:.5f} · {'พบความสัมพันธ์' if p <= LEVEL else 'ไม่พบ'} ที่ {LEVEL} (สลับ 200,000 ครั้ง)")
+    for i in np.argsort(-abs(t))[:10]: s = np.sign(t[i]); v = np.sort(s * c[:, i])[::-1]; print(f"[{KIND[i]}] {name(CELL[i])}: t {t[i]:+.2f} · corr {r[i]:+.4f} (se {se[i]:.4f}) · ปีที่ทิศเดียวกัน {sum(s * c[yr == a, i].sum() > 0 for a in np.unique(yr))}/{len(np.unique(yr))} · ตัด 5 / 20 วันที่หนุนมากสุด (ต่ำลงเสมอ ไม่มีค่าอ้างอิง) t {v[5:].sum() / np.sqrt((v[5:] ** 2).sum()):.2f} / {v[20:].sum() / np.sqrt((v[20:] ** 2).sum()):.2f}")
+    for v in (.03, .04, .05): print(f"ตัด corr {v} ออกที่ 95% (ส่วนที่เหลือหลังหัก) รายช่อง / พร้อมกัน: " + " · ".join(f"{k} {out(r, se, 1.96, v)[KIND == k].sum()} / {out(r, se, cut, v)[KIND == k].sum()} จาก {(KIND == k).sum()}" for k in ("ตัวเดียว", "สองตัว", "สามตัว")))
+    np.savez(os.path.join(os.path.dirname(os.path.abspath(files[0])), "gt1_cells.npz"), t=t, r=r, se=se, cut=cut, cell=[name(c) for c in CELL]); return p <= LEVEL
 
 
 def selftest():
@@ -89,8 +92,10 @@ def selftest():
     c = day(U, y, d, m); e = np.zeros_like(c); np.add.at(e, d, U * y[:, None]); ok("ผลรวมรายวันตรงกับการบวกทีละเหตุการณ์", np.allclose(c, e)); s = g.integers(0, 2, (n, 1)) * 2. - 1; ok("สลับทั้งวัน = คูณเครื่องหมายผลรวมรายวัน · t ไม่ขึ้นกับหน่วย", np.allclose(day(U, y * s[d, 0], d, m), s * c) and np.allclose(tee(3 * c), tee(c)))
     ps = np.array([judge(c * f, np.random.default_rng(i), 1000)[1] for i, f in enumerate(g.integers(0, 2, (400, n, 1)) * 2. - 1)]); ok(f"ไม่มีสัญญาณ: พบ {(ps <= .05).mean():.3f} (400 ชุด · 0.028–0.072)", .028 <= (ps <= .05).mean() <= .072)
     Z = J.scores(X, pay(0), R)[2]; L = lambda f: judge(day(U, scores(X, pay(f), R)[0], d, m), np.random.default_rng(2), 2000)
-    for c3, f in (((2, 5, 9), Z[..., 2] * Z[..., 5] * Z[..., 9]), ((3, 7), abs(Z[..., 3]) * Z[..., 7]), ((6, 6), abs(Z[..., 6]) * Z[..., 6])): t, p = L(.3 * f); ok(f"ใส่ {name(c3)}: พบที่ช่องนั้นเอง ทิศบวก (p {p:.4f})", p < .01 and CELL[int(np.argmax(t))] == c3)
+    for c3, f in (((2, 5, 9), Z[..., 2] * Z[..., 5] * Z[..., 9]), ((3, 7), abs(Z[..., 3]) * Z[..., 7]), ((6, 6), abs(Z[..., 6]) * Z[..., 6])): t, p, _c = L(.3 * f); ok(f"ใส่ {name(c3)}: พบที่ช่องนั้นเอง ทิศบวก (p {p:.4f})", p < .01 and CELL[int(np.argmax(t))] == c3)
     A = [L(.3 * f)[1] for f in (Z[..., 2], Z[..., 2] * Z[..., 5], Z[..., PR] ** 3, np.sign(Z[..., PR]))]; ok("ตัวแปรเดี่ยว ผลคูณคู่ และ posrange ล้วน: ไม่พบ (p " + " ".join(f"{a:.3f}" for a in A) + ")", min(A) > .01)
+    t, p, _c = L(.15 * Z[..., 6] ** 3); ok(f"ผลโค้งของตัวเดี่ยวอื่น (กำลังสาม): พบ และผู้ชนะเป็นช่องตัวเดียว (p {p:.4f})", p < .01 and KIND[abs(t).argmax()] == "ตัวเดียว")
+    a = np.zeros(m); w0 = np.r_[0, np.nonzero(np.diff(d))[0] + 1]; a[d[w0]] = np.add.reduceat(U[:, 9] ** 2, w0); s0 = np.sqrt((y ** 2).mean()); w = (g.integers(0, 2, (4000, m)) * 2. - 1) * c[:, 9] + .1 * s0 * a; e = [out(w.sum(1) / (len(y) * s0), np.sqrt((w ** 2).sum(1)) / (len(y) * s0), 1.96, v).mean() for v in (.1, .3)]; ok(f"สูตรตัดออก: ค่าจริงถูกตัด {e[0]:.3f} (≤ 0.06) · ค่าสามเท่าถูกตัด {e[1]:.3f}", e[0] <= .06 and e[1] > .95)
     ok("คำตัดสินของด่าน: ผ่าน และไม่ผ่านทีละข้อ (รวม nan)", verdict(.95, [.05], .05, 400, 1000) == [] and all(len(verdict(*a, 1000)) == 1 for a in ((.89, [.05], .05, 400), (.95, [.09], .05, 400), (.95, [.05], .09, 400), (.95, [.05], .05, 399), (np.nan, [.05], .05, 400), (.95, [np.nan], .05, 400), (.95, [.05], np.nan, 400))))
     print(f"[gt1_triples] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
