@@ -107,7 +107,7 @@
 - Progress Log :392 annotate marker venue ว่าตอบแล้วโดย CLAUDE.md §สนามรัน
 
 ## 5. หลัง B (วินสั่งแยก · นอกแผนนี้)
-run dir ใหม่บน .19 → preflight → regress → rg14 (R-A ≈ 7.4 ชม. · Progress Log :430) → main (phase-0 → phase-1) → CLAIM → execution-review
+run dir ใหม่บน .19 → preflight → regress → rg14 (R-A ≈ 7.4 ชม. · Progress Log :430) → main (phase-0 → phase-1) → CLAIM → execution-review · scope-tag ของผลลบใน CLAIM = คัดจาก card :28 ตรงตัว ห้ามเขียนใหม่หลังเห็นเลข
 
 ## 6. ข้อความ card ที่จะเขียนใน commit B (ร่าง)
 **§8 (แทนบรรทัด :155 "## 8. PREDICTION — ยังไม่เขียน" และ :156):**
@@ -115,7 +115,7 @@ run dir ใหม่บน .19 → preflight → regress → rg14 (R-A ≈ 7.4 �
 ## 8. PREDICTION (ร่าง 2026-12-22 · มีผล ณ freeze-commit · หลัง certify v2 · ก่อน main · N11 G2)
 - operative (= §0 N4) · claim เดียว one-sided-aware [CLAIM-0020 §8]: ทิศที่ประกาศ = recency-content ≤ 0 → คาด p ≥ α*_dec = 0.0500 (FROZEN_CERT)
 - branch = ESTIMATION (rule R6 · `cert_report_v2` ใน `Scripts/ad4_cert_out_v2/report_d54e50e/`) · charge +1 ⇒ <N>/40 ณ freeze-commit (N = `FROZEN_CERT["charge"]`)
-- readout (ไม่ใช่ conjunct · scoring note [R4-J]): S1 point per-refitted-trade · run-time null mean · point−null · `q95_eo` ไม่เทียบกับ obs ที่ main (N8 :15)
+- readout (ไม่ใช่ conjunct · scoring note [R4-J]): S1 point per-refitted-trade · run-time null mean · point−null · `q95_eo` ไม่เทียบกับ obs ที่ main (N8 :15) · **ไม่ทำที่ main (ตัดก่อนแตะข้อมูลจริง):** monthly cadence ที่ :127 = refit รายเดือน · certify ครอบเฉพาะรายไตรมาส จึงไม่มี null ที่ calibrate ไว้ให้เทียบ · "monthly" ที่ :70 ก็ไม่ทำ ไม่ว่าอ่านเป็น refit รายเดือนหรือแบ่งผลรายเดือน · ทั้งสองเป็น descriptive ไม่เข้าการตัดสิน · CLAIM ต้องระบุว่าไม่มีตัวเลขรายเดือน
 - R6 ไม่ใช่ power ของ instrument (:131 (vi)) · volume descriptive ไม่ผูกทิศ
 ```
 **errata :156** — ข้อความเดิมคงไว้แบบขีดฆ่า + ชี้แหล่ง:
@@ -124,7 +124,7 @@ run dir ใหม่บน .19 → preflight → regress → rg14 (R-A ≈ 7.4 �
 ```
 **errata เลข budget** — บรรทัดเดียวใต้ §8 (`:11` `:142` `:144` `:153` คงข้อความเดิม):
 ```
-[errata ณ freeze: "7/40" ที่ N4 (:11) :142 :144 :153 = เลขที่จองไว้เดิม · หน่วยที่ 7 ถูกใช้โดย DE-1 [CLAIM-0024] · หน่วยจริงของ AD-4 = <N>/40 · ยังเป็น +1 เท่าเดิม · monthly cadence ที่ :70 และ :127 ลงทะเบียนไว้เป็น descriptive ไม่ได้ implement และตัดออกก่อน main: เป็นการ refit ถี่ขึ้น = เครื่องมือใหม่ที่ไม่ผ่าน certify · ไม่เข้าการตัดสิน · ผลที่ไม่มี = ไม่มีตัวเลขเชิงบรรยายของรายเดือน]
+[errata ณ freeze: "7/40" ที่ N4 (:11) :142 :144 :153 = เลขที่จองไว้เดิม · หน่วยที่ 7 ถูกใช้โดย DE-1 [CLAIM-0024] · หน่วยจริงของ AD-4 = <N>/40 · ยังเป็น +1 เท่าเดิม]
 ```
 **errata :88 (ข) (C6)** — ต่อท้ายข้อความเดิม (ไม่ลบ):
 ```
