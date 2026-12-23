@@ -109,6 +109,15 @@
 
 ## 5. หลัง B (วินสั่งแยก · นอกแผนนี้)
 run dir ใหม่บน .19 → preflight → regress → rg14 (R-A ≈ 7.4 ชม. · Progress Log :430) → main (phase-0 → phase-1) → CLAIM → execution-review · scope-tag ของผลลบใน CLAIM = คัดจาก card :28 ตรงตัว ห้ามเขียนใหม่หลังเห็นเลข
+- [2026-12-23] คำสั่งล่วงหน้าของวิน 2026-12-22 ครอบขั้นนี้แล้ว · แต่ละขั้นผ่าน Engineer และ claude-verify ก่อน
+- **ด่านก่อน main (B1 · 2026-12-23):** `may_spawn` และ `judge` ใช้ `host19_state.b_part` ตัวเดียวกัน → main เริ่มได้เมื่อ preflight OK ∧ regress OK ∧ ไม่มี REGRESS_FAIL ∧ attempt สุดท้ายของ B = rg14 PASS · **ก่อนสั่ง main ทุกครั้ง:** รัน `host19_accept.py <run_dir>` หลัง rg14 จบ ต้องได้ exit 0 และ `STATE = PASS` · ไม่ได้ = ห้ามเริ่ม main ใช้ run dir ใหม่ · เหตุ: `b_part` ครอบเฉพาะลำดับของ attempt ส่วนบรรทัดสดของ rg14, checkpoint และเวลา receipt มีเฉพาะใน `judge` · สั่งเป็นคำสั่งเดียว `host19_accept.py <run_dir> && host19_run.py <run_dir> main`
+- **การเขียนผล main (เขียน 2026-12-23 ก่อนแตะข้อมูลจริง):**
+  1. p ≥ α*_dec → "ไม่พบ · กำลังตรวจจับต่ำ (ช่องที่แข็งสุดตอน certify พบ 7/50 · ขอบบน 26.2%)" + scope จาก card :28 ตรงตัว · KILL = ปิด card นี้ ไม่ใช่ปิดสมมติฐาน · FRONTIER = "ไม่พบ · ยังไม่ปิด"
+  2. p < α*_dec → "SIGNAL-CANDIDATE ระดับ card" + ผลเทียบ BH ของโครงการ (family 40 ใบ) + "ยังไม่ใช่กำไร" + ต้องวัดใหม่ใต้ตาราง refit ที่ใช้จริงได้ (card :28) · ขนาดที่พบน่าจะสูงเกินจริงเพราะกำลังต่ำ
+  3. VOID → ไม่มี CLAIM ของผล · charge 17/40 คงอยู่ · บันทึกเหตุใน LEDGER
+  4. DISCLOSE → ไม่เปิดผลจนวินตัดสิน · CLAIM ต้องระบุเหตุ
+  5. caveat ของ card :87 ไม่ทำงาน: rejection@redundant 8/200 (CI 2.0–7.7%) กับ FPR 23/400 (CI 3.9–8.5%) ทับกัน
+  6. ไม่มีตัวเลขรายเดือน (card §8)
 
 ## 6. ข้อความ card ที่จะเขียนใน commit B (ร่าง)
 **§8 (แทนบรรทัด :155 "## 8. PREDICTION — ยังไม่เขียน" และ :156):**
