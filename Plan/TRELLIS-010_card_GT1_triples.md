@@ -45,3 +45,5 @@ DE-1 ทดสอบทีละตัวแปร NL-1 ทีละคู่ JT
 
 ## 5. คำทำนาย (ก่อนรัน)
 p > 0.05
+
+GT1-FREEZE sha256 405b9c91a9cb6eab03efc11ba59e7b025c9a465ab5a9781b2a0c7abd1d020a4b
