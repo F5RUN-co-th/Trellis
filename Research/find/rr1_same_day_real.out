@@ -1,0 +1,11 @@
+freeze hash recomputed 09a2b6514efa5f184ab83c3bf36d23c167967a178051f078a1ece7b85bb1c1ab
+signal rebuilt from own path agrees with card signal on 0.9935 of days
+same-day corr gold-rate -0.016
+actual same-day link: linked rate 0.0532 (se 0.0029, cut from unlinked 1.638) · mean t linked -0.046 unlinked -0.038 · n 6000
+   side changes, median 108.0
+link forced to corr -0.20 all days: linked rate 0.0407 (se 0.0025, cut from unlinked 1.626) · mean t linked -0.122 unlinked -0.035 · n 6000
+   side changes, median 108.0
+link forced to corr +0.13 all days: linked rate 0.0655 (se 0.0032, cut from unlinked 1.662) · mean t linked +0.057 unlinked -0.018 · n 6000
+   side changes, median 108.0
+link forced to corr +0.27 all days: linked rate 0.0672 (se 0.0032, cut from unlinked 1.645) · mean t linked +0.104 unlinked -0.028 · n 6000
+   side changes, median 109.0
