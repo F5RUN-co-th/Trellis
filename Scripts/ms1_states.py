@@ -28,12 +28,17 @@ def states(E, R):
 def raw(Z, s): return np.where((Z != 0) & (s != 0)[:, None, None], Z * s[:, None, None], np.nan)
 
 
+def rest(Q, W):
+    """คะแนนคู่ที่เหลือหลังหักผลเชิงเส้นของ W (รวมค่าคงที่) ด้วย OLS ทุกวันในช่วงเดียวกัน · ใช้เฉพาะตัวแปร ไม่ใช้ผล y · ผลเดี่ยวเส้นตรงที่คงที่จึงรั่วเป็นศูนย์"""
+    m = (Q != 0).any(2); x = np.concatenate([np.ones(W.shape[:2] + (1,)), W], 2)[m]; O = np.zeros_like(Q); O[m] = np.where(Q[m] != 0, Q[m] - x @ np.linalg.lstsq(x, Q[m], rcond=None)[0], 0); return O
+
+
 def scores(X, E, R):
-    """→ คะแนนเดี่ยว · สภาพตลาด · คะแนนคู่หลังหักผลเดี่ยว ต่อสภาพตลาด × ช่วง (สัมประสิทธิ์จากวันก่อนหน้าในช่วงเดียวกันเท่านั้น)"""
+    """→ คะแนนเดี่ยว · สภาพตลาด · คะแนนคู่หลังหักผลเดี่ยว ต่อสภาพตลาด × ช่วง (อันดับใช้เฉพาะวันก่อนหน้า · สัมประสิทธิ์ที่หักใช้ทั้งช่วงข้อมูล จึงใช้ทดสอบเท่านั้น ไม่ใช่กติกาเทรด)"""
     Z, S = D.trail(X), states(E, R); A = {}
     for j, n in enumerate(ST):
         Q = D.trail(raw(Z, S[:, j])); W = np.concatenate([Z, np.broadcast_to(S[:, j][:, None, None], Z.shape[:2] + (1,))], 2)
-        for w, c in WINS: A[w, n] = N1.rest(Q[:, c], W[:, c])
+        for w, c in WINS: A[w, n] = rest(Q[:, c], W[:, c])
     return Z, S, A
 
 
@@ -94,13 +99,14 @@ def test(files):
 def selftest():
     bad = []
     def ok(n, c): bad.extend([] if c else [n]); print("  OK " if c else "  BAD", n, flush=True)
-    g = np.random.default_rng(3); n = 320; X = g.normal(size=(n, len(D.DAY), NF)); E = g.normal(size=(n, K, len(D.ONAMES))); a, r = np.exp(.3 * g.normal(size=n)), g.normal(size=n); R = np.exp(.2 * g.normal(size=n)); E[..., D.ONAMES.index("pd_range")] = (a / R)[:, None]; E[..., D.ONAMES.index("ret20d")] = (r / R)[:, None]; X[5, 3, 2] = np.nan; E[7] = np.nan; E[9, :3] = np.nan
+    g = np.random.default_rng(3); n = 320; X = g.normal(size=(n, len(D.DAY), NF)); E = g.normal(size=(n, K, len(D.ONAMES))); a, r = np.exp(.3 * g.normal(size=n)), g.normal(size=n); R = np.exp(.2 * g.normal(size=n)); E[..., D.ONAMES.index("pd_range")] = (a / R)[:, None]; E[..., D.ONAMES.index("ret20d")] = (r / R)[:, None]; X[5, 3, 2] = np.nan; E[200] = np.nan; E[9, :3] = np.nan
     Z, S, A = scores(X, E, R); X2, E2, R2 = X.copy(), E.copy(), R.copy(); X2[280:] = 9; E2[280:] *= 3; R2[280:] *= 2; _z, S2, A2 = scores(X2, E2, R2)
-    ok("คะแนนของวันก่อนหน้าไม่เปลี่ยนเมื่ออนาคตเปลี่ยน", np.array_equal(S[:280], S2[:280]) and all(np.array_equal(A[k][:280], A2[k][:280]) and not np.array_equal(A[k][280:], A2[k][280:]) and (A[k][240:280] != 0).mean() > .9 for k in A))
-    q = a.copy(); q[7] = np.nan; i = 300; m = lambda t: np.nanmean(q[t - 19:t + 1]); ok("สี่สภาพตลาดตรงนิยาม คำนวณตรงทีละวัน", np.allclose(S[i], [D.ndtri(((lambda h: (h[np.isfinite(h)] < f(i)).sum() + .5) (np.array([f(t) for t in range(i - 250, i)]))) / (np.isfinite([f(t) for t in range(i - 250, i)]).sum() + 1)) for f in (m, lambda t: abs(r[t]) / m(t) if t != 7 else np.nan, lambda t: r[t] / m(t) if t != 7 else np.nan, lambda t: q[t] / m(t))]))
-    ok("วันที่ไม่มีตัวแปรของวันก่อนหน้า = ไม่มีคะแนน", (S[7] == 0)[1:].all() and (A["06–21", ST[1]][7] == 0).all())
+    F = lambda z, s: np.stack([D.trail(raw(z, s[:, j])) for j in range(4)]); a1, a2 = F(Z, S), F(_z, S2); ok("อันดับของตัวแปร สภาพ และคู่ ไม่เปลี่ยนเมื่ออนาคตเปลี่ยน", np.array_equal(S[:280], S2[:280]) and np.array_equal(Z[:280], _z[:280]) and np.array_equal(a1[:, :280], a2[:, :280]) and not np.array_equal(a1[:, 280:], a2[:, 280:]) and (a1[:, 240:280] != 0).mean() > .9)
+    q = a.copy(); q[200] = np.nan; i = 300; m = lambda t: np.nanmean(q[t - 19:t + 1]); ok("สี่สภาพตลาดตรงนิยาม คำนวณตรงทีละวัน", np.allclose(S[i], [D.ndtri(((lambda h: (h[np.isfinite(h)] < f(i)).sum() + .5) (np.array([f(t) for t in range(i - 250, i)]))) / (np.isfinite([f(t) for t in range(i - 250, i)]).sum() + 1)) for f in (m, lambda t: abs(r[t]) / m(t) if t != 200 else np.nan, lambda t: r[t] / m(t) if t != 200 else np.nan, lambda t: q[t] / m(t))]))
+    ok("วันที่ไม่มีตัวแปรของวันก่อนหน้า = ไม่มีคะแนน", (S[200] == 0)[1:].all() and (A["06–21", ST[1]][200] == 0).all() and (S[201] != 0).all() and (A["06–21", ST[1]][201] != 0).any())
     ok("204 ช่อง และช่วงตรงชั่วโมง", len(CELLS) == 204 == len(set(CELLS)) and [(D.DAY[c][0], D.DAY[c][-1]) for _, c in WINS] == [(6, 21), (12, 16), (17, 21)])
-    j = 300; c = sl["12–16"]; W = np.concatenate([np.ones(Z.shape[:2] + (1,)), Z, np.broadcast_to(S[:, 2][:, None, None], Z.shape[:2] + (1,))], 2)[:, c]; Q = D.trail(raw(Z, S[:, 2]))[:, c]; h = (Q[:j] != 0).any(2).ravel(); e = Q[j, 1] - W[j, 1] @ np.linalg.lstsq(W[:j].reshape(-1, NF + 2)[h], Q[:j].reshape(-1, NF)[h], rcond=None)[0]; ok("หักผลเดี่ยว = OLS จากวันก่อนหน้าในช่วงนั้น (รวมตัวสภาพตลาด)", np.abs(Q[j, 1] - e).max() > .05 and np.allclose(A["12–16", ST[2]][j, 1], e, atol=1e-3))
+    c = sl["12–16"]; W = np.concatenate([np.ones(Z.shape[:2] + (1,)), Z, np.broadcast_to(S[:, 2][:, None, None], Z.shape[:2] + (1,))], 2)[:, c]; Q = D.trail(raw(Z, S[:, 2]))[:, c]; h = (Q != 0).any(2); G = np.linalg.solve(W[h].T @ W[h], W[h].T @ Q[h]); e = np.where(Q != 0, Q - W @ G, 0); ok("หักผลเดี่ยว = OLS ทั้งช่วงข้อมูล (รวมตัวสภาพตลาด)", np.abs(Q - e).max() > .05 and np.allclose(A["12–16", ST[2]], e))
+    y = np.zeros((n, len(D.SLOTS))); y[:, K:] = 3 * Z[..., 5] - 2 * S[:, 2][:, None]; one = np.abs(parts(A, y)[0].sum(0) / parts(A, y)[1])[[where((w, ST[2], f)) for w, _ in WINS for f in D.NAMES]].max(); past = N1.rest(Q, W[..., 1:]); two = np.abs((past * y[:, K:][:, c][..., None]).sum((0, 1)) / np.sqrt((past ** 2).sum((0, 1)) * (y[:, K:][:, c] ** 2).sum())).max(); print(f"     ผลเดี่ยวล้วน: corr สูงสุด {one:.4f} · วิธี DRAFT 1 {two:.4f}"); ok("ผลเดี่ยวเส้นตรงที่คงที่ไม่เหลือในคู่ และน้อยกว่าวิธีเดิม", one < .005 and one < two)
     y = g.normal(size=(n, len(D.SLOTS))); T, _n = parts(A, y); k = where(INJ[2]); ok("ช่อง = ผลรวม คะแนน × y ของชั่วโมงในช่วง", np.allclose(T[:, k], (column(A, INJ[2]) * y[:, [D.SLOTS.index(h) for h in range(12, 17)]]).sum(1)))
     v = put(y, "12–16", column(A, INJ[2]), .3); h = [D.SLOTS.index(q) for q in range(12, 17)]; o = [q for q in range(len(D.SLOTS)) if q not in h]; ok("สัญญาณที่ใส่อยู่เฉพาะช่วงนั้นและช่องนั้นเด่นสุด", np.array_equal(v[:, o], y[:, o]) and not np.array_equal(v[:, h], y[:, h]) and int(np.abs(D.tstat(parts(A, v)[0])).argmax()) == k)
     print(f"[ms1] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
