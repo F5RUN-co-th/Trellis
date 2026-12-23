@@ -18,7 +18,7 @@
 | A-3 | รัน comparators c1restr · blk7 (1,900 draws · ~91.8–98.2 ชม. serial ถ้าอัตราเท่า c1full) | research-19 | gate 77 ก่อน draw แรก (ใน `run_d54e50e`) → **ใช้ fallback ของแผน §1: run dir ใหม่** · วินสั่งรันขนาน → 8 ชุด (`cert_shards.py` · branch `a3-shards`) | §จ |
 | A-4 | commit A: SPEC lineage · chunk 39 ไฟล์ · `mode_main` · runner · test (แผน §3) | research-19 | **PASS · รวมเข้า main แล้ว (`5d9dceb`)** · A5 ไม่มีชุดล้ม · rg14 เต็ม STATE = PASS และเท่าชุดเดิม 50/50 | §ฉ |
 | A-5 | `cert_report_v2` ครั้งที่ 2 | research-19 | วินสั่งแล้ว (1) | รอ A-3 · ตัวรัน `report2.py` พร้อม (Engineer 2 รอบ → PASS · Claude Verify PASS · เกณฑ์ลงทะเบียนในแผน freeze §1) |
-| A-6 | commit B = freeze-commit (budget +1 ตามลำดับใน LEDGER) | research-19 | วินสั่งแล้ว (1) | รอ A-4 · A-5 · `ad4_freeze.py` แก้แล้ว: เลข budget จาก LEDGER · หยุดเมื่อ chunk ไม่ตรง `report_inputs.txt` · ถ้ามี variant ไม่ครบต้องแก้ code ก่อน (Engineer J4) |
+| A-6 | commit B = freeze-commit (budget +1 ตามลำดับใน LEDGER) | research-19 | วินสั่งแล้ว (1) | รอ A-4 · A-5 · `ad4_freeze.py` แก้แล้ว: เลข budget จาก LEDGER · หยุดเมื่อ chunk ไม่ตรง `report_inputs.txt` · ถ้ามี variant ไม่ครบต้องแก้ code ก่อน (Engineer J4) · ส่วนเครื่องของ commit B = `host19_a5/commit_b.py` (Engineer PASS · Claude Verify PASS · ซ้อมบน clone ชั่วคราวด้วย chunk ปลอมผ่าน `560721f`) · เหลือวันจริง: archive ของ report ครั้งที่ 2 → `commit_b.py` → แถว budget + LEDGER + STATUS → `ledger_check` → `preflight_ref` ใหม่ → commit · ยังไม่เคยซ้อม: emit `preflight_ref` · manifest เต็ม · chunk จริงของ comparators |
 | A-7 | main → CLAIM | research-19 | วินสั่งแล้ว (1) | รอ A-6 |
 
 ## ข. ทางที่ยัง open ใน LEDGER (จัดลำดับหลัง A · แต่ละทาง = card ใหม่ที่ pre-register)
