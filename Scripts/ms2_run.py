@@ -3,8 +3,8 @@
 """ms2_run — card MS-2: โมเมนตัมระหว่างวันอ่อนลงเมื่อความผันผวน 20 วันสูงไหม บน M1 ก่อนปี 2011 (sim)
 คะแนน = ms1_states · เหตุการณ์และปฏิทินที่เลื่อน = de2_run · ไม่แก้ไฟล์เหล่านั้น · ลำดับ: จัดอันดับทุกแถว → ตัดเหลือปีที่ใช้ → หักผลเดี่ยว → เฉลี่ยห้าคะแนน → ผลรวมช่วง 90 วัน
 usage: ms2_run.py --selftest | build <out.npz> <shard> <nshards> <m1.csv…> | check <de1 npz…> -- <npz…> | world <out.npz> <seed> <worlds> | sum <npz…>
-       cover <npz…> | gate <npz…> | leak <part> <nparts> <npz…> | test <npz…>
-cover gate leak ไม่คำนวณและไม่พิมพ์ผลจริงของคะแนน · test ต้องมีบรรทัด MS2-FREEZE ใน card และยังไม่มีไฟล์ผล"""
+       cover <npz…> | gate <npz…> | test <npz…>
+cover และ gate ไม่คำนวณและไม่พิมพ์ผลจริงของคะแนน · test ต้องมีบรรทัด MS2-FREEZE ใน card และยังไม่มีไฟล์ผล"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import de2_run as R2, ms1_states as S1
@@ -89,11 +89,23 @@ def cover(files):
 def flips(g, T, B): return (g.integers(0, 2, (B, len(T))) * 2. - 1) * T
 
 
-def gate(files, B=20000):
-    """ความไวของคะแนนเดียวเมื่อใส่ corr ที่รู้ค่า · ผลสลับเครื่องหมายทั้งวันเสมอ"""
-    _A, y0, _m, (_Z, _S, z), y = data(files); T, k = daily(z, y); e = (z != 0) & (y != 0); own = (z * z * e).sum(1)[k] * np.sqrt((y[e] ** 2).mean() / (z[e] ** 2).mean()); g = np.random.default_rng(SEED); n = len(blocks(T)); print(f"[MS-2] ปี {y0} ขึ้นไป · วันที่มีคะแนน {len(T)} · ช่วง {n}"); out = {}
-    for r in (0, .015, .02, RHO): p = np.concatenate([pval(tval(blocks(flips(g, T, 2000) - r * own)), n) for _ in range(B // 2000)]); out[r] = (p <= LEVEL).mean(); print(f"corr {r}: พบ {(p <= .05).mean():.3f} ที่ 5% · {(p <= .025).mean():.3f} ที่ 2.5%")
-    ok = out[RHO] >= NEED; print(f"ระดับที่ใช้ {LEVEL}: {'ผ่าน' if ok else 'ไม่ผ่าน = หยุด ไม่ test'} (ต้อง ≥ {NEED} ที่ corr {RHO})"); print(freeze_line(files) if ok else "ไม่พิมพ์บรรทัด freeze"); return 0 if ok else 1
+def rates(T, own, r, g, B=20000):
+    """อัตราพบที่ 5% และ 2.5% เมื่อใส่ผลลบขนาด corr r ในผลที่สลับเครื่องหมายทั้งวัน"""
+    n = len(blocks(T)); p = np.concatenate([pval(tval(blocks(flips(g, T, 2000) - r * own)), n) for _ in range(B // 2000)]); return {.05: (p <= .05).mean(), .025: (p <= .025).mean()}
+
+
+def gate(files):
+    """ด่าน 5 และ 6 ของ card: ความไวและการรั่ว ตัดสินที่ LEVEL · พิมพ์บรรทัด freeze เมื่อผ่านทั้งสองเท่านั้น · ใช้ผลที่สลับเครื่องหมายทั้งวันเสมอ"""
+    _A, y0, _m, (Z, S, z), y = data(files); T, k = daily(z, y); e = (z != 0) & (y != 0); own = (z * z * e).sum(1)[k] * np.sqrt((y[e] ** 2).mean() / (z[e] ** 2).mean()); g = np.random.default_rng(SEED); print(f"[MS-2] ปี {y0} ขึ้นไป · วันที่มีคะแนน {len(T)} · ช่วง {len(blocks(T))}"); q = {}
+    for r in (0, .015, .02, RHO): q[r] = rates(T, own, r, g); print(f"corr {r}: พบ {q[r][.05]:.3f} ที่ 5% · {q[r][.025]:.3f} ที่ 2.5%")
+    nm, H = leak(Z, S, z, y); top = H[0, ..., list(LEAK).index(LEVEL)].max(); print(f"การรั่ว {H[0, ..., 0].size} แบบ:")
+    for i, c in enumerate((.05, .08)):
+        for j, a in enumerate(LEAK): v = sorted(((H[i, u, w, j], nm[w], KIND[u][0]) for u in range(len(KIND)) for w in range(len(nm))), reverse=True); print(f"  corr {c} ระดับ {a}: " + " · ".join(f"{b} {d} {x:.4f}" for x, b, d in v[:5]))
+    return verdict(q[RHO][LEVEL], top, files)
+
+
+def verdict(power, top, files):
+    bad = [f"ความไว {power:.3f} < {NEED}"] * (not power >= NEED) + [f"รั่ว {top:.4f} > {LEAK[LEVEL]}"] * (not top <= LEAK[LEVEL]); print(f"[ms2 gate] ระดับ {LEVEL}: " + (f"FAIL {bad} = หยุด ไม่ test" if bad else f"PASS (ความไว {power:.3f} ที่ corr {RHO} · รั่วสูงสุด {top:.4f} เพดาน {LEAK[LEVEL]})\n{freeze_line(files)}")); return 1 if bad else 0
 
 
 def singles(Z, S, z, y):
@@ -103,13 +115,9 @@ def singles(Z, S, z, y):
     V = {f: Z[..., i] for i, f in enumerate(D.NAMES)} | {s: live * S[:, j][:, None] for j, s in enumerate(S1.ST)} | {"ห้าตัว": Z[..., FIVE].sum(2)}; return list(V), np.stack([one(v) for v in V.values()], 1), np.stack([one(v ** 2) for v in V.values()], 1)
 
 
-def leak(part, np_, files, B=100000, r=(.05, .08)):
-    """การรั่ว 110 แบบ (22 ผลเดี่ยว × 5 รูปแบบ) · ใช้การสลับชุดเดียวกันทุกแบบในก้อนเดียว · กลับทิศ = เฉลี่ยสองฝั่ง · คงที่และโค้ง = ฝั่งที่แย่กว่า · รวมทุก part ด้วยตา: ค่าเฉลี่ยของแถวเดียวกัน"""
-    _A, y0, _m, (Z, S, z), y = data(files); return leak_of(Z, S, z, y, part, np_, B, r)
-
-
-def leak_of(Z, S, z, y, part, np_, B, r, say=True):
-    T = daily(z, y)[0]; nm, lin, sq = singles(Z, S, z, y); g = np.random.default_rng([SEED, 7, part]); e = np.arange(0, len(T), BLOCK); n = len(e); cut = {a: student.ppf(1 - a, n - 1) for a in LEAK}; hit = np.zeros((len(r), len(KIND), len(nm), 2, 2)); K = max(B // np_ // 1000, 1)
+def leak(Z, S, z, y, B=100000, r=(.05, .08)):
+    """อัตราพบของ 22 ผลเดี่ยว × 5 รูปแบบ → (corr, รูปแบบ, ผลเดี่ยว, ระดับ) · ใช้การสลับชุดเดียวกันทุกแบบในก้อนเดียว · กลับทิศ = เฉลี่ยสองฝั่ง · คงที่และโค้ง = ฝั่งที่แย่กว่า"""
+    T = daily(z, y)[0]; nm, lin, sq = singles(Z, S, z, y); g = np.random.default_rng([SEED, 7]); e = np.arange(0, len(T), BLOCK); n = len(e); cut = {a: student.ppf(1 - a, n - 1) for a in LEAK}; hit = np.zeros((len(r), len(KIND), len(nm), 2, 2)); K = B // 1000
     for _ in range(K):
         F = blocks(flips(g, T, 1000))[:, :, None]
         for j, (kn, P) in enumerate(KIND):
@@ -117,17 +125,12 @@ def leak_of(Z, S, z, y, part, np_, B, r, say=True):
             if P: q = g.choice([-1., 1.], (1000, 1)) * np.cumprod(np.where(g.random((1000, len(T))) < 1 / P, -1., 1.), 1); G = np.stack([q[:, a:a + BLOCK] @ L[a:a + BLOCK] for a in e], 1)
             else: G = np.add.reduceat(L, e, 0)[None]
             for i, c in enumerate(r): b = F + c * G; t = b.sum(1) / np.sqrt((b ** 2).sum(1)); hit[i, j] += np.stack([np.stack([(t > cut[a]).mean(0), (t < -cut[a]).mean(0)], 1) for a in LEAK], 1) / K
-    rate = np.stack([hit[:, j].mean(-1) if P else hit[:, j].max(-1) for j, (_k, P) in enumerate(KIND)], 1)
-    if say:
-        print(f"[ms2 รั่ว part {part}] {K * 1000} ครั้ง · {len(T)} วัน · {n} ช่วง")
-        for i, c in enumerate(r):
-            for q, a in enumerate(LEAK): v = sorted(((rate[i, j, k, q], nm[k], KIND[j][0]) for j in range(len(KIND)) for k in range(len(nm))), reverse=True); print(f"corr {c} ระดับ {a} ({len(v)} แบบ): " + " · ".join(f"{b} {d} {x:.4f}" for x, b, d in v[:5]) + (f" · เพดาน {LEAK[a]} {'ผ่าน' if v[0][0] <= LEAK[a] else 'ไม่ผ่าน'}{'' if a == LEVEL else ' (รายงานอย่างเดียว)'}" if c == .05 else ""), flush=True)
-    return rate
+    return nm, np.stack([hit[:, j].mean(-1) if P else hit[:, j].max(-1) for j, (_k, P) in enumerate(KIND)], 1)
 
 
 def test(files):
-    A, y0, m, (_Z, _S, z), y = data(files); T, k = daily(z, y); b = blocks(T); t = tval(b); p = pval(t, len(b)); e = (z != 0) & (y != 0); c = T.sum() / np.sqrt((z[e] ** 2).sum() * (y[e] ** 2).sum()); yr = A["yr"][m][k]
-    print(f"[MS-2] ปี {y0} ขึ้นไป · วัน {len(T)} · ช่วง {len(b)} · t {t:+.3f} · p ด้านเดียว (ลบ) {p:.5f} · corr {c:+.4f} · {'ผ่าน' if p <= LEVEL else 'ไม่ผ่าน'} ที่ {LEVEL}\nรายปี (Σ คะแนน × y): " + " · ".join(f"{q} {T[yr == q].sum():+.2f}" for q in np.unique(yr)))
+    A, y0, m, (_Z, _S, z), y = data(files); T, k = daily(z, y); b = blocks(T); t = tval(b); n = len(b); p = pval(t, n); true = pval(t * np.sqrt((n - 1) / (n - t * t)), n); e = (z != 0) & (y != 0); c = T.sum() / np.sqrt((z[e] ** 2).sum() * (y[e] ** 2).sum()); yr = A["yr"][m][k]
+    print(f"[MS-2] ปี {y0} ขึ้นไป · วัน {len(T)} · ช่วง {len(b)} · t {t:+.3f} · p ด้านเดียว (ลบ) ที่ใช้ตัดสินและเทียบ BH {p:.5f} (ค่าแท้เมื่อหักค่าเฉลี่ย {true:.6f} รายงานอย่างเดียว) · corr {c:+.4f} · {'ผ่าน' if p <= LEVEL else 'ไม่ผ่าน'} ที่ {LEVEL}\nรายปี (Σ คะแนน × y): " + " · ".join(f"{q} {T[yr == q].sum():+.2f}" for q in np.unique(yr)))
 
 
 def selftest():
@@ -139,8 +142,12 @@ def selftest():
     hand = [sum(range(0, 90)), sum(range(90, 180)), sum(range(180, 200))]; b = blocks(np.arange(200.)); ok("ช่วง 90 วัน ช่วงท้ายไม่ครบคงไว้ และ t ตรงนิยาม", list(b) == hand and np.isclose(tval(b), sum(hand) / np.sqrt(sum(h * h for h in hand))))
     T = g.normal(size=1800); p = pval(tval(blocks(flips(g, T, 20000))), 20); ok(f"ไม่มีผล: พบ {(p <= .05).mean():.3f} ที่ 5%", .036 < (p <= .05).mean() < .047); ok("ทิศ: ผลลบ = p เล็ก ผลบวก = p ใหญ่", pval(tval(blocks(T - .4)), 20) < .001 and pval(tval(blocks(T + .4)), 20) > .999)
     y = np.where(g.random(z.shape) < .95, g.normal(size=z.shape), 0.); T, k = daily(z, y); ok("ผลรวมรายวันนับเฉพาะเหตุการณ์ที่มีคะแนนและผล", np.isclose(T.sum(), sum(z[i, j] * y[i, j] for i, j in np.argwhere((z != 0) & (y != 0)))) and k.sum() == len(T))
-    q = leak_of(Z, S, z, y, 0, 1, 4000, (0., .3), False); ok(f"รั่ว: 110 แบบ · corr 0 พบ {q[0].max(0).max(0)[0]:.3f} · corr 0.3 กลับทิศพบมากกว่าคงที่ ({q[1, 2, :, 0].max():.3f} เทียบ {q[1, 0, :17, 0].max():.3f})", q.shape == (2, 5, 22, 2) and (q[0, ..., 0] > .03).all() and (q[0, ..., 0] < .06).all() and q[1, 2, :, 0].max() > q[1, 0, :17, 0].max())
-    P = np.zeros((n, len(D.SLOTS), 2)); d = np.arange(np.datetime64("2003-05-05"), np.datetime64("2011-01-01")); d = d[np.is_busday(d)].astype(int); yr = d.astype("M8[D]").astype("M8[Y]").astype(int) + 1970; P = np.zeros((len(d), len(D.SLOTS), 2)); P[np.ix_(yr == 2005, range(S1.K, S1.K + 6))] = np.nan; info = np.array([[v, 1., 0, 0, 0] for v in range(2003, 2011)]); B = dict(P=P, yr=yr, info=info, bars=np.arange(12000, 15100)); ok("ปีที่ขาด 06–11 ถูกตัดแม้ DE-2 (12–16) ให้ผ่าน", R2.use(B)[0] == 2003 and use(B)[0] == 2006 and use(dict(B, info=info * np.where((info[:, :1] == 2008) & (np.arange(5) == 1), .5, 1)))[0] == 2009)
+    q = leak(Z, S, z, y, 4000, (0., .3))[1]; ok(f"รั่ว: 110 แบบ · corr 0 พบ {q[0].max(0).max(0)[0]:.3f} · corr 0.3 กลับทิศพบมากกว่าคงที่ ({q[1, 2, :, 0].max():.3f} เทียบ {q[1, 0, :17, 0].max():.3f})", q.shape == (2, 5, 22, 2) and (q[0, ..., 0] > .03).all() and (q[0, ..., 0] < .06).all() and q[1, 2, :, 0].max() > q[1, 0, :17, 0].max())
+    T = np.abs(g.normal(size=1800)); own = np.full(1800, .5); a, b = rates(T, own, 0, g), rates(T, own, .5, g); ok(f"ด่านความไวไม่เห็นผลจริง: ผลที่บวกทุกวันได้ {a[.05]:.3f} เท่าไม่มีผล · ใส่ผลลบแล้วพบ {b[.05]:.2f}", .036 < a[.05] < .047 and b[.05] > .95)
+    import contextlib, io; k = io.StringIO()
+    with contextlib.redirect_stdout(k): v = [verdict(p, q, []) for p, q in ((.8, LEAK[LEVEL]), (.79, .01), (.99, LEAK[LEVEL] + .001), (np.nan, .01))]
+    ok("ด่าน: ผ่านเมื่อครบทั้งสองข้อ และพิมพ์บรรทัด freeze เฉพาะตอนผ่าน", v == [0, 1, 1, 1] and k.getvalue().count("MS2-FREEZE") == 1); ok("ค่าคงที่ตรงกับ card", (BLOCK, LEVEL, LEAK, NEED, RHO, SHARE, MINW) == (90, .05, {.05: .056, .025: .028}, .8, .03, .8, 1000))
+    P = np.zeros((n, len(D.SLOTS), 2)); d = np.arange(np.datetime64("2003-05-05"), np.datetime64("2011-01-01")); d = d[np.is_busday(d)].astype(int); yr = d.astype("M8[D]").astype("M8[Y]").astype(int) + 1970; P = np.zeros((len(d), len(D.SLOTS), 2)); P[np.ix_(yr == 2005, range(S1.K, S1.K + 6))] = np.nan; info = np.array([[v, 1., 0, 0, 0] for v in range(2003, 2011)]); B = dict(P=P, day=d, yr=yr, info=info, bars=np.arange(12000, 15100)); ok("ปีที่ขาด 06–11 ถูกตัดแม้ DE-2 (12–16) ให้ผ่าน", R2.use(B)[0] == 2003 and use(B)[0] == 2006 and use(dict(B, info=info * np.where((info[:, :1] == 2008) & (np.arange(5) == 1), .5, 1)))[0] == 2009)
     print(f"[ms2_run] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
 
@@ -154,7 +161,6 @@ def main(a):
     if m == "sum" and f: return total(f)
     if m == "cover" and f: return cover(f)
     if m == "gate" and f: return gate(f)
-    if m == "leak" and len(f) >= 3: leak(int(f[0]), int(f[1]), f[2:]); return 0
     if m == "test" and f:
         if freeze_line(f) not in open(os.path.join(HERE, "..", "Plan", CARD), encoding="utf-8").read().splitlines(): print("STOP ไม่มีบรรทัด MS2-FREEZE ของ code + npz ชุดนี้ใน card"); return 2
         try: out = open(os.path.join(os.path.dirname(os.path.abspath(f[0])), "ms2_test_result.txt"), "x", encoding="utf-8")
