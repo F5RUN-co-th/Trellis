@@ -1004,6 +1004,7 @@ Engineer สร้างผลของห้าใบซ้ำด้วย code
 | 1 | บันทึก review + บรรทัด RR1-FREEZE | branch `rr1` | `review_gate check` PASS | หยุด หาเหตุ | ไม่ (คำสั่งล่วงหน้าข้อ 2) |
 | 2 | `test` ครั้งเดียวผ่าน `review_gate run` | .19 `probe_rr1` | rc 0 | ไม่รันซ้ำอัตโนมัติ | ไม่ |
 | 3 | ร่างผล → SE → claude-verify → CLAIM | LEDGER | PASS | แก้แล้วตรวจซ้ำ | ไม่ |
+- **`test` ครั้งเดียว 10:20 UTC (`6558104` · ผ่าน `review_gate run` · rc 0):** จบแล้ว ใช้ 1 หน่วย budget (18/40) · ร่าง CLAIM-0035 อยู่ใน branch `rr1` · ส่ง SE execution-review ก่อนรวมเข้า main · **charge ถัดไป = 19**
 - **ผิดซ้ำ:** commit `4bb4589` ทั้งที่ `ledger_check` FAIL (script index) → แก้ใน `439f374` · ใช้ `&&` ต่อจาก `ledger_check` โดยตรง
 
 ## ฏ. MG-1 (ฝั่งหา · branch `mg1`)
