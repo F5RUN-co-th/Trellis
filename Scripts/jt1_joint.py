@@ -8,7 +8,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import nl1_pairs as N1
 import numpy as np
-D = N1.D; CARD = "TRELLIS-010_card_JT1_joint.md"; SEED = 20270401; LEVEL, NEED, RHO, MINW = .05, .8, .05, 400; PR = D.NAMES.index("posrange"); NAME = ("เดี่ยว", "คู่"); PAIR = [p for p in N1.PX if p != (PR, PR)]; EDGE = D.ndtri(np.arange(1, 20) / 20)
+D = N1.D; CARD = "TRELLIS-010_card_JT1_joint.md"; SEED = 20270401; LEVEL, NEED, RHO, MINW, SIZE = .05, .8, .05, 400, 2000; PR = D.NAMES.index("posrange"); NAME = ("เดี่ยว", "คู่"); PAIR = [p for p in N1.PX if p != (PR, PR)]; EDGE = D.ndtri(np.arange(1, 20) / 20)
 
 
 def code(): return D.sha((N1.code() + D.sha(open(os.path.abspath(__file__), "rb").read().replace(b"\r\n", b"\n"))).encode())
@@ -79,7 +79,15 @@ def gate(worlds, files, B=1000):
     low = [rate(f"ไว · {NAME[k]}กระจาย", lambda k=k: draw(k), r) for r in (.03, .04, RHO) for k in (0, 1)][-2:]
     for k in [q for q in D.NAMES if q != "posrange"]: rate(f"รายงาน · {k} ตัวเดียว", lambda k=k: unit(Z[..., D.NAMES.index(k)] * live), RHO)
     for k in ("ret60", "ret240", "vol30"): rate(f"รายงาน · {k} เฉพาะ 12–16", lambda k=k: unit(Z[..., D.NAMES.index(k)] * live * mid), .06)
-    bad = bad + verdict(low, leak, [], MINW, B)[0]; print("[jt1 gate] " + (f"FAIL {bad} = ไม่ test" if bad else "PASS\n" + freeze_line(files))); return 1 if bad else 0
+    for k in (0, 1):
+        for r in (.03, .04, RHO):
+            o = []
+            for _ in range(200): v = draw(k); a = (g.integers(0, 2, (n, 1)) * 2. - 1) * c[k] + day(Q[k], v * r * s0); o.append(r * np.corrcoef(Q[k][live] @ np.linalg.solve(a.T @ a, a.sum(0)), v[live])[0, 1])
+            print(f"รายงาน · {NAME[k]}กระจาย corr {r}: corr ที่เหลือเมื่อใช้น้ำหนักที่ประมาณได้กับข้อมูลใหม่ {np.mean(o):.4f} (10–90% {np.quantile(o, .1):.4f}–{np.quantile(o, .9):.4f})", flush=True)
+    h = np.random.default_rng(SEED + 2); p0 = []
+    for _ in range(SIZE): s = h.integers(0, 2, (n, 1)) * 2. - 1; q = judge([s * x for x in c], h, 2000); p0.append([*q[1], q[2]])
+    p0 = np.array(p0); f0 = (p0 <= LEVEL).mean(0); print(f"พบผิดบนคะแนนจริง ({SIZE} ชุด): เดี่ยว {f0[0]:.4f} · คู่ {f0[1]:.4f} · ปรับแล้ว {f0[2]:.4f}", flush=True)
+    bad = bad + verdict(low, leak, [f0[2]], SIZE, B)[0]; print("[jt1 gate] " + (f"FAIL {bad} = ไม่ test" if bad else "PASS\n" + freeze_line(files))); return 1 if bad else 0
 
 
 def outside(c, yr):
