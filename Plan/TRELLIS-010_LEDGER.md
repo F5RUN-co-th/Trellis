@@ -10,7 +10,7 @@
 ## CURRENT FRONTIER
 Hypothesis-Elimination-Matrix (qualitative · **ไม่มีเลข posterior** · reframe §9:125) — open/eliminated ของ DIRECTION channel:
 > cite convention: `[CLAIM-N]`=live/terminal · `[CLAIM-N→M]`=superseded-by-M (fact re-measured แต่ verdict มัก durable) · `[CLAIM-N DEAD]`=dead · `[CLAIM-N·mag=live]`=fact-level live ใน claim ที่ status superseded (แยก observed vs interpretation §9:128)
-> คำว่า "ปิดเฉพาะ …" ในตารางนี้ = ไม่พบ ณ ขนาดที่การทดสอบจับได้ราว 80% (พลาดได้ราวหนึ่งในห้า) · **ไม่ใช่** "ตัดออกได้ที่ 95%" ซึ่งต้องคำนวณแยกจากผลที่เห็น (ทำแล้วเฉพาะ CLAIM-0037) [เพิ่ม 2026-12-24]
+> คำว่า "ปิดเฉพาะ …" และ "ตัดออก …" ในตารางนี้ และ "ตัดออก" ใน CLAIM-0027, 0032, 0033, 0035 = ไม่พบ ณ ขนาดที่การทดสอบจับได้อย่างน้อยราว 80% (พลาดได้ถึงราวหนึ่งในห้า) · **ไม่ใช่** การตัดออกที่ 95% ซึ่งต้องคำนวณแยกจากผลที่เห็น · ในแถวที่ใช้คำเหล่านี้และแถว JT-1 คำนวณแล้วเฉพาะ CLAIM-0037 และแถวนั้นใช้ผลที่คำนวณแทน [เพิ่ม 2026-12-24]
 
 | Hypothesis (representation/label/pop/optim) | Evidence-so-far | สถานะ |
 |---|---|---|
