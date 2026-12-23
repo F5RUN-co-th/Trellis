@@ -1623,6 +1623,8 @@ Engineer สร้างผลของห้าใบซ้ำด้วย code
 | 5 | `test` ครั้งเดียว · 21/40 | .19 | exit 0 | ห้ามรันซ้ำ | ~1 นาที | ไม่ (คำสั่งล่วงหน้าข้อ 2) |
 | 6 | ร่าง CLAIM → SE คำนวณซ้ำ → main | LEDGER | SE PASS + `ledger_check` | แก้แล้วส่งใหม่ | – | ไม่ |
 
+- **เตรียมขั้น 3–4 (01:43 ไทย 24 ธ.ค.):** `Research/find/gt1_rehearse.py` (`gt1` `54b1faf` · ยังไม่รัน) · `Plan/reviews/GT-1.json` (`71803e5` · `review_gate check` PASS · ยังไม่มีบรรทัด FREEZE) · **ส่ง Engineer ตรวจทั้งสองไฟล์ก่อนใช้** · `gate` ตัดสินจากบรรทัด `[gt1 gate] PASS/FAIL`
+
 ## ฏ17. script คิวที่วางก่อนตรวจ (`relay5.sh` `chain4.sh` `back.sh` `run_gate.sh`) · รอบ 1 ตรวจย้อนหลัง
 Engineer: **PASS** · claude-verify: **PASS** (01:42 ไทย 24 ธ.ค.) · Gate: PASS · ไม่แก้ไฟล์ใด คิวรันต่อ · script เป็นของ Claude เอง ส่วนการจำลองเป็นของ Engineer
 sha ที่เปิดเองตรงกับรายงานทั้งสี่ไฟล์: relay5 `51863a74…` · chain4 `7283bf23…` · back `5f2b1374…` · run_gate `c39b38b9…`
