@@ -16,13 +16,15 @@ def freeze_line(files): return "DC2-FREEZE sha256 " + D.sha((code() + str(LEVEL)
 
 
 def first_ticks(folder, minutes):
-    """นาทีตามเวลา server → (bid, spread เป็น point) ของ tick แรกที่ไม่เสียในนาทีนั้น · ตัด tick เสียแบบเดียวกับ de2_data.m1 (ดูชั่วโมงข้างเคียงที่มีไฟล์)"""
+    """นาทีตามเวลา server → (bid, spread เป็น point) ของ tick แรกที่ไม่เสียในนาทีนั้น · ตัด tick เสียแบบเดียวกับ de2_data.m1 (ย้อนหลายชั่วโมงจนครบ H tick · ชั่วโมงถัดไปหนึ่งชั่วโมง)"""
     have = sorted(datetime.strptime(y + f[:7], "%Y%m%d_%H") for y in os.listdir(folder) if y.isdigit() for f in os.listdir(os.path.join(folder, y)) if f.endswith(".bi5")); at = {t: i for i, t in enumerate(have)}; H = DD.RUN + 1; out, want = {}, {}
     raw = lambda i: DD.decode(open(DD.path(folder, have[i]) + ".bi5", "rb").read()) if 0 <= i < len(have) else np.empty(0, DD.REC); cents = lambda v: float(f"{int(v) * .001:.2f}")
     for m in minutes: u = (datetime(1970, 1, 1) + timedelta(minutes=int(m))).replace(tzinfo=DD.EET).astimezone(timezone.utc).replace(tzinfo=None); want.setdefault(u.replace(minute=0), []).append((u.minute, int(m)))
     for h, L in want.items():
         if h not in at: continue
-        i = at[h]; a, k, b = raw(i - 1)[-H:], raw(i), raw(i + 1)[:H]; k = k[~DD.broken(np.concatenate([a, k, b]))[len(a):len(a) + len(k)]]; ms = k["ms"].astype(np.int64)
+        i = at[h]; a, k, b, n = raw(i - 1)[-H:], raw(i), raw(i + 1)[:H], i - 2
+        while len(a) < H and n >= 0: a = np.concatenate([raw(n), a])[-H:]; n -= 1
+        k = k[~DD.broken(np.concatenate([a, k, b]))[len(a):len(a) + len(k)]]; ms = k["ms"].astype(np.int64)
         for q, m in L:
             j = int(np.searchsorted(ms, q * 60000))
             if j < len(ms) and ms[j] < (q + 1) * 60000: b0, a0 = cents(k["bid"][j]), cents(k["ask"][j]); out[m] = (b0, round((a0 - b0) * 100, 1))
@@ -42,10 +44,10 @@ def rows(ctx, tick=None):
 
 
 def check(old, tick, files):
-    """2012–2020 ผ่านทางนี้ต้องเท่าแถว D ของ npz ที่ freeze ของ EV-1 ทุกค่า · ไม่พิมพ์ผล"""
+    """2012–2020 ผ่านทางนี้ต้องเท่าแถว D ของ npz ที่ freeze ของ EV-1 ทุกค่า · t ผ่าน daily และ tval ต้องเท่า CLAIM-0026 (SEARCH เปิดผลแล้ว)"""
     O = dict(np.load(old)); m = O["kind"] == K; T = {int(np.datetime64(r.split(",")[0].replace(" ", "T"), "m").astype(int)) + R2.SHIFT * 1440: float(r.split(",")[1]) for r in open(tick, encoding="utf-8").read().splitlines()[1:]}
-    N = rows(R2.ctx_of(files), T); n = N["date"][N["j"]] >= int(np.datetime64("2012-01-01", "D").astype(int)); bad = [k for k in COL if not np.array_equal(O[k][m], N[k][n])] + ([] if np.array_equal(O["date"][O["j"][m]], N["date"][N["j"][n]]) else ["วัน"])
-    d = N["date"].astype("M8[D]").astype("M8[Y]").astype(int) + 1970; f = (N["full"] >= FULL).all(1); print(f"[dc2 check] เหตุการณ์ {int(m.sum())} · ที่ไม่ตรง {bad} · {'FAIL' if bad else 'PASS'}\nวันที่ครบ (นาทีที่มีแท่ง ≥ {FULL} ทั้งสองช่วง) ต่อวันทำการ: " + " · ".join(f"{y} {f[d == y].sum() / np.busday_count(f'{y}-01-01', f'{y + 1}-01-01'):.3f}" for y in np.unique(d))); return 1 if bad else 0
+    N = rows(R2.ctx_of(files), T); n = N["date"][N["j"]] >= int(np.datetime64("2012-01-01", "D").astype(int)); bad = [k for k in COL if not np.array_equal(O[k][m], N[k][n])] + ([] if np.array_equal(O["date"][O["j"][m]], N["date"][N["j"][n]]) else ["วัน"]); t = tval(daily(N, 2012)[0]); bad += [] if round(t, 2) == -3.54 else ["t"]
+    d = N["date"].astype("M8[D]").astype("M8[Y]").astype(int) + 1970; f = (N["full"] >= FULL).all(1); print(f"[dc2 check] เหตุการณ์ {int(m.sum())} · t บน SEARCH {t:+.3f} (CLAIM-0026: -3.54) · ที่ไม่ตรง {bad} · {'FAIL' if bad else 'PASS'}\nวันที่ครบ (นาทีที่มีแท่ง ≥ {FULL} ทั้งสองช่วง) ต่อวันทำการ: " + " · ".join(f"{y} {f[d == y].sum() / np.busday_count(f'{y}-01-01', f'{y + 1}-01-01'):.3f}" for y in np.unique(d))); return 1 if bad else 0
 
 
 def build(path, folder, files):
@@ -72,6 +74,11 @@ def daily(A, y0):
     yr = A["date"].astype("M8[D]").astype("M8[Y]").astype(int) + 1970; n = len(yr); y = (A["two"][:, 0] - A["two"][:, 1]) / A["R"]; T = np.bincount(A["j"], A["w"] * y, n); N = np.bincount(A["j"], minlength=n); k = (yr >= y0) & (N > 0); return T[k], N[k], yr[k], k
 
 
+def decide(T):
+    """→ t และ p ด้านเดียว (ทิศลบ = ย้อน) · ใช้โดย test, check และ selftest"""
+    t = tval(T); g = np.random.default_rng(SEED); return t, (1 + sum(int((tval(flips(g, T, 1000)) <= t).sum()) for _ in range(200))) / 200001
+
+
 def tval(S): return S.sum(-1) / np.sqrt((S ** 2).sum(-1))
 def flips(g, T, B): return (g.integers(0, 2, (B, len(T))) * 2. - 1) * T
 
@@ -91,7 +98,7 @@ def power(f, de2):
 
 
 def test(f, de2):
-    A, y0, _s = load(f, de2); T, N, yr, k = daily(A, y0); t = tval(T); g = np.random.default_rng(SEED); p = (1 + sum(int((tval(flips(g, T, 1000)) <= t).sum()) for _ in range(200))) / 200001; m = k[A["j"]]; w = A["w"][m]; P = A["two"][m] / A["R"][m][:, None]; net = np.where(w > 0, P[:, 1], P[:, 0]); r = E1.partial(dict(A, kind=np.zeros(len(A["j"]))), m, "2ชม")
+    A, y0, _s = load(f, de2); T, N, yr, k = daily(A, y0); t, p = decide(T); m = k[A["j"]]; w = A["w"][m]; P = A["two"][m] / A["R"][m][:, None]; net = np.where(w > 0, P[:, 1], P[:, 0]); r = E1.partial(dict(A, kind=np.zeros(len(A["j"]))), m, "2ชม")
     print(f"[DC2] ปี {y0} ขึ้นไป · วัน {len(T)} · ไม้ {int(N.sum())} · t {t:+.2f} · p ด้านเดียว (ย้อน) {p:.5f} · {'ผ่าน' if p <= LEVEL else 'ไม่ผ่าน'} ที่ {LEVEL} · ย้อนเฉลี่ย {-T.sum() / N.sum() / 2:+.4f} R/ไม้ก่อนต้นทุน · t หลังหัก posrange, ret60 {r:+.2f}\nเทรดสวนหลังต้นทุน {net.mean():+.4f} R/ไม้ (รายงานอย่างเดียว) · รายปี (Σ ทิศ × y): " + " · ".join(f"{q} {T[yr == q].sum():+.2f}" for q in np.unique(yr)))
 
 
@@ -108,6 +115,14 @@ def selftest():
     T2 = rows(ctx, {int(t) + R2.SHIFT * 1440: 500. for t in A["tmin"]}); ok("spread ของ tick แรกเข้าถึงกำไรทุกไม้", (T2["sp"] == 500).all() and (T2["two"][:, 0] < A["two"][:, 0]).mean() > .99)
     n = 1700; N = g.poisson(7, n); T = g.normal(size=n) * np.sqrt(N) * .27; a = find(T, N, 0, g); b = find(T, N, .02, g); c = find(T, N, -.02, g); ok(f"ไม่มีผล {a[0]:.3f} / {a[1]:.3f} · ผลย้อนพบ {b[0]:.2f} · ผลไปต่อพบ {c[0]:.2f}", abs(a[0] - .05) < .01 and abs(a[1] - .025) < .006 and b[0] > .9 and c[0] < .01)
     d = np.arange(np.datetime64("2003-05-05"), np.datetime64("2011-01-01")); d = d[np.is_busday(d)].astype(int); yr = d.astype("M8[D]").astype("M8[Y]").astype(int) + 1970; F = np.ones((len(d), 2)); F[np.flatnonzero(yr == 2005)[:80], 1] = .5; Q = dict(date=d, full=F); ok("ปีที่วันไม่ครบถูกตัด และใช้ปีที่ช้ากว่า DE-2", pick(Q, 2003)[0] == 2006 and pick(Q, 2008)[0] == 2008)
+    n = 1500; yr = np.repeat(np.arange(2003, 2009), 250); d = np.array([(np.datetime64(f"{y}-01-01") + i).astype(int) for y in range(2003, 2009) for i in range(250)]); j = np.repeat(np.arange(n), 4); w = g.choice([-1., 1.], 4 * n); R = 1 + g.random(4 * n)
+    def made(mu, early=0.): y = 2 * w * np.where(yr[j] < 2005, early, mu) + g.normal(size=4 * n) * .3; return dict(date=d, j=j, w=w, R=R, two=np.c_[y * R / 2, -y * R / 2])
+    r = [decide(daily(made(*a), 2005)[0]) for a in ((-.03,), (.03,), (0., -1.))]; ok(f"เส้นทางตัดสิน: ย้อน p {r[0][1]:.5f} · ไปต่อ p {r[1][1]:.5f} · ผลเฉพาะปีที่ถูกตัด p {r[2][1]:.3f}", r[0][0] < 0 and r[0][1] < .001 and r[1][0] > 0 and r[1][1] > .999 and r[2][1] > .01)
+    T, N, _y, k = daily(made(-.03), 2005); ok("รายวัน: เฉพาะปีที่ใช้ วันละ 4 ไม้", len(T) == 1000 and (N == 4).all() and k.sum() == 1000)
+    with tempfile.TemporaryDirectory() as q:
+        os.makedirs(os.path.join(q, "2005"))
+        def put(h, bid): k = np.zeros(len(bid), DD.REC); k["ms"] = 1000 * np.arange(len(bid)); k["bid"] = bid; k["ask"] = k["bid"] + 450; open(DD.path(q, datetime(2005, 7, 5, h)) + ".bi5", "wb").write(lzma.compress(k.tobytes(), lzma.FORMAT_ALONE)); return k
+        L = [put(7, [430000] * 5), put(8, [380000]), put(9, [380000, 380000, 430000, 430000, 430000, 430000])]; x = DD.broken(np.concatenate(L)); s0 = int(np.datetime64("2005-07-05T12:00", "m").astype(int)); ok("กลุ่ม tick เสียที่คร่อมชั่วโมงซึ่งมีหนึ่ง tick ถูกตัดเหมือน m1", x.tolist() == [False] * 5 + [True] * 3 + [False] * 4 and first_ticks(q, [s0]) == {s0: (430.0, 45.0)})
     with tempfile.TemporaryDirectory() as q:
         os.makedirs(os.path.join(q, "2005")); k = np.zeros(6, DD.REC); k["ms"] = [500, 61000, 61500, 62000, 180000, 181000]; k["bid"] = [430000, 430100, 460000, 430110, 430200, 430210]; k["ask"] = k["bid"] + 450; h = datetime(2005, 7, 5, 9); open(DD.path(q, h) + ".bi5", "wb").write(lzma.compress(k.tobytes(), lzma.FORMAT_ALONE)); s0 = int(np.datetime64("2005-07-05T12:00", "m").astype(int)); r = first_ticks(q, [s0, s0 + 1, s0 + 2, s0 + 3, s0 + 60]); ok("tick แรกของนาที: 09:00 UTC = 12:00 server ฤดูร้อน · นาทีไม่มี tick = ไม่มีค่า", r == {s0: (430.0, 45.0), s0 + 1: (430.1, 45.0), s0 + 3: (430.2, 45.0)})
         k["bid"][1] = 460000; k["ask"] = k["bid"] + 450; open(DD.path(q, h) + ".bi5", "wb").write(lzma.compress(k.tobytes(), lzma.FORMAT_ALONE)); ok("tick แรกที่เสียถูกข้าม", first_ticks(q, [s0 + 1]) == {s0 + 1: (430.11, 45.0)})
