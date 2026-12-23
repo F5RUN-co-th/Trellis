@@ -259,11 +259,12 @@ def selftest():
             p = os.path.join(root, "repo", "Scripts", "ad4_card.py"); src = io.open(p, encoding="utf-8").read()
             assert src.count(card[0]) == 1, f"fixture card: {card[0]!r} ต้องพบ 1 ที่"
             io.open(p, "w", encoding="utf-8", newline="\n").write(src.replace(card[0], card[1]))
-        A._log(root, "rg14.1.log", "rg14", 1, ["[RG14] PASS (ไม่ raise)"])
-        A._post(root, "pilot.1.log", 2, H.PILOT_KEY)
+        A._log(root, "preflight.1.log", "preflight", 1, ["[preflight] PASS"]); A._log(root, "regress.1.log", "regress", 2, ["[regress] RG1-RG13 · RG15 PASS · RG14 SKIPPED"])   # ลำดับ B ครบแบบของจริง (may_spawn ตรวจทั้งลำดับ)
+        A._log(root, "rg14.1.log", "rg14", 3, ["[RG14] PASS (ไม่ raise)"])
+        A._post(root, "pilot.1.log", 4, H.PILOT_KEY)
         co = os.path.join(root, "repo", "Scripts", "ad4_cert_out_v2"); os.makedirs(os.path.join(co, "rg14"), exist_ok=True)   # root จริงมีไฟล์ + rg14/ (ls .19 10-26)
         for p in (os.path.join(co, "regress_receipt.json"), os.path.join(co, "rg14", "checkpoint_v6.json")): io.open(p, "w", encoding="utf-8").write("{}")
-        return root, [3]
+        return root, [5]
 
     def rm(root):
         _LOADED.pop(os.path.realpath(os.path.join(root, "repo", "Scripts", "host19_state.py")), None); shutil.rmtree(root)
