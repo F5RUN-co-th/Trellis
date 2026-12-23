@@ -77,7 +77,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `ce1_power_map` :: EXPERIMENT=live→CLAIM-0023(card CE-1 · ความไวของ pipeline ทิศบนโลกที่จัดคู่ payoff ใหม่ · ไม่ทดสอบความสัมพันธ์จริง · 2026-12-22)
 - `ct1_positions` :: EXPERIMENT=reproduce-only(card CT-1 · การถือครองทองของนักเก็งกำไร COT → ทิศทองวันถัดไป · หยุดก่อน `test` เพราะความไวไม่ถึงเกณฑ์ · ไม่ได้คำนวณผลบนข้อมูลจริง · ไม่ charge budget)
 - `de1_hourly_direction` :: ASSET(imported 5) :: EXPERIMENT=live→CLAIM-0024(card DE-1 · ทิศถึงสิ้นวันจากตัวแปร OHLC ทุกชั่วโมง · ขั้น 0 ความไวและต้นทุน · ขั้น 1 ทดสอบครั้งเดียวหลัง freeze · 2026-12-22)
-- `de1_price_world` :: ASSET(imported 4) :: EXPERIMENT=self-test(card DE-1 · สอบเทียบสถิติบนราคา M1 ที่ไม่มีอะไรให้ทำนาย · synthetic · 2026-12-22)
+- `de1_price_world` :: ASSET(imported 5) :: EXPERIMENT=self-test(card DE-1 · สอบเทียบสถิติบนราคา M1 ที่ไม่มีอะไรให้ทำนาย · synthetic · 2026-12-22)
 - `diag_analyze` :: EXPERIMENT=legacy→ARCHIVE
 - `dir_features` :: ASSET(imported 4)
 - `direction_at_real_exit` :: ASSET(imported 10) :: EXPERIMENT=live→CLAIM-0010
@@ -136,9 +136,10 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `magnitude_at_trigger` :: EXPERIMENT=live→CLAIM-0014
 - `mr_sim` :: EXPERIMENT=legacy→ARCHIVE
 - `mut_battery` :: EXPERIMENT=self-test(mutation battery ของ card_scan · tempdir mirror · exit 1 ถ้า MISSED)
+- `ms1_states` :: EXPERIMENT=wip (card MS-1 DRAFT)
 - `mx1_macro_trend` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0032(card MX-1 · แนวโน้มดอกเบี้ย/หุ้น/น้ำมัน → ทิศทองวันถัดไป)
 - `rr1_real_era` :: EXPERIMENT=live→CLAIM-0035(card RR-1 · ดอกเบี้ยที่แท้จริง → ทิศทองวันถัดไป)
-- `nl1_pairs` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0025(card NL-1 · ทุกคู่ของตัวแปร DE-1 ทายทิศถึงสิ้นวันไหม · 2026-12-22)
+- `nl1_pairs` :: ASSET(imported 3) :: EXPERIMENT=live→CLAIM-0025(card NL-1 · ทุกคู่ของตัวแปร DE-1 ทายทิศถึงสิ้นวันไหม · 2026-12-22)
 - `nl2_windows` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0029(card NL-2 · คู่ของตัวแปรเฉพาะช่วงของวัน · 459 ช่อง · 2026-12-23)
 - `opportunity_unit` :: EXPERIMENT=live→CLAIM-0001
 - `opportunity_unit_v2` :: EXPERIMENT=superseded→CLAIM-0002
