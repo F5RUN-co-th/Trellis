@@ -93,7 +93,7 @@ def world(path, seed, W):
     P = {k: [] for k, _ in SCEN}; H = []
     for w in range(W):
         g = np.random.default_rng([seed, w]); X, _E, Q, R, (o, h, l, c, fri, J, a, end) = PW.world(g, 1, .02); y = (Q[..., 0] - Q[..., 1]) / R[:, None]; y = np.where(np.isfinite(y), y, 0); r = np.diff(np.c_[o[J, :1], c[J]], axis=1); r = r / r.std(1, keepdims=True); F = []
-        for b in BETA: b = b * np.cos(np.pi * np.arange(len(J)) / len(J))[:, None]; s = np.c_[np.zeros(len(J)), np.cumsum(b * r + np.sqrt(1 - b * b) * g.normal(size=r.shape), 1)]; i = np.array(D.DAY) * 60 - PW.T0; F += [s[:, i] - s[:, i - 60], s[:, i]]          # s[:, k] = ระดับหลังแท่งที่ k จบ = เวลา 01:00 + k นาที
+        for b in BETA: b = (b - np.sign(b) * min(abs(b), .5) * (1 - np.cos(np.pi * np.arange(len(J)) / len(J))) / 2)[:, None]; s = np.c_[np.zeros(len(J)), np.cumsum(b * r + np.sqrt(1 - b * b) * g.normal(size=r.shape), 1)]; i = np.array(D.DAY) * 60 - PW.T0; F += [s[:, i] - s[:, i - 60], s[:, i]]          # s[:, k] = ระดับหลังแท่งที่ k จบ = เวลา 01:00 + k นาที
         Z, A = resid(np.stack(F, -1), X); P["p0"].append(found(A, y, g)); v = y.copy()
         for n in ("posrange", "ret60"):
             for q, s in N2.WINS: v = N2.put(v, q, Z[:, s, D.NAMES.index(n)], RHO)
