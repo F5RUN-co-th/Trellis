@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """xa1_fx — card XA-1: ค่าเงินระหว่างวัน (EURUSD USDJPY) บอกทิศทองจนถึงสิ้นวันเพิ่มจากตัวแปรของทองเองไหม (SEARCH 2012–2020 · sim)
-เหตุการณ์ ผล exit null = DE-1 · การหักตัวแปรของทองด้วยวันก่อนหน้า = nl1_pairs.rest · สามช่วงของวัน = nl2_windows
+เหตุการณ์ ผล exit null = DE-1 · การหักตัวแปรของทอง = สัมประสิทธิ์จาก 250 วันก่อนหน้า (rest) · สามช่วงของวัน = nl2_windows
 usage: xa1_fx.py --selftest | prep <out.npz> <csv.gz…> | clock <fx.npz> <m1.csv…> | cover <fx.npz> <de1 npz…> | world <out.npz> <seed> <worlds> | sum <npz…> | power <fx.npz> <de1 npz…> | test <fx.npz> <out.txt> <de1 npz…>
 clock และ cover ใช้เฉพาะผลที่เกิดพร้อมกันและจำนวนเหตุการณ์ · power ไม่พิมพ์ t เครื่องหมาย หรือช่องที่เด่น · test ต้องมีบรรทัด XA1-FREEZE ใน card และยังไม่มีไฟล์ผล"""
 import gzip, os, sys
@@ -11,7 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import nl2_windows as N2
 import numpy as np
 N1, D = N2.N1, N2.D; CARD = os.path.join(HERE, "..", "Plan", "TRELLIS-010_card_XA1_intraday_fx.md"); SEED = 20270105; SYM = ("EURUSD", "USDJPY"); OPEN0, STALE, LAG = 60, 5, 120; MINW, NPOW, COVER = 1000, 20000, .95; BE = N2.BE; W3 = [w for w, _ in N2.WINS]
-FEAT = [f"{s} {k}" for s in SYM for k in ("60 นาที", "ตั้งแต่ 01:00")]; CELLS = [(w, f) for w in W3 for f in FEAT]; NF = len(FEAT); EET = ZoneInfo("EET"); BETA = (.5, -.4); RHO = .05
+FEAT = [f"{s} {k}" for s in SYM for k in ("60 นาที", "ตั้งแต่ 01:00")]; CELLS = [(w, f) for w in W3 for f in FEAT]; NF = len(FEAT); EET = ZoneInfo("EET"); BETA = (.5, -.4); RHO = .05; NLEAK = 4000
 
 
 def server(u):
@@ -65,9 +65,18 @@ def cover(fx, files):
     print(f"[cover] {'PASS' if not bad else 'FAIL'}"); return 1 if bad else 0
 
 
+def rest(Q, Z, win=D.WIN):
+    """หักส่วนเชิงเส้นของคะแนนทอง Z (และค่าคงที่) ออกจาก Q ด้วยสัมประสิทธิ์จาก win วันก่อนหน้า · เหมือน nl1_pairs.rest แต่ไม่ใช้ประวัติทั้งหมด เพราะความสัมพันธ์ทองกับค่าเงินเปลี่ยนตามเวลา"""
+    m = (Q != 0).any(2)[..., None]; W = np.concatenate([np.ones(Z.shape[:2] + (1,)), Z], 2) * m; S = [np.concatenate([np.zeros((1,) + v.shape[1:]), np.cumsum(v, 0)]) for v in (np.einsum("dsi,dsj->dij", W, W), np.einsum("dsi,dsk->dik", W, Q), m.any(1)[:, 0].astype(float))]; O = np.zeros_like(Q)
+    for d in range(1, len(Q)):
+        G, C, n = (v[d] - v[max(0, d - win)] for v in S)
+        if n >= D.WARM: O[d] = np.where(Q[d] != 0, Q[d] - W[d] @ np.linalg.solve(G + 1e-6 * np.eye(W.shape[2]) * n, C), 0)
+    return O
+
+
 def resid(F, X):
-    """คะแนนของค่าเงิน หักส่วนเชิงเส้นของคะแนนทอง 17 ตัวแปรในช่วงเดียวกัน (สัมประสิทธิ์จากวันก่อนหน้าเท่านั้น) · ช่องที่ทองไม่มีเหตุการณ์ = ไม่มีค่า"""
-    F = np.where(np.isfinite(X).all(2)[..., None] & np.isfinite(F).all(2)[..., None], F, np.nan); Z, Q = D.trail(X), D.trail(F); return Z, [N1.rest(Q[:, s], Z[:, s]) for _, s in N2.WINS]
+    """คะแนนของค่าเงิน หักส่วนเชิงเส้นของคะแนนทอง 17 ตัวแปรในช่วงเดียวกัน (สัมประสิทธิ์จาก 250 วันก่อนหน้า) · ช่องที่ทองไม่มีเหตุการณ์ = ไม่มีค่า"""
+    F = np.where(np.isfinite(X).all(2)[..., None] & np.isfinite(F).all(2)[..., None], F, np.nan); Z, Q = D.trail(X), D.trail(F); return Z, [rest(Q[:, s], Z[:, s]) for _, s in N2.WINS]
 
 
 def code(): return D.sha((N2.code() + D.sha(open(os.path.abspath(__file__), "rb").read().replace(b"\r\n", b"\n"))).encode())
@@ -84,7 +93,7 @@ def world(path, seed, W):
     P = {k: [] for k, _ in SCEN}; H = []
     for w in range(W):
         g = np.random.default_rng([seed, w]); X, _E, Q, R, (o, h, l, c, fri, J, a, end) = PW.world(g, 1, .02); y = (Q[..., 0] - Q[..., 1]) / R[:, None]; y = np.where(np.isfinite(y), y, 0); r = np.diff(np.c_[o[J, :1], c[J]], axis=1); r = r / r.std(1, keepdims=True); F = []
-        for b in BETA: s = np.c_[np.zeros(len(J)), np.cumsum(b * r + np.sqrt(1 - b * b) * g.normal(size=r.shape), 1)]; i = np.array(D.DAY) * 60 - PW.T0; F += [s[:, i] - s[:, i - 60], s[:, i]]          # s[:, k] = ระดับหลังแท่งที่ k จบ = เวลา 01:00 + k นาที
+        for b in BETA: b = b * np.cos(np.pi * np.arange(len(J)) / len(J))[:, None]; s = np.c_[np.zeros(len(J)), np.cumsum(b * r + np.sqrt(1 - b * b) * g.normal(size=r.shape), 1)]; i = np.array(D.DAY) * 60 - PW.T0; F += [s[:, i] - s[:, i - 60], s[:, i]]          # s[:, k] = ระดับหลังแท่งที่ k จบ = เวลา 01:00 + k นาที
         Z, A = resid(np.stack(F, -1), X); P["p0"].append(found(A, y, g)); v = y.copy()
         for n in ("posrange", "ret60"):
             for q, s in N2.WINS: v = N2.put(v, q, Z[:, s, D.NAMES.index(n)], RHO)
@@ -99,9 +108,20 @@ def total(files):
     h = np.concatenate([z["hit"] for z in Z]).mean(0); ok &= (h >= .8 - 2 * np.sqrt(.16 / n)).all(); print("ใส่สัญญาณค่าเงินที่ corr จับได้: " + " · ".join(f"{q} {FEAT[j]} {x:.3f}" for (q, j), x in zip(INJ, h))); print(f"[xa1] {'PASS' if ok else 'FAIL'}"); return 0 if ok else 1
 
 
+def leak(A, Z, Y, c, g, n):
+    """อัตราพบผิดบนตัวแปรจริง เมื่อผลของทองสลับทั้งวันและทองทำนายตัวเองได้ (posrange และ ret60 corr RHO ทุกช่วง)"""
+    hit = 0
+    for _ in range(n):
+        y = Y * (g.integers(0, 2, (len(Y), 1)) * 2. - 1)
+        for k in ("posrange", "ret60"):
+            for q, s in N2.WINS: y = N2.put(y, q, Z[:, s, D.NAMES.index(k)], RHO)
+        hit += np.abs(D.tstat(N2.parts(A, y)[0])).max() > c
+    return hit / n
+
+
 def power(fx, files):
-    """สลับฝั่งทั้งวันแล้วใส่ corr = จุดคุ้มทุนของช่วงทีละช่อง"""
-    _X, A, Y = prepare(fx, files); T, _n = N2.parts(A, Y); g = np.random.default_rng(SEED); c = np.quantile(D.null(T, g, NPOW), 1 - D.ALPHA); good = 0; print(f"[SIM-SEARCH] เกณฑ์ max|t| {c:.3f} ({len(CELLS)} ช่อง) · ไม่ใส่สัญญาณพบ {(D.null(T, g, NPOW) > c).mean():.4f}")
+    """สลับฝั่งทั้งวันแล้วใส่ corr = จุดคุ้มทุนของช่วงทีละช่อง · ด่านการรั่วของทอง: พบผิด ≤ 5% + สอง se"""
+    X, A, Y = prepare(fx, files); T, _n = N2.parts(A, Y); g = np.random.default_rng(SEED); c = np.quantile(D.null(T, g, NPOW), 1 - D.ALPHA); good = 0; print(f"[SIM-SEARCH] เกณฑ์ max|t| {c:.3f} ({len(CELLS)} ช่อง) · ไม่ใส่สัญญาณพบ {(D.null(T, g, NPOW) > c).mean():.4f}")
     for w, (n, s) in enumerate(N2.WINS):
         row = []; y = Y[:, N2.K:][:, s]
         for j in range(NF):
@@ -109,7 +129,8 @@ def power(fx, files):
             for _ in range(NPOW // 500): S = (g.integers(0, 2, (500, len(t))) * 2. - 1) * t + G; hit += (np.abs(S.sum(1)) > c * np.sqrt((S ** 2).sum(1))).sum()
             row.append(hit / NPOW)
         good += min(row) >= .8; print(f"{n} ที่จุดคุ้มทุน {BE[n]}: " + " · ".join(f"{f} {v:.3f}" for f, v in zip(FEAT, row)) + (" · ตอบได้" if min(row) >= .8 else " · ตอบไม่ได้"))
-    print(freeze_line(fx, files) if good else "ไม่มีช่วงใดตอบได้ = หยุด ไม่ test"); return 0 if good else 1
+    top = D.ALPHA + 2 * np.sqrt(D.ALPHA * (1 - D.ALPHA) / NLEAK); fa = leak(A, D.trail(X["X"]), Y, c, g, NLEAK); print(f"การรั่วของทองบนตัวแปรจริง (posrange และ ret60 corr {RHO}): พบผิด {fa:.4f} จาก {NLEAK} ครั้ง (เพดาน {top:.4f}) {'PASS' if fa <= top else 'FAIL'}"); go = good and fa <= top
+    print(freeze_line(fx, files) if go else "ไม่ผ่านด่าน = หยุด ไม่ test"); return 0 if go else 1
 
 
 def test(fx, files):
@@ -126,6 +147,8 @@ def selftest():
     Q = {k: v.copy() for k, v in Z.items()}; Q["EURUSD_p"][600:] += 1; H = feats(Q, ["2015-01-05"]); ok("ราคาหลังเวลาตัดสินใจไม่กระทบค่า", np.array_equal(F[0, :5], H[0, :5]) and not np.array_equal(F[0, 5], H[0, 5]))
     a = np.cumsum(g.normal(size=30000)); b = .5 * a + np.cumsum(g.normal(size=30000)); k = np.arange(30000); ok("หาส่วนต่างเวลาที่ใส่ไว้ 60 นาทีเจอ และ 0 เมื่อไม่เลื่อน", [int(np.nanargmax(lags(k, a, k + s, b))) - LAG for s in (0, 60, -7)] == [0, 60, -7])
     X = g.normal(size=(320, 16, len(D.USE))); F = .6 * X[..., :4] + .8 * g.normal(size=(320, 16, 4)); F[7, 3] = np.nan; Zs, A = resid(F, X); r = lambda x, z: np.corrcoef(x[200:].ravel(), z[200:].ravel())[0, 1]; s = N2.WINS[1][1]; ok(f"หักส่วนของทองแล้วความสัมพันธ์เหลือ {r(A[1][..., 0], Zs[:, s, 0]):+.2f} จาก {r(D.trail(F)[:, s, 0], Zs[:, s, 0]):+.2f}", abs(r(A[1][..., 0], Zs[:, s, 0])) < .08 < .4 < r(D.trail(F)[:, s, 0], Zs[:, s, 0]))
+    n = 900; w = np.cos(np.pi * np.arange(n) / n)[:, None, None]; X1 = g.normal(size=(n, 5, len(D.USE))); Q1 = w * X1[..., :1] + g.normal(size=(n, 5, 1)); left = lambda f: max(abs(np.corrcoef(f(Q1, X1)[i:i + 150, :, 0].ravel(), X1[i:i + 150, :, 0].ravel())[0, 1]) for i in (300, 450, 600, 750)); a, b = left(rest), left(N1.rest); ok(f"ความสัมพันธ์กับทองเปลี่ยนตามเวลา: 250 วันเหลือ {a:.2f} แบบประวัติทั้งหมดเหลือ {b:.2f}", a < .35 < b)
+    d = 700; W1 = np.c_[np.ones(250 * 5), X1[d - 250:d].reshape(-1, len(D.USE))]; ok("หักทอง = OLS จาก 250 วันก่อนหน้า", np.allclose(rest(Q1, X1)[d], Q1[d] - np.c_[np.ones(5), X1[d]] @ np.linalg.lstsq(W1, Q1[d - 250:d].reshape(-1, 1), rcond=None)[0], atol=1e-4))
     F2 = F.copy(); F2[250:] = 9; ok("คะแนนของวันก่อนหน้าไม่เปลี่ยนเมื่ออนาคตเปลี่ยน", all(np.array_equal(u[:250], v[:250]) for u, v in zip(A, resid(F2, X)[1]))); y = g.normal(size=(320, len(D.SLOTS))); T, _ = N2.parts(A, N2.put(y, "12–16", A[1][..., 1], .25)); ok("สัญญาณที่ใส่อยู่ในช่องที่ถูก", CELLS[int(np.abs(D.tstat(T)).argmax())] == ("12–16", FEAT[1]))
     print(f"[xa1] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
