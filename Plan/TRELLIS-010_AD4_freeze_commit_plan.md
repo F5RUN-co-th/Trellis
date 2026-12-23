@@ -102,7 +102,7 @@
 - แจ้งวินในรายงาน commit B (ข้อเท็จจริง ไม่ใช่คำถาม · P5): errata :156 ตัด "∧ point ไม่เกิน MDE floor" ออกจาก prediction ตามตัวอักษร แต่ไม่เปลี่ยนการตัดสิน เพราะ :157 และ N8 (:15) ตัด conjunct นี้ไว้แล้ว
 - **`FROZEN_CERT`** [ฉบับ 5: `python Scripts/ad4_freeze.py --apply` · `--also <dir>` เมื่อมี comparators] (ค่าทุกตัวคัดจาก output ใน `report_d54e50e/` และ a1 · ไม่พิมพ์เอง): `null_of_main "c1full"` · `alpha_dec 0.05` · `q05 0.05` · `thr_rank 5` · `ks_units 400` · `collapse_rows 0` · `max_det_rank 7` (14.0% ที่ N=50) · `branch "ESTIMATION"` · `charge` = เลขถัดไปจาก LEDGER ที่ `ad4_freeze.py` อ่านเอง (`next_charge()`) · `closure_sha_cert` (header chunk) · `SPEC_SHA_CERT` · `chunks_all` = (ชื่อ, sha256) ของทุก chunk v2 **หลัง comparators จบ** (c1full 58 + c1restr + blk7 · card :144 · C2 · กรณี variant ไม่ครบ = §1 กติกาเมื่อ comparator ไม่ผ่าน) ~~ครบ 58~~ · `chunks_operative` = 39 รายการ · `probe3` = string 6 ทศนิยมของ 3 triple (script ดึงจาก a1 · P4) · ค่า float ที่ pin เทียบกับ output ด้วย `abs < 1e-9` (P9)
 - `pin_ad4 --seal` → `SPEC_SHA` ใหม่ · `card_scan --require-pin` PASS · `cert_report_v2` ซ้ำ = baseline (i) `ec9fcde2…` และ (ii) ของ A1 (หลัง seal) · regress fixture phase-0 บน pin จริง PASS (ไม่แตะ real)
-- [ฉบับ 5] ลำดับ: แก้ card → `--apply` → `--seal` → สร้าง `preflight_ref` ใหม่ (closure/SPEC เปลี่ยน · `host19_preflight.py` emit) → commit · ก่อน `--apply`: รวม branch ล่าสุดของ main และเช็คเลข budget สูงสุดของทุก branch · `--also` = โฟลเดอร์ archive ของ report ครั้งที่ 2 ที่มี chunk ของ comparators และ `report_inputs.txt` · เงื่อนไขก่อน B: Rec-4b MATCH 3/3 ใต้ env ปัจจุบันของ .19 (gate 3-draw ของ main ใช้ env นั้น)
+- [ฉบับ 5] ลำดับ: แก้ card → `--apply` → `--seal` → [2026-12-23: สามขั้นนี้ + `card_scan --require-pin` + `ledger_check` = `Scripts/ad4_cert_out_v2/host19_a5/commit_b.py <repo> --also <archive>` คำสั่งเดียว · ซ้อมบน clone ชั่วคราวด้วย `--rehearse`] → สร้าง `preflight_ref` ใหม่ (closure/SPEC เปลี่ยน · `host19_preflight.py` emit) → commit · ก่อน `--apply`: รวม branch ล่าสุดของ main และเช็คเลข budget สูงสุดของทุก branch · `--also` = โฟลเดอร์ archive ของ report ครั้งที่ 2 ที่มี chunk ของ comparators และ `report_inputs.txt` · เงื่อนไขก่อน B: Rec-4b MATCH 3/3 ใต้ env ปัจจุบันของ .19 (gate 3-draw ของ main ใช้ env นั้น)
 - LEDGER: เพิ่มแถว `- **budget:** **<N>/40 family v3** (charge ที่ freeze-commit ของ AD-4)` **หลัง** `--apply` (เพิ่มก่อน = เลขเกินไป 1) · วางเป็นรายการของ AD-4 เอง นอกบล็อก CLAIM ของ card อื่น และอยู่หลังแถว budget ล่าสุด (`next_charge()` บังคับเลขเรียงจากน้อยไปมาก) · แก้ `7/40` ใน LEDGER แถว adaptive และ `STATUS.md` ใน commit เดียวกัน (charge ณ freeze-commit · card :87 (3)) · FRONTIER · ยังไม่จอง CLAIM (CLAIM หลัง main · card :144) · Progress Log + STATUS · `ledger_check` PASS
 - Progress Log :392 annotate marker venue ว่าตอบแล้วโดย CLAUDE.md §สนามรัน
 
@@ -120,7 +120,7 @@ run dir ใหม่บน .19 → preflight → regress → rg14 (R-A ≈ 7.4 �
 ```
 **errata :156** — ข้อความเดิมคงไว้แบบขีดฆ่า + ชี้แหล่ง:
 ```
-~~เขียนหลัง design freeze + certify · … คาด p ≥ α*_dec ∧ point ไม่เกิน MDE floor …~~ [errata 2026-12-22: "∧ point ไม่เกิน MDE floor" ขัด N8 (:15) และ scoring note [R4-J] ที่ให้ point/MDE เป็น readout ไม่ใช่ conjunct · operative ที่ใช้ = §8 ข้างบน]
+~~เขียนหลัง design freeze + certify · … คาด p ≥ α*_dec ∧ point ไม่เกิน MDE floor …~~ [errata 2026-12-22: "∧ point ไม่เกิน MDE floor" ขัด N8 (:15) และ scoring note [R4-J] ที่ให้ point/MDE เป็น readout ไม่ใช่ conjunct · ใช้ §8 ข้างบนแทนบรรทัดนี้]
 ```
 **errata เลข budget** — บรรทัดเดียวใต้ §8 (`:11` `:142` `:144` `:153` คงข้อความเดิม):
 ```
