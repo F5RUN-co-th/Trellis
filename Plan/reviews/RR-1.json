@@ -1,0 +1,399 @@
+{
+ "card": "RR-1",
+ "script": "Scripts/rr1_real_era.py",
+ "card_file": "Plan/TRELLIS-010_card_RR1_real_era.md",
+ "note": "รอบ 1-3 แปลงด้วย script จากตารางใน tracker §ฏ10 ซึ่งเขียนตอน verify แต่ละรอบ",
+ "rounds": [
+  {
+   "round": 1,
+   "engineer": "a8d7640114c13ed47",
+   "utc": "",
+   "commit": "fc9f65b",
+   "verdict": "PASS-with-changes",
+   "open": [],
+   "files": {},
+   "files_note": "ไฟล์ที่ผูกกับ test อยู่ในรอบล่าสุด",
+   "changed": {},
+   "findings": [
+    {
+     "id": "F1",
+     "tag": "ใหม่ / Y / B",
+     "result": "Verified",
+     "result_note": "Verified (กลไก) · ขนาดยังไม่วัด",
+     "evidence": "`rr1_real_era.py` `clear()`, `stats()` · CLAIM-0031 (0.08–0.10)",
+     "claim_check": "ถูก: สัมประสิทธิ์ของตัวควบคุมมีค่าเดียวทั้งช่วง ส่วนที่เปลี่ยนตามยุคจึงค้าง และ null ที่สลับเครื่องหมายไม่มีส่วนนี้"
+    },
+    {
+     "id": "F2",
+     "tag": "ใหม่ / Y / B",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "CLAIM-0032 not-yet-supported",
+     "claim_check": "ถูก · แก้รายละเอียด: คู่ตัวเลขคือ 0.012→0.35 (SE เดิม) และ 0.011→0.33 (Claude-Verify) รายงานสลับคู่"
+    },
+    {
+     "id": "F3",
+     "tag": "ใหม่ / Y / B",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "`era_pow.out` ทั้งสองส่วน",
+     "claim_check": "ตัวเลขระดับ 1.25% ทั้ง 16 ค่าตรง · card เลือกแสดงระดับที่ดูไวกว่าและไม่แสดงวิธีแบ่งช่วง"
+    },
+    {
+     "id": "F4",
+     "tag": "ใหม่ / N / B",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "`learned(u * e)` ใน `stats()`",
+     "claim_check": "ถูก: `u`, `e` หักด้วยค่าทั้งช่วง"
+    },
+    {
+     "id": "F5",
+     "tag": "ใหม่ / ข้อเสนอ",
+     "result": "Verified",
+     "result_note": "Verified ด้วยสูตรปกติ",
+     "evidence": "คำนวณซ้ำ: ที่ 0.4 ต่อปี ตัวเดียว 0.79 · หนึ่งในสี่ 0.59",
+     "claim_check": "ถูกในระดับสูตร ยังไม่ใช่การจำลอง"
+    },
+    {
+     "id": "F6",
+     "tag": "ใหม่ / N / C",
+     "result": "Verified",
+     "result_note": "Verified (กลไก)",
+     "evidence": "`clear()` จับเฉพาะ `LinAlgError`",
+     "claim_check": "ถูก · ผลกระทบไม่ได้วัด"
+    },
+    {
+     "id": "F7",
+     "tag": "ใหม่ / N / C",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "sha `813057d7…` / `e32577ee…`",
+     "claim_check": "ถูก · ส่วนที่ซ้อนเท่ากัน 10,957 บรรทัด"
+    },
+    {
+     "id": "F8",
+     "tag": "ใหม่ / N / C",
+     "result": "Verified",
+     "result_note": "Verified (กลไก)",
+     "evidence": "`mx1_macro_trend.py` `fake()`",
+     "claim_check": "ถูก: corr คงที่ −0.2 / 0 / +0.2"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "F1 วัดการรั่ว + กติกาก่อน",
+     "decision": "รับแบบปรับ",
+     "decision_note": "**รับแบบปรับ**",
+     "a": "ตรง",
+     "b": "กลไกยืนยัน",
+     "c": "วัดอัตราพบผิดใต้ nuisance",
+     "d": "กันพบผิด",
+     "e": "จำลองเพิ่มหนึ่งชุด",
+     "f": "ไม่มี",
+     "g": "ทางแก้ที่สาม: ความชันของตัวควบคุมแยกราย 5 ปี ค่าคงที่ร่วม = แก้ต้นเหตุโดยไม่ลบความต่างระหว่างยุคของสัญญาณ"
+    },
+    {
+     "id": "ทดสอบ (ก) ตัวเดียว พัก (ข)",
+     "decision": "ดีกว่าแผนเดิม",
+     "decision_note": "**รับ · ดีกว่าแผนเดิม**",
+     "a": "ตรง",
+     "b": "F2 F3 F5",
+     "c": "หนึ่งคำถามต่อหนึ่งการทดสอบ",
+     "d": "ความไวของ (ก) สูงขึ้น",
+     "e": "ลดลง",
+     "f": "ไม่มี",
+     "g": "–"
+    },
+    {
+     "id": "F2 F3 F4 แก้ card",
+     "decision": "รับแบบปรับ",
+     "decision_note": "**รับแบบปรับ**",
+     "a": "ตรง",
+     "b": "ยืนยัน",
+     "c": "เปิดเผยสิ่งที่เคยเห็น",
+     "d": "–",
+     "e": "ต่ำ",
+     "f": "ไม่มี",
+     "g": "หมดความจำเป็นเมื่อถอน (ข) · เหตุผลที่ถอนเขียนใน card"
+    },
+    {
+     "id": "F7, สองแถวในตารางผล, ประวัติรอบแรก, เก็บ `era_pow.py`",
+     "decision": "รับ",
+     "decision_note": "**รับ**",
+     "a": "ตรง",
+     "b": "ยืนยัน",
+     "c": "ทำซ้ำได้",
+     "d": "–",
+     "e": "ต่ำ",
+     "f": "ไม่มี",
+     "g": "–"
+    },
+    {
+     "id": "F6 ตรวจ rank, F8 เพิ่มโลก",
+     "decision": "ไม่รับ",
+     "decision_note": "**ไม่ทำรอบนี้ (class C)**",
+     "a": "อ้อม",
+     "b": "ผลกระทบไม่ได้วัด",
+     "c": "–",
+     "d": "–",
+     "e": "ต่ำ",
+     "f": "ไม่มี",
+     "g": "F8 ครอบด้วยแถวไม่ใส่สัญญาณบนข้อมูลจริงที่สลับแล้ว · F6 เขียนแก้คำอธิบาย"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 2,
+   "engineer": "a8d7640114c13ed47",
+   "utc": "",
+   "commit": "d3c64dc",
+   "verdict": "PASS-with-changes",
+   "open": [],
+   "files": {},
+   "files_note": "ไฟล์ที่ผูกกับ test อยู่ในรอบล่าสุด",
+   "changed": {},
+   "findings": [
+    {
+     "id": "G1",
+     "tag": "ใหม่ / Y / B",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "`put()` ปรับ `u` เป็นขนาด 1 · ส่วนที่เหลือ K=8 แนวโน้มจริง 0.778, ที่สลับ 0.847",
+     "claim_check": "ถูก · ใส่ผลที่สัญญาณโดยตรงบนแนวโน้มที่สลับ จับได้ 0.658 / 0.826 / 0.933 ที่ 0.4 / 0.5 / 0.6 (SE วัดบนแนวโน้มจริง 0.63 / 0.798 / 0.91)"
+    },
+    {
+     "id": "G2",
+     "tag": "ผลจากการแก้ / Y / B",
+     "result": "Partially",
+     "result_note": "Verified ที่อัตราพบผิด · ค่า 0.018 ไม่ได้ตรวจ",
+     "evidence": "`leak_gold.out`, `leak_usd.out` แย่สุด 0.0723–0.1187",
+     "claim_check": "ถูก: p ใกล้ 0.05 แยกจากการรั่วแบบแย่สุดไม่ได้ · จะวัดระดับ p ด้วย code ของ card"
+    },
+    {
+     "id": "G3",
+     "tag": "ผลจากการแก้ / N / C",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "`power()` ใช้ `null()` ทั้งสองฝั่ง",
+     "claim_check": "ถูก: เหตุผลข้อที่สองของ Claude ใช้ไม่ได้ ถอน"
+    },
+    {
+     "id": "G4",
+     "tag": "ใหม่ / N / C",
+     "result": "Inferred",
+     "result_note": "Inferred",
+     "evidence": "card §2",
+     "claim_check": "สมเหตุผล ไม่มีแหล่งอ้างอิงที่ค้น"
+    },
+    {
+     "id": "G5",
+     "tag": "ใหม่ / N / C",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "ทองกลับทิศทุก 10 ปี 0.0597 · เพดานสอง se = 0.0580",
+     "claim_check": "ถูก"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "G1 แก้ข้อความ (SE แนะนำ) หรือแก้ `put()`",
+     "decision": "รับ",
+     "decision_note": "**รับทางที่สอง: แก้ `put()`**",
+     "a": "ตรง",
+     "b": "วัดแล้ว",
+     "c": "ขนาดผลต้องอยู่ในหน่วยของคำถาม",
+     "d": "อ่านผลตรง ไม่ต้องแปลง",
+     "e": "สอบเทียบใหม่ ~13 นาที",
+     "f": "code sha เปลี่ยน ยังไม่ freeze",
+     "g": "แก้ `put()` ต้นทุนต่ำกว่าที่ SE ประเมิน"
+    },
+    {
+     "id": "G2 สองระดับ",
+     "decision": "รับแบบปรับ",
+     "decision_note": "**รับแบบปรับ**",
+     "a": "ตรง",
+     "b": "วัดแล้ว",
+     "c": "เปิดเผยความไวต่อ nuisance",
+     "d": "กันสรุปเกิน",
+     "e": "พิมพ์เพิ่มใน `leak`",
+     "f": "เกณฑ์ 5% ไม่เปลี่ยน",
+     "g": "ใช้ค่าจาก code ของ card แทน 0.018 และวัดกรณีสองตัวพร้อมกัน"
+    },
+    {
+     "id": "G4, ข้อจำกัด F8 ใน §5",
+     "decision": "รับ",
+     "decision_note": "**รับ**",
+     "a": "ตรง",
+     "b": "–",
+     "c": "เปิดเผยข้อจำกัด",
+     "d": "–",
+     "e": "ต่ำ",
+     "f": "ไม่มี",
+     "g": "–"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "ระดับ p 0.018 (แทนที่แล้วด้วย p* จาก script)",
+     "checked": "engineer",
+     "how": "Engineer วัดในรอบ 2"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "engineer": "a8d7640114c13ed47",
+   "utc": "",
+   "commit": "e72fce5",
+   "verdict": "PASS-with-changes",
+   "open": [],
+   "files": {},
+   "files_note": "ไฟล์ที่ผูกกับ test อยู่ในรอบล่าสุด",
+   "changed": {},
+   "findings": [
+    {
+     "id": "H1",
+     "tag": "ผลจากการแก้ / Y / B",
+     "result": "Verified",
+     "result_note": "Verified (วิธี) · ตัวเลขกำลังวัดซ้ำ",
+     "evidence": "`rr1rev3.py` · `rr_g.py`: ส่วนที่เหลือของสัญญาณ 0.778 (จริง) เทียบ 0.847 (สลับ)",
+     "claim_check": "ถูก: แนวโน้มที่สลับไม่ผูกกับสัญญาณเหมือนของจริง p* จึงหลวม"
+    },
+    {
+     "id": "H2",
+     "tag": "ผลจากการแก้ / Y / B",
+     "result": "Verified",
+     "result_note": "Verified (วิธี) · ตัวเลขกำลังวัดซ้ำ",
+     "evidence": "`rr1rev3.py` บรรทัดท้าย",
+     "claim_check": "ถูก: 1.05 ชดเชยเฉพาะส่วนที่ถูกดูด"
+    },
+    {
+     "id": "H3",
+     "tag": "ใหม่ / N / C",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "`git ls-files Research/find` ไม่มี `rr_g` ที่ `e72fce5`",
+     "claim_check": "ถูก"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "H1 p* 0.014 หรือ 0.018",
+     "decision": "รับแบบปรับ",
+     "decision_note": "**รับแบบปรับ**",
+     "a": "ตรง",
+     "b": "วัดแล้ว",
+     "c": "วัดบนเงื่อนไขจริง",
+     "d": "เข้มขึ้น",
+     "e": "รันราว 5 นาที",
+     "f": "เกณฑ์ 5% ไม่เปลี่ยน",
+     "g": "ค่าจาก script ใน repo ต่ำสุดใน 16 ช่อง (ขอบสี่ตำแหน่ง) แทนการเลือกเลข"
+    },
+    {
+     "id": "H2 ตัวคูณ 1.10",
+     "decision": "รับแบบปรับ",
+     "decision_note": "**รับแบบปรับ**",
+     "a": "ตรง",
+     "b": "วัดแล้ว",
+     "c": "–",
+     "d": "ไม่ตัดผลออกเกินจริง",
+     "e": "รวมในข้อบน",
+     "f": "ไม่มี",
+     "g": "ใช้ตารางความไวบนแนวโน้มจริงโดยตรง ไม่ต้องมีตัวคูณ"
+    },
+    {
+     "id": "H3 เก็บ script และผล",
+     "decision": "รับ",
+     "decision_note": "**รับ**",
+     "a": "ตรง",
+     "b": "ยืนยัน",
+     "c": "ทำซ้ำได้",
+     "d": "–",
+     "e": "ต่ำ",
+     "f": "ไม่มี",
+     "g": "–"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 4,
+   "engineer": "a8d7640114c13ed47",
+   "utc": "2026-12-23 10:16",
+   "commit": "66ae476",
+   "verdict": "PASS",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_RR1_real_era.md": "eb0d1ec74125c3e97c441d975043fb7ee8c49e0429d6a58484847b8a6ba2c9af",
+    "Scripts/rr1_real_era.py": "de61f0450a67c3cf788ee9cbb6b48fb92234620ed1c01bb043eb74fad8bdb1f4",
+    "Scripts/mx1_macro_trend.py": "aad31079078a551b3cd28f0050e7ad9a01f5c25cc8acb081655196a34b842aff",
+    "Scripts/fx1_dollar_lead.py": "9f39ff91af886f9d4468c8dbd62bc996b3ca8881b6a26fea6233d88216286d5e",
+    "Scripts/td1_daily_trend.py": "8b296e322104626ec2a65144163cb444189c294e21d6f1322bfc4548d821fd7f",
+    "Research/find/rr1_real_trends.py": "2a6b95b87b0186298c98a4e6643f74a12d4dd3bab7b0b6271fc7acd52f10e97d"
+   },
+   "changed": {},
+   "findings": [
+    {
+     "id": "J1",
+     "result": "Verified",
+     "evidence": "Claude รัน rr1rev4.py ซ้ำบน .19: rev4_real.out ข้อมูลจริง 0.0532 (se 0.0029) · rev4_fake.out 0.0375/0.0488/0.0619 · เลขสุ่มชุดเดียวกับ Engineer"
+    },
+    {
+     "id": "J2",
+     "result": "Verified",
+     "evidence": "card §3 ผลขั้น 3 '(ไม่ได้พิสูจน์)'"
+    },
+    {
+     "id": "J3",
+     "result": "Verified",
+     "evidence": "rr1_real_era.py freeze_line ใช้ code และข้อมูล · review_gate เทียบ sha ของ card ก่อนเรียก test"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "freeze แล้ว test ครั้งเดียว",
+     "decision": "รับแบบปรับ",
+     "decision_note": "ไม่แก้หัว card เพื่อให้ sha เท่ากับที่ Engineer ตรวจ",
+     "a": "ตรง",
+     "b": "สอบเทียบ power และ p* ผ่าน",
+     "c": "ล็อกก่อนเห็นผล",
+     "d": "card และ code ล็อกด้วย sha",
+     "e": "1 หน่วย budget (18/40)",
+     "f": "ไม่มี",
+     "g": "คง card ตามที่ตรวจ"
+    },
+    {
+     "id": "J2 แก้ข้อความใน card",
+     "decision": "รับแบบปรับ",
+     "decision_note": "เขียนต่อท้ายพร้อมผลหลัง test",
+     "a": "อ้อม",
+     "b": "ยืนยันด้วย J1",
+     "c": "เปิดเผยข้อจำกัด",
+     "d": "ไม่กระทบผล",
+     "e": "ต่ำ",
+     "f": "แก้ก่อน test ทำให้ sha card เปลี่ยนหลัง PASS",
+     "g": "เขียนหลัง test"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "สอบเทียบ 0.0278 / 0.0377 / 0.0456",
+     "checked": "claude",
+     "how": "sum5.out"
+    },
+    {
+     "value": "power 0.908 ที่ 0.6",
+     "checked": "claude",
+     "how": "power5.out"
+    },
+    {
+     "value": "p* 0.0122 · ความไว 0.834 ที่ 0.55",
+     "checked": "claude",
+     "how": "rt_leak.out · rt_power.out"
+    }
+   ]
+  }
+ ]
+}
