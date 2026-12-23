@@ -41,8 +41,15 @@ def build(also=()):
             "branch": br, "charge": charge, "closure_sha_cert": heads[fns[0]]["closure_sha"], "chunks_operative": [(fn, sha(os.path.join(d, fn))) for fn in fns], "chunks_all": allc, "probe3": probe}
 
 
+def next_charge():
+    """เลข budget ถัดไปจาก LEDGER ณ ตอน freeze · "7/40" ใน report = เลขที่จองไว้เดิม ถูกใช้ไปแล้ว (freeze-commit plan §0)"""
+    n = [int(x) for x in re.findall(r"^- \*\*budget:\*\* \*\*(\d+)/40 family v3\*\*", io.open(os.path.join(ROOT, "Plan", "TRELLIS-010_LEDGER.md"), encoding="utf-8").read(), re.M)]
+    if not n or n != sorted(set(n)) or max(n) >= 40: raise SystemExit(f"LEDGER: ลำดับ budget ผิด {n}")
+    return f"{max(n) + 1}/40"
+
+
 def main(argv):
-    also = [argv[i + 1] for i, x in enumerate(argv) if x == "--also"]; fc = build(also); lit = "FROZEN_CERT = " + pprint.pformat(fc, width=170, sort_dicts=False)
+    also = [argv[i + 1] for i, x in enumerate(argv) if x == "--also"]; fc = build(also); fc["charge"] = next_charge(); lit = "FROZEN_CERT = " + pprint.pformat(fc, width=170, sort_dicts=False)
     if "--apply" not in argv: print(lit); print(f"# operative {len(fc['chunks_operative'])} · all {len(fc['chunks_all'])}", file=sys.stderr); return 0
     p = os.path.join(HERE, "ad4_card.py"); s = io.open(p, encoding="utf-8").read(); m = re.findall(r"^FROZEN_CERT = \{\}.*$", s, re.M)
     if len(m) != 1: raise SystemExit("ad4_card.py: FROZEN_CERT ไม่ว่าง หรือไม่พบ")
