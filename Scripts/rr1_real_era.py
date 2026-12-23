@@ -10,7 +10,7 @@ import mx1_macro_trend as M
 import numpy as np
 F, T = M.F, M.T; CARD = os.path.join(HERE, "..", "Plan", "TRELLIS-010_card_RR1_real_era.md"); SEED = 20270115; ALPHA = .05; MINW = 1000; q252 = M.q252
 BASE = 1250; OWN = .5          # BASE = ฐานเทียบของดอกเบี้ยที่แท้จริง (วันทำการ ราว 5 ปี)
-K = 1                          # จำนวนช่วงเวลาที่ความชันของตัวควบคุมแยกกัน (1 = ความชันเดียวทั้งช่วง) · เลือกด้วยกติกาใน card §3 จากผล leak
+K = 8                          # จำนวนช่วงเวลาที่ความชันของตัวควบคุมแยกกัน (1 = ความชันเดียวทั้งช่วง) · เลือกด้วยกติกาใน card §3 จากผล leak
 NPOW = 1000; NZERO = 3000
 def code(): return F.sha((F.sha(open(os.path.abspath(__file__), "rb").read().replace(b"\r\n", b"\n")) + M.code()).encode())
 def names(d): return M.names(d) + [os.path.join(d, "CPIAUCNS.csv")]
