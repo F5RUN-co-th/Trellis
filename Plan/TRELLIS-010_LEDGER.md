@@ -77,7 +77,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `ce1_power_map` :: EXPERIMENT=live→CLAIM-0023(card CE-1 · ความไวของ pipeline ทิศบนโลกที่จัดคู่ payoff ใหม่ · ไม่ทดสอบความสัมพันธ์จริง · 2026-12-22)
 - `ct1_positions` :: EXPERIMENT=reproduce-only(card CT-1 · การถือครองทองของนักเก็งกำไร COT → ทิศทองวันถัดไป · หยุดก่อน `test` เพราะความไวไม่ถึงเกณฑ์ · ไม่ได้คำนวณผลบนข้อมูลจริง · ไม่ charge budget)
 - `dc2_delay` :: EXPERIMENT=live(card DC-2 · รายงานเข้าช้าหลัง test · ไม่ใช้ตัดสิน)
-- `dc2_run` :: ASSET(imported 1) :: EXPERIMENT=live(ช่อง D/2ชม ของ EV-1 บนข้อมูลก่อนปี 2011 · ยังไม่รัน test)
+- `dc2_run` :: ASSET(imported 2) :: EXPERIMENT=live(ช่อง D/2ชม ของ EV-1 บนข้อมูลก่อนปี 2011 · ยังไม่รัน test)
 - `de1_hourly_direction` :: ASSET(imported 6) :: EXPERIMENT=live→CLAIM-0024(card DE-1 · ทิศถึงสิ้นวันจากตัวแปร OHLC ทุกชั่วโมง · ขั้น 0 ความไวและต้นทุน · ขั้น 1 ทดสอบครั้งเดียวหลัง freeze · 2026-12-22)
 - `de1_price_world` :: ASSET(imported 6) :: EXPERIMENT=self-test(card DE-1 · สอบเทียบสถิติบนราคา M1 ที่ไม่มีอะไรให้ทำนาย · synthetic · 2026-12-22)
 - `de2_clock` :: EXPERIMENT=live(card DE-2 · พิสูจน์นาฬิกา M1 ด้วยราคา fixing)
@@ -103,7 +103,8 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `es2_tick_dc_features` :: EXPERIMENT=live→CLAIM-0018
 - `ev1_events` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0026(card EV-1 · รูปแบบเหตุการณ์ในราคาทายทิศได้ไหม · 14 ช่อง · 2026-12-23)
 - `ev1_ticks` :: EXPERIMENT=live→CLAIM-0026(card EV-1 · spread ของ tick แรกในนาทีเข้า)
-- `ev2_first` :: EXPERIMENT=live→CLAIM-0027(card EV-2 · ข้ามเลขกลมครั้งแรกของวันแล้วไปต่อไหม · 2 ช่อง · 2026-12-23)
+- `ev2_first` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0027(card EV-2 · ข้ามเลขกลมครั้งแรกของวันแล้วไปต่อไหม · 2 ช่อง · 2026-12-23)
+- `ev2_run` :: EXPERIMENT=live(card EV-2 ฉบับรัน · ข้ามเลขกลมครั้งแรกบนข้อมูลก่อนปี 2011 · ยังไม่รัน test)
 - `exhaustion_fade` :: EXPERIMENT=live→CLAIM-0003
 - `fade_dataset` :: EXPERIMENT=live→CLAIM-0003
 - `fx1_dollar_lead` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0031(card FX-1 · แนวโน้มดอลลาร์ทายทิศทองวันถัดไปเกินกว่าแนวโน้มทอง · 2026-12-23)
