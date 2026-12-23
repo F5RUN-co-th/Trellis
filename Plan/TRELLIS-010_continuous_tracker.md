@@ -491,6 +491,18 @@ Engineer สร้างผลของห้าใบซ้ำด้วย code
   - หลัง seal: `cert_report_v2` ในสำเนาสองชุดได้ sha เท่า archive (`ec9fcde2…`, `9c5e5088…`) (`probe_frz/post_seal.out`)
   - `run_01f5fa9` = clone ของ main + M1 · 74 ไฟล์ไม่ตรง 0 · preflight rc 0 08:01:30 UTC · ลำดับถัดไป regress → rg14 → accept (`probe_frz/frz_go.sh` หยุดเมื่อ rc ≠ 0 · ไม่เริ่ม main)
 
+- **ผลตรวจขั้นก่อน main (skill `claude-verify` · เขียนก่อนแก้แผน · 23 ธ.ค.) · Engineer: PASS-with-changes [R3-1, R3-2]** · run dir ตรง freeze 74/74 ไฟล์ และไม่มีทางแตะข้อมูล 2021 ขึ้นไป [Engineer · Claude ไม่ได้ตรวจซ้ำ นอกจาก sha ตอนประกอบ]
+
+| # | Tag | Material | Class | ผล | หลักฐานที่เปิดเอง | ผลตรวจข้ออ้าง |
+|---|---|---|---|---|---|---|
+| R3-1 `accept && main` ติดเมื่อรันซ้ำ | ผลจากการแก้ (R2-1) | Y | B | Verified ทาง code · ตาราง fixture ของ Engineer อ่าน script แล้ว ไม่ได้รันซ้ำ | `host19_accept.py:67` เรียก `judge` โดยไม่ใส่ `b_only` · `host19_state.py:508-535` ถ้ายังไม่มี completion ผลเป็น INVALID/VOID ได้ ไม่ใช่ PASS | จริง · ข้อความ "ทุกครั้ง" ที่ใส่รอบก่อนผิด |
+| R3-2 กติกาเขียนผลขาด 3 แบบ | ใหม่ | Y | B | Verified | card :144 slot รหัส 1–3 · `ad4_card.py:1684` `MAIN_SLOTS` · verdict มาจาก rank อย่างเดียว (:1761-1763) · guard G1 ใน `ad4_main_report.py` "อ่าน point เทียบ null mean ไม่ใช่เทียบ 0" | จริง · ข้อ 7 ไม่เปลี่ยน verdict |
+| R3-3 report พิมพ์ `p_gt`, `p_Q4only`, `q95_eo` ข้างผล | ใหม่ | N | C | Verified | `ad4_main_report.py` บรรทัด NON-OPERATIVE พิมพ์ทุก field · card :15 ห้ามเทียบ obs กับ `q95_eo` | จริง · ข้อ 10 ปิด |
+
+  - **R3-1:** a ให้รันซ้ำตาม card ได้ · b จริง · c ใช้ `judge` ตัวเดิม · d ปลอดภัยเท่าเดิม · e ขั้นมือหนึ่งขั้นเฉพาะตอนรันซ้ำ · f ไม่แตะ run dir · g แก้ runner ต้องเริ่ม B ใหม่ → **รับตามข้อความ**
+  - **R3-2:** a ผลเขียนตรงความหมาย · b จริง · c กติกาก่อนเห็นผล · d ลดดุลพินิจ · e ข้อความ 4 ข้อ · f ไม่ขัด card (verdict ตาม p คงเดิม · slot คัดจาก :144) · g ไม่มีทางที่ง่ายกว่า → **รับตามข้อความ**
+  - Material = Y ทั้งสองข้อ → ส่ง Engineer ดูข้อความที่ใส่จริงก่อนเริ่ม main
+
 ## ช. CE-1 (ฝั่งหา · branch `ce1`)
 - **SE รอบ 1 ของ DRAFT 1 = FAIL · Claude Verify:** #1 จริง (`fit_signedR` ใช้ rl − rs) → รับ · #2 รับ เลื่อนไปขั้นที่สอง · #3 รับว่าเส้น 0.58 ผิด · ปรับ: ไม่ตั้งเส้นผ่าน ใช้กำไรเฉลี่ย v4 เป็นหน่วย · #4 #6 #7 #8 #9 #10 รับ · #5 รับแบบปรับ (δ คำนวณจาก score ที่กลับเครื่องหมายแล้ว) · สองขั้นและ positive control รับ
 - **DRAFT 2 (`8c4d6f2`):** วัดความไวก่อน · script selftest ผ่านบน .19 · หนึ่งโลก 21 s → 1.5 s โดยขั้นคัดตัวแปรให้ผลเท่าเดิม
