@@ -273,7 +273,8 @@ Engineer สร้างผลของห้าใบซ้ำด้วย code
 | ทาง | ที่มาใน LEDGER | สถานะ |
 |---|---|---|
 | ceiling ของ direction ที่ real exit | CLAIM-0010 not-yet-supported | CE-1 (ความไวก่อน) SE PASS · frozen `85bc03b` · จบ · CLAIM-0023 · corr ตรงบนไม้ v4 พักไว้ (§ฌ) |
-| adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | การกลับทิศที่ไม่เป็นคาบบนทุกชั่วโมง = AL-1 จบ CLAIM-0028 (ขอบเขตตาม `supported` เท่านั้น) · ที่เหลือรอผล AD-4 |
+| adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | การกลับทิศที่ไม่เป็นคาบบนทุกชั่วโมง = AL-1 จบ CLAIM-0028 (ขอบเขตตาม `supported` เท่านั้น) · AD-4 จบ 23 ธ.ค. CLAIM-0034 (ไม่พบ · กำลังต่ำ) · ที่เหลือทำบนทุกชั่วโมง ไม่ใช่บนไม้ v4 (ความไวต่ำเกินไป 7/50): ทิศที่ขึ้นกับสภาพตลาด · วัดกำลังบนโลกสังเคราะห์ก่อนเขียน card |
+| ความสัมพันธ์กับตัวแปรนอกทองที่กลับทิศตามยุค | CLAIM-0032 not-yet-supported · RR-1 คำถาม (ข) ที่ถอน | เปิด · **blocker:** ผลรวมราย 5 ปีเคยถูกดูบนข้อมูล 1979–2016 แล้ว ต้องใช้ข้อมูลที่ไม่เคยเห็น |
 | representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 2 `b7d25cd` (branch `nl1` · ทุกคู่ของตัวแปร หักตัวแปรเดี่ยว) · จบ · CLAIM-0025 · ผลเฉพาะบางช่วงของวัน = NL-2 (§ฏ0) · event-functional: EV-1 จบ CLAIM-0026 · EV-2 จบ CLAIM-0027 · ข้อมูลใหม่ = Stage-F เฉพาะข้อมูลฟรี (คำสั่ง 3) |
 | discovery ด้วย ex-ante trigger | CLAIM-0004 | DE-1 DRAFT 4 `e6af5d1` (branch `de1`) · **SE PASS** · สอบเทียบ PASS · FROZEN `2b6667c` · จบ · CLAIM-0024 · ต่อด้วย card DE-2 เมื่อมีข้อมูลใหม่ |
 | magnitude แบบ session-open | แถว magnitude (prior บาง · priority ต่ำ) | ช่วงเปิดตลาดเฉพาะเรื่องทิศ ยุบเข้า DE-1 DRAFT 4 · ส่วน magnitude = MG-1 DRAFT 0 `a3d9f91` (branch `mg1`) = SE FAIL · พักไว้หลังงานทิศ (SO-1 `2bddb7d` FAIL · เลิกใช้) |
