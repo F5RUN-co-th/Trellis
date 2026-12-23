@@ -136,7 +136,8 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `magnitude_at_trigger` :: EXPERIMENT=live→CLAIM-0014
 - `mr_sim` :: EXPERIMENT=legacy→ARCHIVE
 - `mut_battery` :: EXPERIMENT=self-test(mutation battery ของ card_scan · tempdir mirror · exit 1 ถ้า MISSED)
-- `mx1_macro_trend` :: EXPERIMENT=live→CLAIM-0032(card MX-1 · แนวโน้มดอกเบี้ย/หุ้น/น้ำมัน → ทิศทองวันถัดไป)
+- `mx1_macro_trend` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0032(card MX-1 · แนวโน้มดอกเบี้ย/หุ้น/น้ำมัน → ทิศทองวันถัดไป)
+- `rr1_real_era` :: EXPERIMENT=wip (card RR-1 DRAFT)
 - `nl1_pairs` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0025(card NL-1 · ทุกคู่ของตัวแปร DE-1 ทายทิศถึงสิ้นวันไหม · 2026-12-22)
 - `nl2_windows` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0029(card NL-2 · คู่ของตัวแปรเฉพาะช่วงของวัน · 459 ช่อง · 2026-12-23)
 - `opportunity_unit` :: EXPERIMENT=live→CLAIM-0001
