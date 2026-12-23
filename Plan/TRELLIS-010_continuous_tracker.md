@@ -475,6 +475,16 @@ Engineer สร้างผลของห้าใบซ้ำด้วย code
   - **A1 B3 B4 B5: รับ** ทำใน commit B (A1 เติมว่าเกณฑ์ไม่ใช้การจับคู่ และห้ามย่อว่า "เท่ากัน" · B5 ลง Progress Log)
   - ส่งกลับ Engineer: รูปที่ปรับของ B1 และทุกส่วนที่แก้
 
+- **ผลตรวจร่าง freeze รอบ 2 (skill `claude-verify` · เขียนก่อน commit freeze · 23 ธ.ค.) · Engineer: PASS-with-changes [R2-1 · ใช้ข้อความตามที่เสนอ = ไม่ต้องตรวจซ้ำ] · Claude Verify: PASS หลังเติมข้อความ:**
+
+| # | Tag | Material | Class | ผล | หลักฐานที่เปิดเอง | ผลตรวจข้ออ้าง |
+|---|---|---|---|---|---|---|
+| R2-1 `judge` มีเงื่อนไขหลัง `b_part` ที่ `may_spawn` ไม่ดู | ส่วนที่เหลือของ B1 | Y | B | Verified (ทาง code) · โอกาสเกิด Inferred | `ad4_card.py:1609-1610` เขียน checkpoint ก่อนพิมพ์บรรทัดสด · `host19_state.py` "ไม่มีบรรทัดสด (unattested)" → NEWDIR · `host19_accept.py:59-74` คืน 0 เฉพาะ STATE = PASS | จริง |
+| R2-2 mutation ของ `cert_plan` ยังไม่จบ | ใหม่ | N | C | Verified | `probe_b2/b3.out` | จริง · ไม่อยู่ในเส้น main |
+
+  - **R2-1:** a กันข้อมูลจริงเสียเปล่า · b จริง · c ใช้ `judge` ตัวจริงทั้งก้อน · d พึ่งการทำตาม จึงผูกเป็นคำสั่งเดียว `host19_accept.py <run_dir> && host19_run.py <run_dir> main` · e ไม่แก้ code · f ไม่มี · g ให้ runner เรียก `judge` เองต้องแก้ HOST_FILES อีกรอบ ไม่คุ้มกับช่องที่แคบ → **รับตามข้อความ** · residual: คนเรียก `main` ตรงยังข้ามได้
+  - main ที่รันซ้ำหลังถูกตัด: `accept` จะไม่ใช่ PASS เพราะมี attempt ของ main แล้ว → ใช้ผล accept ครั้งแรกของ run dir เดียวกัน (`may_spawn` ห้ามเพิ่ม attempt ของ B หลัง main เริ่ม) · ข้อนี้ Claude เติมเอง ส่ง Engineer ตรวจพร้อมขั้นรัน
+
 ## ช. CE-1 (ฝั่งหา · branch `ce1`)
 - **SE รอบ 1 ของ DRAFT 1 = FAIL · Claude Verify:** #1 จริง (`fit_signedR` ใช้ rl − rs) → รับ · #2 รับ เลื่อนไปขั้นที่สอง · #3 รับว่าเส้น 0.58 ผิด · ปรับ: ไม่ตั้งเส้นผ่าน ใช้กำไรเฉลี่ย v4 เป็นหน่วย · #4 #6 #7 #8 #9 #10 รับ · #5 รับแบบปรับ (δ คำนวณจาก score ที่กลับเครื่องหมายแล้ว) · สองขั้นและ positive control รับ
 - **DRAFT 2 (`8c4d6f2`):** วัดความไวก่อน · script selftest ผ่านบน .19 · หนึ่งโลก 21 s → 1.5 s โดยขั้นคัดตัวแปรให้ผลเท่าเดิม
