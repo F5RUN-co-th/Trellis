@@ -73,6 +73,7 @@ def hole(bars, a, b):
 
 def use(A):
     """ปีแรกที่ใช้ = ปีแรกซึ่งปีนั้นและทุกปีหลังจากนั้นมีเหตุการณ์ ≥ SHARE และชั่วโมงที่มีแท่ง ≥ HOURS · ตัดหลังคำนวณคะแนนแล้ว (ปีก่อนหน้าเป็นประวัติได้)"""
+    if not (A["day"] >= int(np.datetime64(SPAN[0], "D").astype(int))).all() or not (A["day"] <= int(np.datetime64(SPAN[1], "D").astype(int))).all(): raise SystemExit(f"[de2] STOP: มีวันนอกช่วง {SPAN[0]} ถึง {SPAN[1]}")
     s = share(A); hc = {int(r[0]): r[1] for r in A["info"]}; y0 = None
     for y in sorted(s, reverse=True):
         if s[y] < SHARE or hc[y] < HOURS: break
@@ -125,6 +126,7 @@ def selftest():
     def stop(A):
         try: return use(A)[0]
         except SystemExit: return "หยุด"
+    out = lambda s: dict(A, day=np.r_[d[:-1], int(np.datetime64(s, "D").astype(int))]); ok("มีวันนอกช่วง (2011 · guard · ก่อน 2003-05-05) = หยุด", [stop(out(s)) for s in ("2010-12-31", "2011-01-03", "2021-06-01", "2003-05-02")] == [2006, "หยุด", "หยุด", "หยุด"])
     k = yr != 2008; low = hc.copy(); low[4, 1] = .89; ok("ปีที่ไม่มีแถวเลยหรือชั่วโมงขาดเกิน = ไม่ผ่าน", use(dict(P=P[k], day=d[k], yr=yr[k], info=hc, bars=A["bars"]))[0] == 2009 and stop(dict(P=P[yr < 2010], day=d[yr < 2010], yr=yr[yr < 2010], info=hc, bars=A["bars"])) == "หยุด" and use(dict(A, info=low))[0] == 2008); e = int(np.datetime64("2010-12-31", "D").astype(int)); cutb = lambda a, b: dict(A, bars=np.r_[np.arange(12000, a), np.arange(b, 15100)]); ok("วันทำการหายติดกันเกิน 5 หรือไฟล์จบก่อนกำหนด = หยุด · หายในปีที่ไม่ใช้ = ผ่าน", stop(cutb(e - 21, 15100)) == "หยุด" and stop(cutb(e - 600, e - 590)) == "หยุด" and stop(cutb(e - 600, e - 596)) == 2006 and stop(cutb(12600, 12700)) == 2006)
     print(f"[de2_run] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
