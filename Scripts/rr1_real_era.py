@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """rr1_real_era — card RR-1: ช่วงที่ดอกเบี้ยที่แท้จริงต่ำกว่าปกติ ทองขึ้นวันถัดไปเกินกว่าที่แนวโน้มทองและดอลลาร์บอกไหม (รายวัน 1979–2016 · sim) · วัน ราคา ค่าเงิน และเวลา = mx1_macro_trend.py
-usage: rr1_real_era.py --selftest | look <dir> | leak <dir> gold|usd | world <out.npz> <seed> <worlds> | sum <npz…> | power <dir> | test <dir> <out.txt>   (dir = ไฟล์ของ MX-1 และ CPIAUCNS.csv · test ต้องมีบรรทัด RR1-FREEZE ใน card และยังไม่มีไฟล์ผล)"""
+usage: rr1_real_era.py --selftest | look <dir> | leak <dir> gold|usd|both | world <out.npz> <seed> <worlds> | sum <npz…> | power <dir> | test <dir> <out.txt>   (dir = ไฟล์ของ MX-1 และ CPIAUCNS.csv · test ต้องมีบรรทัด RR1-FREEZE ใน card และยังไม่มีไฟล์ผล)"""
 import csv, os, sys
 from bisect import bisect_right
 from datetime import datetime
@@ -62,14 +62,15 @@ def null(R, low, g, n, ks=(None,)):
 def observed(R, low, k=None): return float(stat(R, T.vols(R[0] - R[0].mean()), low, k))
 
 
-def put(R, vol, low, rho, k=None):
-    """ผลตอบแทนทองของวันที่ถือ += rho × ความผันผวน × (ส่วนของสัญญาณที่ไม่อยู่ในตัวควบคุมก่อนใส่ผล ปรับเป็นขนาด 1)"""
-    i = T.days(R.shape[-1]); Z, y = parts(R, vol); u = clear(Z, low[i], y, k=k)[0]; R = R.copy(); R[..., 0, i + 1] += rho * vol[i - T.V] * u / np.sqrt((u ** 2).mean(-1, keepdims=True)); return R
+def put(R, vol, low, rho):
+    """ผลตอบแทนทองของวันที่ถือ += rho × ความผันผวน × (สัญญาณ หักค่าเฉลี่ย ปรับเป็นขนาด 1) · ขนาดจึงเป็นของสัญญาณเอง รวมส่วนที่ตัวควบคุมดูดไป"""
+    i = T.days(R.shape[-1]); x = low[i] - low[i].mean(); R = R.copy(); R[..., 0, i + 1] += rho * vol[i - T.V] * x / x.std(); return R
 
 
 SHAPE = ("กลับทิศทุก 10 ปี", "กลับทิศทุก 19 ปี", "0.67 ก่อนปี 1998 แล้ว 0.12", "แย่สุดราย 5 ปี", "แย่สุดราย 3 ปี"); SIZE = .67
 def nuisance(R, vol, low, who, shape, yr):
-    """ใส่ผลของตัวควบคุมที่เปลี่ยนตามยุคให้ทอง โดยสัญญาณไม่มีผลเลย · แย่สุด = แต่ละช่วงเลือกทิศที่ทำให้ดูเหมือนสัญญาณมีผลมากที่สุด"""
+    """ใส่ผลของตัวควบคุมที่เปลี่ยนตามยุคให้ทอง โดยสัญญาณไม่มีผลเลย · แย่สุด = แต่ละช่วงเลือกทิศที่ทำให้ดูเหมือนสัญญาณมีผลมากที่สุด · both = ใส่ทั้งสองตัว ตัวละขนาดเต็ม"""
+    if who == "both": return nuisance(nuisance(R, vol, low, "usd", shape, yr), vol, low, "gold", shape, yr)
     R = R.copy(); r = R[:, 0]; n = r.shape[1]; i = T.days(n); Z, _y = parts(R, vol); c = Z[..., 3] if who == "usd" else Z[..., :3].mean(-1); sd = np.sqrt((c ** 2).mean()); a = np.arange(len(i)); x = low[i] - low[i].mean()
     if shape < 2: f = np.broadcast_to(SIZE * np.where((a // (252 * (10, 19)[shape])) % 2 == 0, 1., -1.), c.shape)
     elif shape == 2: f = np.broadcast_to(np.where(yr[i + 2] < 1998, .67, .12), c.shape)
@@ -82,11 +83,11 @@ def nuisance(R, vol, low, who, shape, yr):
     return R
 
 
-KS = (1, 8)
+KS = (1, 8); WHO = ("gold", "usd", "both")
 def leak(d, who):
-    """อัตราพบผิดบนข้อมูลจริงที่สลับเครื่องหมายแล้ว เมื่อผลของทองหรือดอลลาร์เองเปลี่ยนตามยุค · ไม่พิมพ์ t ของข้อมูลจริง"""
-    yr, R, _k, low = load(d); E, m = center(R); vol = T.vols(E[0]); g = np.random.default_rng([SEED, 7, who == "usd"]); cut = np.quantile(null(R, low, g, 10000, KS), 1 - ALPHA, axis=1); top = ALPHA + 3 * np.sqrt(ALPHA * (1 - ALPHA) / NZERO); print(f"[leak {who}] เพดาน {top:.4f} · ความชันแยก {KS} ช่วง", flush=True)
-    for s, n in enumerate(SHAPE): h = np.mean([[(stat(A, vol, low, k) > c).mean() for k, c in zip(KS, cut)] for _ in range(NZERO // 50) for A in [nuisance(M.flip(E, m, g, 50), vol, low, who, s, yr)]], 0); print(f"{who} · {n}: พบผิด " + " / ".join(f"{x:.4f}{'' if x <= top else ' เกิน'}" for x in h), flush=True)
+    """อัตราพบผิดบนข้อมูลจริงที่สลับเครื่องหมายแล้ว เมื่อผลของทองหรือดอลลาร์เองเปลี่ยนตามยุค · p พ้น = ค่า p ปกติที่การรั่วนั้นทำได้ต่ำกว่าเพียง 5% ของครั้ง · ไม่พิมพ์ t ของข้อมูลจริง"""
+    yr, R, _k, low = load(d); E, m = center(R); vol = T.vols(E[0]); g = np.random.default_rng([SEED, 9, WHO.index(who)]); N = null(R, low, g, 10000, KS); cut = np.quantile(N, 1 - ALPHA, axis=1); top = ALPHA + 3 * np.sqrt(ALPHA * (1 - ALPHA) / NZERO); print(f"[leak {who}] เพดาน {top:.4f} · ความชันแยก {KS} ช่วง", flush=True)
+    for s, n in enumerate(SHAPE): t = np.concatenate([[stat(A, vol, low, k) for k in KS] for _ in range(NZERO // 50) for A in [nuisance(M.flip(E, m, g, 50), vol, low, who, s, yr)]], 1); h = (t > cut[:, None]).mean(1); print(f"{who} · {n}: พบผิด " + " / ".join(f"{x:.4f}{'' if x <= top else ' เกิน'}" for x in h) + " · p พ้น " + " / ".join(f"{T.pval(a, np.quantile(b, 1 - ALPHA)):.4f}" for a, b in zip(N, t)), flush=True)
     return 0
 
 
@@ -155,7 +156,7 @@ def main(a):
     if m == "world" and len(f) == 3: world(f[0], int(f[1]), int(f[2])); return 0
     if m == "sum" and f: return total(f)
     if m == "look" and len(f) == 1: return look(f[0])
-    if m == "leak" and len(f) == 2 and f[1] in ("gold", "usd"): return leak(*f)
+    if m == "leak" and len(f) == 2 and f[1] in WHO: return leak(*f)
     if m == "power" and len(f) == 1: return power(f[0])
     if m == "test" and len(f) == 2:
         if freeze_line(f[0]) not in open(CARD, encoding="utf-8").read().splitlines(): print("STOP ไม่มีบรรทัด RR1-FREEZE ของ code + ข้อมูลชุดนี้ใน card"); return 2
