@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""rr1_real_era — card RR-1: (ก) ดอกเบี้ยที่แท้จริงต่ำ หรือ (ข) แนวโน้มดอกเบี้ย หุ้น น้ำมันที่เรียนทิศจาก 3 ปีล่าสุด ทายทิศทองวันถัดไปได้เกินกว่าแนวโน้มทองและดอลลาร์ไหม (รายวัน 1979–2016 · sim) · ข้อมูล ตัวควบคุม และเวลา = mx1_macro_trend.py
-usage: rr1_real_era.py --selftest | world <out.npz> <seed> <worlds> | sum <npz…> | look <dir> | power <dir> | test <dir> <out.txt>   (dir = ไฟล์ของ MX-1 และ CPIAUCNS.csv · test ต้องมีบรรทัด RR1-FREEZE ใน card และยังไม่มีไฟล์ผล)"""
+"""rr1_real_era — card RR-1: ช่วงที่ดอกเบี้ยที่แท้จริงต่ำกว่าปกติ ทองขึ้นวันถัดไปเกินกว่าที่แนวโน้มทองและดอลลาร์บอกไหม (รายวัน 1979–2016 · sim) · วัน ราคา ค่าเงิน และเวลา = mx1_macro_trend.py
+usage: rr1_real_era.py --selftest | look <dir> | leak <dir> gold|usd | world <out.npz> <seed> <worlds> | sum <npz…> | power <dir> | test <dir> <out.txt>   (dir = ไฟล์ของ MX-1 และ CPIAUCNS.csv · test ต้องมีบรรทัด RR1-FREEZE ใน card และยังไม่มีไฟล์ผล)"""
 import csv, os, sys
 from bisect import bisect_right
 from datetime import datetime
@@ -9,8 +9,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import mx1_macro_trend as M
 import numpy as np
 F, T = M.F, M.T; CARD = os.path.join(HERE, "..", "Plan", "TRELLIS-010_card_RR1_real_era.md"); SEED = 20270115; ALPHA = .05; MINW = 1000; q252 = M.q252
-BASE = 1250; LEARN = 750; LAG = 2; OWN = .5          # BASE = ฐานเทียบของดอกเบี้ยที่แท้จริง (วันทำการ ราว 5 ปี) · LEARN = ช่วงเรียนทิศ (ราว 3 ปี) · LAG = ผลของวันตัดสินที่ k รู้ครบเมื่อวันตัดสินที่ k+2
-NAME = ["ดอกเบี้ยที่แท้จริงต่ำ"] + [f"แนวโน้ม{n} เรียนทิศ" for n in M.MK.values()]; NPOW = 1000; NZERO = 3000
+BASE = 1250; OWN = .5          # BASE = ฐานเทียบของดอกเบี้ยที่แท้จริง (วันทำการ ราว 5 ปี)
+K = 1                          # จำนวนช่วงเวลาที่ความชันของตัวควบคุมแยกกัน (1 = ความชันเดียวทั้งช่วง) · เลือกด้วยกติกาใน card §3 จากผล leak
+NPOW = 1000; NZERO = 3000
 def code(): return F.sha((F.sha(open(os.path.abspath(__file__), "rb").read().replace(b"\r\n", b"\n")) + M.code()).encode())
 def names(d): return M.names(d) + [os.path.join(d, "CPIAUCNS.csv")]
 def freeze_line(d): return "RR1-FREEZE sha256 " + F.sha((code() + "".join(F.sha(open(f, "rb").read()) for f in names(d))).encode())
@@ -30,45 +31,63 @@ def real_low(rate, cpi, days):
 
 
 def load(d):
-    yr, R, start, k = M.load(d); return yr, R, start, k, real_low(column(os.path.join(d, "DGS10.csv")), column(os.path.join(d, "CPIAUCNS.csv")), k)
-
-
-def learned(q):
-    """q = ผลรายวันของสัญญาณ (หลังหักตัวควบคุมทั้งสองฝั่ง) → ผลเมื่อใช้เครื่องหมายของผลรวม LEARN วันล่าสุดที่รู้แล้ว ณ วันตัดสิน"""
-    n = q.shape[-1]; c = F.level(q); a = LEARN + LAG - 1; return np.sign(c[..., LEARN:LEARN + n - a] - c[..., :n - a]) * q[..., a:]
-
-
-def clear(G, *v):
-    """F.clear · ถ้าตัวควบคุมซ้ำกันพอดี (เช่น แนวโน้มทองชี้ทางเดียวทุกวัน) ใช้ pseudo-inverse = หักเท่าที่ตัวควบคุมบอกได้ · กรณีปกติได้ค่าเดิมทุก bit"""
-    try: return F.clear(G, *v)
-    except np.linalg.LinAlgError: pass
-    Z = np.concatenate([np.ones(G.shape[:-1] + (1,)), G], -1); V = np.stack(v, -1); Zt = np.swapaxes(Z, -1, -2); b = np.linalg.pinv(Zt @ Z, rcond=1e-10, hermitian=True) @ (Zt @ V); return b, np.moveaxis(V - Z @ b, -1, 0)
+    """ปีของแต่ละวัน · ผลตอบแทนรายวัน [ทอง, ดอลลาร์] · วัน · สัญญาณ ณ แต่ละวัน"""
+    yr, R, _s, k = M.load(d); return yr, R[:2], k, real_low(column(os.path.join(d, "DGS10.csv")), column(os.path.join(d, "CPIAUCNS.csv")), k)
 
 
 def tval(q): n = np.sqrt((q ** 2).sum(-1)); assert (n > 0).all() and np.isfinite(q).all(), "ไม่มีส่วนที่ต่างจากตัวควบคุม หรือมี nan"; return q.sum(-1) / n
 
 
-def stats(R, vol, start, low):
-    """t สี่ตัว (ด้านเดียว บวก = ทองขึ้นตามที่คาด/ตามทิศที่เรียน)"""
-    Z, X, y = M.parts(R, vol); x = np.broadcast_to(low[T.days(R.shape[-1])], y.shape); _b, (u, e) = clear(Z, x, y); o = [tval(u * e)]
-    for j, s in enumerate(start): _b, (u, e) = clear(Z[..., s:, :], X[..., s:, j], y[..., s:]); o.append(tval(learned(u * e)))
-    return np.stack(o, -1)
+def clear(Z, *v, k=None):
+    """หักค่าคงที่หนึ่งตัว และผลเชิงเส้นของ Z ที่ความชันแยกตาม k ช่วงเวลาเท่ากัน ออกจากแต่ละตัวใน v · pseudo-inverse รองรับตัวควบคุมที่ซ้ำกันในช่วงใดช่วงหนึ่ง"""
+    n = Z.shape[-2]; V = np.stack([np.ones(Z.shape[:-1])] + [np.broadcast_to(x, Z.shape[:-1]) for x in v], -1)
+    for a, b in zip(*(lambda e: (e[:-1], e[1:]))(np.arange((k or K) + 1) * n // (k or K))): z = Z[..., a:b, :]; zt = np.swapaxes(z, -1, -2); V[..., a:b, :] -= z @ (np.linalg.pinv(zt @ z, rcond=1e-10, hermitian=True) @ (zt @ V[..., a:b, :]))
+    o = V[..., :1]; V = V[..., 1:] - o * ((o * V[..., 1:]).sum(-2, keepdims=True) / (o ** 2).sum(-2, keepdims=True)); return [V[..., j] for j in range(len(v))]
 
 
-def null(R, start, low, g, n):
-    """สลับเครื่องหมายทุกตลาดของวันเดียวกันพร้อมกัน → ค่าสูงสุดของสี่ t · ดอกเบี้ยที่แท้จริงคงเดิม"""
-    E, m = M.center(R, start); vol = T.vols(E[0]); return np.concatenate([stats(M.flip(E, m, g, min(50, n - k)), vol, start, low).max(-1) for k in range(0, n, 50)])
+def parts(R, vol): D, G, y = F.parts(R[..., 0, :], R[..., 1, :], vol); return np.concatenate([G, D[..., None]], -1), y
+def stat(R, vol, low, k=None):
+    """t ของสัญญาณ (ด้านเดียว บวก = ทองขึ้นเมื่อดอกเบี้ยที่แท้จริงต่ำ)"""
+    Z, y = parts(R, vol); u, e = clear(Z, low[T.days(R.shape[-1])], y, k=k); return tval(u * e)
 
 
-def observed(R, start, low): return stats(R, T.vols(R[0] - R[0].mean()), start, low)
-def era(n, years): return np.where((np.arange(n) // (252 * years)) % 2 == 0, 1., -1.) if years else np.ones(n)
+def center(R): m = R.mean(-1, keepdims=True); return R - m, m
+def null(R, low, g, n, ks=(None,)):
+    """สลับเครื่องหมายทองและดอลลาร์ของวันเดียวกันพร้อมกัน · สัญญาณคงเดิม · คืน t แถวละ k"""
+    E, m = center(R); vol = T.vols(E[0]); o = []
+    for a in range(0, n, 50): A = M.flip(E, m, g, min(50, n - a)); o.append([stat(A, vol, low, k) for k in ks])
+    return np.concatenate(o, 1)
 
 
-def put(R, vol, x, s, rho, f):
-    """ผลตอบแทนทองของวันที่ถือ += rho × ความผันผวน × f(วันตัดสิน) × (ส่วนของ x ที่ไม่อยู่ในตัวควบคุม ปรับเป็นขนาด 1) · แนวโน้มทองคิดจากราคาที่มีผลนั้นแล้ว"""
-    R = R.copy(); r = R[:, 0]; Z, _X, y = M.parts(R, vol); b, (u, _e) = clear(Z[:, s:], x[:, s:], y[:, s:]); b = b[..., 0].mean(0); sd = np.sqrt((u ** 2).mean()); c = F.level(r); i0 = T.days(r.shape[1])
-    for k in range(s, len(i0)): i = i0[k]; v = f[k] * (x[:, k] - b[0] - F.signs(c, np.array([i]))[:, 0] @ b[1:4] - Z[:, k, 3] * b[4]) / sd; r[:, i + 1] += rho * vol[i - T.V] * v; c[:, i + 2] = c[:, i + 1] + r[:, i + 1]
+def observed(R, low, k=None): return float(stat(R, T.vols(R[0] - R[0].mean()), low, k))
+
+
+def put(R, vol, low, rho, k=None):
+    """ผลตอบแทนทองของวันที่ถือ += rho × ความผันผวน × (ส่วนของสัญญาณที่ไม่อยู่ในตัวควบคุมก่อนใส่ผล ปรับเป็นขนาด 1)"""
+    i = T.days(R.shape[-1]); Z, y = parts(R, vol); u = clear(Z, low[i], y, k=k)[0]; R = R.copy(); R[..., 0, i + 1] += rho * vol[i - T.V] * u / np.sqrt((u ** 2).mean(-1, keepdims=True)); return R
+
+
+SHAPE = ("กลับทิศทุก 10 ปี", "กลับทิศทุก 19 ปี", "0.67 ก่อนปี 1998 แล้ว 0.12", "แย่สุดราย 5 ปี", "แย่สุดราย 3 ปี"); SIZE = .67
+def nuisance(R, vol, low, who, shape, yr):
+    """ใส่ผลของตัวควบคุมที่เปลี่ยนตามยุคให้ทอง โดยสัญญาณไม่มีผลเลย · แย่สุด = แต่ละช่วงเลือกทิศที่ทำให้ดูเหมือนสัญญาณมีผลมากที่สุด"""
+    R = R.copy(); r = R[:, 0]; n = r.shape[1]; i = T.days(n); Z, _y = parts(R, vol); c = Z[..., 3] if who == "usd" else Z[..., :3].mean(-1); sd = np.sqrt((c ** 2).mean()); a = np.arange(len(i)); x = low[i] - low[i].mean()
+    if shape < 2: f = np.broadcast_to(SIZE * np.where((a // (252 * (10, 19)[shape])) % 2 == 0, 1., -1.), c.shape)
+    elif shape == 2: f = np.broadcast_to(np.where(yr[i + 2] < 1998, .67, .12), c.shape)
+    else:
+        f = np.empty(c.shape); w = 252 * (5, 3)[shape - 3]
+        for b in range(0, len(i), w): s = np.sign((x[b:b + w] * c[:, b:b + w]).sum(-1)); f[:, b:b + w] = SIZE * np.where(s == 0, 1, s)[:, None]
+    if who == "usd": r[:, i + 1] += f / q252 * vol[i - T.V] * c / sd; return R
+    L = F.level(r)
+    for j, d in enumerate(i): r[:, d + 1] += f[:, j] / q252 * vol[d - T.V] * F.signs(L, np.array([d]))[:, 0].mean(-1) / sd; L[:, d + 2] = L[:, d + 1] + r[:, d + 1]
     return R
+
+
+KS = (1, 8)
+def leak(d, who):
+    """อัตราพบผิดบนข้อมูลจริงที่สลับเครื่องหมายแล้ว เมื่อผลของทองหรือดอลลาร์เองเปลี่ยนตามยุค · ไม่พิมพ์ t ของข้อมูลจริง"""
+    yr, R, _k, low = load(d); E, m = center(R); vol = T.vols(E[0]); g = np.random.default_rng([SEED, 7, who == "usd"]); cut = np.quantile(null(R, low, g, 10000, KS), 1 - ALPHA, axis=1); top = ALPHA + 3 * np.sqrt(ALPHA * (1 - ALPHA) / NZERO); print(f"[leak {who}] เพดาน {top:.4f} · ความชันแยก {KS} ช่วง", flush=True)
+    for s, n in enumerate(SHAPE): h = np.mean([[(stat(A, vol, low, k) > c).mean() for k, c in zip(KS, cut)] for _ in range(NZERO // 50) for A in [nuisance(M.flip(E, m, g, 50), vol, low, who, s, yr)]], 0); print(f"{who} · {n}: พบผิด " + " / ".join(f"{x:.4f}{'' if x <= top else ' เกิน'}" for x in h), flush=True)
+    return 0
 
 
 def fake_low(R):
@@ -80,8 +99,8 @@ KIND = M.KIND
 def world(path, seed, W):
     P = {k: [] for k, _ in KIND}
     for w in range(W):
-        g = np.random.default_rng([seed, w]); R, s = M.fake(g, 9500, True); Q, _s = M.fake(g, 9500, False)
-        for k, A in (("p0", R), ("p1", M.own(R, 0, OWN)), ("p2", M.own(M.own(Q, 2, 2 * OWN), 3, 2 * OWN))): l = fake_low(A); P[k].append(T.pval(null(A, s, l, g, 200), observed(A, s, l).max()))
+        g = np.random.default_rng([seed, w]); R, _s = M.fake(g, 9500, True); Q, _s = M.fake(g, 9500, False)
+        for k, A in (("p0", R), ("p1", M.own(R, 0, OWN)), ("p2", M.own(M.own(Q, 2, 2 * OWN), 3, 2 * OWN))): l = fake_low(A); P[k].append(T.pval(null(A[:2], l, g, 200)[0], observed(A[:2], l)))
     np.savez(path, code=code(), seed=seed, **P); print(f"{path}: {W} โลก", flush=True)
 
 
@@ -95,50 +114,37 @@ def total(files):
 
 def look(d):
     """โหลดไฟล์จริงได้ไหม · ไม่คำนวณสถิติของกติกา"""
-    yr, R, start, k, low = load(d); print(f"[look] {R.shape[1]} ผลตอบแทน {k[0]:%Y-%m-%d} ถึง {k[-1]:%Y-%m-%d} · ดอกเบี้ยที่แท้จริงต่ำกว่าฐาน {(low > 0).mean():.2f} ของวัน · เปลี่ยนฝั่ง {(np.diff(low) != 0).sum()} ครั้ง")
-    print("สัดส่วนวันต่ำกว่าฐานราย 5 ปี: " + " · ".join(f"{a} {(low[1:][w] > 0).mean():.2f}" for a in range(1980, 2020, 5) for w in [(yr[1:] >= a) & (yr[1:] < a + 5)])); return 0
+    yr, R, k, low = load(d); print(f"[look] {R.shape[1]} ผลตอบแทน {k[0]:%Y-%m-%d} ถึง {k[-1]:%Y-%m-%d} · ดอกเบี้ยที่แท้จริงต่ำกว่าฐาน {(low > 0).mean():.2f} ของวัน · เปลี่ยนฝั่ง {(np.diff(low) != 0).sum()} ครั้ง")
+    print("สัดส่วนวันต่ำกว่าฐานราย 5 ปี: " + " · ".join(f"{a} {(low[w] > 0).mean():.2f}" for a in range(1980, 2020, 5) for w in [(yr >= a) & (yr < a + 5)])); return 0
 
 
-CELLS = [(0, .4, 0), (0, .6, 0)] + [(j, r, e) for j in (1, 2, 3) for r, e in ((.6, 10), (.9, 0), (.9, 19), (.9, 10), (.9, 5))]
-def gated(j, r, e): return (j == 0 and r == .6) or (j in (1, 2) and r == .9 and e in (19, 10))
+SR = (.3, .4, .5, .6); GATE = .6
 def power(d):
     """ข้อมูลจริงที่สลับเครื่องหมายแล้วเท่านั้น · ไม่พิมพ์ t ของข้อมูลจริง"""
-    yr, R, start, k, low = load(d); E, m = M.center(R, start); vol = T.vols(E[0]); g = np.random.default_rng(SEED); cut = np.quantile(null(R, start, low, g, 4000), 1 - ALPHA); z = np.mean([(stats(M.flip(E, m, g, 100), vol, start, low).max(-1) > cut).mean() for _ in range(NZERO // 100)]); top = .05 + 2 * np.sqrt(.05 * .95 / NZERO); ok = z <= top; i = T.days(R.shape[1])
-    print(f"[SIM {k[0]:%Y-%m-%d} ถึง {k[-1]:%Y-%m-%d}] เกณฑ์ max t {cut:.2f} · ไม่ใส่สัญญาณพบ {z:.3f} (เพดาน {top:.3f})", flush=True)
-    for j, r, e in CELLS:
-        h = []
-        for _ in range(NPOW // 100): A = M.flip(E, m, g, 100); x = np.broadcast_to(low[i], (100, len(i))) if j == 0 else M.parts(A, vol)[1][..., j - 1]; h.append((stats(put(A, vol, x, 0 if j == 0 else start[j - 1], r / q252, era(len(i), e)), vol, start, low).max(-1) > cut).mean())
-        ok &= not gated(j, r, e) or np.mean(h) >= .8; print(f"{NAME[j]} · {r} ต่อปี · {'ทิศคงที่' if not e else f'กลับทิศทุก {e} ปี'}: พบ {np.mean(h):.3f}{' [ด่าน]' if gated(j, r, e) else ''}", flush=True)
-    print(freeze_line(d) if ok else "หยุด ไม่ test: ช่องที่เป็นด่านไม่ถึง 80% หรือแถวไม่ใส่สัญญาณเกินเพดาน"); return 0 if ok else 1
+    _yr, R, k, low = load(d); E, m = center(R); vol = T.vols(E[0]); g = np.random.default_rng([SEED, 8]); cut = np.quantile(null(R, low, g, 10000), 1 - ALPHA); z = (null(R, low, g, NZERO) > cut).mean(); top = ALPHA + 2 * np.sqrt(ALPHA * (1 - ALPHA) / NZERO); h = [np.mean([(stat(put(M.flip(E, m, g, 50), vol, low, s / q252), vol, low) > cut).mean() for _ in range(NPOW // 50)]) for s in SR]; ok = z <= top and h[SR.index(GATE)] >= .8
+    print(f"[SIM {k[0]:%Y-%m-%d} ถึง {k[-1]:%Y-%m-%d}] เกณฑ์ t {cut:.2f} · ไม่ใส่สัญญาณพบ {z:.3f} (เพดาน {top:.3f}) · " + " · ".join(f"{s} ต่อปี พบ {x:.3f}" for s, x in zip(SR, h))); print(freeze_line(d) if ok else f"หยุด ไม่ test: ความไวที่ {GATE} ไม่ถึง 80% หรือแถวไม่ใส่สัญญาณเกินเพดาน"); return 0 if ok else 1
 
 
 def test(d):
-    yr, R, start, _k, low = load(d); t = observed(R, start, low); N = null(R, start, low, np.random.default_rng(SEED), 20000); p = T.pval(N, t.max()); print(f"max t = {t.max():.3f} · p = {p:.4f} (ด้านเดียว · สูงสุดจาก {len(NAME)} · สลับ 20,000 ครั้ง) · {'พบ' if p <= ALPHA else 'ไม่พบ'}")
-    for n, x in zip(NAME, t): print(f"{n}: t {x:+.3f} · p ปรับแล้ว {T.pval(N, x):.4f}")
-    vol = T.vols(R[0] - R[0].mean()); Z, X, y = M.parts(R, vol); i = T.days(R.shape[1]); Y = yr[i + 2]; print("บรรยายเท่านั้น (ไม่ใช้ตัดสิน):")
-    for j, n in enumerate(NAME):
-        s = 0 if j == 0 else start[j - 1]; x = low[i] if j == 0 else X[:, j - 1]; _b, (u, e) = clear(Z[s:], x[s:], y[s:]); q = u * e; L = q if j == 0 else learned(q); a = len(y) - len(L)
-        print(f"{n}: ราย 5 ปี t ทิศคงที่ " + " ".join(f"{b} {tval(q[w]):+.1f}" for b in range(1980, 2020, 5) for w in [(Y[s:] >= b) & (Y[s:] < b + 5)] if w.sum() > 250) + ("" if j == 0 else " | เรียนทิศ " + " ".join(f"{b} {tval(L[w]):+.1f}" for b in range(1980, 2020, 5) for w in [(Y[a:] >= b) & (Y[a:] < b + 5)] if w.sum() > 250)))
+    yr, R, _k, low = load(d); t = observed(R, low); p = T.pval(null(R, low, np.random.default_rng(SEED), 20000)[0], t); print(f"t = {t:.3f} · p = {p:.4f} (ด้านเดียว · สลับ 20,000 ครั้ง · ความชันของตัวควบคุมแยก {K} ช่วง) · {'พบ' if p <= ALPHA else 'ไม่พบ'}")
+    vol = T.vols(R[0] - R[0].mean()); Z, y = parts(R, vol); i = T.days(R.shape[1]); Y = yr[i + 2]; print("บรรยายเท่านั้น (ไม่ใช้ตัดสิน):"); u, e = clear(Z, low[i], y); q = u * e; print("ราย 5 ปี t " + " · ".join(f"{b} {tval(q[w]):+.1f}" for b in range(1980, 2020, 5) for w in [(Y >= b) & (Y < b + 5)]))
+    print(" · ".join(f"{n} เฉลี่ยต่อวัน {y[w].mean():+.4f} ของความผันผวน ({w.sum()} วัน)" for n, w in (("ดอกเบี้ยแท้จริงต่ำ", low[i] > 0), ("สูง", low[i] <= 0))))
 
 
 def selftest():
     bad = []
     def ok(n, c): bad.extend([] if c else [n]); print("  OK " if c else "  BAD", n, flush=True)
-    g = np.random.default_rng(1); q = g.standard_normal(1200); L = learned(q); a = LEARN + LAG - 1; w = [np.sign(q[k - LAG - LEARN + 1:k - LAG + 1].sum()) * q[k] for k in range(a, 1200)]; ok("เรียนทิศ = เครื่องหมายผลรวม LEARN วันที่รู้แล้ว", len(L) == 1200 - a and np.allclose(L, w))
-    q2 = q.copy(); q2[1000 - 1:] = 9.; ok("ทิศที่เรียน ณ วันที่ 1000 ไม่ใช้ผลหลังวันที่ 998", np.sign(learned(q2)[1000 - a]) == np.sign(L[1000 - a]) * np.sign(q[1000]))
-    v = g.standard_normal(1400).cumsum(); b = against_base(v); ok("ฐาน 5 ปีไม่รวมวันนี้", np.isnan(b[:BASE]).all() and b[1300] == -np.sign(v[1300] - v[1300 - BASE:1300].mean()))
     from datetime import timedelta
-    rate = [(datetime(1970, 1, 1) + timedelta(days=i), 5.) for i in range(3000)]; cpi = [(datetime(1968 + i // 12, i % 12 + 1, 1), 100. if i < 85 else 110.) for i in range(130)]; dd = [datetime(1975, 3, 31), datetime(1975, 4, 1)]; o = real_low(rate, cpi, dd); ok("เงินเฟ้อของ ก.พ. 1975 ใช้ได้ตั้งแต่ 1 เม.ย. (ช้าสองเดือน) และทำให้ดอกเบี้ยแท้จริงต่ำ", o[1] == 1 and o[0] == 0)
-    n = 6000; R, start = M.fake(g, n, True); low = fake_low(R); E, m = M.center(R, start); vol = T.vols(E[0]); i = T.days(n); k = 3500; s0 = stats(R, vol, start, low); Z, X, y = M.parts(R, vol); A = np.c_[np.ones(len(y)), Z]; r = [u - A @ np.linalg.lstsq(A, u, rcond=None)[0] for u in (low[i], y)]; ok("t ของดอกเบี้ยแท้จริง = OLS หักตัวควบคุม", np.isclose(s0[0], tval(r[0] * r[1])))
-    r = [u - A @ np.linalg.lstsq(A, u, rcond=None)[0] for u in (X[:, 1], y)]; ok("t ของหุ้นเรียนทิศ = คำนวณตรง", np.isclose(s0[2], tval(learned(r[0] * r[1]))))
-    G = np.stack([Z, Z]); G[0, :, 2] = 1.; _b, (u, e) = clear(G, np.stack([X[:, 1]] * 2), np.stack([y] * 2)); w = []
-    for D in (G[0][:, [0, 1, 3]], Z): D = np.c_[np.ones(len(y)), D]; r = [v - D @ np.linalg.lstsq(D, v, rcond=None)[0] for v in (X[:, 1], y)]; w.append(tval(r[0] * r[1]))
-    try: F.clear(G, X[:, 1] + G[..., 0], G[..., 0]); hit = False
-    except np.linalg.LinAlgError: hit = True
-    ok("ตัวควบคุมซ้ำกันพอดี = ตัดตัวที่ซ้ำออก (และตัวเดิมล้มจริง)", hit and np.allclose(tval(u * e), w))
-    B = M.flip(E, m, g, 40); t0 = stats(B, vol, start, low); x = np.broadcast_to(low[i], (40, len(i))); ok("ใส่ 0 = ไม่เปลี่ยน", np.allclose(put(B, vol, x, 0, 0., era(len(i), 0)), B)); u = (stats(put(B, vol, x, 0, .1, era(len(i), 0)), vol, start, low) - t0).mean(0); ok(f"ใส่ที่ดอกเบี้ยแท้จริง: t เปลี่ยน {np.round(u, 1)}", u[0] > 3)
-    X = M.parts(B, vol)[1]
-    for e in (0, 10): u = stats(put(B, vol, X[..., 1], start[1], .12, era(len(i), e)), vol, start, low).mean(0); ok(f"ใส่ที่หุ้น {'ทิศคงที่' if not e else 'กลับทิศทุก 10 ปี'}: t เฉลี่ย {np.round(u, 1)}", u[2] > 3 and abs(u[3]) < 1)
+    g = np.random.default_rng(1); v = g.standard_normal(1400).cumsum(); b = against_base(v); ok("ฐาน 5 ปีไม่รวมวันนี้", np.isnan(b[:BASE]).all() and b[1300] == -np.sign(v[1300] - v[1300 - BASE:1300].mean()))
+    rate = [(datetime(1970, 1, 1) + timedelta(days=i), 5.) for i in range(3000)]; cpi = [(datetime(1968 + i // 12, i % 12 + 1, 1), 100. if i < 85 else 110.) for i in range(130)]; o = real_low(rate, cpi, [datetime(1975, 3, 31), datetime(1975, 4, 1)]); ok("เงินเฟ้อของ ก.พ. 1975 ใช้ได้ตั้งแต่ 1 เม.ย. (ช้าสองเดือน) และทำให้ดอกเบี้ยแท้จริงต่ำ", o[1] == 1 and o[0] == 0)
+    n = 6000; A, _s = M.fake(g, n, True); low = fake_low(A); R = A[:2]; E, m = center(R); vol = T.vols(E[0]); i = T.days(n); Z, y = parts(R, vol); N = len(y)
+    def direct(Z, k): e = np.arange(k + 1) * N // k; W = np.column_stack([np.ones(N)] + [Z * ((np.arange(N) >= a) & (np.arange(N) < b))[:, None] for a, b in zip(e[:-1], e[1:])]); r = [u - W @ np.linalg.lstsq(W, u, rcond=None)[0] for u in (low[i], y)]; return tval(r[0] * r[1])
+    for k in KS: ok(f"t = OLS ตรง เมื่อความชันแยก {k} ช่วง", np.isclose(stat(R, vol, low, k), direct(Z, k)))
+    Z2 = Z.copy(); Z2[:N // 8, 2] = 1.; Z2[:, 0] = Z2[:, 1]; ok("ตัวควบคุมซ้ำกันพอดี = OLS ที่ตัดตัวซ้ำออก", all(np.isclose(tval(np.prod(clear(Z2, low[i], y, k=k), 0)), direct(Z2, k)) for k in KS))
+    B = M.flip(E, m, g, 40); t0 = stat(B, vol, low); ok("ใส่ 0 = ไม่เปลี่ยน", np.array_equal(put(B, vol, low, 0.), B)); u = (stat(put(B, vol, low, .1), vol, low) - t0).mean(); ok(f"ใส่สัญญาณ: t เปลี่ยน {u:.1f}", u > 3)
+    j = 4000; C = B.copy(); C[:, :, i[j] + 1:] += .01; ok("ตัวควบคุม ณ วันตัดสินไม่ใช้ผลตอบแทนหลังวันนั้น", np.array_equal(parts(C, vol)[0][:, :j + 1], parts(B, vol)[0][:, :j + 1]))
+    yr = 1979 + np.arange(n + 1) // 252
+    for who in ("gold", "usd"): X = nuisance(B, vol, low, who, 3, yr); q = [stat(X, vol, low, k).mean() - stat(B, vol, low, k).mean() for k in KS]; ok(f"ผลของ {who} แบบแย่สุดรั่วเข้าความชันเดียว ({q[0]:+.2f}) มากกว่าความชันแยก ({q[1]:+.2f})", q[0] > .3 and q[0] > q[1]); ok(f"ใส่ผลของ {who} แล้วแถวดอลลาร์คงเดิม", np.array_equal(X[:, 1], B[:, 1]) and not np.array_equal(X[:, 0], B[:, 0]))
     print(f"[rr1] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
 
@@ -149,6 +155,7 @@ def main(a):
     if m == "world" and len(f) == 3: world(f[0], int(f[1]), int(f[2])); return 0
     if m == "sum" and f: return total(f)
     if m == "look" and len(f) == 1: return look(f[0])
+    if m == "leak" and len(f) == 2 and f[1] in ("gold", "usd"): return leak(*f)
     if m == "power" and len(f) == 1: return power(f[0])
     if m == "test" and len(f) == 2:
         if freeze_line(f[0]) not in open(CARD, encoding="utf-8").read().splitlines(): print("STOP ไม่มีบรรทัด RR1-FREEZE ของ code + ข้อมูลชุดนี้ใน card"); return 2
