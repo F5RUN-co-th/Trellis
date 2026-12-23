@@ -23,6 +23,7 @@
   - [2026-12-22] ใช้จริงแล้ว: run dir `run_d54e50e_c2` · ข้อที่ต่างจากข้อความนี้ (Rec-4b แทน 3 draw ภายใต้เงื่อนไข fingerprint · A5 ก่อน comparators) = Progress Log 2026-12-22 (A-3 · fallback)
   - [2026-12-22 · วินสั่งรันขนาน] `run_d54e50e_c2` ไม่ถูกรัน · แทนด้วยหลายชุดพร้อมกันจาก R-A ชุดเดียว (`Scripts/cert_shards.py`) · กติกาและข้อที่ต่างจาก §1 = Progress Log 2026-12-22 (A-3 · รันขนาน)
 - **เกณฑ์อ่าน `cert_report_v2` ครั้งที่ 2 (C7):** commit ลงทะเบียนก่อนรัน (แบบ `ef73530`): (ก) บรรทัดของ c1full ใน OPERATIVE block (eligibility c1full · null ของ main · α*_dec · R6) ต้องเท่ากับ output `ec9fcde2…` ทุกตัวอักษร ไม่เท่า = หยุด รายงานวิน (N5 ลำดับ c1full eligible → ไม่เลื่อน `ad4_card.py:683`) (ข) eligibility ของ c1restr/blk7 = descriptive ไม่ใช่ branch (ค) epoch table = 1 epoch `9ed0224ca8…` · ระหว่างรัน chunk/log ของ comparators มี p ราย draw (`ad4_card.py:567`) → ใช้ข้อห้ามแสดงเนื้อหาแบบ A1-7′ จนกว่า report ครั้งที่ 2 รัน · [แก้ 3: F3] archive ของ report ครั้งที่ 2 เก็บ `report_inputs` (ชื่อ chunk · run dir ต้นทาง · sha256) · baseline (ii) ของ A1 รันจากรายการนี้
+  - **ลงทะเบียนตัวรัน (2026-12-23 · ก่อน comparators จบ · Engineer PASS):** `Scripts/ad4_cert_out_v2/host19_a5/report2.py` sha256 `6c7f688a1960a1e88049a0ade681290dc74c838ad92efeab74214b731ac8d7b3` · รันบน .19 ครั้งเดียว `report2.py <variant ที่ครบ>` หลัง `cert_shards.py check <variant>` ผ่าน · เกณฑ์ (ก) (ค) + ไม่มี `[staging]` + มีผล eligibility ของทุก variant ที่ใส่ ตัดสินโดย script · exit 0 = เปิดอ่านรายงานได้ · exit 1 = หยุดรายงานวิน · exit 2 = เตรียมไม่ครบ ยังไม่รัน · exit 76 = เครื่องแน่น ยังไม่รัน · archive วาง `c1restr/` `blk7/` ไว้ข้าง `report_inputs.txt` (รูปแบบที่ `ad4_freeze.py --also` อ่าน)
 - เหตุ: (1) card :183 (2) ออกแบบ "PRIMARY-fixed C1-full + comparators descriptive บน shared worlds" เพื่อเก็บความรู้ว่าผลอ่อนไหวต่อการเลือก null แค่ไหน · ไม่รันคือดรอปความรู้นี้ (2) รันใน epoch เดิมก่อนเปลี่ยน code = chunk ใหม่มี `card_sha_runtime`/closure เดียวกับ c1full → `cert_report_v2` pool ได้โดยไม่ต้องสร้าง path ของ epoch ใหม่ (F4) · ถ้ารันหลัง freeze ต้องเพิ่มกลไก (3) ไม่ charge · ไม่แตะ real · main ไม่ขึ้นกับผล (อ่าน chunk ตามรายการ pin)
 - trade-off: เวลาเครื่อง .19 (card :88 ประมาณ 950 draws ต่อ variant ที่ ~82 s/draw ก่อนวัด · ค่าวัดจริงที่ .19 = 174–186 s/draw จาก Rec-4 Progress Log :435) และเลื่อน commit A ออกไปจนรันจบ · `cert_report_v2` ต้องรันซ้ำหลัง comparators จบ (readout ส่วน NON-OP ของ comparators) แล้วเก็บ output ชุดใหม่แยกจาก `report_d54e50e/` (ไม่ทับ)
 - **cost (C5):** 1,900 draws (card :88) · อัตราที่วัดแล้วมีเฉพาะ c1full = 174 · 179 · 186 s/draw (`probe_rec4_d54e50e/rec4r2.out:4,6,8`) → ถ้าเท่ากัน 1,900 × 174–186 s ≈ 91.8–98.2 ชม. serial (Claude คำนวณ 2026-12-22) · อัตราของ c1restr/blk7 = วัดจาก chunk แรกของแต่ละ series (phase 1 แบบ A1-1′) แล้วประกาศ cost ที่วัดได้ก่อนลงทุนส่วนที่เหลือ · ระหว่างรันห้าม trellis run อื่นบน .19 (global `trellis.lock` · supervisor :251) → test ที่เป็น workload ของ commit A รอจน comparators จบ
@@ -42,7 +43,7 @@
 
 ## 2. โครงสร้าง: 2 commit (F10)
 - **commit A (ขั้น 4a · code + test)** — `FROZEN_CERT` ยังว่าง → `mode_main` ยังปฏิเสธรัน
-- **commit B (freeze-commit · วินสั่ง)** — §8 + errata card · pin `FROZEN_CERT` · seal · LEDGER 7/40
+- **commit B (freeze-commit · วินสั่ง)** — §8 + errata card · pin `FROZEN_CERT` · seal · LEDGER <N>/40
 - งาน .19 ที่ผูก closure (run dir ใหม่ → preflight → regress → rg14 → main) ทำ**หลัง B ครั้งเดียว** · main = วินสั่งแยก (นอกแผนนี้)
 
 ## 3. commit A — ขั้น 4a [ฉบับ 5 · 2026-12-22 · แทนฉบับแก้ 4 ทั้งหัวข้อ (อยู่ใน git `166a2fd`)]
@@ -99,27 +100,31 @@
 ## 4. commit B — freeze-commit (วินสั่ง)
 - **card §8** แทน "ยังไม่เขียน" (ข้อความเต็มใน §6) · **errata :156** (§6) · **errata :88 (ข)** (§6 · C6)
 - แจ้งวินในรายงาน commit B (ข้อเท็จจริง ไม่ใช่คำถาม · P5): errata :156 ตัด "∧ point ไม่เกิน MDE floor" ออกจาก prediction ตามตัวอักษร แต่ไม่เปลี่ยนการตัดสิน เพราะ :157 และ N8 (:15) ตัด conjunct นี้ไว้แล้ว
-- **`FROZEN_CERT`** [ฉบับ 5: `python Scripts/ad4_freeze.py --apply` · `--also <dir>` เมื่อมี comparators] (ค่าทุกตัวคัดจาก output ใน `report_d54e50e/` และ a1 · ไม่พิมพ์เอง): `null_of_main "c1full"` · `alpha_dec 0.05` · `q05 0.05` · `thr_rank 5` · `ks_units 400` · `collapse_rows 0` · `max_det_rank 7` (14.0% ที่ N=50) · `branch "ESTIMATION"` · `charge "7/40"` · `closure_sha_cert` (header chunk) · `SPEC_SHA_CERT` · `chunks_all` = (ชื่อ, sha256) ของทุก chunk v2 **หลัง comparators จบ** (c1full 58 + c1restr + blk7 · card :144 · C2 · กรณี variant ไม่ครบ = §1 กติกาเมื่อ comparator ไม่ผ่าน) ~~ครบ 58~~ · `chunks_operative` = 39 รายการ · `probe3` = string 6 ทศนิยมของ 3 triple (script ดึงจาก a1 · P4) · ค่า float ที่ pin เทียบกับ output ด้วย `abs < 1e-9` (P9)
-- `pin_ad4 --seal` → `SPEC_SHA` ใหม่ · `card_scan --require-pin` PASS · `cert_report_v2` ซ้ำ = baseline (i) `ec9fcde2…` และ (ii) ของ A1 (หลัง seal) · regress fixture phase-0 บน pin จริง PASS (ไม่แตะ real)
-- [ฉบับ 5] ลำดับ: แก้ card → `--apply` → `--seal` → สร้าง `preflight_ref` ใหม่ (closure/SPEC เปลี่ยน · `host19_preflight.py` emit) → commit · เงื่อนไขก่อน B: Rec-4b MATCH 3/3 ใต้ env ปัจจุบันของ .19 (gate 3-draw ของ main ใช้ env นั้น)
-- LEDGER: budget 6/40 → 7/40 (charge ณ freeze-commit · card :87 (3)) · FRONTIER · ยังไม่จอง CLAIM (CLAIM หลัง main · card :144) · Progress Log + STATUS · `ledger_check` PASS
+- **`FROZEN_CERT`** [ฉบับ 5: `python Scripts/ad4_freeze.py --apply` · `--also <dir>` เมื่อมี comparators] (ค่าทุกตัวคัดจาก output ใน `report_d54e50e/` และ a1 · ไม่พิมพ์เอง): `null_of_main "c1full"` · `alpha_dec 0.05` · `q05 0.05` · `thr_rank 5` · `ks_units 400` · `collapse_rows 0` · `max_det_rank 7` (14.0% ที่ N=50) · `branch "ESTIMATION"` · `charge` = เลขถัดไปจาก LEDGER ที่ `ad4_freeze.py` อ่านเอง (`next_charge()`) · `closure_sha_cert` (header chunk) · `SPEC_SHA_CERT` · `chunks_all` = (ชื่อ, sha256) ของทุก chunk v2 **หลัง comparators จบ** (c1full 58 + c1restr + blk7 · card :144 · C2 · กรณี variant ไม่ครบ = §1 กติกาเมื่อ comparator ไม่ผ่าน) ~~ครบ 58~~ · `chunks_operative` = 39 รายการ · `probe3` = string 6 ทศนิยมของ 3 triple (script ดึงจาก a1 · P4) · ค่า float ที่ pin เทียบกับ output ด้วย `abs < 1e-9` (P9)
+- `pin_ad4 --seal` → `SPEC_SHA` ใหม่ · `card_scan --require-pin` PASS · `cert_report_v2` ซ้ำ = baseline (i) `ec9fcde2…` และ (ii) ของ A1 (หลัง seal · [2026-12-23 Engineer] ทำบน .19 ในสำเนาของ repo จาก run dir ใหม่ ไม่ใช่ใน run dir เอง · เสร็จก่อน main ไม่จำเป็นต้องก่อน commit B) · regress fixture phase-0 บน pin จริง PASS (ไม่แตะ real)
+- [ฉบับ 5] ลำดับ: แก้ card → `--apply` → `--seal` → [2026-12-23: สามขั้นนี้ + `card_scan --require-pin` + `ledger_check` = `Scripts/ad4_cert_out_v2/host19_a5/commit_b.py <repo> --also <archive>` คำสั่งเดียว · ซ้อมบน clone ชั่วคราวด้วย `--rehearse`] → สร้าง `preflight_ref` ใหม่ (closure/SPEC เปลี่ยน · `host19_preflight.py` emit) → commit · ก่อน `--apply`: รวม branch ล่าสุดของ main และเช็คเลข budget สูงสุดของทุก branch · `--also` = โฟลเดอร์ archive ของ report ครั้งที่ 2 ที่มี chunk ของ comparators และ `report_inputs.txt` · เงื่อนไขก่อน B: Rec-4b MATCH 3/3 ใต้ env ปัจจุบันของ .19 (gate 3-draw ของ main ใช้ env นั้น)
+- LEDGER: เพิ่มแถว `- **budget:** **<N>/40 family v3** (charge ที่ freeze-commit ของ AD-4)` **หลัง** `--apply` (เพิ่มก่อน = เลขเกินไป 1) · วางเป็นรายการของ AD-4 เอง นอกบล็อก CLAIM ของ card อื่น และอยู่หลังแถว budget ล่าสุด (`next_charge()` บังคับเลขเรียงจากน้อยไปมาก) · แก้ `7/40` ใน LEDGER แถว adaptive และ `STATUS.md` ใน commit เดียวกัน (charge ณ freeze-commit · card :87 (3)) · FRONTIER · ยังไม่จอง CLAIM (CLAIM หลัง main · card :144) · Progress Log + STATUS · `ledger_check` PASS
 - Progress Log :392 annotate marker venue ว่าตอบแล้วโดย CLAUDE.md §สนามรัน
 
 ## 5. หลัง B (วินสั่งแยก · นอกแผนนี้)
-run dir ใหม่บน .19 → preflight → regress → rg14 (R-A ≈ 7.4 ชม. · Progress Log :430) → main (phase-0 → phase-1) → CLAIM → execution-review
+run dir ใหม่บน .19 → preflight → regress → rg14 (R-A ≈ 7.4 ชม. · Progress Log :430) → main (phase-0 → phase-1) → CLAIM → execution-review · scope-tag ของผลลบใน CLAIM = คัดจาก card :28 ตรงตัว ห้ามเขียนใหม่หลังเห็นเลข
 
 ## 6. ข้อความ card ที่จะเขียนใน commit B (ร่าง)
 **§8 (แทนบรรทัด :155 "## 8. PREDICTION — ยังไม่เขียน" และ :156):**
 ```
-## 8. PREDICTION (2026-12-22 · หลัง certify v2 · ก่อน main · N11 G2)
+## 8. PREDICTION (ร่าง 2026-12-22 · มีผล ณ freeze-commit · หลัง certify v2 · ก่อน main · N11 G2)
 - operative (= §0 N4) · claim เดียว one-sided-aware [CLAIM-0020 §8]: ทิศที่ประกาศ = recency-content ≤ 0 → คาด p ≥ α*_dec = 0.0500 (FROZEN_CERT)
-- branch = ESTIMATION (rule R6 · `cert_report_v2` ใน `Scripts/ad4_cert_out_v2/report_d54e50e/`) · charge +1 ⇒ 7/40 ณ freeze-commit
-- readout (ไม่ใช่ conjunct · R4-J :157): S1 point per-refitted-trade · run-time null mean · point−null · `q95_eo` ไม่เทียบกับ obs ที่ main (N8 :15)
+- branch = ESTIMATION (rule R6 · `cert_report_v2` ใน `Scripts/ad4_cert_out_v2/report_d54e50e/`) · charge +1 ⇒ <N>/40 ณ freeze-commit (N = `FROZEN_CERT["charge"]`)
+- readout (ไม่ใช่ conjunct · scoring note [R4-J]): S1 point per-refitted-trade · run-time null mean · point−null · `q95_eo` ไม่เทียบกับ obs ที่ main (N8 :15) · **ไม่ทำที่ main (ตัดก่อนแตะข้อมูลจริง):** monthly cadence ที่ :127 = refit รายเดือน · certify ครอบเฉพาะรายไตรมาส จึงไม่มี null ที่ calibrate ไว้ให้เทียบ · "monthly" ที่ :70 ก็ไม่ทำ ไม่ว่าอ่านเป็น refit รายเดือนหรือแบ่งผลรายเดือน · ทั้งสองเป็น descriptive ไม่เข้าการตัดสิน · CLAIM ต้องระบุว่าไม่มีตัวเลขรายเดือน
 - R6 ไม่ใช่ power ของ instrument (:131 (vi)) · volume descriptive ไม่ผูกทิศ
 ```
 **errata :156** — ข้อความเดิมคงไว้แบบขีดฆ่า + ชี้แหล่ง:
 ```
-~~เขียนหลัง design freeze + certify · … คาด p ≥ α*_dec ∧ point ไม่เกิน MDE floor …~~ [errata 2026-12-22: "∧ point ไม่เกิน MDE floor" ขัด N8 (:15) และ :157 ที่ให้ point/MDE เป็น readout ไม่ใช่ conjunct · operative ที่ใช้ = §8 ข้างบน]
+~~เขียนหลัง design freeze + certify · … คาด p ≥ α*_dec ∧ point ไม่เกิน MDE floor …~~ [errata 2026-12-22: "∧ point ไม่เกิน MDE floor" ขัด N8 (:15) และ scoring note [R4-J] ที่ให้ point/MDE เป็น readout ไม่ใช่ conjunct · ใช้ §8 ข้างบนแทนบรรทัดนี้]
+```
+**errata เลข budget** — บรรทัดเดียวใต้ §8 (`:11` `:142` `:144` `:153` คงข้อความเดิม):
+```
+[errata ณ freeze: "7/40" ที่ N4 (:11) :142 :144 :153 = เลขที่จองไว้เดิม · หน่วยที่ 7 ถูกใช้โดย DE-1 [CLAIM-0024] · หน่วยจริงของ AD-4 = <N>/40 · ยังเป็น +1 เท่าเดิม]
 ```
 **errata :88 (ข) (C6)** — ต่อท้ายข้อความเดิม (ไม่ลบ):
 ```
