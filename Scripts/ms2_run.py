@@ -163,7 +163,7 @@ def main(a):
     if m == "cover" and f: return cover(f)
     if m == "gate" and f: return gate(f)
     if m == "test" and f:
-        return R2.Q.run("MS2", freeze_line(f), str(np.load(f[0])["src"]), lambda: test(f))
+        return R2.Q.run("MS2", freeze_line(f), R2.base(np.load(f[0])["src"]), lambda: test(f))
     print(__doc__); return 2
 
 

@@ -29,7 +29,7 @@ def main(a):
     if m == "new" and "--" in f and f.index("--") >= 2:
         i = f.index("--"); z, de2, csv = f[0], f[1:i], f[i + 1:]; r = R2.Q.state()[R2.Q.NAMES.index("DC2")]["res"]
         if R2.Q.got(r, "freeze") != C.freeze_line([z] + de2): print("STOP ยังไม่เปิดผล DC-2 ของ npz ชุดนี้"); return 2
-        if D.sha("".join(D.sha(open(x, "rb").read()) for x in csv).encode()) != r["src"]: print("STOP M1 คนละชุดกับผล DC-2"); return 2
+        if R2.base(D.sha("".join(D.sha(open(x, "rb").read()) for x in csv).encode())) != r["base"]: print("STOP M1 คนละชุดกับผล DC-2"); return 2
         print("\n".join([f"[dc2_delay] ปี {C.load(z, de2)[1]} ขึ้นไป · รายงานอย่างเดียว"] + report(R2.ctx_of(csv), day(f"{C.load(z, de2)[1]}-01-01")))); return 0
     print(__doc__); return 2
 

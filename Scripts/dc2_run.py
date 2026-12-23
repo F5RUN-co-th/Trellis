@@ -11,10 +11,9 @@ from datetime import datetime, timedelta, timezone
 D = R2.D; CARD = "TRELLIS-010_card_DC2_run.md"; SEED = 20270304; LEVEL = .05; NEED = .8; MU = .0037; SHARE = .8; FULL = .8; PART = ((60, 480), (480, 1260)); K = E1.KIND.index("D"); COL = ("w", "R", "two", "pos", "r60", "sp", "tmin")
 
 
-def code(): return D.sha((R2.code() + E1.code() + "".join(D.sha(open(os.path.join(HERE, f), "rb").read().replace(b"\r\n", b"\n")) for f in ("de2_data.py", "dc2_run.py"))).encode())
+def code(): return D.sha((R2.code() + E1.code() + "".join(D.sha(open(os.path.join(HERE, f), "rb").read().replace(b"\r\n", b"\n")) for f in ("de2_data.py", "dc2_run.py", "dc2_delay.py"))).encode())
 def freeze_line(files): return "DC2-FREEZE sha256 " + D.sha((code() + str(LEVEL) + "".join(sorted(D.sha(open(f, "rb").read()) for f in files))).encode())
 
-def stop_line(files, x): return f"DC2-STOP power {min(x, .999):.3f} " + freeze_line(files)[len("DC2-FREEZE "):]
 
 
 def first_ticks(folder, minutes):
@@ -96,7 +95,7 @@ def cover(f, de2): A, y0, s = load(f, de2); T, N, _y, _k = daily(A, y0); print("
 def power(f, de2):
     A, y0, _s = load(f, de2); T, N, _y, k = daily(A, y0); g = np.random.default_rng(SEED + 1); m = k[A["j"]]; c = -(A["two"][m].mean(1) / A["R"][m]).mean(); out = 0; print(f"[DC2] ปี {y0} ขึ้นไป · วัน {len(T)} · เหตุการณ์ {int(N.sum())} · ต้นทุน (โยนเหรียญ) {c:.4f} R/ไม้")
     for mu in (0, MU / 2, .75 * MU, MU): a, b = find(T, N, mu, g); out = a if LEVEL == .05 else b; print(f"ผลย้อน {mu:.4f} R/ไม้: พบ {a:.3f} ที่ 5% · {b:.3f} ที่ 2.5%")
-    ok = out >= NEED; print(f"ระดับ {LEVEL}: {'ผ่าน' if ok else 'ไม่ผ่าน = หยุด ไม่ test'} (ต้อง ≥ {NEED} ที่ {MU})"); print(freeze_line([f] + de2) if ok else stop_line([f] + de2, out)); return 0 if ok else 1
+    ok = out >= NEED; print(f"ระดับ {LEVEL}: {'ผ่าน' if ok else 'ไม่ผ่าน = หยุด ไม่ test'} (ต้อง ≥ {NEED} ที่ {MU})"); print(freeze_line([f] + de2) if ok else R2.Q.stop_line("DC2", out, R2.base(A["src"]), freeze_line([f] + de2))); return 0 if ok else 1
 
 
 def test(f, de2):
@@ -136,7 +135,7 @@ def main(a):
     if m == "cover" and len(f) >= 2: return cover(f[0], f[1:])
     if m == "power" and len(f) >= 2: return power(f[0], f[1:])
     if m == "test" and len(f) >= 2:
-        return R2.Q.run("DC2", freeze_line(f), str(np.load(f[0])["src"]), lambda: test(f[0], f[1:]))
+        return R2.Q.run("DC2", freeze_line(f), R2.base(np.load(f[0])["src"]), lambda: test(f[0], f[1:]))
     print(__doc__); return 2
 
 

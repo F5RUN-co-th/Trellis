@@ -15,6 +15,11 @@ CARD = "TRELLIS-010_card_DE2_run.md"; SEED = 20261223; SHIFT = 10227; YEARS = 28
 def code(): return D.sha((D.code_sha() + "".join(D.sha(open(os.path.join(HERE, x), "rb").read().replace(b"\r\n", b"\n")) for x in ("de2_run.py", "pre2011_seq.py"))).encode())
 
 
+def base(src):
+    """hash ของ code ร่วมกับ M1 · ทุกใบบนข้อมูลก่อนปี 2011 ต้องใช้ค่าเดียวกัน (pre2011_seq)"""
+    return D.sha((code() + str(src)).encode())
+
+
 def ctx_of(files):
     """ctx รูปแบบเดียวกับ load_ctx() จากไฟล์ M1 ที่ระบุ · ปฏิทินเลื่อน 28 ปี · เวลาต้องเพิ่มขึ้นเสมอ"""
     L = [r.split("\t") for f in files for r in open(f, encoding="utf-8").read().splitlines()]; t = np.array([p[0].replace(".", "-") + "T" + p[1][:5] for p in L], "M8[m]").astype(np.int64) + SHIFT * 1440; assert (np.diff(t) > 0).all(), "เวลาซ้ำหรือไม่เรียง"
@@ -149,7 +154,7 @@ def main(a):
     if m == "cover" and f: return cover(f)
     if m == "power" and f: return power(f)
     if m == "test" and f:
-        return Q.run("DE2", freeze_line(f), str(np.load(f[0])["src"]), lambda: test(f))
+        return Q.run("DE2", freeze_line(f), base(np.load(f[0])["src"]), lambda: test(f))
     print(__doc__); return 2
 
 
