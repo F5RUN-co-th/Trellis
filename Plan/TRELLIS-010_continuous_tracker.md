@@ -18,7 +18,7 @@
 | A-3 | รัน comparators c1restr · blk7 (1,900 draws · ~91.8–98.2 ชม. serial ถ้าอัตราเท่า c1full) | research-19 | gate 77 ก่อน draw แรก (ใน `run_d54e50e`) → **ใช้ fallback ของแผน §1: run dir ใหม่** · วินสั่งรันขนาน → 8 ชุด (`cert_shards.py` · branch `a3-shards`) | §จ |
 | A-4 | commit A: SPEC lineage · chunk 39 ไฟล์ · `mode_main` · runner · test (แผน §3) | research-19 | **PASS · รวมเข้า main แล้ว (`5d9dceb`)** · A5 ไม่มีชุดล้ม · rg14 เต็ม STATE = PASS และเท่าชุดเดิม 50/50 | §ฉ |
 | A-5 | `cert_report_v2` ครั้งที่ 2 | research-19 | วินสั่งแล้ว (1) | รอ A-3 · ตัวรัน `report2.py` พร้อม (Engineer 2 รอบ → PASS · Claude Verify PASS · เกณฑ์ลงทะเบียนในแผน freeze §1) |
-| A-6 | commit B = freeze-commit (budget +1 ตามลำดับใน LEDGER) | research-19 | วินสั่งแล้ว (1) | รอ A-4 · A-5 · `ad4_freeze.py` แก้แล้ว: เลข budget จาก LEDGER · หยุดเมื่อ chunk ไม่ตรง `report_inputs.txt` · ถ้ามี variant ไม่ครบต้องแก้ code ก่อน (Engineer J4) · ส่วนเครื่องของ commit B = `host19_a5/commit_b.py` (Engineer PASS ที่ `326ab1b` · ส่วนที่แก้ใน `560721f` ส่งตรวจแล้ว รอผล · ซ้อมบน clone ชั่วคราวด้วย chunk ปลอมผ่าน) · เหลือวันจริง: archive ของ report ครั้งที่ 2 → `commit_b.py` → แถว budget + LEDGER + STATUS → `ledger_check` → `preflight_ref` ใหม่ → commit · ซ้อมเพิ่ม 23 ธ.ค. 10:26 ไทย: emit rc 0 (13 วิ · เปลี่ยนเฉพาะ SPEC_SHA, card_sha_runtime, closure_sha) · manifest + tar rc 0 (74 ไฟล์ · frozen 39 · M1 10) · ยังไม่เคยซ้อม: `check` ของชุดใหม่บน .19 และ chunk จริงของ comparators |
+| A-6 | commit B = freeze-commit (budget +1 ตามลำดับใน LEDGER) | research-19 | วินสั่งแล้ว (1) | รอ A-4 · A-5 · `ad4_freeze.py` แก้แล้ว: เลข budget จาก LEDGER · หยุดเมื่อ chunk ไม่ตรง `report_inputs.txt` · ถ้ามี variant ไม่ครบต้องแก้ code ก่อน (Engineer J4) · ส่วนเครื่องของ commit B = `host19_a5/commit_b.py` (Engineer PASS ที่ `560721f` · Claude Verify PASS §ฉ2 · ซ้อมบน clone ชั่วคราวด้วย chunk ปลอมผ่าน) · เหลือวันจริง: archive ของ report ครั้งที่ 2 → `commit_b.py` → แถว budget + LEDGER + STATUS → `ledger_check` → `preflight_ref` ใหม่ → commit · ซ้อมเพิ่ม 23 ธ.ค. 10:26 ไทย: emit rc 0 (13 วิ · เปลี่ยนเฉพาะ SPEC_SHA, card_sha_runtime, closure_sha) · manifest + tar rc 0 (74 ไฟล์ · frozen 39 · M1 10) · ยังไม่เคยซ้อม: `check` ของชุดใหม่บน .19 และ chunk จริงของ comparators |
 | A-7 | main → CLAIM | research-19 | วินสั่งแล้ว (1) | รอ A-6 |
 
 ## ข. ทางที่ยัง open ใน LEDGER (จัดลำดับหลัง A · แต่ละทาง = card ใหม่ที่ pre-register)
@@ -156,6 +156,31 @@
 - **rg14 เต็มบน .19:** run dir ของ code เก่า (`shard_90`) ได้ gate 76 (load 8.68 ≥ 7) = ไม่มี attempt · ไม่ใช้ต่อเพราะ code ถูกแทนแล้ว · run dir ของ `6d431f2` (`shard_91`) มีตัวรอเครื่องว่าง `rg2_go.sh` (วนเฉพาะ gate 76)
 - **rg14 เต็มแบบขนาน (code `6d431f2` · .19 · 10:04:49–10:48:24 UTC):** exit 0 · verdict PASS · เทียบ checkpoint ของชุดเดิม 50/50 world ทุกค่าเท่ากัน (ยกเว้น closure_sha ที่ไม่เทียบ)
 - **F13 (main ใน shard):** ผล rc 77 ใน `probe_a5_7fe74e6` มาจากด่าน receipt ไม่ใช่ด่าน shard → ทดสอบใหม่ใน `shard_92/run_m` (สำเนา repo ไม่มี receipt) ได้ rc 77 reason "main รันได้เฉพาะ run dir ใต้ …" = ด่านใหม่ทำงาน
+
+## ฉ2. เตรียม A-5 และ A-6: ผลตรวจราย finding (23 ธ.ค. · Engineer 4 รอบ: `69811c9` PASS-with-changes → `236e6bf` PASS → `326ab1b` PASS → `560721f` PASS)
+| # | Material · Class | ผลตรวจของ Claude (หลักฐานที่เปิดเอง) | ตัดสิน |
+|---|---|---|---|
+| J1 `--also` ผิด path ถูกข้ามเงียบ | Y · B | จริง: output กับไม่ใส่ `--also` เท่ากันทุก byte | รับแบบปรับ: เทียบชื่อและ sha ทุกไฟล์กับ `report_inputs.txt` (`ad4_freeze.py:24-31`) แทนการพิมพ์จำนวนให้คนเทียบ |
+| J2 card ที่ล็อกยังเขียน 7/40 | Y · B | จริง: card :11 :142 :144 :153 | รับ: errata + `<N>` จาก LEDGER |
+| J3 เลข 16 อาจไม่มีแถวใน LEDGER | Y · C | จริงจากการอ่านแผน :105 | รับ: เพิ่มแถวหลัง `--apply` |
+| J4 variant ที่ไม่ครบไม่มีที่ใส่ป้าย | N · C | จริง: `comparators()` หยุดเมื่อมีไฟล์นอกรายการ | รับแบบมีเงื่อนไข: ทำก่อน A-6 เฉพาะเมื่อมี variant ไม่ครบ |
+| J5 ไม่เทียบบรรทัด NON-OP ของ c1full | N · C | จริง: แก้ 13 บรรทัดแล้วยังผ่านทุกเกณฑ์ | ไม่แก้ตัวรันที่ลงทะเบียนแล้ว · หลัง exit 0 เทียบ 13 บรรทัดนี้ด้วยและรายงาน (ข้อมูลชุดเดิม ควรเท่ากัน · ไม่ใช่เกณฑ์ตัดสิน) |
+| J6 ไม่เตือนถ้าลืมใส่ variant ที่ครบ | N · C | จริง: `main()` ตรวจเฉพาะชื่อที่ใส่ | ไม่แก้ · คำสั่งวันจริงเขียนไว้ข้างล่าง |
+| J7 ล้มหลังสร้าง `BASE` ต้องย้ายเอง | N · C | จริง: `report2.py:28` | ไม่แก้ · ตั้งใจให้ไม่รันซ้ำเอง (D-6) |
+| K1 `--also` ต้องเป็นโฟลเดอร์แบน | N · C | จริง: `ad4_freeze.py:26,29` | รับ: เขียนในแผน §1 |
+| K2 ที่วางแถว budget | N · C | จริง | รับ: เขียนในแผน §4 |
+| K3 อ้าง `:157` ที่จะเลื่อน | N · C | จริง: §8 ใหม่ยาวกว่าเดิม 5 บรรทัด | รับ: อ้าง [R4-J] แทน |
+| L1 โหมดจริงไม่ตรวจ gate บน pin จริง | N · C | จริงที่ `326ab1b` · ตอนนี้ลำดับ = apply, seal, check, GATE, scan, ledger | รับ |
+| L2 ล้มกลางทาง card ค้าง | N · C | จริง | รับ: วิธีถอยใน docstring |
+| L3 วันที่หัวข้อ §8 | N · C | จริง | รับข้อความของ Engineer |
+| L4 `ledger_check` ก่อนเพิ่มแถว | N · C | จริง | ไม่แก้ code: แผนสั่งรันซ้ำก่อน commit |
+| M1 emit จาก clone ใช้ code ของ repo หลัก | N · C | จริง: `ad1_card.py:33` `ad2_card.py:28` · ตอนซ้อม `Scripts/` สองที่เท่ากัน | รับ: ทำใน repo หลัก · ไม่แตะ path ตายตัว (CLOSURE_FILES) |
+| M2 `--also` แบบ relative | N · C | จริง: code ไม่แปลงเป็น path เต็ม | รับ: ใช้ path เต็ม |
+
+- **เกณฑ์ a–g ของข้อที่รับ (J1–J3, K, L1–L3, M):** a ปกป้องความถูกต้องของบันทึก freeze ซึ่งอยู่บนเส้น AD-4 · b มีหลักฐานตามตาราง · c fail-loud และแหล่งเดียว (single source) · d เพิ่ม reliability และ reproducibility · security, performance, scalability n/a (รันครั้งเดียว) · e เพิ่มราว 100 บรรทัดนอก CLOSURE/HOST_FILES · f ไม่กระทบ claim, pin หรือ receipt เดิม (`build()` เปล่าให้ค่าเดิม) · g ทางเลือกคือทำด้วยมือ ซึ่งเป็นรากของ J2 จึงไม่เลือก
+- **เกณฑ์ a–g ของข้อที่ไม่รับหรือเลื่อน (J4–J7, L4):** b จริงทุกข้อแต่ทุกทางหยุดเองหรือมีขั้นอื่นครอบ · e/f แก้ตัวรันหลังลงทะเบียนมีต้นทุนต่อความน่าเชื่อถือของการลงทะเบียนมากกว่าประโยชน์
+- **คำสั่งวันจริง:** A-5 = `report2.py c1restr blk7` (ใส่ทุก variant ที่ `check` ผ่าน) · A-6 = ใน repo หลัก branch ใหม่จาก `a4-commit-a` (branch `main` ในเครื่องตามหลัง 166 commit ห้ามใช้เป็นฐาน) → `commit_b.py "<repo path เต็ม>" --also "<archive path เต็ม>"` → LEDGER + STATUS → `ledger_check` → emit → commit → manifest
+- **ยังไม่ได้ทดสอบ และเหตุที่รอ:** `ad4_main_fixture.py` หลัง seal (รันบน .19 ตอนนี้ load ~11.5 จะดันเกินเพดาน 12 ทำให้ comparators หยุดรอ) → รันหลัง comparators จบ ก่อน commit B
 
 ## ช. CE-1 (ฝั่งหา · branch `ce1`)
 - **SE รอบ 1 ของ DRAFT 1 = FAIL · Claude Verify:** #1 จริง (`fit_signedR` ใช้ rl − rs) → รับ · #2 รับ เลื่อนไปขั้นที่สอง · #3 รับว่าเส้น 0.58 ผิด · ปรับ: ไม่ตั้งเส้นผ่าน ใช้กำไรเฉลี่ย v4 เป็นหน่วย · #4 #6 #7 #8 #9 #10 รับ · #5 รับแบบปรับ (δ คำนวณจาก score ที่กลับเครื่องหมายแล้ว) · สองขั้นและ positive control รับ
