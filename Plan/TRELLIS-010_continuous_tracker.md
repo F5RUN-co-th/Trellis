@@ -18,7 +18,7 @@
 | A-3 | รัน comparators c1restr · blk7 (1,900 draws · ~91.8–98.2 ชม. serial ถ้าอัตราเท่า c1full) | research-19 | gate 77 ก่อน draw แรก (ใน `run_d54e50e`) → **ใช้ fallback ของแผน §1: run dir ใหม่** · วินสั่งรันขนาน → 8 ชุด (`cert_shards.py` · branch `a3-shards`) | §จ |
 | A-4 | commit A: SPEC lineage · chunk 39 ไฟล์ · `mode_main` · runner · test (แผน §3) | research-19 | **PASS · รวมเข้า main แล้ว (`5d9dceb`)** · A5 ไม่มีชุดล้ม · rg14 เต็ม STATE = PASS และเท่าชุดเดิม 50/50 | §ฉ |
 | A-5 | `cert_report_v2` ครั้งที่ 2 | research-19 | วินสั่งแล้ว (1) | รอ A-3 · ตัวรัน `report2.py` พร้อม (Engineer 2 รอบ → PASS · Claude Verify PASS · เกณฑ์ลงทะเบียนในแผน freeze §1) |
-| A-6 | commit B = freeze-commit (budget +1 ตามลำดับใน LEDGER) | research-19 | วินสั่งแล้ว (1) | รอ A-4 · A-5 · `ad4_freeze.py` แก้แล้ว: เลข budget จาก LEDGER · หยุดเมื่อ chunk ไม่ตรง `report_inputs.txt` · ถ้ามี variant ไม่ครบต้องแก้ code ก่อน (Engineer J4) · ส่วนเครื่องของ commit B = `host19_a5/commit_b.py` (Engineer PASS · Claude Verify PASS · ซ้อมบน clone ชั่วคราวด้วย chunk ปลอมผ่าน `560721f`) · เหลือวันจริง: archive ของ report ครั้งที่ 2 → `commit_b.py` → แถว budget + LEDGER + STATUS → `ledger_check` → `preflight_ref` ใหม่ → commit · ยังไม่เคยซ้อม: emit `preflight_ref` · manifest เต็ม · chunk จริงของ comparators |
+| A-6 | commit B = freeze-commit (budget +1 ตามลำดับใน LEDGER) | research-19 | วินสั่งแล้ว (1) | รอ A-4 · A-5 · `ad4_freeze.py` แก้แล้ว: เลข budget จาก LEDGER · หยุดเมื่อ chunk ไม่ตรง `report_inputs.txt` · ถ้ามี variant ไม่ครบต้องแก้ code ก่อน (Engineer J4) · ส่วนเครื่องของ commit B = `host19_a5/commit_b.py` (Engineer PASS ที่ `326ab1b` · ส่วนที่แก้ใน `560721f` ส่งตรวจแล้ว รอผล · ซ้อมบน clone ชั่วคราวด้วย chunk ปลอมผ่าน) · เหลือวันจริง: archive ของ report ครั้งที่ 2 → `commit_b.py` → แถว budget + LEDGER + STATUS → `ledger_check` → `preflight_ref` ใหม่ → commit · ซ้อมเพิ่ม 23 ธ.ค. 10:26 ไทย: emit rc 0 (13 วิ · เปลี่ยนเฉพาะ SPEC_SHA, card_sha_runtime, closure_sha) · manifest + tar rc 0 (74 ไฟล์ · frozen 39 · M1 10) · ยังไม่เคยซ้อม: `check` ของชุดใหม่บน .19 และ chunk จริงของ comparators |
 | A-7 | main → CLAIM | research-19 | วินสั่งแล้ว (1) | รอ A-6 |
 
 ## ข. ทางที่ยัง open ใน LEDGER (จัดลำดับหลัง A · แต่ละทาง = card ใหม่ที่ pre-register)
@@ -194,6 +194,9 @@
 | ตรวจผล SE แบบย่อ ไม่ครบ a–g | skill §2 | ตรวจทุกข้อก่อนเริ่มขั้นถัดไป (ของ A-3 ทำครบแล้ว §จ) |
 | ด่านข้อมูลหยุดผิดหรือรันไม่ได้ 4 ครั้งใน XA-1 และ SV-1 (เกณฑ์จากตลาดอื่น · ฟังก์ชันที่ไม่เคยถูกเรียก) | skill §5.4 | ก่อนดึงข้อมูลใหม่ ซ้อมด่านทุกตัวด้วยข้อมูลจำลองที่รู้คำตอบ: ถูกต้องผ่าน · บางลงต้องผ่าน · เลื่อนเวลาต้องตก |
 | เรียกต้นทางข้อมูลเดียวกันสองทางพร้อมกันจนได้ 429 (23 ธ.ค.) | ข้อจำกัดต้นทาง | ต้นทางหนึ่งแห่งมีคิวเดียว |
+| จบรอบด้วยการรอ ทั้งที่รายงานเดียวกันเขียนว่า "ยังไม่ได้ซ้อม" งานที่ทำบนเครื่องวินได้ (23 ธ.ค. 09:48 และ 10:08 · วินติงทั้งสองครั้ง) | skill §5.6 | ก่อนส่งรายงาน อ่านทุกบรรทัดที่เขียนว่า "ยังไม่ได้ / ยังไม่เคย" ข้อที่ไม่ต้องรอผลอื่น = ทำก่อนส่ง |
+| แก้ code ของ `commit_b.py` หลัง SE ให้ PASS แล้วรวมเข้า main และเขียนว่า Engineer PASS โดยยังไม่ส่งตรวจส่วนที่แก้ (23 ธ.ค. `560721f`) | skill §4 | PASS ใช้ได้กับ sha ที่ตรวจเท่านั้น · แก้ code แม้ตามข้อแนะนำ = ส่งส่วนที่แก้ก่อนรวม |
+| claude-verify ของ AD-4 สามรอบวันที่ 23 ธ.ค. ไม่ได้เขียนผลราย finding และเกณฑ์ a–g ในรายงาน (ซ้ำข้อ "ตรวจผล SE แบบย่อ") | skill §2 §3 | หนึ่งแถวต่อหนึ่ง finding ใน tracker ก่อนเริ่มขั้นถัดไป |
 
 ## ฌ. DE-1 (ฝั่งหา · branch `de1`)
 - **DRAFT 0:** ก่อนหา edge บนเหตุการณ์ที่มากขึ้น วัดก่อนว่าข้อมูลเพิ่มจริงเท่าไรหลังหักความซ้ำซ้อนภายในวัน และทิศต้องแม่นแค่ไหนจึงคุ้มต้นทุน · ไม่ใช้ตัวแปรทำนาย · selftest ผ่านบนเครื่อง local (synthetic) · รอ SE รอบ 1
