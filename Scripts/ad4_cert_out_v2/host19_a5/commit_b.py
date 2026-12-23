@@ -16,7 +16,7 @@ def one(L, pre):
 
 def edit_card(card, plan, n):
     """→ ข้อความ card ใหม่ (LF) · แตะเฉพาะ: หัวข้อ §8 · บรรทัดใต้หัวข้อ · บรรทัด N คงเดิม (:88)"""
-    sec = plan.replace("\r\n", "\n").split("\n## 6. ")[1].split("\n## ")[0]; B = re.findall(r"^```\n(.*?)\n```$", sec, re.M | re.S)
+    sec = plan.replace("\r\n", "\n").split("\n## 6. ")[1].split("\n## 7. residual")[0]; B = re.findall(r"^```\n(.*?)\n```$", sec, re.M | re.S)
     if len(B) != 4 or not B[0].startswith("## 8. PREDICTION") or not B[1].startswith("~~") or "7/40" not in B[2] or not B[3].startswith("[errata"): raise SystemExit("แผน §6: ไม่พบ 4 block ตามลำดับ")
     if B[0].count("<N>") != 1 or B[2].count("<N>") != 1 or "<N>" in B[1] + B[3]: raise SystemExit("แผน §6: จำนวน <N> ผิด")
     B = [b.replace("<N>/40", n) for b in B]; L = card.replace("\r\n", "\n").split("\n"); h = one(L, "## 8. PREDICTION — ยังไม่เขียน"); w = one(L, "เขียนหลัง design freeze + certify"); k = one(L, "- **N คงเดิม (ห้ามลด")
