@@ -5,7 +5,7 @@
 `test` ของทุกใบเรียก run() ที่เดียว · decide() เป็นฟังก์ชันล้วน ตัวไล่เหตุการณ์ใน selftest เรียกฟังก์ชันเดียวกัน
 card ของแต่ละใบมีพอดีหนึ่งบรรทัด: `<ชื่อ>-FREEZE sha256 <hex>` หรือ `<ชื่อ>-STOP power <ค่า> sha256 <hex>` (ด่านความไวพิมพ์เอง) หรือ `<ชื่อ>-STOP <เหตุผลอื่น>`
 ผลคำนวณครบในหน่วยความจำก่อน แล้ววางไฟล์ครั้งเดียวแบบไม่ทับใน RESULTS (ที่เดียวทั้งเครื่อง ไม่ขึ้นกับ clone หรือโฟลเดอร์ npz) จึงไม่มีไฟล์ครึ่งเดียว
-ไม่กัน: การลบหรือปลอมไฟล์ผลโดยเจตนา · usage: pre2011_seq.py --selftest | show"""
+ไม่กัน: การลบหรือปลอมไฟล์ผลโดยเจตนา · usage: pre2011_seq.py --selftest [full] | show · full = 3 ใบทุกเหตุการณ์พร้อมกัน (6.9 ล้านสถานะ ราว 4 นาที)"""
 import contextlib, hashlib, io, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); RESULTS = "/home/dev-ai/trellis-test/pre2011_results"
 ORDER = (("DE2", "TRELLIS-010_card_DE2_run.md"), ("DC2", "TRELLIS-010_card_DC2_run.md"), ("EV2N", "TRELLIS-010_card_EV2_run.md"), ("MS2", "TRELLIS-010_card_MS2_vol_momentum.md")); NAMES = [n for n, _c in ORDER]
@@ -99,12 +99,12 @@ def walk(n=3, V=((1, 1), (2, 1), (1, 2)), two=True):
     return len(seen), bad, reach
 
 
-def selftest():
+def selftest(full=False):
     import tempfile
     bad = []
     def ok(n, c): bad.extend([] if c else [n]); print("  OK " if c else "  BAD", n, flush=True)
-    FULL, FOUR = dict(), dict(n=4, V=((1, 1),), two=False)
-    for lab, a, m in (("3 ใบ ทุกเหตุการณ์", FULL, 2), ("4 ใบ ไม่มีบรรทัดซ้อนและไม่เปลี่ยน code", FOUR, 3)): n, b, r = walk(**a); ok(f"ไล่ {n} สถานะ ({lab}): ผิดกติกา {sorted(b)} · ไปถึง {sorted(r)}", not b and len(r) == m)
+    FULL, FOUR = dict(two=False), dict(n=4, V=((1, 1),), two=False)
+    for lab, a, m in ((("3 ใบ ทุกเหตุการณ์", dict(), 2),) if full else ()) + (("3 ใบ code และข้อมูลเปลี่ยน", FULL, 2), ("3 ใบ มีบรรทัดซ้อน", dict(V=((1, 1),)), 2), ("4 ใบ ไม่มีบรรทัดซ้อนและไม่เปลี่ยน code", FOUR, 3)): n, b, r = walk(**a); ok(f"ไล่ {n} สถานะ ({lab}): ผิดกติกา {sorted(b)} · ไปถึง {sorted(r)}", not b and len(r) == m)
     keep = globals()["jumped"]
     for lab, f in (("ใบกลางข้ามได้ด้วย", lambda k, S: [j for j in range(1, k) if S[j]["res"] is None and weak(snap(S, j))]), ("ข้ามใบที่ STOP ด้วยเหตุอื่น", lambda k, S: [j for j in range(1, k) if k == len(S) - 1 and "-STOP" in "".join(snap(S, j))]), ("ข้ามใบแรกได้", lambda k, S: [0] + keep(k, S)), ("ดูบรรทัดปัจจุบันแทนตอนผลแรก", lambda k, S: [j for j in range(1, k) if k == len(S) - 1 and weak(S[j]["lines"])])):
         globals()["jumped"] = f
@@ -113,7 +113,7 @@ def selftest():
         ok(f"แก้กติกาข้ามใบเป็น \"{lab}\" แล้วจับได้: {sorted(b)[:1]}", bool(b))
     for i in range(len(RULES)):
         x = RULES.pop(i)
-        try: b = walk()[1]
+        try: b = walk(**FULL)[1]
         finally: RULES.insert(i, x)
         ok(f"ถอดกติกา \"{x[0]}\" แล้วจับได้: {sorted(b)[:1]}", bool(b))
     h = lambda c: "sha256 " + c * 64; card = {"DE2": f"x\nDE2-FREEZE {h('a')}\n", "DC2": f"x\r\nDC2-FREEZE {h('b')}\r\n", "EV2N": "EV2-FREEZE " + h("c") + "\nEV2N-STOP ความไวไม่ถึง\n", "MS2": "ยังไม่พร้อม MS2-FREEZE " + h("c") + "\nMS2-FREEZE " + h("d") + "\n"}
@@ -136,7 +136,7 @@ def selftest():
 
 def main(a):
     if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")
-    if a[1:] == ["--selftest"]: return selftest()
+    if a[1:] in (["--selftest"], ["--selftest", "full"]): return selftest(len(a) > 2)
     if a[1:] == ["show"]: [print(n, x["lines"] or "ยังไม่มีบรรทัด", "· ยังไม่เปิดผล" if x["res"] is None else "· เปิดผลแล้ว") for n, x in zip(NAMES, state())]; return 0
     print(__doc__); return 2
 
