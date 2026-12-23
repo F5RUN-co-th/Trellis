@@ -153,7 +153,8 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `tp1_tick_features` :: ASSET(imported 1) :: EXPERIMENT=superseded→CLAIM-0015
 - `tp2_inference` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0016
 - `walk_forward` :: EXPERIMENT=reproduce-only(v4 anchored-WF +876)
-- `xa1_fx` :: EXPERIMENT=pre-registered DRAFT(card XA-1 · ค่าเงินระหว่างวัน → ทิศทองถึงสิ้นวัน · ยังไม่ freeze · ไม่ charge budget)
+- `xa1_fx` :: ASSET(imported 1) · EXPERIMENT=pre-registered DRAFT(card XA-1 · ค่าเงินระหว่างวัน → ทิศทองถึงสิ้นวัน · ยังไม่ freeze · ไม่ charge budget)
+- `sv1_silver` :: EXPERIMENT=pre-registered DRAFT(card SV-1 · โลหะเงินระหว่างวัน → ทิศทองถึงสิ้นวัน · ยังไม่ freeze · ไม่ charge budget)
 
 ## CLAIMS
 
