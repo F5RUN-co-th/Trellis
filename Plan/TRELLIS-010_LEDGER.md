@@ -86,8 +86,13 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `cert_shards` :: EXPERIMENT=self-test(แบ่ง comparators ของ certify v2 เป็นหลายชุดขนานจาก seed เดียว · ใช้กติกาเลือก/ตรวจ chunk ของ cert_plan · จำนวน draw และ seed เท่าแบบทีละงาน · `--selftest` · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-12-22)
 - `ce1_power_map` :: EXPERIMENT=live→CLAIM-0023(card CE-1 · ความไวของ pipeline ทิศบนโลกที่จัดคู่ payoff ใหม่ · ไม่ทดสอบความสัมพันธ์จริง · 2026-12-22)
 - `ct1_positions` :: EXPERIMENT=reproduce-only(card CT-1 · การถือครองทองของนักเก็งกำไร COT → ทิศทองวันถัดไป · หยุดก่อน `test` เพราะความไวไม่ถึงเกณฑ์ · ไม่ได้คำนวณผลบนข้อมูลจริง · ไม่ charge budget)
-- `de1_hourly_direction` :: ASSET(imported 5) :: EXPERIMENT=live→CLAIM-0024(card DE-1 · ทิศถึงสิ้นวันจากตัวแปร OHLC ทุกชั่วโมง · ขั้น 0 ความไวและต้นทุน · ขั้น 1 ทดสอบครั้งเดียวหลัง freeze · 2026-12-22)
-- `de1_price_world` :: ASSET(imported 7) :: EXPERIMENT=self-test(card DE-1 · สอบเทียบสถิติบนราคา M1 ที่ไม่มีอะไรให้ทำนาย · synthetic · 2026-12-22)
+- `de1_hourly_direction` :: ASSET(imported 6) :: EXPERIMENT=live→CLAIM-0024(card DE-1 · ทิศถึงสิ้นวันจากตัวแปร OHLC ทุกชั่วโมง · ขั้น 0 ความไวและต้นทุน · ขั้น 1 ทดสอบครั้งเดียวหลัง freeze · 2026-12-22)
+- `de1_price_world` :: ASSET(imported 8) :: EXPERIMENT=self-test(card DE-1 · สอบเทียบสถิติบนราคา M1 ที่ไม่มีอะไรให้ทำนาย · synthetic · 2026-12-22)
+- `dc2_delay` :: EXPERIMENT=live(card DC-2 · รายงานเข้าช้าหลัง test · ไม่ใช้ตัดสิน)
+- `dc2_run` :: ASSET(imported 2) :: EXPERIMENT=live(ช่อง D/2ชม ของ EV-1 บนข้อมูลก่อนปี 2011 · ยังไม่รัน test)
+- `de2_clock` :: ASSET(imported 1) :: EXPERIMENT=live(card DE-2 · พิสูจน์นาฬิกา M1 ด้วยราคา fixing)
+- `de2_data` :: ASSET(imported 1) :: EXPERIMENT=live(card DE-2 · ดาวน์โหลด tick ฟรีและแปลง M1 · ยังไม่ดึงข้อมูลใหม่)
+- `de2_run` :: ASSET(imported 3) :: EXPERIMENT=live(card DE-2 · posrange 12–16 บนข้อมูลใหม่ · ยังไม่รัน test)
 - `diag_analyze` :: EXPERIMENT=legacy→ARCHIVE
 - `dir_features` :: ASSET(imported 4)
 - `direction_at_real_exit` :: ASSET(imported 10) :: EXPERIMENT=live→CLAIM-0010
@@ -106,9 +111,10 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `es1_card` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0017
 - `es2_card` :: EXPERIMENT=live→CLAIM-0018
 - `es2_tick_dc_features` :: EXPERIMENT=live→CLAIM-0018
-- `ev1_events` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0026(card EV-1 · รูปแบบเหตุการณ์ในราคาทายทิศได้ไหม · 14 ช่อง · 2026-12-23)
+- `ev1_events` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0026(card EV-1 · รูปแบบเหตุการณ์ในราคาทายทิศได้ไหม · 14 ช่อง · 2026-12-23)
 - `ev1_ticks` :: EXPERIMENT=live→CLAIM-0026(card EV-1 · spread ของ tick แรกในนาทีเข้า)
-- `ev2_first` :: EXPERIMENT=live→CLAIM-0027(card EV-2 · ข้ามเลขกลมครั้งแรกของวันแล้วไปต่อไหม · 2 ช่อง · 2026-12-23)
+- `ev2_first` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0027(card EV-2 · ข้ามเลขกลมครั้งแรกของวันแล้วไปต่อไหม · 2 ช่อง · 2026-12-23)
+- `ev2_run` :: EXPERIMENT=live(card EV-2 ฉบับรัน · ข้ามเลขกลมครั้งแรกบนข้อมูลก่อนปี 2011 · ยังไม่รัน test)
 - `exhaustion_fade` :: EXPERIMENT=live→CLAIM-0003
 - `fade_dataset` :: EXPERIMENT=live→CLAIM-0003
 - `fx1_dollar_lead` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0031(card FX-1 · แนวโน้มดอลลาร์ทายทิศทองวันถัดไปเกินกว่าแนวโน้มทอง · 2026-12-23)
@@ -146,10 +152,12 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `magnitude_at_trigger` :: EXPERIMENT=live→CLAIM-0014
 - `mr_sim` :: EXPERIMENT=legacy→ARCHIVE
 - `mut_battery` :: EXPERIMENT=self-test(mutation battery ของ card_scan · tempdir mirror · exit 1 ถ้า MISSED)
-- `ms1_states` :: EXPERIMENT=live→CLAIM-0036(card MS-1 · ตัวแปรรายชั่วโมง × สภาพตลาดหลายวัน · 204 ช่อง · 2026-12-23)
+- `ms1_states` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0036(card MS-1 · ตัวแปรรายชั่วโมง × สภาพตลาดหลายวัน · 204 ช่อง · 2026-12-23)
 - `gt1_triples` :: EXPERIMENT=live→CLAIM-0038(card GT-1 · ผลคูณกำลังสามของตัวแปรรายชั่วโมง · 2026-12-24)
 - `jt1_joint` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0037(card JT-1 · ตัวแปรรายชั่วโมงหลายตัวรวมกัน · 2026-12-23)
 - `mx1_macro_trend` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0032(card MX-1 · แนวโน้มดอกเบี้ย/หุ้น/น้ำมัน → ทิศทองวันถัดไป)
+- `ms2_run` :: EXPERIMENT=live(card MS-2 · โมเมนตัมระหว่างวันอ่อนลงเมื่อผันผวนสูง บนข้อมูลก่อนปี 2011 · ยังไม่รัน test)
+- `pre2011_seq` :: ASSET(imported 1) :: EXPERIMENT=live(ลำดับเปิดผลของข้อมูลทองก่อนปี 2011 · DE-2 DC-2 EV-2 MS-2)
 - `rr1_real_era` :: EXPERIMENT=live→CLAIM-0035(card RR-1 · ดอกเบี้ยที่แท้จริง → ทิศทองวันถัดไป)
 - `nl1_pairs` :: ASSET(imported 4) :: EXPERIMENT=live→CLAIM-0025(card NL-1 · ทุกคู่ของตัวแปร DE-1 ทายทิศถึงสิ้นวันไหม · 2026-12-22)
 - `nl2_windows` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0029(card NL-2 · คู่ของตัวแปรเฉพาะช่วงของวัน · 459 ช่อง · 2026-12-23)
@@ -157,7 +165,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `opportunity_unit_v2` :: EXPERIMENT=superseded→CLAIM-0002
 - `opportunity_unit_v3` :: ASSET(imported 1) :: EXPERIMENT=superseded→CLAIM-0002
 - `opportunity_unit_v4` :: ASSET(imported 8) :: EXPERIMENT=live→CLAIM-0002
-- `opportunity_validation` :: ASSET(imported 4) :: EXPERIMENT=live→CLAIM-0013
+- `opportunity_validation` :: ASSET(imported 6) :: EXPERIMENT=live→CLAIM-0013
 - `pin_ad4` :: EXPERIMENT=self-test(seal/check ของ pin block ad4_card.py · card AD-4 §7(11)(12)(12b) · commit spec · F2 รอบ 24)
 - `r13_sigma` :: EXPERIMENT=reproduce-only(σ-generator readout sd(log σ)/ramp-share · card AD-4 §7(5) · synthetic)
 - `review_gate` :: ASSET(imported 1) :: EXPERIMENT=tooling→(ตรวจบันทึก review ก่อนเรียก test ของ card ฝั่งหา · ไม่ใช่ผลวิจัย · 2026-12-23)
@@ -176,7 +184,8 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `xa1_fx` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0033(card XA-1 · ค่าเงินระหว่างวัน → ทิศทองถึงสิ้นวัน)
 - `sv1_silver` :: EXPERIMENT=live→CLAIM-0039(card SV-1 · โลหะเงินระหว่างวัน → ทิศทองถึงสิ้นวัน · 2026-12-24)
 - `lg1_lead` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0040(card LG-1 · เงินนำทองระดับไม่กี่นาที · 18 ช่อง · 2026-12-24)
-- `fl1_fx_lead` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0041(card FL-1 · ค่าเงินนำทองระดับไม่กี่นาที · 36 ช่อง · 2026-12-24)
+- `fl1_fx_lead` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0041(card FL-1 · ค่าเงินนำทองระดับไม่กี่นาที · 36 ช่อง · 2026-12-24)
+- `fl2_confirm` :: EXPERIMENT=self-test(card FL-2 · ยืนยันสองช่องของ FL-1 บนข้อมูลก่อนปี 2011 · ยังไม่รัน test)
 
 ## CLAIMS
 
