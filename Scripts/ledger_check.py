@@ -17,8 +17,11 @@ checks: (a) cover (b) reproduce-resolves (c) required-fields (d) frontier/carrie
         (j) status ต้องขึ้นต้นด้วย disposition token + superseded ต้องมี →target (enforce P4 · กัน silent false-negative)
         (k) ASSET(imported N) ใน SCRIPT INDEX ต้อง == จำนวน importer จริงบน disk · bare `ASSET` (ไม่มีเลข) = row เขียนมือ → FAIL (กัน index stale เงียบ — AD-4 F4 รอบ 15:
             stale 10/24 แถวขณะ validate PASS · fix = regenerate `--emit-index` ไม่ใช่แก้เลขมือ · เพิ่ม 2026-09-08 วินมอบเป็น technical)
+        (m) CLAIM ตั้งแต่ REVIEW_FROM: `observed:` ขึ้นต้นด้วย "Card <ชื่อ>" และ Plan/reviews/<ชื่อ>.json ผ่าน review_gate.schema
+            และเป็นของ script ใน `reproduce:` (กันรวมผลเข้า main โดยไม่มีบันทึกการตรวจ · ไม่ตรวจว่าเนื้อหาบันทึกถูก · เพิ่ม 2026-12-24)
 """
 import ast
+import json
 import re
 import sys
 from pathlib import Path
@@ -33,6 +36,7 @@ SUP_TGT = re.compile(r"superseded(?:→|-by-)CLAIM-(\d{4})", re.I)
 # token ใหม่ในอนาคต = เพิ่ม tuple ที่นี่ (fail-loud by design) · NONLIVE = subset ที่ (h) ใช้
 NONLIVE = ("superseded", "dead", "falsified", "inconclusive")
 STATUS_TOKENS = ("live", "terminal") + NONLIVE
+REVIEW_FROM = 35   # CLAIM แรกที่ใช้บันทึก Plan/reviews ทุกใบหลังจากนี้ (0033 มีบันทึกก่อนกติกา · 0034 = AD-4 ใช้ด่านของตัวเอง)
 TOKEN_RE = re.compile(r"^(" + "|".join(STATUS_TOKENS) + r")\b")
 
 
@@ -211,6 +215,33 @@ def validate(scripts_dir, ledger_path):
                 fail(f"(i) {cid} superseded แต่ cite ไม่มี arrow-target: `{br}`")
             elif stgt and cm.group(1) != stgt.group(1):
                 fail(f"(i) {cid} cite →{cm.group(1)} แต่ status →{stgt.group(1)} — แก้เป็น →{stgt.group(1)}")
+    # (m) CLAIM ต้องมีบันทึก review ที่ครบ — ใช้ตัวตรวจเดียวกับที่คุมก่อนเปิดผล (review_gate.schema) ห้ามเขียนเกณฑ์ซ้ำที่นี่
+    for cid, fields in claims.items():
+        if int(cid[6:]) >= REVIEW_FROM:
+            for e in review_errors(fields, ledger_path.parent / "reviews"):
+                fail(f"(m) {cid} {e}")
+
+
+def review_errors(fields, folder):
+    """→ รายการข้อผิดของบันทึก review ของ CLAIM หนึ่งตัว"""
+    import review_gate
+    card = re.match(r"Card ([A-Z0-9]+-\d+)\b", fields.get("observed", ""))
+    if not card:
+        return ["observed ไม่ขึ้นต้นด้วย Card <ชื่อ> จึงหาบันทึก review ไม่ได้"]
+    p = folder / f"{card.group(1)}.json"
+    if not p.exists():
+        return [f"ไม่มีบันทึก review Plan/reviews/{p.name}"]
+    try:
+        rec = json.loads(p.read_text(encoding="utf-8"))
+        bad = [f"{p.name}: {b}" for b in review_gate.schema(rec)]
+        script = Path(str(rec.get("script"))).name
+    except Exception as e:                       # บันทึกผิดรูปจนอ่านไม่ได้ = ไม่ผ่าน ไม่ใช่ traceback
+        return [f"{p.name}: อ่านบันทึกไม่ได้ ({type(e).__name__}: {e})"]
+    if rec.get("card") != card.group(1):
+        bad.append(f"{p.name}: บันทึกเป็นของ card {rec.get('card')!r}")
+    if not re.search(rf"\bScripts/{re.escape(script)}(?!\w)", fields.get("reproduce", "")):
+        bad.append(f"{p.name}: script {script!r} ไม่อยู่ใน reproduce ของ CLAIM")
+    return bad
 
 
 # ─────────────────────────── self-test (fixtures + golden) ───────────────────────────
@@ -365,6 +396,32 @@ def self_test():
         ok = (gold_asset == {"lib1", "lib2"} and gold_main == {"expA", "expB", "solo"}
               and imported_by["lib1"] == {"expA"} and imported_by["lib2"] == {"expB"})
         passed.append(("golden scan-logic (exotic syntax)", ok, [f"asset={sorted(gold_asset)} main={sorted(gold_main)}"]))
+
+    # (m) บันทึก review — ฐาน = บันทึกที่ครบหนึ่งใบ แล้วทำเสียทีละอย่าง
+    rec = {"card": "ZZ-1", "card_file": "Plan/z.md", "script": "Scripts/a.py", "rounds": [{
+        "round": 1, "engineer": "e", "utc": "t", "verdict": "PASS", "open": [], "files": {"Scripts/a.py": "0"},
+        "findings": [], "proposals": [], "numbers": []}]}
+
+    def fx_m(cid="CLAIM-0035", body=json.dumps(rec), observed="Card ZZ-1 — x", script="a"):
+        def build(sd, led):
+            _write(sd, "a", "def f():\n    pass\n")
+            (led.parent / "reviews").mkdir()
+            if body is not None:
+                (led.parent / "reviews" / "ZZ-1.json").write_text(body, encoding="utf-8")
+            led.write_text("## SCRIPT INDEX\n- `a` :: UNCONSUMED\n## CLAIMS\n" + good_claim.replace("CLAIM-0001", cid).replace(
+                "**observed:** x", f"**observed:** {observed}").replace("Scripts/a.py", f"Scripts/{script}.py"), encoding="utf-8")
+        return build
+    last = lambda **k: json.dumps({**rec, "rounds": [{**rec["rounds"][0], **k}]})
+    run_case("(m) บันทึกครบ → ไม่ fire", fx_m(), "(m)", expect_present=False)
+    run_case("(m) CLAIM ก่อนกติกา ไม่มีบันทึก → ไม่ fire", fx_m("CLAIM-0034", None), "(m)", expect_present=False)
+    run_case("(m) ไม่มีบันทึก", fx_m(body=None), "ไม่มีบันทึก review")
+    run_case("(m) observed ไม่บอกชื่อ card", fx_m(observed="x"), "observed ไม่ขึ้นต้น")
+    run_case("(m) verdict FAIL", fx_m(body=last(verdict="FAIL")), "verdict ล่าสุด = FAIL")
+    run_case("(m) ยังมีข้อค้าง", fx_m(body=last(open=["R1"])), "ยังมีข้อค้าง")
+    run_case("(m) JSON เสีย", fx_m(body="{"), "อ่านบันทึกไม่ได้")
+    run_case("(m) rounds ผิดชนิด", fx_m(body=json.dumps({**rec, "rounds": [1]})), "อ่านบันทึกไม่ได้")
+    run_case("(m) บันทึกของ card อื่น", fx_m(body=json.dumps({**rec, "card": "YY-1"})), "บันทึกเป็นของ card")
+    run_case("(m) บันทึกของ script อื่น", fx_m(body=json.dumps({**rec, "script": "Scripts/b.py"})), "ไม่อยู่ใน reproduce")
 
     print("=== ledger_check self-test ===")
     allok = True
