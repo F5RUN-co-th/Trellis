@@ -1,0 +1,92 @@
+# round 3 probes. synthetic, plus gold 2012-2020 move size around 08:30 New York (no direction, no FX). usage: r4.py <Scripts> <workdir> <m1 folder>
+import sys, os, io, contextlib, lzma, tempfile, re
+sys.path.insert(0, sys.argv[1])
+import numpy as np, fl2_confirm as C
+from datetime import datetime, date, timedelta
+V=C.V; DK=C.DK; EP=datetime(1970,1,1)
+def world(n,seed,b=(.35,-.25)):
+    g=np.random.default_rng(seed); e=g.normal(0,3e-4,(n,1440)); f=lambda r:np.cumsum(r*e+np.sqrt(1-r*r)*g.normal(0,3e-4,(n,1440)),1); return np.cumsum(e,1)+7,(f(b[0]),f(b[1])),g
+def st(G,S):
+    w=G.max(1)-G.min(1); R=np.array([np.median(w[i-14:i]) if i>=14 else np.nan for i in range(len(w))]); return C.tee(C.join(C.daysums(dict(G=G[14:],S=tuple(s[14:] for s in S),R=R[14:],yr=np.full(len(G)-14,2010)),2010)[2]))
+early=lambda s,k: np.c_[s[:,k:],np.repeat(s[:,-1:],k,1)]
+def quiet(f,*a):
+    b=io.StringIO()
+    with contextlib.redirect_stdout(b): r=f(*a)
+    return r,b.getvalue()
+n=1300; W=[world(n,200+r) for r in range(4)]; T0=[st(G,S) for G,S,_ in W]
+for seg,k in ((21,10),(42,10),(62,10),(62,5)):
+    o=[]
+    for (G,S,_g),a in zip(W,T0):
+        S2=tuple(s.copy() for s in S)
+        for s in S2: s[700:700+seg]=early(s[700:700+seg],k)
+        o.append(st(G,S2)-a)
+    print(f"a {seg} trading days early by {k}: change of t {np.round(o,2)}",flush=True)
+for k,q in ((0,.3),(1,.3),(1,.6),(1,.1)):
+    t=[]
+    for G,S,g in [world(n,300+r) for r in range(12)]:
+        H=np.where(g.random(G.shape)<q,np.c_[G[:,:1],G[:,:-1]],G); t.append(st(H,tuple(early(s,k) for s in S) if k else S))
+    print(f"b gold {k} min late vs FX and one-minute-old gold price with prob {q}: t {np.round(t,2)} found {np.mean(np.array(t)<-1.645):.2f}",flush=True)
+M,X=C.samples(2010); days=sorted({d for m in M for d in m}|set(X)); u=np.concatenate([np.arange((d-date(1970,1,1)).days*1440+240,(d-date(1970,1,1)).days*1440+1140) for d in days])
+def feed(seed,vol=1.5,jit=.6,pip=1e-4):
+    g=np.random.default_rng(seed); x=1.2*np.exp(np.cumsum(g.normal(0,vol*1e-4,len(u)))); q=lambda: np.rint(x/pip+g.normal(0,jit,len(u)))*pip; return q(),dict(zip(u.tolist(),q().tolist()))
+def site(D,gone=()):
+    def get(url):
+        _e,_d,s,y,mo,da,h=url.split("/"); t0=datetime(int(y),int(mo)+1,int(da),int(h[:2])); t=int((t0-EP).total_seconds())//60
+        if t0.date() in gone: return 404,b""
+        k=np.zeros(60,DK.REC); k["ms"]=np.arange(60)*60000+59000; k["bid"]=np.rint(1e5*np.array([D[t+i] for i in range(60)])); k["ask"]=k["bid"]; return 200,lzma.compress(k.tobytes(),lzma.FORMAT_ALONE)
+    return get
+def save(h,t,p): j=np.argsort(t,kind="stable"); t,p=t[j],p[j]; _,i=np.unique(t,return_index=True); np.savez(h,**{s+x:v for s in C.PAIR for x,v in (("_t",t[i]),("_p",np.log(p[i])))})
+sv=V.M.server(u); mn=u%1440; day=u//1440
+with tempfile.TemporaryDirectory(dir=sys.argv[2]) as w:
+    h=os.path.join(w,"h.npz"); p,D=feed(1)
+    for name,sh in (("no shift",0*u),("all hours early 2",0*u-2),("only before 10:30 UTC early 2, every day",np.where(mn<630,-2,0)),("only before 10:30 UTC early 10, every day",np.where(mn<630,-10,0)),("only 14:00 UTC on early 2",np.where(mn>=810,-2,0))):
+        save(h,sv+sh,p); r,s=quiet(C.direct,h,os.path.join(w,name[:12].replace(" ","")+str(abs(sh).max())),2010,site(D)); print(f"c {name}: exit {r} · "+s.splitlines()[-2].split("วันที่ถาม")[1]+" · "+[l for l in s.splitlines() if l[0]!="["][0],flush=True)
+    a,b=M[4][:2]; dn=(b-date(1970,1,1)).days; save(h,sv+np.where(day==dn,-2,0),p); f=os.path.join(w,"again"); r1,s1=quiet(C.direct,h,f,2010,site(D,{a})); r2,s2=quiet(C.direct,h,f,2010,site(D)); print("d first Wednesday 404, second Wednesday wrong: exit",r1,[l for l in s1.splitlines() if "ผิด 0" not in l and str(b) in l],"-> rerun with the file present: exit",r2,"wrong day asked again:",str(b) in s2,flush=True)
+def bars(w,name,d0,d1,thin=None):
+    g=np.random.default_rng(3); L=[]; d=d0
+    while d<=d1:
+        if d.weekday()<5:
+            y=d.year; m0=510+60*(7+(C.last(y,3)<=d<C.last(y,10))-(C.us(y)[0]<=d<C.us(y)[1])); x=g.normal(0,1e-4,1440); 
+            if d.weekday()==4 and d.day<=7: x[m0]+=3e-3
+            q=400*np.exp(np.cumsum(x)); keep=np.arange(60,1380) if not (thin and d<thin) else np.array([m for m in range(60,1380) if 600<=m<1020 or m%60<9])
+            L+=[f"{d:%Y.%m.%d}\t{m//60:02d}:{m%60:02d}\t{q[m]:.3f}\t{q[m]+.01:.3f}\t{q[m]-.01:.3f}\t{q[m]:.3f}\t1\t0\t30" for m in keep]
+        d+=timedelta(days=1)
+    f=os.path.join(w,name); open(f,"w").write("\n".join(L)+"\n"); return f
+with tempfile.TemporaryDirectory(dir=sys.argv[2]) as w:
+    f=bars(w,"a.csv",date(2003,5,5),date(2003,12,31)); print("e 2003 from 5 May, full days:",quiet(C.jump,2003,[f])); f=bars(w,"b.csv",date(2003,5,5),date(2003,12,31),date(2003,8,1)); print("e same clock, May-July 9 bars/hour outside 08-14 UTC:",quiet(C.jump,2003,[f])); print("e y0 after the files:",quiet(C.jump,2010,[f]))
+R=np.random.default_rng(9); ALL=[]
+for y in range(2012,2021):
+    g=C.gold([os.path.join(sys.argv[3],f"XAUUSD_M1_{y}.csv")],0,99999)
+    r=[]
+    for G,k in zip(g["G"],g["day"]):
+        d=date.fromordinal(719163+int(k))
+        if d.weekday()!=4 or d.day>7: continue
+        m=510+60*(7+(C.last(y,3)<=d<C.last(y,10))-(C.us(y)[0]<=d<C.us(y)[1])); x=np.abs(G[m-60:m+61]-G[m-61:m+60])
+        if np.isfinite(x).sum()>=60 and np.nansum(x)>0: r.append(np.where(np.isfinite(x),x,0)/np.nanmean(x))
+    ALL.append(np.array(r))
+for k in (3,4,5,6,8):
+    o=[[abs(int(r[R.choice(len(r),k,False)].mean(0).argmax())-60) for _ in range(500)] for r in ALL]; print(f"f gold 2012-2020, {k} random first Fridays of a year: share with peak within 1 min, by year {[round(float(np.mean(np.array(x)<=1)),2) for x in o]} exactly 0 {[round(float(np.mean(np.array(x)==0)),2) for x in o]}",flush=True)
+
+# ==== output
+a 21 trading days early by 10: change of t [-0.76 -0.65 -0.68 -0.61]
+a 42 trading days early by 10: change of t [-1.54 -1.12 -1.06 -1.05]
+a 62 trading days early by 10: change of t [-1.94 -1.91 -1.81 -1.37]
+a 62 trading days early by 5: change of t [-1.38 -1.03 -0.86 -1.01]
+b gold 0 min late vs FX and one-minute-old gold price with prob 0.3: t [ 1.31 -0.24  0.08  0.52 -1.77 -0.29 -0.87  1.44 -0.49 -0.85  1.27 -0.06] found 0.08
+b gold 1 min late vs FX and one-minute-old gold price with prob 0.3: t [-1.02 -1.19 -0.14 -0.3  -3.42 -1.98 -1.65  0.21 -1.5  -2.63 -0.26 -0.89] found 0.33
+b gold 1 min late vs FX and one-minute-old gold price with prob 0.6: t [-2.85 -2.71 -1.87 -2.   -4.9  -3.71 -3.36 -1.34 -2.37 -4.08 -2.09 -2.28] found 0.92
+b gold 1 min late vs FX and one-minute-old gold price with prob 0.1: t [-0.11  0.19  1.1   0.87 -1.98 -1.09 -0.73  1.2  -0.28 -1.57  0.87  0.43] found 0.08
+c no shift: exit 0 ·  ok 15 ผิด 0 ไม่ชัด 0 ไม่มี 0 ล้ม 0 · ผล 0 · EURUSD 2010-01-13 ok เลื่อน 0 · corr 0.769 อันดับสอง 0.232 ที่ 0 0.769
+c all hours early 2: exit 1 ·  ok 0 ผิด 15 ไม่ชัด 0 ไม่มี 0 ล้ม 0 · ผล 1 · EURUSD 2010-01-13 ผิด เลื่อน -2 · corr 0.769 อันดับสอง 0.232 ที่ 0 0.066
+c only before 10:30 UTC early 2, every day: exit 0 ·  ok 15 ผิด 0 ไม่ชัด 7 ไม่มี 0 ล้ม 0 · ผล 0 · EURUSD 2010-01-13 ok เลื่อน 0 · corr 0.629 อันดับสอง 0.241 ที่ 0 0.629
+c only before 10:30 UTC early 10, every day: exit 0 ·  ok 15 ผิด 0 ไม่ชัด 2 ไม่มี 0 ล้ม 0 · ผล 0 · EURUSD 2010-01-13 ok เลื่อน 0 · corr 0.602 อันดับสอง 0.174 ที่ 0 0.602
+c only 14:00 UTC on early 2: exit 0 ·  ok 12 ผิด 0 ไม่ชัด 9 ไม่มี 0 ล้ม 0 · ผล 0 · EURUSD 2010-01-13 ไม่ชัด เลื่อน 0 · corr 0.523 อันดับสอง 0.338 ที่ 0 0.523
+d first Wednesday 404, second Wednesday wrong: exit 1 ['EURUSD 2010-05-19 ผิด เลื่อน -2 · corr 0.784 อันดับสอง 0.211 ที่ 0 -0.004', 'USDJPY 2010-05-19 ผิด เลื่อน -2 · corr 0.784 อันดับสอง 0.211 ที่ 0 -0.004'] -> rerun with the file present: exit 0 wrong day asked again: False
+e 2003 from 5 May, full days: (0, '2003: 7 วัน · แรงสุดที่ +0 นาที 28.8 เท่า · รองลงมา +56 1.3\n[jump] PASS · ปีแรก 2003 · code 468037919f94 · ข้อมูล fb510122a690\n')
+e same clock, May-July 9 bars/hour outside 08-14 UTC: (1, '2003: 5 วัน · แรงสุดที่ -60 นาที 0.0 เท่า · รองลงมา -59 0.0 ✗\n[jump] FAIL · ปีแรก 2003 · code 468037919f94 · ข้อมูล 3de27966e282\n')
+e y0 after the files: (0, '[jump] PASS · ปีแรก 2010 · code 468037919f94 · ข้อมูล 3de27966e282\n')
+f gold 2012-2020, 3 random first Fridays of a year: share with peak within 1 min, by year [0.93, 0.98, 0.98, 0.86, 0.93, 0.96, 1.0, 0.94, 0.51] exactly 0 [0.85, 0.98, 0.98, 0.79, 0.65, 0.96, 0.96, 0.94, 0.4]
+f gold 2012-2020, 4 random first Fridays of a year: share with peak within 1 min, by year [0.99, 1.0, 1.0, 0.89, 0.99, 0.98, 1.0, 0.99, 0.7] exactly 0 [0.97, 1.0, 1.0, 0.88, 0.76, 0.98, 0.99, 0.99, 0.53]
+f gold 2012-2020, 5 random first Fridays of a year: share with peak within 1 min, by year [1.0, 1.0, 1.0, 0.95, 1.0, 1.0, 1.0, 1.0, 0.73] exactly 0 [0.98, 1.0, 1.0, 0.94, 0.83, 1.0, 1.0, 1.0, 0.56]
+f gold 2012-2020, 6 random first Fridays of a year: share with peak within 1 min, by year [1.0, 1.0, 1.0, 0.98, 1.0, 1.0, 1.0, 1.0, 0.82] exactly 0 [0.99, 1.0, 1.0, 0.98, 0.89, 1.0, 1.0, 1.0, 0.67]
+f gold 2012-2020, 8 random first Fridays of a year: share with peak within 1 min, by year [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.94] exactly 0 [1.0, 1.0, 1.0, 1.0, 0.96, 1.0, 1.0, 1.0, 0.82]
