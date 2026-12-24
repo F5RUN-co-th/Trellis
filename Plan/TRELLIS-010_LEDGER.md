@@ -152,7 +152,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `opportunity_validation` :: ASSET(imported 4) :: EXPERIMENT=live→CLAIM-0013
 - `pin_ad4` :: EXPERIMENT=self-test(seal/check ของ pin block ad4_card.py · card AD-4 §7(11)(12)(12b) · commit spec · F2 รอบ 24)
 - `r13_sigma` :: EXPERIMENT=reproduce-only(σ-generator readout sd(log σ)/ramp-share · card AD-4 §7(5) · synthetic)
-- `review_gate` :: UNCONSUMED :: EXPERIMENT=tooling→(ตรวจบันทึก review ก่อนเรียก test ของ card ฝั่งหา · ไม่ใช่ผลวิจัย · 2026-12-23)
+- `review_gate` :: ASSET(imported 1) :: EXPERIMENT=tooling→(ตรวจบันทึก review ก่อนเรียก test ของ card ฝั่งหา · ไม่ใช่ผลวิจัย · 2026-12-23)
 - `stage0_join` :: ASSET(imported 2) :: EXPERIMENT=reproduce-only(stage0-join · carried h0)
 - `stage0_verify_import` :: EXPERIMENT=legacy→ARCHIVE
 - `stageb_pipeline` :: EXPERIMENT=legacy→ARCHIVE

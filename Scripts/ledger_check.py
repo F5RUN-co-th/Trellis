@@ -17,9 +17,16 @@ checks: (a) cover (b) reproduce-resolves (c) required-fields (d) frontier/carrie
         (j) status ต้องขึ้นต้นด้วย disposition token + superseded ต้องมี →target (enforce P4 · กัน silent false-negative)
         (k) ASSET(imported N) ใน SCRIPT INDEX ต้อง == จำนวน importer จริงบน disk · bare `ASSET` (ไม่มีเลข) = row เขียนมือ → FAIL (กัน index stale เงียบ — AD-4 F4 รอบ 15:
             stale 10/24 แถวขณะ validate PASS · fix = regenerate `--emit-index` ไม่ใช่แก้เลขมือ · เพิ่ม 2026-09-08 วินมอบเป็น technical)
+        (m) CLAIM ตั้งแต่ REVIEW_FROM: `observed:` ขึ้นต้นด้วย "Card <ชื่อ>" และ Plan/reviews/<ชื่อ>.json ผ่าน review_gate.schema
+            และเป็นของ script ใน `reproduce:` (กันรวมผลเข้า main โดยไม่มีบันทึกการตรวจ · ไม่ตรวจว่าเนื้อหาบันทึกถูก · เพิ่ม 2026-12-24)
+            CLAIM ที่ไม่มี card (backfill · เครื่องมือ) = เพิ่มข้อยกเว้นพร้อมเหตุผลใน code ห้ามสร้างบันทึกย้อนหลังเพื่อให้ผ่าน
+        (n) เฉพาะ branch ที่รวมผล (MERGE_BRANCHES) หรือ `--merge`: CLAIM เดียวกันต้องไม่มีคำว่ารอผู้ตรวจ และ `evidence-level:`
+            อ้างไฟล์ Research/find/<ชื่อ card>_*recompute.py ที่มีจริง (กันรวมร่างที่ยังไม่ผ่านการตรวจหลังเปิดผล · จับการลืม ไม่จับหลักฐานเท็จ)
 """
 import ast
+import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -33,6 +40,9 @@ SUP_TGT = re.compile(r"superseded(?:→|-by-)CLAIM-(\d{4})", re.I)
 # token ใหม่ในอนาคต = เพิ่ม tuple ที่นี่ (fail-loud by design) · NONLIVE = subset ที่ (h) ใช้
 NONLIVE = ("superseded", "dead", "falsified", "inconclusive")
 STATUS_TOKENS = ("live", "terminal") + NONLIVE
+MERGE_BRANCHES = ("a4-commit-a", "main")   # (n) branch ที่ผลเข้า main · เปลี่ยน branch รวม = แก้ที่นี่
+WAITING = re.compile(r"รอ\s*(?:Engineer|SE|Claude)")
+REVIEW_FROM = 35   # CLAIM แรกที่ใช้บันทึก Plan/reviews ทุกใบหลังจากนี้ (0033 มีบันทึกก่อนกติกา · 0034 = AD-4 ใช้ด่านของตัวเอง)
 TOKEN_RE = re.compile(r"^(" + "|".join(STATUS_TOKENS) + r")\b")
 
 
@@ -121,7 +131,7 @@ def fail(msg):
     ERRORS.append(msg)
 
 
-def validate(scripts_dir, ledger_path):
+def validate(scripts_dir, ledger_path, final=False):
     if not ledger_path.exists():
         fail(f"LEDGER not found: {ledger_path}")
         return
@@ -211,6 +221,58 @@ def validate(scripts_dir, ledger_path):
                 fail(f"(i) {cid} superseded แต่ cite ไม่มี arrow-target: `{br}`")
             elif stgt and cm.group(1) != stgt.group(1):
                 fail(f"(i) {cid} cite →{cm.group(1)} แต่ status →{stgt.group(1)} — แก้เป็น →{stgt.group(1)}")
+    # (m) CLAIM ต้องมีบันทึก review ที่ครบ — ใช้ตัวตรวจเดียวกับที่คุมก่อนเปิดผล (review_gate.schema) ห้ามเขียนเกณฑ์ซ้ำที่นี่
+    for cid, fields in claims.items():
+        if int(cid[6:]) >= REVIEW_FROM:
+            for e in review_errors(fields, ledger_path.parent / "reviews"):
+                fail(f"(m) {cid} {e}")
+            for e in pending_errors(fields, ledger_path.parent.parent) if final else ():
+                fail(f"(n) {cid} {e}")
+
+
+def pending_errors(fields, root):
+    """→ รายการสิ่งที่ยังขาดหลังเปิดผล ก่อนรวม main"""
+    level, bad = fields.get("evidence-level", ""), []
+    if WAITING.search(level + " " + fields.get("fairness", "")):
+        bad.append("ยังรอผู้ตรวจ — ห้ามรวมก่อน execution review จบ")
+    card = re.match(r"Card ([A-Z0-9]+)-(\d+)\b", fields.get("observed", ""))
+    own = "".join(card.groups()).lower() if card else ""          # LG-1 → lg1 · ไม่มีชื่อ card = ข้อ (m) แจ้งแล้ว
+    if not any((root / p).is_file() for p in re.findall(rf"Research/find/{own}_(?:\w+_)?recompute\.py", level)):
+        bad.append(f"evidence-level ไม่อ้างไฟล์ Research/find/{own}_*recompute.py ที่มีจริง")
+    return bad
+
+
+def on_merge_branch(root):
+    """อยู่ branch ที่รวมผลไหม · ถาม git ไม่ได้ หรือ detached (git ตอบ "HEAD") = ใช่ (เข้มไว้ก่อน)"""
+    try:
+        r = subprocess.run(["git", "-C", str(root), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True)
+    except OSError:
+        return True
+    return r.returncode != 0 or r.stdout.strip() in MERGE_BRANCHES + ("HEAD",)
+
+
+def review_errors(fields, folder):
+    """→ รายการข้อผิดของบันทึก review ของ CLAIM หนึ่งตัว"""
+    import review_gate
+    card = re.match(r"Card ([A-Z0-9]+-\d+)\b", fields.get("observed", ""))
+    if not card:
+        return ["observed ไม่ขึ้นต้นด้วย Card <ชื่อ> จึงหาบันทึก review ไม่ได้"]
+    p = folder / f"{card.group(1)}.json"
+    if not p.exists():
+        return [f"ไม่มีบันทึก review Plan/reviews/{p.name}"]
+    try:
+        rec = json.loads(p.read_text(encoding="utf-8"))
+        bad = [f"{p.name}: {b}" for b in review_gate.schema(rec)]
+        script = Path(str(rec.get("script"))).name
+        bad += [f"{p.name}: {rec.get(k)} ไม่อยู่ใน files ของรอบล่าสุด" for k in ("script", "card_file")
+                if rec.get(k) not in rec["rounds"][-1]["files"]]
+    except Exception as e:                       # บันทึกผิดรูปจนอ่านไม่ได้ = ไม่ผ่าน ไม่ใช่ traceback
+        return [f"{p.name}: อ่านบันทึกไม่ได้ ({type(e).__name__}: {e})"]
+    if rec.get("card") != card.group(1):
+        bad.append(f"{p.name}: บันทึกเป็นของ card {rec.get('card')!r}")
+    if not re.search(rf"\bScripts/{re.escape(script)}(?!\w)", fields.get("reproduce", "")):
+        bad.append(f"{p.name}: script {script!r} ไม่อยู่ใน reproduce ของ CLAIM")
+    return bad
 
 
 # ─────────────────────────── self-test (fixtures + golden) ───────────────────────────
@@ -222,7 +284,7 @@ def self_test():
     import tempfile
     passed = []
 
-    def run_case(desc, build_fn, expect_substr, expect_present=True):
+    def run_case(desc, build_fn, expect_substr, expect_present=True, final=False):
         # expect_present=False = negative-assert (error ต้อง "ไม่" fire) — regression guard ของ F1
         nonlocal_errors = ERRORS[:]
         ERRORS.clear()
@@ -233,7 +295,7 @@ def self_test():
             plan.mkdir()
             led = plan / "TRELLIS-010_LEDGER.md"
             build_fn(sd, led)
-            validate(sd, led)
+            validate(sd, led, final)
             found = any(expect_substr in e for e in ERRORS)
             hit = found if expect_present else not found
             passed.append((desc, hit, list(ERRORS)))
@@ -366,6 +428,54 @@ def self_test():
               and imported_by["lib1"] == {"expA"} and imported_by["lib2"] == {"expB"})
         passed.append(("golden scan-logic (exotic syntax)", ok, [f"asset={sorted(gold_asset)} main={sorted(gold_main)}"]))
 
+    # (m) บันทึก review — ฐาน = บันทึกที่ครบหนึ่งใบ แล้วทำเสียทีละอย่าง
+    rec = {"card": "ZZ-1", "card_file": "Plan/z.md", "script": "Scripts/a.py", "rounds": [{
+        "round": 1, "engineer": "e", "utc": "t", "verdict": "PASS", "open": [], "files": {"Scripts/a.py": "0", "Plan/z.md": "0"},
+        "findings": [], "proposals": [], "numbers": []}]}
+
+    def fx_m(cid="CLAIM-0035", body=json.dumps(rec), observed="Card ZZ-1 — x", script="a", level="x", made=False):
+        def build(sd, led):
+            _write(sd, "a", "def f():\n    pass\n")
+            (led.parent / "reviews").mkdir()
+            if made:
+                (sd.parent / "Research" / "find").mkdir(parents=True)
+                (sd.parent / "Research" / "find" / "zz1_recompute.py").write_text("", encoding="utf-8")
+            if body is not None:
+                (led.parent / "reviews" / "ZZ-1.json").write_text(body, encoding="utf-8")
+            led.write_text("## SCRIPT INDEX\n- `a` :: UNCONSUMED\n## CLAIMS\n" + good_claim.replace("CLAIM-0001", cid).replace(
+                "**observed:** x", f"**observed:** {observed}").replace("**evidence-level:** x", f"**evidence-level:** {level}").replace("Scripts/a.py", f"Scripts/{script}.py"), encoding="utf-8")
+        return build
+    last = lambda **k: json.dumps({**rec, "rounds": [{**rec["rounds"][0], **k}]})
+    run_case("(m) บันทึกครบ → ไม่ fire", fx_m(), "(m)", expect_present=False)
+    run_case("(m) CLAIM ก่อนกติกา ไม่มีบันทึก → ไม่ fire", fx_m("CLAIM-0034", None), "(m)", expect_present=False)
+    run_case("(m) ไม่มีบันทึก", fx_m(body=None), "ไม่มีบันทึก review")
+    run_case("(m) observed ไม่บอกชื่อ card", fx_m(observed="x"), "observed ไม่ขึ้นต้น")
+    run_case("(m) verdict FAIL", fx_m(body=last(verdict="FAIL")), "verdict ล่าสุด = FAIL")
+    run_case("(m) ยังมีข้อค้าง", fx_m(body=last(open=["R1"])), "ยังมีข้อค้าง")
+    run_case("(m) JSON เสีย", fx_m(body="{"), "อ่านบันทึกไม่ได้")
+    run_case("(m) rounds ผิดชนิด", fx_m(body=json.dumps({**rec, "rounds": [1]})), "อ่านบันทึกไม่ได้")
+    run_case("(m) บันทึกของ card อื่น", fx_m(body=json.dumps({**rec, "card": "YY-1"})), "บันทึกเป็นของ card")
+    run_case("(m) บันทึกของ script อื่น", fx_m(body=json.dumps({**rec, "script": "Scripts/b.py"})), "ไม่อยู่ใน reproduce")
+    run_case("(m) files ไม่มี card", fx_m(body=last(files={"Scripts/a.py": "0"})), "Plan/z.md ไม่อยู่ใน files")
+    run_case("(m) files ไม่มี script", fx_m(body=last(files={"Plan/z.md": "0"})), "Scripts/a.py ไม่อยู่ใน files")
+    # (n) ก่อนรวม main
+    done, wait = "L1 (คำนวณซ้ำ · `Research/find/zz1_recompute.py`)", "L1 (รอ Engineer คำนวณซ้ำ · `Research/find/zz1_recompute.py`)"
+    run_case("(n) ตรวจแล้ว → ไม่ fire", fx_m(level=done, made=True), "(n)", expect_present=False, final=True)
+    run_case("(n) ยังรอผู้ตรวจ", fx_m(level=wait, made=True), "ยังรอผู้ตรวจ", final=True)
+    run_case("(n) ร่างบน branch ของใบ → ไม่ fire", fx_m(level=wait), "(n)", expect_present=False)
+    run_case("(n) อ้างไฟล์ที่ไม่มี", fx_m(level=done), "ที่มีจริง", final=True)
+    run_case("(n) ไม่อ้างไฟล์", fx_m(level="L1", made=True), "ที่มีจริง", final=True)
+    run_case("(n) อ้างไฟล์ของใบอื่น", fx_m(observed="Card YY-1 — x", level=done, made=True), "yy1_*recompute.py ที่มีจริง", final=True)
+    run_case("(n) CLAIM ก่อนกติกา → ไม่ fire", fx_m("CLAIM-0034", None, level=wait), "(n)", expect_present=False, final=True)
+
+    with tempfile.TemporaryDirectory() as td:
+        git = lambda *a: subprocess.run(["git", "-C", td, "-c", "user.name=t", "-c", "user.email=t@t", *a], capture_output=True)
+        got = [on_merge_branch(Path(td))]                                   # ยังไม่มี repo
+        git("init", "-b", "main"); git("commit", "--allow-empty", "-m", "a"); got.append(on_merge_branch(Path(td)))
+        git("checkout", "-b", "card"); got.append(on_merge_branch(Path(td)))
+        git("checkout", "--detach"); got.append(on_merge_branch(Path(td)))
+        passed.append(("(n) branch: ไม่มี repo · main · ของใบ · detached", got == [True, True, False, True], [str(got)]))
+
     print("=== ledger_check self-test ===")
     allok = True
     for desc, hit, errs in passed:
@@ -386,13 +496,14 @@ def main(argv):
     if "--emit-index" in argv:
         print(emit_index(ROOT))
         return 0
-    validate(ROOT, LEDGER)
+    final = "--merge" in argv or on_merge_branch(ROOT.parent)
+    validate(ROOT, LEDGER, final)
     if ERRORS:
         print(f"LEDGER CHECK FAIL ({len(ERRORS)}):", file=sys.stderr)
         for e in ERRORS:
             print("  - " + e, file=sys.stderr)
         return 1
-    print("LEDGER CHECK PASS")
+    print("LEDGER CHECK PASS" + (" (รวมด่านก่อนรวม main)" if final else ""))
     return 0
 
 
