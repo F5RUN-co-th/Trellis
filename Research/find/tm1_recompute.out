@@ -1,0 +1,22 @@
+A. 9646 days 1979-03-28 to 2017-05-26 | in window 1832 | blocks 459 | t -0.5600 | estimate -0.0999 per year
+   block-sum formula vs direct t, 5 draws, largest gap 1.1e-15
+   seed 41: p 0.5512 | cut 1.835 | 95% -0.427 to +0.227
+   seed 42: p 0.5505 | cut 1.836 | 95% -0.428 to +0.228
+   seed 43: p 0.5492 | cut 1.834 | 95% -0.427 to +0.227
+   seed 44: p 0.5499 | cut 1.832 | 95% -0.427 to +0.227
+   1979-1988: t -0.34
+   1989-1998: t -1.16
+   1999-2008: t -0.57
+   2009-2018: t +1.11
+   raw, sign of t: 0.000% per side -0.108 | 0.015% per side -0.149 | 0.050% per side -0.245 | long every day +0.217
+B. post-hoc, same cell only
+   not divided by volatility: t +0.097 p 0.910 | +0.017, 95% -0.281 to +0.316
+   block bootstrap 95%: -0.436 to +0.230
+   returns capped at 3 volatilities: t -0.560 | -0.100
+   returns capped at 5 volatilities: t -0.540 | -0.096
+   add -0.6 per year to the real series: t -3.91 | -0.700
+   add -0.5 per year to the real series: t -3.36 | -0.600
+   add +0.3 per year to the real series: t +1.12 | +0.200
+   add +0.4 per year to the real series: t +1.68 | +0.300
+   add +0.5 per year to the real series: t +2.24 | +0.400
+   unchanged fixings: window 0.0546, other 0.0479 | largest |y| 14.0 | mean scaled variance window/other 1.071
