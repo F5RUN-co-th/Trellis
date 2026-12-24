@@ -19,10 +19,14 @@ checks: (a) cover (b) reproduce-resolves (c) required-fields (d) frontier/carrie
             stale 10/24 แถวขณะ validate PASS · fix = regenerate `--emit-index` ไม่ใช่แก้เลขมือ · เพิ่ม 2026-09-08 วินมอบเป็น technical)
         (m) CLAIM ตั้งแต่ REVIEW_FROM: `observed:` ขึ้นต้นด้วย "Card <ชื่อ>" และ Plan/reviews/<ชื่อ>.json ผ่าน review_gate.schema
             และเป็นของ script ใน `reproduce:` (กันรวมผลเข้า main โดยไม่มีบันทึกการตรวจ · ไม่ตรวจว่าเนื้อหาบันทึกถูก · เพิ่ม 2026-12-24)
+            CLAIM ที่ไม่มี card (backfill · เครื่องมือ) = เพิ่มข้อยกเว้นพร้อมเหตุผลใน code ห้ามสร้างบันทึกย้อนหลังเพื่อให้ผ่าน
+        (n) เฉพาะ branch ที่รวมผล (MERGE_BRANCHES) หรือ `--merge`: CLAIM เดียวกันต้องไม่มีคำว่ารอผู้ตรวจ และ `evidence-level:`
+            อ้างไฟล์ Research/find/*_recompute.py ที่มีจริง (กันรวมร่างที่ยังไม่ผ่านการตรวจหลังเปิดผล · จับการลืม ไม่จับหลักฐานเท็จ)
 """
 import ast
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -36,6 +40,8 @@ SUP_TGT = re.compile(r"superseded(?:→|-by-)CLAIM-(\d{4})", re.I)
 # token ใหม่ในอนาคต = เพิ่ม tuple ที่นี่ (fail-loud by design) · NONLIVE = subset ที่ (h) ใช้
 NONLIVE = ("superseded", "dead", "falsified", "inconclusive")
 STATUS_TOKENS = ("live", "terminal") + NONLIVE
+MERGE_BRANCHES = ("a4-commit-a", "main")   # (n) branch ที่ผลเข้า main · เปลี่ยน branch รวม = แก้ที่นี่
+WAITING = re.compile(r"รอ\s*(?:Engineer|SE|Claude)")
 REVIEW_FROM = 35   # CLAIM แรกที่ใช้บันทึก Plan/reviews ทุกใบหลังจากนี้ (0033 มีบันทึกก่อนกติกา · 0034 = AD-4 ใช้ด่านของตัวเอง)
 TOKEN_RE = re.compile(r"^(" + "|".join(STATUS_TOKENS) + r")\b")
 
@@ -125,7 +131,7 @@ def fail(msg):
     ERRORS.append(msg)
 
 
-def validate(scripts_dir, ledger_path):
+def validate(scripts_dir, ledger_path, final=False):
     if not ledger_path.exists():
         fail(f"LEDGER not found: {ledger_path}")
         return
@@ -220,6 +226,27 @@ def validate(scripts_dir, ledger_path):
         if int(cid[6:]) >= REVIEW_FROM:
             for e in review_errors(fields, ledger_path.parent / "reviews"):
                 fail(f"(m) {cid} {e}")
+            for e in pending_errors(fields, ledger_path.parent.parent) if final else ():
+                fail(f"(n) {cid} {e}")
+
+
+def pending_errors(fields, root):
+    """→ รายการสิ่งที่ยังขาดหลังเปิดผล ก่อนรวม main"""
+    level, bad = fields.get("evidence-level", ""), []
+    if WAITING.search(level + " " + fields.get("fairness", "")):
+        bad.append("ยังรอผู้ตรวจ — ห้ามรวมก่อน execution review จบ")
+    if not any((root / p).is_file() for p in re.findall(r"Research/find/\w+_recompute\.py", level)):
+        bad.append("evidence-level ไม่อ้างไฟล์ Research/find/*_recompute.py ที่มีจริง")
+    return bad
+
+
+def on_merge_branch(root):
+    """อยู่ branch ที่รวมผลไหม · ถาม git ไม่ได้ = ใช่ (เข้มไว้ก่อน)"""
+    try:
+        r = subprocess.run(["git", "-C", str(root), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True)
+    except OSError:
+        return True
+    return r.returncode != 0 or r.stdout.strip() in MERGE_BRANCHES
 
 
 def review_errors(fields, folder):
@@ -235,6 +262,8 @@ def review_errors(fields, folder):
         rec = json.loads(p.read_text(encoding="utf-8"))
         bad = [f"{p.name}: {b}" for b in review_gate.schema(rec)]
         script = Path(str(rec.get("script"))).name
+        bad += [f"{p.name}: {rec.get(k)} ไม่อยู่ใน files ของรอบล่าสุด" for k in ("script", "card_file")
+                if rec.get(k) not in rec["rounds"][-1]["files"]]
     except Exception as e:                       # บันทึกผิดรูปจนอ่านไม่ได้ = ไม่ผ่าน ไม่ใช่ traceback
         return [f"{p.name}: อ่านบันทึกไม่ได้ ({type(e).__name__}: {e})"]
     if rec.get("card") != card.group(1):
@@ -253,7 +282,7 @@ def self_test():
     import tempfile
     passed = []
 
-    def run_case(desc, build_fn, expect_substr, expect_present=True):
+    def run_case(desc, build_fn, expect_substr, expect_present=True, final=False):
         # expect_present=False = negative-assert (error ต้อง "ไม่" fire) — regression guard ของ F1
         nonlocal_errors = ERRORS[:]
         ERRORS.clear()
@@ -264,7 +293,7 @@ def self_test():
             plan.mkdir()
             led = plan / "TRELLIS-010_LEDGER.md"
             build_fn(sd, led)
-            validate(sd, led)
+            validate(sd, led, final)
             found = any(expect_substr in e for e in ERRORS)
             hit = found if expect_present else not found
             passed.append((desc, hit, list(ERRORS)))
@@ -399,17 +428,20 @@ def self_test():
 
     # (m) บันทึก review — ฐาน = บันทึกที่ครบหนึ่งใบ แล้วทำเสียทีละอย่าง
     rec = {"card": "ZZ-1", "card_file": "Plan/z.md", "script": "Scripts/a.py", "rounds": [{
-        "round": 1, "engineer": "e", "utc": "t", "verdict": "PASS", "open": [], "files": {"Scripts/a.py": "0"},
+        "round": 1, "engineer": "e", "utc": "t", "verdict": "PASS", "open": [], "files": {"Scripts/a.py": "0", "Plan/z.md": "0"},
         "findings": [], "proposals": [], "numbers": []}]}
 
-    def fx_m(cid="CLAIM-0035", body=json.dumps(rec), observed="Card ZZ-1 — x", script="a"):
+    def fx_m(cid="CLAIM-0035", body=json.dumps(rec), observed="Card ZZ-1 — x", script="a", level="x", made=False):
         def build(sd, led):
             _write(sd, "a", "def f():\n    pass\n")
             (led.parent / "reviews").mkdir()
+            if made:
+                (sd.parent / "Research" / "find").mkdir(parents=True)
+                (sd.parent / "Research" / "find" / "zz1_recompute.py").write_text("", encoding="utf-8")
             if body is not None:
                 (led.parent / "reviews" / "ZZ-1.json").write_text(body, encoding="utf-8")
             led.write_text("## SCRIPT INDEX\n- `a` :: UNCONSUMED\n## CLAIMS\n" + good_claim.replace("CLAIM-0001", cid).replace(
-                "**observed:** x", f"**observed:** {observed}").replace("Scripts/a.py", f"Scripts/{script}.py"), encoding="utf-8")
+                "**observed:** x", f"**observed:** {observed}").replace("**evidence-level:** x", f"**evidence-level:** {level}").replace("Scripts/a.py", f"Scripts/{script}.py"), encoding="utf-8")
         return build
     last = lambda **k: json.dumps({**rec, "rounds": [{**rec["rounds"][0], **k}]})
     run_case("(m) บันทึกครบ → ไม่ fire", fx_m(), "(m)", expect_present=False)
@@ -422,6 +454,16 @@ def self_test():
     run_case("(m) rounds ผิดชนิด", fx_m(body=json.dumps({**rec, "rounds": [1]})), "อ่านบันทึกไม่ได้")
     run_case("(m) บันทึกของ card อื่น", fx_m(body=json.dumps({**rec, "card": "YY-1"})), "บันทึกเป็นของ card")
     run_case("(m) บันทึกของ script อื่น", fx_m(body=json.dumps({**rec, "script": "Scripts/b.py"})), "ไม่อยู่ใน reproduce")
+    run_case("(m) files ไม่มี card", fx_m(body=last(files={"Scripts/a.py": "0"})), "Plan/z.md ไม่อยู่ใน files")
+    run_case("(m) files ไม่มี script", fx_m(body=last(files={"Plan/z.md": "0"})), "Scripts/a.py ไม่อยู่ใน files")
+    # (n) ก่อนรวม main
+    done, wait = "L1 (คำนวณซ้ำ · `Research/find/zz1_recompute.py`)", "L1 (รอ Engineer คำนวณซ้ำ · `Research/find/zz1_recompute.py`)"
+    run_case("(n) ตรวจแล้ว → ไม่ fire", fx_m(level=done, made=True), "(n)", expect_present=False, final=True)
+    run_case("(n) ยังรอผู้ตรวจ", fx_m(level=wait, made=True), "ยังรอผู้ตรวจ", final=True)
+    run_case("(n) ร่างบน branch ของใบ → ไม่ fire", fx_m(level=wait), "(n)", expect_present=False)
+    run_case("(n) อ้างไฟล์ที่ไม่มี", fx_m(level=done), "ที่มีจริง", final=True)
+    run_case("(n) ไม่อ้างไฟล์", fx_m(level="L1", made=True), "ที่มีจริง", final=True)
+    run_case("(n) CLAIM ก่อนกติกา → ไม่ fire", fx_m("CLAIM-0034", None, level=wait), "(n)", expect_present=False, final=True)
 
     print("=== ledger_check self-test ===")
     allok = True
@@ -443,13 +485,14 @@ def main(argv):
     if "--emit-index" in argv:
         print(emit_index(ROOT))
         return 0
-    validate(ROOT, LEDGER)
+    final = "--merge" in argv or on_merge_branch(ROOT.parent)
+    validate(ROOT, LEDGER, final)
     if ERRORS:
         print(f"LEDGER CHECK FAIL ({len(ERRORS)}):", file=sys.stderr)
         for e in ERRORS:
             print("  - " + e, file=sys.stderr)
         return 1
-    print("LEDGER CHECK PASS")
+    print("LEDGER CHECK PASS" + (" (รวมด่านก่อนรวม main)" if final else ""))
     return 0
 
 
