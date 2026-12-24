@@ -2,7 +2,7 @@
  "card": "BD-1",
  "script": "Scripts/bd1_big_day.py",
  "card_file": "Plan/TRELLIS-010_card_BD1_big_day.md",
- "note": "แปลงด้วย script จากตารางใน tracker §ฏ24 · utc = เวลา claude-verify · files = sha ของ commit ที่ส่งตรวจ",
+ "note": "แปลงด้วย script จากตารางใน tracker §ฏ24, §ฑ4.11, §ฑ4.12 และ §ฑ5 · utc = เวลา claude-verify · files = sha ของ commit ที่ระบุในรอบ",
  "rounds": [
   {
    "round": 1,
@@ -205,6 +205,344 @@
      "value": "เพดาน 0.0638 และ 0.0750",
      "checked": "engineer",
      "how": "sum กับ npz จำลอง 7 กรณี"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "engineer": "a612136c797706bc8",
+   "utc": "2026-12-24 14:38",
+   "commit": "7a58b47",
+   "verdict": "FAIL",
+   "verdict_note": "การตรวจทั้งหมดครั้งที่ 2 ส่วนที่ 3 · DRAFT 2 ตกด่าน power",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_BD1_big_day.md": "745a38181360971d0e484e58158496f10885d7073a861a9a01e6b40ce71c4e16",
+    "Scripts/bd1_big_day.py": "21a0cdb0bbe99f7e8c537b4eed47e8c8e8d879e03d0df5937a2f9ab36c66faa3",
+    "Scripts/sd1_short_daily.py": "6cfa7692e722a89b279cc249d1ad8c6c4b78d0e2deceb2b434959cc0ebfba5da",
+    "Scripts/mx1_macro_trend.py": "aad31079078a551b3cd28f0050e7ad9a01f5c25cc8acb081655196a34b842aff",
+    "Scripts/fx1_dollar_lead.py": "9f39ff91af886f9d4468c8dbd62bc996b3ca8881b6a26fea6233d88216286d5e",
+    "Scripts/td1_daily_trend.py": "8b296e322104626ec2a65144163cb444189c294e21d6f1322bfc4548d821fd7f"
+   },
+   "findings": [
+    {
+     "id": "F1",
+     "title": "BD-1 ตกเพราะความแกว่งของการสุ่ม",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · ตารางข้างบน · `bd1_big_day.py:57` · จริง · ไม่เปลี่ยนว่าตกและห้าม `test`"
+    },
+    {
+     "id": "F2",
+     "title": "ข้อไม่ใส่สัญญาณจับสถิติผิดไม่ได้",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Partially",
+     "evidence": "Partially · `bd1_big_day.py:57` เกณฑ์และอัตรามาจาก `M.null` เดียวกัน · `v3_world.py` · ส่วนแรกจริง · **ส่วนที่ว่า `world` ทำหน้าที่นั้นไม่จริงสำหรับการมองอนาคต** เพราะผลจริงและผลสลับใช้สถิติผิดตัวเดียวกัน · `world` จับได้เฉพาะเมื่อการสลับเครื่องหมายไม่แทนโลกที่ไม่มีสัญญาณ"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "U1 ทาง ก: สุ่ม 100,000 ครั้งทั้งเกณฑ์และการนับ และเกณฑ์ของ `test` · seed ใหม่ · รันทุกด่านใหม่ · ตกอีก = ปิดใบ",
+     "decision": "รับแบบปรับ",
+     "note": ": แถวทองสัมพันธ์กับวันก่อน ±0.1 คง 10,000 ครั้ง เพราะเพดาน 0.06 ห่างและไม่ใช่ข้อที่ตก · สิ่งที่ต้องเปิดเผย: รู้ล่วงหน้าว่าน่าจะผ่าน การผ่านจึงไม่เพิ่มหลักฐาน และยังตกโดยบังเอิญได้ราว 3%",
+     "a": "ตรง: 10 ช่องตอบได้ครบ",
+     "b": "จริง: ความละเอียดของการสุ่มไม่พอ",
+     "c": "แก้ที่ความละเอียด ไม่ใช่เปลี่ยน seed อย่างเดียว",
+     "d": "เพดานเข้มขึ้น 0.0553 → 0.0520 · p ของ `test` ละเอียดขึ้น",
+     "e": "`power` นานขึ้น · ใช้สิทธิ์แก้ครั้งเดียวหมด",
+     "f": "สถิติ ช่อง และขนาดผลคงเดิม",
+     "g": "ทาง ข ปิดใบ = ไม่เสียงบแต่ทิ้งคำถามที่ตอบได้ · วินสั่งให้ทำครบทุกทาง"
+    },
+    {
+     "id": "U2 เรียกข้อนี้ว่า \"ความละเอียดของการสุ่ม\" และเขียนว่าไม่ใช่หลักฐานว่าสถิติถูก",
+     "decision": "รับแบบปรับ",
+     "note": ": ใน card เขียนด้วยว่า `world` ก็จับการมองอนาคตไม่ได้ และ `selftest` คือส่วนที่จับ (ผลวัดข้างบน)",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "ชื่อตรงกับสิ่งที่วัด",
+     "d": "ไม่อ้างเกิน",
+     "e": "ถ้อยคำใน card และบรรทัดพิมพ์",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "U3 ใบต่อไปกำหนดจำนวนสุ่มพอตั้งแต่ร่าง",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "ออกแบบด่านก่อนรัน",
+     "d": "ลดการตกโดยบังเอิญ",
+     "e": "ไม่มี",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "อัตราพบผิดจริงที่เกณฑ์ของด่าน 0.0499 (100,000 ครั้ง)",
+     "checked": "engineer",
+     "how": "audit2_bd1_gate.py seed 909004"
+    },
+    {
+     "value": "0.0508 (30,000 ครั้ง)",
+     "checked": "claude",
+     "how": "audit2_bd1_gate_v.py seed 24122491"
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "engineer": "a612136c797706bc8",
+   "utc": "2026-12-24 14:40",
+   "commit": "7a58b47",
+   "verdict": "FAIL",
+   "verdict_note": "คำตอบเรื่องวิธีแก้ · DRAFT 2 ยัง FAIL",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_BD1_big_day.md": "745a38181360971d0e484e58158496f10885d7073a861a9a01e6b40ce71c4e16",
+    "Scripts/bd1_big_day.py": "21a0cdb0bbe99f7e8c537b4eed47e8c8e8d879e03d0df5937a2f9ab36c66faa3",
+    "Scripts/sd1_short_daily.py": "6cfa7692e722a89b279cc249d1ad8c6c4b78d0e2deceb2b434959cc0ebfba5da",
+    "Scripts/mx1_macro_trend.py": "aad31079078a551b3cd28f0050e7ad9a01f5c25cc8acb081655196a34b842aff",
+    "Scripts/fx1_dollar_lead.py": "9f39ff91af886f9d4468c8dbd62bc996b3ca8881b6a26fea6233d88216286d5e",
+    "Scripts/td1_daily_trend.py": "8b296e322104626ec2a65144163cb444189c294e21d6f1322bfc4548d821fd7f"
+   },
+   "findings": [
+    {
+     "id": "K1",
+     "title": "ถอนข้อความว่า `world` จับสถิติผิด",
+     "tag": "ผลจากการแก้",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · `mx1_macro_trend.py:51-56` `null` และ `observed` เรียก `stats` ตัวเดียวกัน · จริง"
+    },
+    {
+     "id": "K2",
+     "title": "0.070 จาก 100 โลกแยกจาก 0.050 ไม่ได้",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · คำนวณ se ของ 100 โลก = 0.0218 · จริง · หลักฐานคือ max|t| กลาง 20.8 คู่กับ p เฉลี่ย 0.524"
+    },
+    {
+     "id": "K3",
+     "title": "`selftest` ไม่ผ่าน `M.load`",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · ค้น `load(` ใน `bd1_big_day.py:72-100` ได้ 0 บรรทัด · `m3.out` FAIL 9 ข้อ · จริง · ส่วนโหลดมีการตรวจจากทางอื่น: SD-1 ใช้ `load` ตัวเดียวกันและ Engineer คำนวณจาก csv ดิบด้วย code แยกได้ตรง 10/10 ช่อง (`a_sd.out`)"
+    },
+    {
+     "id": "K4",
+     "title": "`NZERO` คุมแถว ±0.1 ด้วย",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · `bd1_big_day.py:58` `NZERO // 50` · จริง"
+    },
+    {
+     "id": "K5",
+     "title": "`top` และเกณฑ์เขียน 20000 ตายตัว",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · `:57` สองจุด `:64` `:65` · เพดานที่ 100,000/20,000 = 0.0534 และที่ 100,000/100,000 = 0.0520 · จริง"
+    },
+    {
+     "id": "K6",
+     "title": "คงแถว ±0.1 ที่ 10,000 ครั้ง",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · se 0.0022 · ห่างเพดาน 3.65 se · จริง"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "W1 แยกค่าคงที่ของแถว ±0.1 และใช้ค่าคงที่เดียวแทน 20000 ทุกจุด",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง",
+     "b": "จริง (K4, K5)",
+     "c": "ค่าเดียวอยู่ที่เดียว",
+     "d": "เพดานและเกณฑ์ตรงกับ card",
+     "e": "สองค่าคงที่",
+     "f": "ไม่แตะสถิติ",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "W2 `power` และ `test` ได้เกณฑ์เดียวกัน และ `selftest` ตรวจ",
+     "decision": "รับแบบปรับ",
+     "note": ": ฟังก์ชัน `draws` ตัวเดียวให้ทั้งสองที่เรียก แล้ว `selftest` ตรวจว่าเรียกซ้ำได้ค่าเดิมและสถานะตัวสุ่มเดินต่อ",
+     "a": "ตรง",
+     "b": "จริง: ด่านต้องวัดเกณฑ์ที่ใช้จริง",
+     "c": "ฟังก์ชันร่วมดีกว่าตรวจว่าสองที่ตรงกัน",
+     "d": "ตัดโอกาสไม่ตรง",
+     "e": "หนึ่งฟังก์ชัน",
+     "f": "ลำดับสุ่มเดิมคงอยู่",
+     "g": "ฟังก์ชันร่วม"
+    },
+    {
+     "id": "W3 card เขียนว่า `selftest` จับการมองอนาคตในการคำนวณคะแนนเท่านั้น",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง",
+     "b": "จริง (K3)",
+     "c": "ขอบเขตของหลักฐานตรง",
+     "d": "ไม่อ้างเกิน",
+     "e": "หนึ่งประโยค",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "se ของแถว ±0.1 = 0.0022",
+     "checked": "claude",
+     "how": "สูตรทวินามจาก 10,000 ครั้ง"
+    }
+   ]
+  },
+  {
+   "round": 5,
+   "engineer": "a612136c797706bc8",
+   "utc": "2026-12-24 14:43",
+   "commit": "d2442a8",
+   "verdict": "PASS",
+   "verdict_note": "Engineer ให้ PASS-with-changes [R1] ที่ 93de195 และระบุว่าเป็น PASS เมื่อ sha ของ card ตรง a119078624b8… · files = sha ที่ d2442a8 ซึ่งตรงค่านั้น",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_BD1_big_day.md": "a119078624b86504709054c0d3ba1b5d1d4cad23630fee3ed4af1946f4172215",
+    "Scripts/bd1_big_day.py": "5267b4d93909bd5ff880939eaf5b92463a3006375ad027b402220c7f17f28177",
+    "Scripts/sd1_short_daily.py": "6cfa7692e722a89b279cc249d1ad8c6c4b78d0e2deceb2b434959cc0ebfba5da",
+    "Scripts/mx1_macro_trend.py": "aad31079078a551b3cd28f0050e7ad9a01f5c25cc8acb081655196a34b842aff",
+    "Scripts/fx1_dollar_lead.py": "9f39ff91af886f9d4468c8dbd62bc996b3ca8881b6a26fea6233d88216286d5e",
+    "Scripts/td1_daily_trend.py": "8b296e322104626ec2a65144163cb444189c294e21d6f1322bfc4548d821fd7f"
+   },
+   "findings": [
+    {
+     "id": "D1",
+     "title": "เพดานใน card 0.0520 แต่ code ใช้ 0.05195",
+     "tag": "ผลจากการแก้",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · สูตรของ `power` = 0.0519494 · card บรรทัด 13 และ 36 · จริง · Claude คัดเลขปัดเศษเข้า card"
+    },
+    {
+     "id": "D2",
+     "title": "code แยกของ SD-1 ไม่ได้ใช้ `load`",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · ค้น `load(` ใน `a_daily.py` ได้ 0 บรรทัด · จริง · ประโยคของ Claude ผิด"
+    },
+    {
+     "id": "D3",
+     "title": "ชื่อข้อ selftest กว้างกว่าที่ตรวจ",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · `bd1_big_day.py` ข้อนั้นเรียกเฉพาะ `draws` ที่ 50 ครั้ง · จริง · `test` และ `power` เรียก `draws(R, start, NNULL)` เหมือนกันจากการอ่าน code"
+    },
+    {
+     "id": "D4",
+     "title": "ผล mutant ไม่มีไฟล์ผลดิบ",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · `ls probe_bd1/m3` มีเฉพาะ script · จริง"
+    },
+    {
+     "id": "D5",
+     "title": "script ซ้อมใช้ได้",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · `probe_audit2c/e_reh.py` และ `e.out`: จบครบ · เครื่องหมายเดียวกันทุกตลาด · สัดส่วน 0.505 · seed และจำนวนสุ่มไม่ใช่ของใบ · จริง"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "R1 แก้ 0.0520 เป็น 0.0519 สองแห่ง",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง",
+     "b": "จริง (D1)",
+     "c": "เกณฑ์มีค่าเดียวก่อนรัน",
+     "d": "card ตรงกับ code",
+     "e": "สองคำ",
+     "f": "code ไม่เปลี่ยน",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "X1 แก้ประโยคเรื่องการตรวจ `load`",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง",
+     "b": "จริง (D2)",
+     "c": "หลักฐานตรงกับที่ทำ",
+     "d": "ไม่อ้างเกิน",
+     "e": "หนึ่งประโยค",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "X2 หลัง `test` เทียบเกณฑ์กับที่ `power` พิมพ์",
+     "decision": "รับ",
+     "note": "เป็นข้อบังคับก่อนเขียน CLAIM",
+     "a": "ตรง",
+     "b": "จริง (D3)",
+     "c": "ตรวจของจริงดีกว่าตรวจชื่อ",
+     "d": "ปิดช่องที่ selftest ไม่ครอบ",
+     "e": "อ่านสองบรรทัด",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "X3 เก็บผลดิบของ mutant",
+     "decision": "รับ",
+     "note": "",
+     "a": "อ้อม",
+     "b": "จริง (D4)",
+     "c": "ผลมีที่มา",
+     "d": "ตรวจซ้ำได้",
+     "e": "หนึ่งไฟล์",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "X4 ทำใบนี้ต่อ",
+     "decision": "รับ",
+     "note": "วินสั่งให้ทำครบทุกทาง",
+     "a": "ตรง",
+     "b": "จริง: ถือ 5 วันยังไม่เคยทดสอบ",
+     "c": "ความไวพอทั้ง 10 ช่องใน DRAFT 2",
+     "d": "ผลลบก็มีขอบเขตชัด",
+     "e": "งบ 1 หน่วยจากที่เหลือ 13",
+     "f": "ไม่มี",
+     "g": "ปิดใบโดยไม่ทดสอบ = เหลือคำถามที่ตอบได้ค้าง"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "เพดาน 0.0519494",
+     "checked": "claude",
+     "how": "สูตรของ power"
     }
    ]
   }
