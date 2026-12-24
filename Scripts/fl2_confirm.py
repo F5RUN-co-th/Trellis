@@ -11,7 +11,7 @@ import numpy as np
 import fl1_fx_lead as F1
 import de2_run as R
 import de2_clock as K
-import de2_data as T2
+import de2_data as DK
 Q, V, D = R.Q, F1.V, F1.D; CARD = os.path.join(HERE, "..", "Plan", "TRELLIS-010_card_FL2_usdjpy_confirm.md"); SEED, NNULL, NPOW = 20270917, 200000, 20000
 TWO = ("USDJPY 5 น. → ทอง 15 น. · 12–16", "USDJPY 15 น. → ทอง 15 น. · 06–11"); PICK = [V.NAME.index(x) for x in TWO]; RHO = (.0163, .0137); NEED, HAVE, ALIKE = .8, .8, .9; PAIR = F1.PAIR; REF = {"EURUSD": ("s_XUDLERD.csv", -1), "USDJPY": ("s_XUDLJYD.csv", 1)}; STALE = 5; LIKE, BACK = .8, 500; HRS = (12, 13, 14)
 
@@ -80,18 +80,18 @@ def tick(s, t, folder, get):
     f = os.path.join(folder, f"{s}_{t:%Y%m%d_%H}.bi5")
     if not os.path.exists(f):
         for i in range(4):
-            try: _c, b = get(f"/datafeed/{s}/{t:%Y}/{t.month - 1:02d}/{t:%d}/{t:%H}h_ticks.bi5"); T2.decode(b); break
+            try: _c, b = get(f"/datafeed/{s}/{t:%Y}/{t.month - 1:02d}/{t:%d}/{t:%H}h_ticks.bi5"); DK.decode(b); break
             except Exception:
                 if i == 3: raise
-                if isinstance(get, T2.Site): time.sleep(20 * (i + 1))
+                if isinstance(get, DK.Site): time.sleep(20 * (i + 1))
         with open(f + ".part", "wb") as h: h.write(b)
         os.replace(f + ".part", f)
-    k = T2.decode(open(f, "rb").read()); x = np.full(60, np.nan); x[k["ms"] // 60000] = np.log(k["bid"].astype(float)); return x
+    k = DK.decode(open(f, "rb").read()); x = np.full(60, np.nan); x[k["ms"] // 60000] = np.log(k["bid"].astype(float)); return x
 
 
 def direct(hist, folder, y0, get=None):
     """HistData เทียบ tick ของ Dukascopy (นาฬิกาเดียวกับทอง) คู่เงินเดียวกัน วันละ 3 ชั่วโมง: ทุกวันที่สุ่มต้องตรงที่สุดที่เลื่อน 0 นาที และ corr นาทีต่อนาที ≥ LIKE"""
-    z, get, bad, low, S = np.load(hist), get or T2.Site(1.), 0, 1., samples(y0); os.makedirs(folder, exist_ok=True)
+    z, get, bad, low, S = np.load(hist), get or DK.Site(1.), 0, 1., samples(y0); os.makedirs(folder, exist_ok=True)
     for s in PAIR:
         for d, w in S:
             t = datetime(d.year, d.month, d.day, HRS[0]); a = int(V.M.server(np.array([int((t - datetime(1970, 1, 1)).total_seconds()) // 60]))[0])
@@ -259,13 +259,13 @@ def selftest():
         old, new = series(2012, 2016, 1), series(2009, 2010, 2); save = lambda n, x, k=0: (np.savez(os.path.join(w, n), **{s + e: v for s in PAIR for e, v in (("_t", x[0] + k), ("_p", x[1]))}), os.path.join(w, n))[1]
         for s, (n, sg) in REF.items(): open(os.path.join(w, n), "w").write("DATE,X\n" + "".join(f"{date.fromordinal(719163 + int(a) // 1440):%d %b %Y},{np.exp(sg * b):.9f}\n" for x in (old, new) for a, b in zip(*x) if a % 1440 == 1079))
         a, b, b60 = save("a.npz", old), save("b.npz", new), save("b60.npz", new, 60); ok("clock: ถูก = ผ่าน · ปีใหม่เลื่อน 60 นาที = ไม่ผ่าน · ปีที่ไม่มีข้อมูลไม่ถูกตัดสินเมื่อไม่ใช้", [quiet(clock, a, x, w, y)[0] for x, y in ((b, 2009), (b60, 2009), (b, 2008))] == [0, 1, 1])
-        S = dict(samples(2003)); ok("วันที่สุ่ม: ทุกเดือน พ.ค. 2003–ธ.ค. 2010 เป็นวันพุธ และทุกสัปดาห์ช่วงเปลี่ยนเวลา", len({(d.year, d.month) for d in S}) == 92 and all(d.weekday() == 2 for d in S) and sorted(d for d, x in S.items() if x and d.year in (2005, 2008)) == [date(2005, 3, 30), date(2008, 3, 12), date(2008, 3, 19), date(2008, 3, 26), date(2008, 10, 29)])
+        W = dict(samples(2003)); ok("วันที่สุ่ม: ทุกเดือน พ.ค. 2003–ธ.ค. 2010 เป็นวันพุธ และทุกสัปดาห์ช่วงเปลี่ยนเวลา", len({(d.year, d.month) for d in W}) == 92 and all(d.weekday() == 2 for d in W) and sorted(d for d, x in W.items() if x and d.year in (2005, 2008)) == [date(2005, 3, 30), date(2008, 3, 12), date(2008, 3, 19), date(2008, 3, 26), date(2008, 10, 29)])
         import lzma
         P = dict(zip(new[0].tolist(), new[1].tolist()))
         def site(shift=0, gone=False):
             def get(u):
                 if gone: raise OSError
-                _e, _d, s, y, mo, da, h = u.split("/"); t = int((datetime(int(y), int(mo) + 1, int(da), int(h[:2])) - datetime(1970, 1, 1)).total_seconds()) // 60; q = V.M.server(np.arange(t, t + 60)); k = np.zeros(60, T2.REC); k["ms"] = np.arange(60) * 60000 + 59000; k["bid"] = np.rint(1e8 * np.exp([P.get(int(v) + shift, 0.) for v in q])); k["ask"] = k["bid"]; return 200, lzma.compress(k.tobytes(), lzma.FORMAT_ALONE)
+                _e, _d, s, y, mo, da, h = u.split("/"); t = int((datetime(int(y), int(mo) + 1, int(da), int(h[:2])) - datetime(1970, 1, 1)).total_seconds()) // 60; q = V.M.server(np.arange(t, t + 60)); k = np.zeros(60, DK.REC); k["ms"] = np.arange(60) * 60000 + 59000; k["bid"] = np.rint(1e8 * np.exp([P.get(int(v) + shift, 0.) for v in q])); k["ask"] = k["bid"]; return 200, lzma.compress(k.tobytes(), lzma.FORMAT_ALONE)
             return get
         R3 = [quiet(direct, b, os.path.join(w, f"t{n}"), 2009, g2) for n, g2 in enumerate((site(), site(1), site(-2), site(gone=True)))]; ok("direct: ตรง = ผ่าน · เหลื่อม 1 หรือ 2 นาที หรือดึงไม่ได้ = ไม่ผ่าน", [x[0] for x in R3] == [0, 1, 1, 1] and all("เลื่อน 0 " not in x[1] for x in R3[1:3]) and "✗" not in R3[0][1])
     B, B2 = "1" * 64, "2" * 64; low = lambda n, b=B: f"{n}-STOP power 0.500 base {b} sha256 " + "0" * 64; res = lambda ok=True, b=B, later=None: dict(ok=ok, base=b, freeze="", later=later or {}); L = {1: (low("DC2"),), 2: (low("EV2N"),), 3: (low("MS2"),)}; st = lambda *r: [dict(lines=(), now=None, base=None, res=x) for x in r]
