@@ -1,0 +1,39 @@
+bars 3516292 strictly increasing True sec 12
+rebuilt (2313, 16, 17) events all 44494 06-21 35342 sec 31
+days npz 2313 mine 2313 identical day list True only npz [] only mine []
+R            both   2313 | equal(1e-9)   2313 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+ret5         both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+ret15        both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+ret60        both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+ret240       both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+posrange     both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+dist_pdh     both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+dist_pdl     both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+vol30        both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+slope60      both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+trigpress    both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+ntrig30      both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+clv          both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+clv5         both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+upwick       both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+dnwick       both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+body         both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+pos_x_slope  both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+02-05 pd_ret both   9152 | equal(1e-9)   9152 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+02-05 pd_pos both   9152 | equal(1e-9)   9152 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+02-05 pd_range both   9152 | equal(1e-9)   9152 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+02-05 ret5d  both   9152 | equal(1e-9)   9152 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+02-05 ret20d both   9152 | equal(1e-9)   9152 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+02-05 gap    both   9152 | equal(1e-9)   9152 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+02-05 open_ret both   9152 | equal(1e-9)   9152 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+02-05 open_range both   9152 | equal(1e-9)   9152 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+02-05 open_pos both   9152 | equal(1e-9)   9152 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+02-05 o_dist_pdh both   9152 | equal(1e-9)   9152 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+02-05 o_dist_pdl both   9152 | equal(1e-9)   9152 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+long 06-21   both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+short 06-21  both  35342 | equal(1e-9)  35342 | differ 0 | gap mismatch 0 | max diff 1.46e-13 | days with any mismatch 0
+long 02-05   both   9152 | equal(1e-9)   9152 | differ 0 | gap mismatch 0 | max diff 0.00e+00 | days with any mismatch 0
+short 02-05  both   9152 | equal(1e-9)   9152 | differ 0 | gap mismatch 0 | max diff 1.46e-13 | days with any mismatch 0
+closed-at-last-bar flag differs 0 count 2730 2730
+sec 31
+exit=0
