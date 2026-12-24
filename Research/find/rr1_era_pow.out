@@ -1,0 +1,26 @@
+== alone 5%
+SR 0.6 flip every 38y: static 2-sided 0.96 learn 1y 0.50 learn 3y 0.75 learn 5y 0.81 learn 8y 0.86 blocks 3y 0.66 blocks 5y 0.77 blocks 10y 0.83
+SR 0.6 flip every 19y: static 2-sided 0.06 learn 1y 0.48 learn 3y 0.70 learn 5y 0.73 learn 8y 0.72 blocks 3y 0.59 blocks 5y 0.71 blocks 10y 0.77
+SR 0.6 flip every 10y: static 2-sided 0.06 learn 1y 0.47 learn 3y 0.58 learn 5y 0.47 learn 8y 0.07 blocks 3y 0.54 blocks 5y 0.75 blocks 10y 0.84
+SR 0.6 flip every  5y: static 2-sided 0.06 learn 1y 0.40 learn 3y 0.26 learn 5y 0.02 learn 8y 0.03 blocks 3y 0.41 blocks 5y 0.75 blocks 10y 0.06
+SR 0.9 flip every 38y: static 2-sided 1.00 learn 1y 0.92 learn 3y 0.98 learn 5y 0.99 learn 8y 1.00 blocks 3y 0.98 blocks 5y 0.99 blocks 10y 0.99
+SR 0.9 flip every 19y: static 2-sided 0.05 learn 1y 0.92 learn 3y 0.98 learn 5y 0.99 learn 8y 0.98 blocks 3y 0.97 blocks 5y 0.98 blocks 10y 0.99
+SR 0.9 flip every 10y: static 2-sided 0.07 learn 1y 0.90 learn 3y 0.95 learn 5y 0.88 learn 8y 0.16 blocks 3y 0.95 blocks 5y 0.99 blocks 10y 0.99
+SR 0.9 flip every  5y: static 2-sided 0.07 learn 1y 0.85 learn 3y 0.65 learn 5y 0.01 learn 8y 0.01 blocks 3y 0.82 blocks 5y 0.99 blocks 10y 0.06
+SR 1.2 flip every 38y: static 2-sided 1.00 learn 1y 1.00 learn 3y 1.00 learn 5y 1.00 learn 8y 1.00 blocks 3y 1.00 blocks 5y 1.00 blocks 10y 1.00
+SR 1.2 flip every 19y: static 2-sided 0.06 learn 1y 1.00 learn 3y 1.00 learn 5y 1.00 learn 8y 1.00 blocks 3y 1.00 blocks 5y 1.00 blocks 10y 1.00
+SR 1.2 flip every 10y: static 2-sided 0.07 learn 1y 1.00 learn 3y 1.00 learn 5y 0.99 learn 8y 0.29 blocks 3y 1.00 blocks 5y 1.00 blocks 10y 1.00
+SR 1.2 flip every  5y: static 2-sided 0.07 learn 1y 0.99 learn 3y 0.94 learn 5y 0.00 learn 8y 0.01 blocks 3y 0.99 blocks 5y 1.00 blocks 10y 0.06
+== one of 4 (1.25%)
+SR 0.6 flip every 38y: static 2-sided 0.88 learn 1y 0.32 learn 3y 0.58 learn 5y 0.66 learn 8y 0.75 blocks 3y 0.43 blocks 5y 0.56 blocks 10y 0.62
+SR 0.6 flip every 19y: static 2-sided 0.01 learn 1y 0.34 learn 3y 0.54 learn 5y 0.55 learn 8y 0.55 blocks 3y 0.41 blocks 5y 0.51 blocks 10y 0.56
+SR 0.6 flip every 10y: static 2-sided 0.01 learn 1y 0.28 learn 3y 0.41 learn 5y 0.23 learn 8y 0.02 blocks 3y 0.35 blocks 5y 0.58 blocks 10y 0.63
+SR 0.6 flip every  5y: static 2-sided 0.01 learn 1y 0.25 learn 3y 0.10 learn 5y 0.00 learn 8y 0.01 blocks 3y 0.23 blocks 5y 0.56 blocks 10y 0.01
+SR 0.9 flip every 38y: static 2-sided 1.00 learn 1y 0.86 learn 3y 0.97 learn 5y 0.98 learn 8y 0.99 blocks 3y 0.93 blocks 5y 0.97 blocks 10y 0.98
+SR 0.9 flip every 19y: static 2-sided 0.01 learn 1y 0.82 learn 3y 0.94 learn 5y 0.95 learn 8y 0.94 blocks 3y 0.89 blocks 5y 0.93 blocks 10y 0.94
+SR 0.9 flip every 10y: static 2-sided 0.01 learn 1y 0.81 learn 3y 0.88 learn 5y 0.72 learn 8y 0.04 blocks 3y 0.86 blocks 5y 0.96 blocks 10y 0.97
+SR 0.9 flip every  5y: static 2-sided 0.02 learn 1y 0.71 learn 3y 0.35 learn 5y 0.00 learn 8y 0.00 blocks 3y 0.67 blocks 5y 0.97 blocks 10y 0.02
+SR 1.2 flip every 38y: static 2-sided 1.00 learn 1y 0.99 learn 3y 1.00 learn 5y 1.00 learn 8y 1.00 blocks 3y 1.00 blocks 5y 1.00 blocks 10y 1.00
+SR 1.2 flip every 19y: static 2-sided 0.02 learn 1y 0.99 learn 3y 1.00 learn 5y 1.00 learn 8y 1.00 blocks 3y 1.00 blocks 5y 1.00 blocks 10y 1.00
+SR 1.2 flip every 10y: static 2-sided 0.02 learn 1y 0.99 learn 3y 0.99 learn 5y 0.97 learn 8y 0.09 blocks 3y 1.00 blocks 5y 1.00 blocks 10y 1.00
+SR 1.2 flip every  5y: static 2-sided 0.02 learn 1y 0.97 learn 3y 0.80 learn 5y 0.00 learn 8y 0.00 blocks 3y 0.96 blocks 5y 1.00 blocks 10y 0.01

@@ -1,0 +1,43 @@
+cut 0.026575000000000015
+== single variables at .03 (single pair adj)
+ret5 corr 0.03: 0.932 0.037 0.897
+ret15 corr 0.03: 0.885 0.043 0.848
+ret60 corr 0.03: 0.975 0.040 0.955
+ret240 corr 0.03: 0.343 0.052 0.268
+posrange corr 0.03: 0.072 0.065 0.065
+dist_pdh corr 0.03: 0.147 0.045 0.110
+dist_pdl corr 0.03: 0.095 0.052 0.092
+vol30 corr 0.03: 0.502 0.040 0.412
+slope60 corr 0.03: 0.873 0.040 0.810
+trigpress corr 0.03: 0.943 0.048 0.902
+ntrig30 corr 0.03: 0.945 0.048 0.907
+clv corr 0.03: 0.980 0.065 0.958
+clv5 corr 0.03: 0.963 0.062 0.935
+upwick corr 0.03: 0.978 0.045 0.965
+dnwick corr 0.03: 0.978 0.045 0.950
+body corr 0.03: 0.963 0.040 0.938
+pos_x_slope corr 0.03: 0.935 0.045 0.892
+== shapes of ONE other variable, corr .06: does the pair set respond?
+ret60 sign corr 0.06: 1.000 0.230 1.000
+ret60 cubic corr 0.06: 1.000 0.223 1.000
+ret60 extreme corr 0.06: 1.000 0.143 1.000
+ret240 sign corr 0.06: 0.680 0.080 0.567
+ret240 cubic corr 0.06: 0.910 0.093 0.860
+ret240 extreme corr 0.06: 0.900 0.050 0.830
+vol30 sign corr 0.06: 0.910 0.103 0.900
+vol30 cubic corr 0.06: 0.913 0.077 0.887
+vol30 extreme corr 0.06: 0.943 0.057 0.920
+dist_pdl sign corr 0.06: 0.243 0.070 0.180
+dist_pdl cubic corr 0.06: 0.280 0.033 0.227
+dist_pdl extreme corr 0.06: 0.273 0.050 0.223
+clv sign corr 0.06: 1.000 0.217 1.000
+clv cubic corr 0.06: 1.000 0.323 1.000
+clv extreme corr 0.06: 1.000 0.503 1.000
+== each of the 152 residual pairs alone, corr .04 of the residual score, B=100 (pair, adj)
+quantiles adj [0.09 0.22 0.63 0.78 0.84 0.9 ] share adj<.8 0.283
+lowest [('dist_pdl', 'dist_pdl', 0.09), ('dist_pdh', 'dist_pdl', 0.09), ('dist_pdh', 'dist_pdh', 0.12), ('posrange', 'dist_pdl', 0.16), ('posrange', 'dist_pdh', 0.18), ('ret240', 'dist_pdl', 0.18), ('dist_pdl', 'vol30', 0.19), ('ret240', 'dist_pdh', 0.19), ('dist_pdh', 'vol30', 0.24), ('ret240', 'vol30', 0.42), ('vol30', 'vol30', 0.5), ('ret240', 'ret240', 0.5), ('ret240', 'posrange', 0.53), ('posrange', 'vol30', 0.57), ('ret5', 'ret60', 0.62), ('ret5', 'ret15', 0.62), ('dist_pdl', 'body', 0.7), ('ret5', 'dist_pdl', 0.71), ('ret15', 'dist_pdl', 0.71), ('slope60', 'clv5', 0.71)]
+== each of 16 residual singles alone, corr .03 of the residual score
+[('ret5', 0.91), ('ret15', 0.97), ('ret60', 0.99), ('ret240', 0.72), ('dist_pdh', 0.12), ('dist_pdl', 0.12), ('vol30', 0.36), ('slope60', 0.98), ('trigpress', 0.96), ('ntrig30', 0.89), ('clv', 0.95), ('clv5', 0.94), ('upwick', 0.98), ('dnwick', 0.98), ('body', 0.96), ('pos_x_slope', 0.96)]
+exit=0
+
+[exited with code 0]

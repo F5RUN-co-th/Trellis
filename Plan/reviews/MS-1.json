@@ -1,0 +1,374 @@
+{
+ "card": "MS-1",
+ "script": "Scripts/ms1_states.py",
+ "card_file": "Plan/TRELLIS-010_card_MS1_market_state.md",
+ "note": "แปลงด้วย script จากตารางใน tracker §ฏ11 · Research/find/ms1_extra.py เขียนหลังรอบ 3 ยังไม่ได้ตรวจ ไม่ถูกใช้โดย test",
+ "rounds": [
+  {
+   "round": 1,
+   "engineer": "a2fa08809bc287c97",
+   "utc": "2026-12-23 10:41",
+   "commit": "d615d18",
+   "verdict": "PASS-with-changes",
+   "open": [],
+   "files": {},
+   "changed": {},
+   "findings": [
+    {
+     "id": "F1",
+     "tag": "ใหม่ / Y / B",
+     "result": "Verified",
+     "result_note": "Verified (วัดแล้ว)",
+     "evidence": "`nl1_pairs.py:25-28` สัมประสิทธิ์สะสมจากอดีต · `ms1_leak.py` ที่ `852fee9` บน .19 (`leak.out` sha `a934109f…`)",
+     "claim_check": "ผลเดี่ยว ret60 corr 0.05 ถูกนับเป็นผลของคู่ 0.138 เกินเพดาน 0.113 · **ต่างจากที่ SE คาด:** แถวที่แย่สุดคือแบบ**คงที่** ไม่ใช่แบบเปลี่ยนตามเวลา (0.096) เพราะช่วงต้นสัมประสิทธิ์ยังไม่นิ่ง"
+    },
+    {
+     "id": "F2",
+     "tag": "ใหม่ / Y / B",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "`ms1_states.py` world() ใส่บน `column(A,c)` · card NL-2 บรรทัด 11 มีข้อความนี้",
+     "claim_check": "ถูก"
+    },
+    {
+     "id": "F3",
+     "tag": "ใหม่ใน MS-1 / Y / B",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "LEDGER:555 ขอบล่าง 0.029/0.040/0.082 · จับได้กลาง 12–16 0.044–0.045",
+     "claim_check": "ถูก"
+    },
+    {
+     "id": "F4",
+     "tag": "ใหม่ / N / C",
+     "result": "Partially",
+     "result_note": "Partially",
+     "evidence": "`dir_features.py:42` ผลต่างของสองตัว = (pdh − pdl)/R · R = ค่าเฉลี่ย 14 วัน (`opportunity_validation.py:104`)",
+     "claim_check": "พีชคณิตถูก · ระดับการซ้อนไม่ได้วัด"
+    },
+    {
+     "id": "F5",
+     "tag": "ใหม่ / N / C",
+     "result": "Partially",
+     "result_note": "Partially",
+     "evidence": "LEDGER แถว adaptive: AL-1 ปิดเฉพาะ ret60 และชุดสามตัว · posrange ยังไม่ตอบ",
+     "claim_check": "ถูกเฉพาะ ret60"
+    },
+    {
+     "id": "F6",
+     "tag": "ใหม่ / N / C",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "`de1_hourly_direction.py:19,105` WARM 60 · selftest ใช้วันที่ 7",
+     "claim_check": "ข้อทดสอบผ่านเสมอจริง"
+    },
+    {
+     "id": "F7",
+     "tag": "ใหม่ / N / C",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "`de1_price_world.py` world() แนวโน้มคงที่ค่าเดียว",
+     "claim_check": "ถูก · null สลับเครื่องหมายไม่ขึ้นกับข้อนี้"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "R1 วัดการรั่ว + แก้คำอ่าน",
+     "decision": "รับแบบปรับ",
+     "decision_note": "**รับแบบปรับ** หักด้วยสัมประสิทธิ์ทั้งช่วง",
+     "a": "ตรง กันอ่านผลเดี่ยวเป็นผลของสภาพ",
+     "b": "จริง 0.138",
+     "c": "วัดก่อน freeze",
+     "d": "ความถูกต้องของการวัดดีขึ้น",
+     "e": "script เดียว ~2 นาที",
+     "f": "ต้องเปลี่ยนวิธีหัก จึงสอบเทียบใหม่",
+     "g": "มี: แก้วิธีหัก ไม่ใช่แค่เขียนกำกับ"
+    },
+    {
+     "id": "R2 corr = หลังหัก",
+     "decision": "รับ",
+     "decision_note": "**รับ**",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "ขอบเขตชัด",
+     "d": "อ่านผลไม่เกินจริง",
+     "e": "หนึ่งบรรทัด",
+     "f": "ไม่มี",
+     "g": "–"
+    },
+    {
+     "id": "R3 12–16 ไม่มั่นคง",
+     "decision": "รับ",
+     "decision_note": "**รับ**",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "เหมือน NL-2",
+     "d": "อ่านผลไม่เกินจริง",
+     "e": "หนึ่งประโยค",
+     "f": "ไม่มี",
+     "g": "–"
+    },
+    {
+     "id": "§5 ส่วนที่ซ้อน",
+     "decision": "รับ",
+     "decision_note": "**รับ** จำกัดที่ ret60",
+     "a": "ตรง",
+     "b": "จริงบางส่วน",
+     "c": "–",
+     "d": "ติดตามที่มาได้",
+     "e": "หนึ่งประโยค",
+     "f": "ไม่มี",
+     "g": "–"
+    },
+    {
+     "id": "ไม่แก้ F6",
+     "decision": "ไม่รับ",
+     "decision_note": "**ไม่รับ** แก้ในรอบนี้",
+     "a": "–",
+     "b": "เหตุผลเดิมคือรักษาผลสอบเทียบ",
+     "c": "–",
+     "d": "–",
+     "e": "–",
+     "f": "–",
+     "g": "code ต้องเปลี่ยนอยู่แล้ว"
+    },
+    {
+     "id": "ไม่แก้ F7",
+     "decision": "รับ",
+     "decision_note": "**รับ** เป็นข้อจำกัด",
+     "a": "–",
+     "b": "–",
+     "c": "–",
+     "d": "–",
+     "e": "–",
+     "f": "–",
+     "g": "–"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 2,
+   "engineer": "a2fa08809bc287c97",
+   "utc": "2026-12-23 11:37",
+   "commit": "88cfb6c",
+   "verdict": "PASS-with-changes",
+   "open": [],
+   "files": {},
+   "changed": {},
+   "findings": [
+    {
+     "id": "F8",
+     "tag": "ผลจากการแก้ / Y / B",
+     "result": "Partially",
+     "result_note": "Partially",
+     "evidence": "`ms1_leak.py` BASE/CURVE มีแค่ posrange, ret60 และสภาพสองตัว ใส่ทีละตัว · card บรรทัด 29 และ 38",
+     "claim_check": "ช่องว่างของตัววัดจริง · ตัวเลข 0.105 / 0.124 / 0.225 / 0.259 / 0.167 = [Engineer · Claude ไม่ได้ตรวจ] script ถูกลบแล้ว จึงต้องวัดซ้ำด้วย script ใน repo ก่อนเขียนลง card"
+    },
+    {
+     "id": "F9",
+     "tag": "ใหม่ / N / ไม่ใช่ข้อผิด",
+     "result": "ไม่ได้ตรวจ",
+     "result_note": "ไม่ได้ตรวจ",
+     "evidence": "ด่านที่ตอบคือ `sum` ของ seed 2001–2050 (false alarm และ t เฉลี่ย)",
+     "claim_check": "เหตุผลถูก: การสลับเครื่องหมายมองไม่เห็นความเอียงชนิดนี้ จึงต้องมีโลกราคา"
+    },
+    {
+     "id": "F10",
+     "tag": "ใหม่ / N / ไม่ใช่ข้อผิด",
+     "result": "ไม่ได้ตรวจ",
+     "result_note": "ไม่ได้ตรวจ",
+     "evidence": "ไม่ได้เปิดหลักฐานในรอบนี้",
+     "claim_check": "ไม่เปลี่ยนการเลือก ซึ่งตัดสินด้วยกติกาที่เขียนก่อน"
+    },
+    {
+     "id": "F11",
+     "tag": "ผลจากการแก้ / N / C",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "card บรรทัด 38 · `rest()` ใช้ทุกวัน",
+     "claim_check": "ถ้อยคำชวนเข้าใจผิดจริง"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "R4 แก้แถว p ≤ 0.05 และอัตรา",
+     "decision": "รับแบบปรับ",
+     "decision_note": "**รับแบบปรับ**",
+     "a": "ตรง",
+     "b": "จริง ตัววัดไม่ครอบ",
+     "c": "บอกความเสี่ยงผลลวงตามจริง",
+     "d": "ตัวเลขต้องทำซ้ำได้",
+     "e": "script ~2 นาที",
+     "f": "ไม่แตะ code ที่สอบเทียบ",
+     "g": "มี: ใช้ตัวเลขจาก script ที่ commit แทนตัวเลขที่ทำซ้ำไม่ได้"
+    },
+    {
+     "id": "คำนวณซ้ำด้วย 9/18 ช่วง และเพิ่มกำลังสองเมื่อพบ",
+     "decision": "รับ",
+     "decision_note": "**รับ**",
+     "a": "ตรง",
+     "b": "จริง ผลโค้งรั่ว",
+     "c": "เขียนก่อนเห็นผล",
+     "d": "อ่านผลรัดกุมขึ้น",
+     "e": "รันเฉพาะเมื่อพบ",
+     "f": "ไม่เปลี่ยนคำตัดสิน",
+     "g": "–"
+    },
+    {
+     "id": "F11 ถ้อยคำ",
+     "decision": "รับ",
+     "decision_note": "**รับ**",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "–",
+     "d": "–",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี",
+     "g": "–"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 3,
+   "engineer": "a2fa08809bc287c97",
+   "utc": "2026-12-23 11:49",
+   "commit": "a9ea820",
+   "verdict": "PASS",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_MS1_market_state.md": "44b4a4ac3397153963146333676b6c913861b3db99c66046c467c2ca2bfe6b3e",
+    "Scripts/ms1_states.py": "ea75f50cbdd3ed7bcd0d151c3ed4fa23ff10d388137a38622563e8dc30020a71",
+    "Scripts/nl1_pairs.py": "763e6a29a6fd26947adf601bd341b248a0368c0306dfc9881ef09b7b93a21f0e",
+    "Scripts/de1_hourly_direction.py": "53e457f953823fcd1fcbd04bcc26322c90a828ca71faf79ce1a89afd05f1a836",
+    "Scripts/de1_price_world.py": "400ee4e2a576167c9f25c46c5a1ad06ccaa90622a99aac8e34ae14ee761b7a74",
+    "Scripts/dir_features.py": "5d6fc8b048806f346170ea7a50e56ce3a097760647b9e9f3e3d355d76774f137",
+    "Scripts/opportunity_validation.py": "e3aa5382a955fd0f1ab3c19e7cfa4817b9bf487299a02094150414f11fd57f1c",
+    "Scripts/opportunity_unit_v4.py": "fe8369d3f6bdec5ef57179b88c7cfa524632dbd1f26d9b3cb723b86afb0f25f5",
+    "Scripts/opportunity_unit_v3.py": "3906fa9f3c05131128f4062731338dc266dba75007b8ff4eab919e44f96513bb",
+    "Scripts/brain_v1_run.py": "808dbfed280cc875731bfc3a99c9afac6da13514e4780f30b5afeb4e41c633fc",
+    "Scripts/discovery_probe.py": "321dd1a4c17d1a0dd96f51728639c8b81a639003842e9a46ce2f6a10ca8a0e34",
+    "Scripts/dual_asian_sim.py": "5bb7ffe26514a2672c7251772bf6785927d1f8ceb9b964795a02d2576c41ddda",
+    "Scripts/entry_platform.py": "6ae763e8749d66d66c27697fe641cb93d8093bd9581c945d4e107b5c92689003",
+    "Research/find/ms1_leak2.py": "c979c5ca67784baaf8c608ca0428befc55805d7f780516b19c72445534ee9a0e",
+    "Research/find/ms1_pre_freeze.txt": "5383b29806c735cefcac8fd35fd04fb2c30122b6155f5e4fc9df318ce6a5fea4"
+   },
+   "changed": {},
+   "findings": [
+    {
+     "id": "F12",
+     "tag": "ใหม่ / N / ไม่ใช่ข้อผิด",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "นับเองจาก `w3/*.npz`: 50 ไฟล์ seed ไม่ซ้ำ · 27/400 = 0.0675 เพดาน 0.0718 · 0.89/0.99/0.87/0.84 · รั่ว 0.045–0.065",
+     "claim_check": "ผ่านตามกติกาที่เขียนก่อน"
+    },
+    {
+     "id": "F13",
+     "tag": "ใหม่ / N / C",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "โอกาส ≥ 27 โลก 0.073 · KS 0.049 (p 0.29) · ช่วง 95% 0.045–0.097 · rms sd 1.00",
+     "claim_check": "ถูก · ขอบบนของช่วงคือ 0.097 ไม่ใช่ 0.09"
+    },
+    {
+     "id": "F14",
+     "tag": "ใหม่ / N / C",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "p ต่ำสุด 0.000999 · 2 โลก",
+     "claim_check": "ถูก: 1,000 การสลับวัดหางที่ 0.00125 ไม่ได้"
+    },
+    {
+     "id": "F15",
+     "tag": "ใหม่ / N / C",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "`ms1_states.py:70` `.min()` ทุกช่อง",
+     "claim_check": "ถูก"
+    },
+    {
+     "id": "F16",
+     "tag": "ผลจากการแก้ / N / C",
+     "result": "Verified",
+     "result_note": "Verified",
+     "evidence": "card §3.1",
+     "claim_check": "ถูก"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "p 0.035–0.05 เขียน \"ผ่านแบบเฉียด\"",
+     "decision": "รับ",
+     "decision_note": "**รับ** ใช้ตอนเขียนผล",
+     "a": "ตรง",
+     "b": "จริง 0.0675",
+     "c": "เปิดเผยความไม่แน่นอน",
+     "d": "อ่านผลไม่เกินจริง",
+     "e": "หนึ่งประโยค",
+     "f": "ไม่เปลี่ยนเกณฑ์",
+     "g": "–"
+    },
+    {
+     "id": "p ≤ 0.00125 สอบเทียบหางก่อนอ้าง BH",
+     "decision": "รับ",
+     "decision_note": "**รับ**",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "มาตรฐาน",
+     "d": "กันอ้างเกิน",
+     "e": "มาก เฉพาะเมื่อเกิด",
+     "f": "ไม่มี",
+     "g": "–"
+    },
+    {
+     "id": "เรียกช่องที่ชนะว่า \"ตัวแปรนี้หรือตัวที่ใกล้กัน\"",
+     "decision": "รับ",
+     "decision_note": "**รับ**",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "ขอบเขตชัด",
+     "d": "–",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี",
+     "g": "–"
+    },
+    {
+     "id": "commit script §3.1 ก่อน test",
+     "decision": "รับ",
+     "decision_note": "**รับ** ตาม card = กำลังสองของ 17 ตัวแปร ไม่รวมสภาพตลาด · SE ตรวจ script นี้ก่อนใช้ผล",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "ล็อกวิธีก่อนเห็นผล",
+     "d": "ทำซ้ำได้",
+     "e": "~20 บรรทัด",
+     "f": "ไฟล์ใหม่ ไม่แตะ code ที่ตรวจ",
+     "g": "–"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "false alarm 0.0675 (27/400) · KS p 0.29",
+     "checked": "claude",
+     "how": "นับเองจาก probe_ms1/w3/*.npz"
+    },
+    {
+     "value": "ไวถึงจุดคุ้มทุน 56/47/63 จาก 68",
+     "checked": "claude",
+     "how": "power.out"
+    },
+    {
+     "value": "ผลลวง 0.106 / 0.212 / 0.115 / 0.262 / 0.166",
+     "checked": "claude",
+     "how": "ms1_leak2.py 97711e0"
+    },
+    {
+     "value": "ซ้อม test() exit 0",
+     "checked": "claude",
+     "how": "ms1_extra.py rehearse 98e2270 บนผลสลับเครื่องหมาย"
+    }
+   ]
+  }
+ ]
+}

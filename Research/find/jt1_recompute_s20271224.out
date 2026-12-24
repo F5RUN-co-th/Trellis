@@ -1,0 +1,26 @@
+== seed 20271224 (Claude, 24 Dec 2026, .19 probe_jt1/rev2)
+-- main
+days 2313 with events 2249 events 34340 scores [16, 152] rank [16, 152] stat [ 25.2242 157.307 ]
+flips 200000: p single 0.06383 pair 0.35673 adjusted 0.12345 (se 0.00074) critical 5% [ 26.13 178.15]
+single leave-year t +1.659 years 7/9 trim5 21.15 trim20 12.70
+pair leave-year t +0.570 years 6/9 trim5 152.97 trim20 138.96
+sec 29
+exit 0
+-- ref
+days 2313 with events 2249 events 34340 scores [16, 152] rank [16, 152] stat [ 25.2242 157.307 ]
+single leave-year t +1.659 years 7/9 trim5 21.15 trim20 12.70
+  flips: leave-year t mean -0.23 sd 1.45 share >= observed 0.087 · years>=obs 0.151
+  flips: trim5 mean 12.7 share >= observed 0.087
+  flips: trim20 mean 6.2 share >= observed 0.047
+pair leave-year t +0.570 years 6/9 trim5 152.97 trim20 138.96
+  flips: leave-year t mean -0.04 sd 1.35 share >= observed 0.324 · years>=obs 0.305
+  flips: trim5 mean 150.7 share >= observed 0.433
+  flips: trim20 mean 136.5 share >= observed 0.427
+sec 23
+exit 0
+-- bound
+days 2313 with events 2249 events 34340 scores [16, 152] rank [16, 152] stat [ 25.2242 157.307 ]
+single observed 25.2 P(stat <= observed | corr r): 0:0.916 0.02:0.486 0.025:0.252 0.03:0.106 0.035:0.026 0.04:0.002 0.045:0.000 0.05:0.000
+pair observed 157.3 P(stat <= observed | corr r): 0:0.676 0.02:0.340 0.025:0.192 0.03:0.084 0.035:0.024 0.04:0.000 0.045:0.000 0.05:0.000
+sec 57
+exit 0

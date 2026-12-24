@@ -1,0 +1,12 @@
+07:35:28 driver sha256 6c7f688a1960a1e88049a0ade681290dc74c838ad92efeab74214b731ac8d7b3
+07:35:28 MemAvailable_MB=27561 load1=5.34
+07:35:33 cert_report_v2 rc=0 2s sha256=9c5e5088a917a9da2f2ffa4fca2e1248034c3941e803fafc7eeb9faf215d9d7a · inputs sha256=c22cbc2d39d9ae698175664e61da2da4dee5e252963bc38c32038dc44ae1deac
+07:35:33 PASS (ก) บรรทัด 'eligibility c1full:' เท่าครั้งแรก
+07:35:33 PASS (ก) บรรทัด 'null ของ main' เท่าครั้งแรก
+07:35:33 PASS (ก) บรรทัด 'α*_dec =' เท่าครั้งแรก
+07:35:33 PASS (ก) บรรทัด 'R6' เท่าครั้งแรก
+07:35:33 PASS (ค) epoch เดียว จำนวน series ตรง
+07:35:33 PASS ไม่มี [staging]
+07:35:33 PASS มีผล eligibility ของ c1restr (descriptive)
+07:35:33 PASS มีผล eligibility ของ blk7 (descriptive)
+07:35:33 [report2] PASS
