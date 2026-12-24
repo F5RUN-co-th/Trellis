@@ -143,7 +143,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `ms1_states` :: EXPERIMENT=live→CLAIM-0036(card MS-1 · ตัวแปรรายชั่วโมง × สภาพตลาดหลายวัน · 204 ช่อง · 2026-12-23)
 - `gt1_triples` :: EXPERIMENT=live→CLAIM-0038(card GT-1 · ผลคูณกำลังสามของตัวแปรรายชั่วโมง · 2026-12-24)
 - `jt1_joint` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0037(card JT-1 · ตัวแปรรายชั่วโมงหลายตัวรวมกัน · 2026-12-23)
-- `mx1_macro_trend` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0032(card MX-1 · แนวโน้มดอกเบี้ย/หุ้น/น้ำมัน → ทิศทองวันถัดไป)
+- `mx1_macro_trend` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0032(card MX-1 · แนวโน้มดอกเบี้ย/หุ้น/น้ำมัน → ทิศทองวันถัดไป)
 - `rr1_real_era` :: EXPERIMENT=live→CLAIM-0035(card RR-1 · ดอกเบี้ยที่แท้จริง → ทิศทองวันถัดไป)
 - `nl1_pairs` :: ASSET(imported 4) :: EXPERIMENT=live→CLAIM-0025(card NL-1 · ทุกคู่ของตัวแปร DE-1 ทายทิศถึงสิ้นวันไหม · 2026-12-22)
 - `nl2_windows` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0029(card NL-2 · คู่ของตัวแปรเฉพาะช่วงของวัน · 459 ช่อง · 2026-12-23)
@@ -155,6 +155,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `pin_ad4` :: EXPERIMENT=self-test(seal/check ของ pin block ad4_card.py · card AD-4 §7(11)(12)(12b) · commit spec · F2 รอบ 24)
 - `r13_sigma` :: EXPERIMENT=reproduce-only(σ-generator readout sd(log σ)/ramp-share · card AD-4 §7(5) · synthetic)
 - `review_gate` :: ASSET(imported 1) :: EXPERIMENT=tooling→(ตรวจบันทึก review ก่อนเรียก test ของ card ฝั่งหา · ไม่ใช่ผลวิจัย · 2026-12-23)
+- `sd1_short_daily` :: EXPERIMENT=self-test(card SD-1 DRAFT · ยังไม่ freeze · ผลตอบแทน 1 และ 5 วันล่าสุด → ทิศทองวันถัดไป)
 - `stage0_join` :: ASSET(imported 2) :: EXPERIMENT=reproduce-only(stage0-join · carried h0)
 - `stage0_verify_import` :: EXPERIMENT=legacy→ARCHIVE
 - `stageb_pipeline` :: EXPERIMENT=legacy→ARCHIVE
