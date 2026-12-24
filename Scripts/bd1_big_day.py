@@ -6,7 +6,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import sd1_short_daily as S
 import numpy as np
-M, F, T = S.M, S.F, S.T; CARD = os.path.join(HERE, "..", "Plan", "TRELLIS-010_card_BD1_big_day.md"); SEED = 20270902; CUT = 1.65; HOLD = (1, 5); GATE = {1: .15, 5: .35}; NPOW = 4000; NZERO = 10000; RHO = .1; CAPR = .06; TREND = .06; sdcode = S.code
+M, F, T = S.M, S.F, S.T; CARD = os.path.join(HERE, "..", "Plan", "TRELLIS-010_card_BD1_big_day.md"); SEED = 20270921; CUT = 1.65; HOLD = (1, 5); GATE = {1: .15, 5: .35}; NPOW = 4000; NNULL = 100000; NZERO = 100000; NRHO = 10000; RHO = .1; CAPR = .06; TREND = .06; sdcode = S.code
 CELL = [(j, H) for j in range(5) for H in HOLD]; NAME = [f"{S.MK[j]} ถือ {H} วัน" for j, H in CELL]
 def code(): return F.sha((F.sha(open(os.path.abspath(__file__), "rb").read().replace(b"\r\n", b"\n")) + S.F.sha(open(os.path.join(HERE, "sd1_short_daily.py"), "rb").read().replace(b"\r\n", b"\n")) + S.mxcode()).encode())
 def freeze_line(d): return "BD1-FREEZE sha256 " + F.sha((code() + "".join(F.sha(open(f, "rb").read()) for f in M.names(d))).encode())
@@ -29,6 +29,11 @@ def stats(R, vol, start): Q = scores(R, vol, start); return np.stack([Q[..., a, 
 
 
 M.stats, M.code, M.SEED = stats, code, SEED          # null, observed และ world ของ MX-1 เรียกสามชื่อนี้ตอนรัน
+
+
+def draws(R, start, n):
+    """max|t| ของการสลับ n ครั้งที่ใช้ตั้งเกณฑ์ และตัวสุ่มที่เดินต่อจากนั้น · power และ test เรียกที่นี่ที่เดียว เกณฑ์จึงเป็นค่าเดียวกัน"""
+    g = np.random.default_rng(SEED); return M.null(R, start, g, n), g
 
 
 def inject(B, vol, start, a, d):
@@ -54,15 +59,15 @@ def total(files):
 
 def power(d):
     """ข้อมูลจริงที่สลับเครื่องหมายแล้วเท่านั้น · ไม่พิมพ์ t ของข้อมูลจริง"""
-    _yr, R, start, k = M.load(d); E, m = M.center(R, start); vol = T.vols(E[0]); g = np.random.default_rng(SEED); cut = np.quantile(M.null(R, start, g, 20000), .95); z = (M.null(R, start, g, NZERO) > cut).mean(); top = .05 + 2 * np.sqrt(.05 * .95 * (1 / NZERO + 1 / 20000)); n = 0
-    w = [np.mean([(np.abs(stats(S.lag1(M.flip(E, m, g, 50), m, r), vol, start)).max(-1) > cut).mean() for _ in range(NZERO // 50)]) for r in (RHO, -RHO)]; print(f"[SIM {k[0]:%Y-%m-%d} ถึง {k[-1]:%Y-%m-%d}] {len(days(R.shape[1]))} วันตัดสิน · {len(CELL)} ช่อง · เกณฑ์ max|t| {cut:.3f} · ไม่ใส่สัญญาณพบ {z:.4f} (เพดาน {top:.4f}) · ทองสัมพันธ์กับวันก่อน +{RHO} / -{RHO} พบ {w[0]:.4f} / {w[1]:.4f} (เพดาน {CAPR})", flush=True)
+    _yr, R, start, k = M.load(d); E, m = M.center(R, start); vol = T.vols(E[0]); A, g = draws(R, start, NNULL); cut = np.quantile(A, .95); z = (M.null(R, start, g, NZERO) > cut).mean(); top = .05 + 2 * np.sqrt(.05 * .95 * (1 / NZERO + 1 / NNULL)); n = 0
+    w = [np.mean([(np.abs(stats(S.lag1(M.flip(E, m, g, 50), m, r), vol, start)).max(-1) > cut).mean() for _ in range(NRHO // 50)]) for r in (RHO, -RHO)]; print(f"[SIM {k[0]:%Y-%m-%d} ถึง {k[-1]:%Y-%m-%d}] {len(days(R.shape[1]))} วันตัดสิน · {len(CELL)} ช่อง · เกณฑ์ max|t| {cut:.3f} · ความละเอียดของการสุ่ม: ไม่ใส่สัญญาณพบ {z:.4f} (เพดาน {top:.4f} · ไม่ใช่หลักฐานว่าสถิติถูก) · ทองสัมพันธ์กับวันก่อน +{RHO} / -{RHO} พบ {w[0]:.4f} / {w[1]:.4f} (เพดาน {CAPR})", flush=True)
     for a, ((_j, H), nm) in enumerate(zip(CELL, NAME)): p = np.mean([(np.abs(stats(inject(M.flip(E, m, g, 50), vol, start, a, GATE[H]), vol, start))[:, a] > cut).mean() for _ in range(NPOW // 50)]); ok = p >= .8; n += ok; print(f"{nm}: {GATE[H]} เท่าต่อครั้ง พบ {p:.3f} · {'ตอบได้' if ok else 'ตอบไม่ได้'}", flush=True)
     ok = z <= top and max(w) <= CAPR and n > 0; print(f"[bd1 power] {'PASS' if ok else 'FAIL'} · ตอบได้ {n} จาก {len(CELL)}"); print(freeze_line(d) if ok else "หยุด ไม่ test"); return 0 if ok else 1
 
 
 def test(d):
-    yr, R, start, _k = M.load(d); vol = T.vols(R[0] - R[0].mean()); Q = scores(R, vol, start); t = M.observed(R, start); A = M.null(R, start, np.random.default_rng(SEED), 20000); cut = np.quantile(A, .95); p = T.pval(A, np.abs(t).max()); i = days(R.shape[1]); Y = yr[i + 1]; c = F.level(R[0]); s0 = S.first(start)
-    print(f"max|t| = {np.abs(t).max():.3f} (เกณฑ์ {cut:.3f}) · p = {p:.4f} (สองด้าน · สูงสุดจาก {len(CELL)} ช่อง · สลับ 20,000 ครั้ง) · {'พบ' if p <= .05 else 'ไม่พบ'}\nกำไรเฉลี่ยต่อวันแรง (เท่าของความผันผวนรายวัน ก่อนต้นทุน · บวก = ไปต่อ · ลบ = กลับตัว) และช่วง 95% พร้อมกันทุกช่อง:")
+    yr, R, start, _k = M.load(d); vol = T.vols(R[0] - R[0].mean()); Q = scores(R, vol, start); t = M.observed(R, start); A, _g = draws(R, start, NNULL); cut = np.quantile(A, .95); p = T.pval(A, np.abs(t).max()); i = days(R.shape[1]); Y = yr[i + 1]; c = F.level(R[0]); s0 = S.first(start)
+    print(f"max|t| = {np.abs(t).max():.3f} (เกณฑ์ {cut:.3f}) · p = {p:.4f} (สองด้าน · สูงสุดจาก {len(CELL)} ช่อง · สลับ {NNULL:,} ครั้ง) · {'พบ' if p <= .05 else 'ไม่พบ'}\nกำไรเฉลี่ยต่อวันแรง (เท่าของความผันผวนรายวัน ก่อนต้นทุน · บวก = ไปต่อ · ลบ = กลับตัว) และช่วง 95% พร้อมกันทุกช่อง:")
     for a, ((j, H), nm) in enumerate(zip(CELL, NAME)): e = events(R, j, s0[j]); n = (e != 0).sum(); b, w = Q[a].sum() / n, cut * np.sqrt(var(Q[a], H)) / n; print(f"{nm}: {n} วันแรง · t {t[a]:+.3f} · p ปรับแล้ว {T.pval(A, abs(t[a])):.4f} · {b:+.3f} · {b - w:+.3f} ถึง {b + w:+.3f}")
     print("บรรยายเท่านั้น (ไม่ใช้ตัดสิน):")
     for a, ((j, H), nm) in enumerate(zip(CELL, NAME)):
@@ -72,13 +77,13 @@ def test(d):
 def selftest():
     bad = []
     def ok(n, c): bad.extend([] if c else [n]); print("  OK " if c else "  BAD", n, flush=True)
-    ok("ค่าคงที่ตรงกับ card", (SEED, CUT, HOLD, GATE, NPOW, NZERO, RHO, CAPR, TREND) == (20270902, 1.65, (1, 5), {1: .15, 5: .35}, 4000, 10000, .1, .06, .06) and M.SEED == SEED and M.code() == code() != sdcode() and M.stats is stats)
+    ok("ค่าคงที่ตรงกับ card", (SEED, CUT, HOLD, GATE, NPOW, NNULL, NZERO, NRHO, RHO, CAPR, TREND) == (20270921, 1.65, (1, 5), {1: .15, 5: .35}, 4000, 100000, 100000, 10000, .1, .06, .06) and M.SEED == SEED and M.code() == code() != sdcode() and M.stats is stats)
     g = np.random.default_rng(1); n = 3000; R, start = M.fake(g, n, True); E, m = M.center(R, start); vol = T.vols(E[0]); i = days(n); s0 = S.first(start); k = 700; t = i[k]
     z = np.array([[np.sign(R[j, u - 1]) * (abs(R[j, u - 1]) > 1.65 * np.sqrt((R[j, u - 61:u - 1] ** 2).mean())) if q >= s0[j] else 0 for q, u in enumerate(i)] for j in range(5)]); ok("วันแรง = คำนวณแยกทีละวัน", all(np.array_equal(events(R, j, s0[j]), z[j]) for j in range(5)) and min((z != 0).sum(1)) > 30)
     Q = scores(R, vol, start); y = np.array([[R[0, u + 1:u + 1 + H].sum() / np.sqrt((E[0, u - 60:u] ** 2).mean()) for u in i] for H in HOLD]); ok("คะแนนทุกช่อง = คำนวณแยก และทองเข้าที่ i+1 ออกที่ i+1+H", all(np.allclose(Q[a], z[j] * (y[HOLD.index(H)] - y[HOLD.index(H)].mean())) for a, (j, H) in enumerate(CELL)))
     q = Q[3]; f = {H: np.maximum(0, 1 - np.abs(np.subtract.outer(np.arange(len(q)), np.arange(len(q)))) / (H + 5)) for H in HOLD}; ok("ตัวหารของ t = ผลรวมถ่วงน้ำหนักของทุกคู่วันที่ห่างไม่เกิน H + 4 วัน", all(np.isclose(var(q, H), q @ f[H] @ q) for H in HOLD)); ok("น้ำมันไม่มีวันแรงก่อนข้อมูลเริ่ม", start[2] > 0 and not Q[8][:start[2]].any())
     P = R.copy(); P[:, t:] = .03; ok("วันแรงไม่ใช้ข้อมูลหลังวันตัดสิน", all(np.array_equal(events(P, j, s0[j])[:k + 1], z[j][:k + 1]) for j in range(5))); P = R.copy(); P[0, t] += .01; W = scores(P, vol, start); ok("เว้นหนึ่งวันก่อนเข้า", np.allclose((W - Q)[:, k], z[[j for j, _ in CELL], k] * -(P[0, t] - R[0, t]) * np.array([sum(1 / vol[u - T.V] for u in i if u + 1 <= t < u + 1 + H) / len(i) for _j, H in CELL])))
-    B = M.flip(E, m, g, 60); t0 = stats(B, vol, start); ok("ใส่ 0 = ไม่เปลี่ยน", all(np.allclose(inject(B, vol, start, a, 0.), B) for a in range(10))); ok("null ใช้สถิติของใบนี้", np.allclose(M.null(R, start, np.random.default_rng(3), 50), np.abs(stats(M.flip(E, m, np.random.default_rng(3), 50), vol, start)).max(-1)))
+    B = M.flip(E, m, g, 60); t0 = stats(B, vol, start); ok("ใส่ 0 = ไม่เปลี่ยน", all(np.allclose(inject(B, vol, start, a, 0.), B) for a in range(10))); a, u = draws(R, start, 50); b, v = draws(R, start, 50); w = np.random.default_rng(SEED); e = M.null(R, start, w, 50); ok("เกณฑ์ของ power และ test มาจากการสุ่มชุดเดียวกัน และตัวสุ่มเดินต่อ", np.array_equal(a, b) and np.array_equal(a, e) and u.random() == v.random() == w.random() and not np.array_equal(a, M.null(R, start, u, 50))); ok("null ใช้สถิติของใบนี้", np.allclose(M.null(R, start, np.random.default_rng(3), 50), np.abs(stats(M.flip(E, m, np.random.default_rng(3), 50), vol, start)).max(-1)))
     def added(a, d): j, H = CELL[a]; X = inject(B, vol, start, a, d); w = np.zeros_like(X[:, 0]); [np.add.at(w, (slice(None), i + 1 + h), events(X, j, s0[j]) * vol[i - T.V] * d / H) for h in range(H)]; return np.allclose(X[:, 0] - B[:, 0], w, atol=1e-9) and np.array_equal(X[:, 1:], B[:, 1:])
     ok("ผลที่ใส่รวม = d เท่าของความผันผวนต่อวันแรงของข้อมูลหลังใส่ กระจายเท่ากันทุกวันที่ถือ", all(added(a, GATE[H]) for a, (_j, H) in enumerate(CELL)))
     for a, nm in enumerate(NAME): x = 2 * GATE[CELL[a][1]]; w = [(stats(inject(B, vol, start, a, u), vol, start) - t0).mean(0) for u in (x, -x)]; ok(f"ใส่ที่ช่อง{nm} ±{x}: t เปลี่ยน {w[0][a]:+.1f} / {w[1][a]:+.1f} ถูกทิศ และช่องของตลาดนี้เปลี่ยนมากสุด", w[0][a] > 2 and w[1][a] < -2 and np.abs(w[0]).argmax() // 2 == a // 2)
