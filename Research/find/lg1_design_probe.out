@@ -1,0 +1,101 @@
+days 2308 events per slot-day 0.974
+
+== order raw: cut max|t| 18 cells 2.904
+se of corr: {'k5 m15 06-11': 0.0053, 'k5 m15 12-16': 0.0053, 'k5 m15 17-21': 0.0064, 'k5 m30 06-11': 0.0057, 'k5 m30 12-16': 0.0054, 'k5 m30 17-21': 0.0065, 'k5 m60 06-11': 0.0059, 'k5 m60 12-16': 0.0052, 'k5 m60 17-21': 0.0062, 'k15 m15 06-11': 0.005, 'k15 m15 12-16': 0.0053, 'k15 m15 17-21': 0.0065, 'k15 m30 06-11': 0.0052, 'k15 m30 12-16': 0.005, 'k15 m30 17-21': 0.0066, 'k15 m60 06-11': 0.0049, 'k15 m60 12-16': 0.005, 'k15 m60 17-21': 0.0063}
+simultaneous 95% half-width: min 0.0142 max 0.0191
+power at corr 0.01: min 0.080 max 0.190
+power at corr 0.015: min 0.263 max 0.566
+power at corr 0.02: min 0.554 max 0.879
+power at corr 0.03: min 0.954 max 1.000
+power at corr 0.04: min 1.000 max 1.000
+power at corr 0.06: min 1.000 max 1.000
+residual corr of e with gold variables (k5 | k15; three windows):
+   ret3 [[-0.005, 0.001, -0.006], [-0.009, 0.008, -0.007]]
+   ret10 [[0.006, -0.0, -0.013], [-0.011, -0.014, -0.015]]
+   ret30 [[-0.009, -0.015, -0.023], [-0.009, -0.018, -0.014]]
+   ret120 [[-0.008, -0.017, -0.006], [-0.012, -0.025, -0.019]]
+   |ret5| [[0.001, -0.005, 0.008], [0.001, -0.001, 0.0]]
+   ret1 [[-0.001, 0.008, 0.019], [-0.003, 0.009, 0.004]]
+   ret5 [[-0.004, -0.005, -0.01], [-0.002, 0.001, -0.013]]
+   ret15 [[-0.001, -0.013, -0.017], [-0.01, -0.026, -0.024]]
+   ret60 [[-0.01, -0.017, -0.013], [-0.012, -0.024, -0.021]]
+   since01 [[-0.011, -0.009, 0.006], [-0.014, -0.013, -0.005]]
+false finds when that gold variable alone predicts y at corr 0.05 (y flipped by day, 4000 flips):
+   ret3: 0.0498 · largest mean |t| shift 0.11
+   ret10: 0.0520 · largest mean |t| shift 0.13
+   ret30: 0.0530 · largest mean |t| shift 0.18
+   ret120: 0.0553 · largest mean |t| shift 0.24
+   |ret5|: 0.0488 · largest mean |t| shift 0.07
+   ret1: 0.0503 · largest mean |t| shift 0.15
+   ret5: 0.0510 · largest mean |t| shift 0.11
+   ret15: 0.0522 · largest mean |t| shift 0.25
+   ret60: 0.0553 · largest mean |t| shift 0.23
+   since01: 0.0522 · largest mean |t| shift 0.14
+
+cost at the entry minute, in units of the 14-day median range; need = mean cost / sd(y): required mean move in sd units
+k5 m15 06-11 | all: n 50326 cost 0.334 (median 0.325) breakeven corr 0.418 se(mean) 0.0045 cost/se 73.5 | 10%: n 5513 cost 0.324 (median 0.311) breakeven corr 0.160 se(mean) 0.0164 cost/se 19.8 | 1%: n 532 cost 0.331 (median 0.307) breakeven corr 0.119 se(mean) 0.0854 cost/se 3.9
+k5 m15 12-16 | all: n 42897 cost 0.210 (median 0.204) breakeven corr 0.263 se(mean) 0.0048 cost/se 43.4 | 10%: n 4466 cost 0.207 (median 0.198) breakeven corr 0.101 se(mean) 0.0168 cost/se 12.3 | 1%: n 415 cost 0.209 (median 0.193) breakeven corr 0.074 se(mean) 0.0926 cost/se 2.3
+k5 m15 17-21 | all: n 34090 cost 0.222 (median 0.216) breakeven corr 0.279 se(mean) 0.0054 cost/se 40.8 | 10%: n 3500 cost 0.219 (median 0.212) breakeven corr 0.107 se(mean) 0.0221 cost/se 9.9 | 1%: n 309 cost 0.219 (median 0.212) breakeven corr 0.077 se(mean) 0.1101 cost/se 2.0
+k5 m30 06-11 | all: n 50318 cost 0.237 (median 0.231) breakeven corr 0.297 se(mean) 0.0045 cost/se 53.1 | 10%: n 5511 cost 0.230 (median 0.221) breakeven corr 0.114 se(mean) 0.0173 cost/se 13.3 | 1%: n 533 cost 0.236 (median 0.218) breakeven corr 0.085 se(mean) 0.1113 cost/se 2.1
+k5 m30 12-16 | all: n 42881 cost 0.146 (median 0.142) breakeven corr 0.183 se(mean) 0.0048 cost/se 30.3 | 10%: n 4465 cost 0.144 (median 0.137) breakeven corr 0.070 se(mean) 0.0177 cost/se 8.1 | 1%: n 415 cost 0.145 (median 0.135) breakeven corr 0.052 se(mean) 0.0796 cost/se 1.8
+k5 m30 17-21 | all: n 34021 cost 0.159 (median 0.154) breakeven corr 0.199 se(mean) 0.0055 cost/se 29.1 | 10%: n 3495 cost 0.157 (median 0.151) breakeven corr 0.076 se(mean) 0.0221 cost/se 7.1 | 1%: n 309 cost 0.156 (median 0.151) breakeven corr 0.055 se(mean) 0.1008 cost/se 1.5
+k5 m60 06-11 | all: n 50304 cost 0.168 (median 0.163) breakeven corr 0.210 se(mean) 0.0047 cost/se 35.8 | 10%: n 5509 cost 0.163 (median 0.156) breakeven corr 0.080 se(mean) 0.0178 cost/se 9.1 | 1%: n 533 cost 0.166 (median 0.154) breakeven corr 0.060 se(mean) 0.1027 cost/se 1.6
+k5 m60 12-16 | all: n 42856 cost 0.101 (median 0.098) breakeven corr 0.127 se(mean) 0.0047 cost/se 21.4 | 10%: n 4459 cost 0.099 (median 0.095) breakeven corr 0.049 se(mean) 0.0175 cost/se 5.7 | 1%: n 413 cost 0.100 (median 0.093) breakeven corr 0.036 se(mean) 0.0710 cost/se 1.4
+k5 m60 17-21 | all: n 33887 cost 0.115 (median 0.112) breakeven corr 0.145 se(mean) 0.0054 cost/se 21.5 | 10%: n 3486 cost 0.114 (median 0.110) breakeven corr 0.055 se(mean) 0.0203 cost/se 5.6 | 1%: n 307 cost 0.114 (median 0.110) breakeven corr 0.040 se(mean) 0.0919 cost/se 1.2
+k15 m15 06-11 | all: n 50331 cost 0.334 (median 0.325) breakeven corr 0.419 se(mean) 0.0044 cost/se 76.1 | 10%: n 5554 cost 0.322 (median 0.310) breakeven corr 0.159 se(mean) 0.0162 cost/se 19.9 | 1%: n 607 cost 0.326 (median 0.306) breakeven corr 0.118 se(mean) 0.0564 cost/se 5.8
+k15 m15 12-16 | all: n 42896 cost 0.211 (median 0.205) breakeven corr 0.263 se(mean) 0.0049 cost/se 43.0 | 10%: n 4557 cost 0.206 (median 0.197) breakeven corr 0.101 se(mean) 0.0178 cost/se 11.6 | 1%: n 409 cost 0.214 (median 0.198) breakeven corr 0.076 se(mean) 0.0756 cost/se 2.8
+k15 m15 17-21 | all: n 34112 cost 0.222 (median 0.216) breakeven corr 0.278 se(mean) 0.0054 cost/se 41.0 | 10%: n 3501 cost 0.216 (median 0.209) breakeven corr 0.105 se(mean) 0.0229 cost/se 9.4 | 1%: n 306 cost 0.208 (median 0.200) breakeven corr 0.073 se(mean) 0.1007 cost/se 2.1
+k15 m30 06-11 | all: n 50323 cost 0.237 (median 0.231) breakeven corr 0.297 se(mean) 0.0045 cost/se 53.1 | 10%: n 5552 cost 0.229 (median 0.220) breakeven corr 0.113 se(mean) 0.0169 cost/se 13.5 | 1%: n 608 cost 0.231 (median 0.218) breakeven corr 0.084 se(mean) 0.0559 cost/se 4.1
+k15 m30 12-16 | all: n 42880 cost 0.146 (median 0.142) breakeven corr 0.183 se(mean) 0.0046 cost/se 31.5 | 10%: n 4552 cost 0.143 (median 0.137) breakeven corr 0.070 se(mean) 0.0173 cost/se 8.2 | 1%: n 409 cost 0.149 (median 0.138) breakeven corr 0.053 se(mean) 0.0632 cost/se 2.3
+k15 m30 17-21 | all: n 34043 cost 0.158 (median 0.154) breakeven corr 0.198 se(mean) 0.0055 cost/se 28.7 | 10%: n 3498 cost 0.154 (median 0.149) breakeven corr 0.075 se(mean) 0.0227 cost/se 6.8 | 1%: n 306 cost 0.149 (median 0.143) breakeven corr 0.052 se(mean) 0.0897 cost/se 1.7
+k15 m60 06-11 | all: n 50309 cost 0.168 (median 0.163) breakeven corr 0.210 se(mean) 0.0042 cost/se 39.6 | 10%: n 5551 cost 0.162 (median 0.155) breakeven corr 0.080 se(mean) 0.0170 cost/se 9.5 | 1%: n 608 cost 0.163 (median 0.154) breakeven corr 0.059 se(mean) 0.0624 cost/se 2.6
+k15 m60 12-16 | all: n 42855 cost 0.101 (median 0.098) breakeven corr 0.127 se(mean) 0.0046 cost/se 22.1 | 10%: n 4545 cost 0.099 (median 0.095) breakeven corr 0.049 se(mean) 0.0161 cost/se 6.2 | 1%: n 407 cost 0.103 (median 0.095) breakeven corr 0.037 se(mean) 0.0684 cost/se 1.5
+k15 m60 17-21 | all: n 33908 cost 0.115 (median 0.112) breakeven corr 0.144 se(mean) 0.0054 cost/se 21.3 | 10%: n 3488 cost 0.112 (median 0.108) breakeven corr 0.055 se(mean) 0.0213 cost/se 5.3 | 1%: n 304 cost 0.108 (median 0.104) breakeven corr 0.038 se(mean) 0.0860 cost/se 1.3
+
+== order score: cut max|t| 18 cells 2.872
+se of corr: {'k5 m15 06-11': 0.0055, 'k5 m15 12-16': 0.0051, 'k5 m15 17-21': 0.0061, 'k5 m30 06-11': 0.0063, 'k5 m30 12-16': 0.0053, 'k5 m30 17-21': 0.0061, 'k5 m60 06-11': 0.0059, 'k5 m60 12-16': 0.0049, 'k5 m60 17-21': 0.006, 'k15 m15 06-11': 0.0045, 'k15 m15 12-16': 0.005, 'k15 m15 17-21': 0.006, 'k15 m30 06-11': 0.0046, 'k15 m30 12-16': 0.0048, 'k15 m30 17-21': 0.0062, 'k15 m60 06-11': 0.0046, 'k15 m60 12-16': 0.0049, 'k15 m60 17-21': 0.0058}
+simultaneous 95% half-width: min 0.0129 max 0.0181
+power at corr 0.01: min 0.102 max 0.259
+power at corr 0.015: min 0.319 max 0.690
+power at corr 0.02: min 0.608 max 0.942
+power at corr 0.03: min 0.974 max 1.000
+power at corr 0.04: min 1.000 max 1.000
+power at corr 0.06: min 1.000 max 1.000
+residual corr of e with gold variables (k5 | k15; three windows):
+   ret3 [[0.007, 0.012, 0.012], [-0.006, 0.006, 0.003]]
+   ret10 [[0.014, 0.02, 0.015], [0.003, 0.009, 0.02]]
+   ret30 [[-0.003, 0.001, -0.005], [0.007, 0.013, 0.018]]
+   ret120 [[-0.002, -0.001, 0.005], [0.0, -0.005, -0.001]]
+   |ret5| [[0.006, -0.001, 0.009], [-0.001, 0.002, -0.001]]
+   ret1 [[0.0, 0.004, 0.005], [0.0, 0.0, 0.002]]
+   ret5 [[0.0, 0.004, 0.013], [-0.001, 0.002, 0.006]]
+   ret15 [[-0.002, 0.002, 0.01], [-0.002, 0.003, 0.013]]
+   ret60 [[-0.001, 0.001, 0.003], [-0.002, -0.001, -0.0]]
+   since01 [[-0.001, 0.003, 0.002], [-0.002, 0.002, 0.001]]
+false finds when that gold variable alone predicts y at corr 0.05 (y flipped by day, 4000 flips):
+   ret3: 0.0525 · largest mean |t| shift 0.11
+   ret10: 0.0545 · largest mean |t| shift 0.21
+   ret30: 0.0537 · largest mean |t| shift 0.17
+   ret120: 0.0495 · largest mean |t| shift 0.04
+   |ret5|: 0.0503 · largest mean |t| shift 0.08
+   ret1: 0.0505 · largest mean |t| shift 0.05
+   ret5: 0.0512 · largest mean |t| shift 0.12
+   ret15: 0.0503 · largest mean |t| shift 0.10
+   ret60: 0.0500 · largest mean |t| shift 0.03
+   since01: 0.0508 · largest mean |t| shift 0.05
+
+spread $ by minute after the grid time, mean / median: [(0, np.float64(0.312), np.float64(0.29)), (1, np.float64(0.313), np.float64(0.29)), (2, np.float64(0.312), np.float64(0.29)), (16, np.float64(0.313), np.float64(0.29))] on the hour 0.315
+same-minute beta 1.295
+stale share 0.0 gap 0 min: mean t of k5 m15 cells +0.33 · mean max|t| 2.01 · worlds over 2.95: 0.000 · same worlds after a whole-day flip of y: mean max|t| 1.93, over 2.95 0.000 (n 10)
+stale share 0.0 gap 1 min: mean t of k5 m15 cells +0.35 · mean max|t| 2.17 · worlds over 2.95: 0.100 · same worlds after a whole-day flip of y: mean max|t| 1.78, over 2.95 0.000 (n 10)
+stale share 0.1 gap 0 min: mean t of k5 m15 cells +1.91 · mean max|t| 2.69 · worlds over 2.95: 0.200 · same worlds after a whole-day flip of y: mean max|t| 1.95, over 2.95 0.000 (n 10)
+stale share 0.1 gap 1 min: mean t of k5 m15 cells +0.33 · mean max|t| 2.19 · worlds over 2.95: 0.100 · same worlds after a whole-day flip of y: mean max|t| 2.06, over 2.95 0.100 (n 10)
+stale share 0.3 gap 0 min: mean t of k5 m15 cells +4.89 · mean max|t| 5.49 · worlds over 2.95: 1.000 · same worlds after a whole-day flip of y: mean max|t| 1.99, over 2.95 0.000 (n 10)
+stale share 0.3 gap 1 min: mean t of k5 m15 cells +0.34 · mean max|t| 2.12 · worlds over 2.95: 0.100 · same worlds after a whole-day flip of y: mean max|t| 1.88, over 2.95 0.100 (n 10)
+same-minute beta 1.295
+stale share 0.0 gap 0 min: mean t of k5 m15 cells -0.09 · mean max|t| 2.32 · worlds over 2.95: 0.300 · same worlds after a whole-day flip of y: mean max|t| 2.01, over 2.95 0.000 (n 10)
+stale share 0.0 gap 1 min: mean t of k5 m15 cells -0.15 · mean max|t| 2.23 · worlds over 2.95: 0.100 · same worlds after a whole-day flip of y: mean max|t| 1.93, over 2.95 0.000 (n 10)
+stale share 0.1 gap 0 min: mean t of k5 m15 cells +1.49 · mean max|t| 3.04 · worlds over 2.95: 0.400 · same worlds after a whole-day flip of y: mean max|t| 1.66, over 2.95 0.000 (n 10)
+stale share 0.1 gap 1 min: mean t of k5 m15 cells -0.09 · mean max|t| 2.27 · worlds over 2.95: 0.100 · same worlds after a whole-day flip of y: mean max|t| 1.95, over 2.95 0.100 (n 10)
+stale share 0.3 gap 0 min: mean t of k5 m15 cells +4.38 · mean max|t| 5.65 · worlds over 2.95: 1.000 · same worlds after a whole-day flip of y: mean max|t| 1.98, over 2.95 0.000 (n 10)
+stale share 0.3 gap 1 min: mean t of k5 m15 cells -0.16 · mean max|t| 2.31 · worlds over 2.95: 0.300 · same worlds after a whole-day flip of y: mean max|t| 1.89, over 2.95 0.100 (n 10)

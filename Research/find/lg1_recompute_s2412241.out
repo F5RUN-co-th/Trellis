@@ -1,0 +1,9 @@
+seed 2412241 max|t| 2.1397 cell 9 cut 2.897 p 0.35284 | table cut 2.924 max table t 2.214 p 0.319
+seed 2412242 max|t| 2.1397 cell 9 cut 2.897 p 0.35225 | table cut 2.925 max table t 2.214 p 0.32
+seed 2412243 max|t| 2.1397 cell 9 cut 2.906 p 0.3522 | table cut 2.924 max table t 2.214 p 0.319
+rows 18 largest differences: corr, t, se, bound1, bound18, years, n10, mean, half, cost
+ [5.00e-05 4.41e-03 5.00e-05 5.00e-05 1.10e-04 0.00e+00 0.00e+00 5.00e-05
+ 7.00e-05 5.00e-05]
+largest |mean|+half 0.0035 0.0164 ratio to cost max 0.8 | simultaneous bound 0.0161 0.0254 | single bound 0.0113 0.0196 | events 33734.0 50020.0 | corr sign plus 16 of 18 | corr range -0.0017 0.0098
+rehearsal reproduced: max|t| 2.1379 cell 13
+chance of at least 16 cells on one side after flips 0.061 | mean t real 0.986 two-sided p of mean t 0.027
