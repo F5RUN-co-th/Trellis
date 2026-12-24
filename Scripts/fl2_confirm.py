@@ -175,6 +175,9 @@ def judge_jump(groups, days):
     return 1 if "ผิด" in groups else 4 if not groups or not days or min(days.values()) < 3 else 0
 
 
+def nfp(d): return 510 + 60 * (7 + (last(d.year, 3) <= d < last(d.year, 10)) - (us(d.year)[0] <= d < us(d.year)[1]))          # 08:30 นิวยอร์ก เป็นนาทีของ server
+
+
 def jump(y0, files):
     """นาฬิกาของทองเอง: วันศุกร์แรกของเดือน (ตัวเลขจ้างงานสหรัฐ 08:30 นิวยอร์ก) นาทีที่ทองแกว่งแรงสุดใน ±60 นาที · หน้าต่างตาม spans ข้ามปีได้"""
     if not 2003 <= y0 <= 2020: print(f"[jump] STOP ปี {y0} นอกช่วง"); return 2
@@ -182,7 +185,7 @@ def jump(y0, files):
     for G, k in zip(g["G"], g["day"]):
         d = date.fromordinal(719163 + int(k))
         if d.year not in n or d.weekday() != 4 or d.day > 7: continue
-        m = 510 + 60 * (7 + (last(d.year, 3) <= d < last(d.year, 10)) - (us(d.year)[0] <= d < us(d.year)[1])); x = np.abs(G[m - 60:m + 61] - G[m - 61:m + 60])
+        m = nfp(d); x = np.abs(G[m - 60:m + 61] - G[m - 61:m + 60])
         if np.isfinite(x).sum() >= 60 and np.nansum(x) > 0: r.append((d, np.where(np.isfinite(x), x, 0) / np.nanmean(x))); n[d.year] += 1
     L = [r[a:b] for a, b in spans(len(r))]; S = [peak(np.mean([x for _d, x in q], 0)) for q in L]
     for q, (x, w) in zip(L, S): print(f"{q[0][0]} ถึง {q[-1][0]} ({len(q)} วัน): {x} · {w}")
@@ -347,7 +350,8 @@ def selftest():
         a, b, b60 = save("a.npz", old), save("b.npz", new), save("b60.npz", new, 60); ok("clock รายงาน: ถูก = ตรง · ปีใหม่เลื่อน 60 นาที = ไม่ตรง · ไม่หยุดใบ", [(q[0], "ไม่ตรง" in q[1]) for q in (quiet(clock, a, x, w, y) for x, y in ((b, 2009), (b60, 2009), (b, 2008)))] == [(0, False), (0, True), (0, True)])
         W3 = weekly(2003); ok("สัปดาห์ละวันหมุนจันทร์ถึงศุกร์ 5 พ.ค. 2003 ถึงปลายปี 2010 และช่วงเปลี่ยนเวลา", len(W3) == 400 and [d for d, _u in W3[:6]] == [date(2003, 5, x) for x in (5, 13, 21, 29)] + [date(2003, 6, 6), date(2003, 6, 9)] and W3[-1][0] == date(2010, 12, 31) and weekly(2010) == [x for x in W3 if x[0].year == 2010] and [d for d, u in W3 if u and d.year in (2005, 2008)] == [date(2005, 4, 1), date(2008, 3, 13), date(2008, 3, 21), date(2008, 3, 24), date(2008, 10, 28)])
         ok("หน้าต่าง 12 เลื่อนทีละ 6 ชิดท้าย", spans(92)[:2] == [(0, 12), (6, 18)] and spans(92)[-2:] == [(78, 90), (80, 92)] and len(spans(92)) == 15 and spans(12) == [(0, 12)] and spans(5) == [(0, 5)] and spans(0) == [])
-        gj = np.random.default_rng(3); v9 = np.cumsum(gj.normal(0, 60 ** -.5, 18000)); v9[7259:] += 40; i9 = np.arange(300) * 60 + 59; o9 = [(np.diff(v9[i9 - 3][120:180]), np.diff(v9[i9]))]; ok("best: ราคากระโดดครั้งเดียวใกล้ขอบนาที ไม่ถูกนับว่าผิด · เหลื่อมจริงยังผิด", top(shifts(o9[0][0], o9[0][1][None]))[0] == -1 and best(o9)[0] == "ไม่ชัด" and best([(np.diff(v9[i9][119:179]), np.diff(v9[i9]))])[0] == "ผิด" and best([])[0] == "ไม่มี")
+        ok("08:30 นิวยอร์ก: ปกติ 15:30 server · 1 เม.ย. 2005 และสัปดาห์ที่ปรับเวลาไม่ตรงกัน", [nfp(d) for d in (date(2005, 1, 7), date(2005, 7, 1), date(2005, 4, 1), date(2010, 11, 5), date(2008, 3, 14))] == [930, 930, 990, 870, 870])
+        gj = np.random.default_rng(3); i9 = np.arange(300) * 60 + 59; V9 = [np.cumsum(gj.normal(0, 60 ** -.5, 18000)) for _ in range(3)]; V9[0][7258:] += 40; o9 = lambda lag, sec: [(np.diff(v[i9 - sec][120 + lag:180 + lag]), np.diff(v[i9])) for v in V9]; X9, Y9 = np.concatenate([x for x, _y in o9(0, 3)]), np.stack([y for _x, y in o9(0, 3)]); ok("best: ราคากระโดดครั้งเดียวใกล้ขอบนาที ไม่ถูกนับว่าผิด · เหลื่อมจริงยังผิด · ไม่มีข้อมูล = ไม่มี", top(shifts(X9, Y9))[0] == -1 and top(shifts(X9, Y9))[1] - top(shifts(X9, Y9))[2] >= CLEAR and best(o9(0, 3))[0] == "ไม่ชัด" and best(o9(-1, 0))[0] == "ผิด" and best([])[0] == "ไม่มี")
         import lzma
         P = dict(zip(new[0].tolist(), new[1].tolist()))
         def site(shift=0, gone=(), down=(), noise=(), pip=0., only=PAIR):

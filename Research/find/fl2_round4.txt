@@ -1,0 +1,532 @@
+== r5a.out
+1 seed 1 one day, 07+11 UTC wrong, 14 UTC file absent: exit 1 | EURUSD: ok 51 ผิด 1 ไม่ชัด 0 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 1 | USDJPY: ok 51 ผิด 1 ไม่ชัด 0 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 1
+    ['EURUSD 2010-03-17 ผิด เลื่อน -2 · corr 0.774 อันดับสอง 0.240 · ช่วงเปลี่ยนเวลา', 'USDJPY 2010-03-17 ผิด เลื่อน -2 · corr 0.774 อันดับสอง 0.240 · ช่วงเปลี่ยนเวลา']
+1 seed 1 same folder, 14 UTC file arrives: exit 1 | EURUSD: ok 51 ผิด 1 ไม่ชัด 0 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 1 | USDJPY: ok 51 ผิด 1 ไม่ชัด 0 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 1
+    ['EURUSD 2010-03-17 ผิด เลื่อน -2 · corr 0.502 อันดับสอง 0.233 · ช่วงเปลี่ยนเวลา', 'USDJPY 2010-03-17 ผิด เลื่อน -2 · corr 0.502 อันดับสอง 0.233 · ช่วงเปลี่ยนเวลา']
+1 seed 2 one day, 07+11 UTC wrong, 14 UTC file absent: exit 1 | EURUSD: ok 51 ผิด 1 ไม่ชัด 0 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 1 | USDJPY: ok 51 ผิด 1 ไม่ชัด 0 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 1
+    ['EURUSD 2010-03-17 ผิด เลื่อน -2 · corr 0.874 อันดับสอง 0.193 · ช่วงเปลี่ยนเวลา', 'USDJPY 2010-03-17 ผิด เลื่อน -2 · corr 0.874 อันดับสอง 0.193 · ช่วงเปลี่ยนเวลา']
+1 seed 2 same folder, 14 UTC file arrives: exit 1 | EURUSD: ok 51 ผิด 1 ไม่ชัด 0 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 1 | USDJPY: ok 51 ผิด 1 ไม่ชัด 0 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 1
+    ['EURUSD 2010-03-17 ผิด เลื่อน -2 · corr 0.573 อันดับสอง 0.238 · ช่วงเปลี่ยนเวลา', 'USDJPY 2010-03-17 ผิด เลื่อน -2 · corr 0.573 อันดับสอง 0.238 · ช่วงเปลี่ยนเวลา']
+1 seed 3 one day, 07+11 UTC wrong, 14 UTC file absent: exit 1 | EURUSD: ok 51 ผิด 1 ไม่ชัด 0 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 1 | USDJPY: ok 51 ผิด 1 ไม่ชัด 0 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 1
+    ['EURUSD 2010-03-17 ผิด เลื่อน -2 · corr 0.816 อันดับสอง 0.281 · ช่วงเปลี่ยนเวลา', 'USDJPY 2010-03-17 ผิด เลื่อน -2 · corr 0.816 อันดับสอง 0.281 · ช่วงเปลี่ยนเวลา']
+1 seed 3 same folder, 14 UTC file arrives: exit 1 | EURUSD: ok 51 ผิด 1 ไม่ชัด 0 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 1 | USDJPY: ok 51 ผิด 1 ไม่ชัด 0 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 1
+    ['EURUSD 2010-03-17 ผิด เลื่อน -2 · corr 0.552 อันดับสอง 0.332 · ช่วงเปลี่ยนเวลา', 'USDJPY 2010-03-17 ผิด เลื่อน -2 · corr 0.552 อันดับสอง 0.332 · ช่วงเปลี่ยนเวลา']
+2 morning only early 2, first 13 Wednesdays: exit 0 | EURUSD: ok 48 ผิด 0 ไม่ชัด 4 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 0 | USDJPY: ok 48 ผิด 0 ไม่ชัด 4 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 0
+2 morning only early 2, first 20 Wednesdays: exit 0 | EURUSD ทั้งปี 2010 ชั่วโมง 07 UTC: ไม่ชัด เลื่อน 0 · corr 0.467 อันดับสอง 0.311 | EURUSD: ok 46 ผิด 0 ไม่ชัด 6 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 0 | USDJPY ทั้งปี 2010 ชั่วโมง 07 UTC: ไม่ชัด เลื่อน 0 · corr 0.467 อันดับสอง 0.311 | USDJPY: ok 46 ผิด 0 ไม่ชัด 6 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 0
+2 morning only early 2, first 26 Wednesdays: exit 0 | EURUSD ทั้งปี 2010 ชั่วโมง 07 UTC: ไม่ชัด เลื่อน -2 · corr 0.403 อันดับสอง 0.367 | EURUSD: ok 44 ผิด 0 ไม่ชัด 8 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 0 | USDJPY ทั้งปี 2010 ชั่วโมง 07 UTC: ไม่ชัด เลื่อน -2 · corr 0.403 อันดับสอง 0.367 | USDJPY: ok 44 ผิด 0 ไม่ชัด 8 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 0
+2 morning only early 2, first 30 Wednesdays: exit 0 | EURUSD ทั้งปี 2010 ชั่วโมง 07 UTC: ไม่ชัด เลื่อน -2 · corr 0.456 อันดับสอง 0.306 | EURUSD: ok 42 ผิด 0 ไม่ชัด 10 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 0 | USDJPY ทั้งปี 2010 ชั่วโมง 07 UTC: ไม่ชัด เลื่อน -2 · corr 0.456 อันดับสอง 0.306 | USDJPY: ok 42 ผิด 0 ไม่ชัด 10 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 0
+2 morning only early 2, first 36 Wednesdays: exit 1 | EURUSD ทั้งปี 2010 ชั่วโมง 07 UTC: ผิด เลื่อน -2 · corr 0.529 อันดับสอง 0.232 | EURUSD: ok 40 ผิด 0 ไม่ชัด 12 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 1 | USDJPY ทั้งปี 2010 ชั่วโมง 07 UTC: ผิด เลื่อน -2 · corr 0.529 อันดับสอง 0.232 | USDJPY: ok 40 ผิด 0 ไม่ชัด 12 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 1
+3 one day whose file never decodes, run 1: exit 3
+3 one day whose file never decodes, run 2: exit 3
+3 one day whose file never decodes, run 3: exit 3
+4 HistData labelled at end of minute (stamp +1): same prints shift 1
+== r5b.out
+5 jump 0 sd, feeds 1s apart: ok 0.9970 wrong 0.0000 unclear 0.0030
+5 jump 0 sd, feeds 3s apart: ok 0.9940 wrong 0.0000 unclear 0.0060
+5 jump 8 sd, feeds 1s apart: ok 0.9953 wrong 0.0000 unclear 0.0047
+5 jump 8 sd, feeds 3s apart: ok 0.9883 wrong 0.0003 unclear 0.0113
+5 jump 13 sd, feeds 1s apart: ok 0.9817 wrong 0.0003 unclear 0.0180
+5 jump 13 sd, feeds 3s apart: ok 0.9563 wrong 0.0017 unclear 0.0420
+5 jump 20 sd, feeds 1s apart: ok 0.9847 wrong 0.0140 unclear 0.0013
+5 jump 20 sd, feeds 3s apart: ok 0.9490 wrong 0.0470 unclear 0.0040
+5 jump 30 sd, feeds 1s apart: ok 0.9863 wrong 0.0133 unclear 0.0003
+5 jump 30 sd, feeds 3s apart: ok 0.9560 wrong 0.0437 unclear 0.0003
+gold Wednesdays, largest minute in robust sd: share above 8/13/20/30 [0.2208, 0.0498, 0.0065, 0.0022] n 462
+== r5c.out
+gold Wednesdays, largest minute in robust sd: share above 8/13/20/30 [0.2208, 0.0498, 0.0065, 0.0022] n 462
+first Fridays 105
+6 group 12, no shift: ok/wrong/unclear 0.99 0.00 0.01
+6 group 20, no shift: ok/wrong/unclear 1.00 0.00 0.00
+6 group 24, no shift: ok/wrong/unclear 1.00 0.00 0.00
+6 group 12, 2 consecutive days gold late 2: ok/wrong/unclear 0.82 0.00 0.17
+6 group 12, 3 consecutive days gold late 2: ok/wrong/unclear 0.64 0.01 0.35
+6 group 12, 4 consecutive days gold late 2: ok/wrong/unclear 0.38 0.04 0.58
+6 group 12, 6 consecutive days gold late 2: ok/wrong/unclear 0.07 0.26 0.67
+6 group 12, 9 consecutive days gold late 2: ok/wrong/unclear 0.00 0.89 0.11
+6 group 12, 2 consecutive days gold late 10: ok/wrong/unclear 0.92 0.00 0.08
+6 group 12, 3 consecutive days gold late 10: ok/wrong/unclear 0.76 0.01 0.23
+6 group 12, 4 consecutive days gold late 10: ok/wrong/unclear 0.55 0.02 0.43
+6 group 12, 6 consecutive days gold late 10: ok/wrong/unclear 0.12 0.17 0.71
+6 group 12, 9 consecutive days gold late 10: ok/wrong/unclear 0.01 0.84 0.15
+6 group 12, 2 consecutive days gold late 60: ok/wrong/unclear 0.74 0.01 0.25
+6 group 12, 3 consecutive days gold late 60: ok/wrong/unclear 0.44 0.06 0.51
+6 group 12, 4 consecutive days gold late 60: ok/wrong/unclear 0.18 0.19 0.63
+6 group 12, 6 consecutive days gold late 60: ok/wrong/unclear 0.01 0.72 0.27
+6 group 12, 9 consecutive days gold late 60: ok/wrong/unclear 0.00 0.99 0.01
+6 group 20, 2 consecutive days gold late 2: ok/wrong/unclear 0.98 0.00 0.02
+6 group 20, 3 consecutive days gold late 2: ok/wrong/unclear 0.93 0.00 0.07
+6 group 20, 4 consecutive days gold late 2: ok/wrong/unclear 0.84 0.00 0.16
+6 group 20, 6 consecutive days gold late 2: ok/wrong/unclear 0.48 0.01 0.52
+6 group 20, 9 consecutive days gold late 2: ok/wrong/unclear 0.06 0.08 0.86
+6 group 20, 2 consecutive days gold late 10: ok/wrong/unclear 0.99 0.00 0.01
+6 group 20, 3 consecutive days gold late 10: ok/wrong/unclear 0.98 0.00 0.02
+6 group 20, 4 consecutive days gold late 10: ok/wrong/unclear 0.95 0.00 0.05
+6 group 20, 6 consecutive days gold late 10: ok/wrong/unclear 0.71 0.00 0.28
+6 group 20, 9 consecutive days gold late 10: ok/wrong/unclear 0.12 0.04 0.84
+6 group 20, 2 consecutive days gold late 60: ok/wrong/unclear 0.97 0.00 0.03
+6 group 20, 3 consecutive days gold late 60: ok/wrong/unclear 0.86 0.00 0.14
+6 group 20, 4 consecutive days gold late 60: ok/wrong/unclear 0.64 0.00 0.35
+6 group 20, 6 consecutive days gold late 60: ok/wrong/unclear 0.17 0.06 0.78
+6 group 20, 9 consecutive days gold late 60: ok/wrong/unclear 0.00 0.59 0.41
+7 all seven groups ok (92 consecutive first Fridays, every start) 1.0 14
+7 seven groups each redrawn from a random year of 2012-2020: all ok 0.253
+7 seven groups each redrawn from a random year of 2012-2019: all ok 0.511
+== r5d.out
+8 gold late 2, 63 days change of t [-0.3  -0.36 -0.34 -0.34]
+8 gold late 10, 63 days change of t [-1.89 -2.15 -1.94 -1.77]
+8 gold late 2, 125 days change of t [-0.75 -0.9  -0.58 -0.61]
+8 gold late 10, 125 days change of t [-3.55 -4.26 -3.49 -3.34]
+8 gold late 2, 190 days change of t [-1.18 -1.34 -0.74 -0.84]
+8 gold late 10, 190 days change of t [-5.22 -5.89 -4.96 -4.94]
+8 FX early 2 before 12:30 server only, 100 days change of t [-0.08 -0.26 -0.17 -0.29]
+8 FX early 2 before 12:30 server only, 150 days change of t [-0.1  -0.38 -0.28 -0.42]
+== r6a.out
+jit 0.6 vol 0.8 seed 1: true clock exit 0 ['EURUSD ทั้งปี 2010 ชั่วโมง 07 UTC: ok เลื่อน 0 · corr 0.494 อันดับสอง 0.052', 'EURUSD ทั้งปี 2010 ชั่วโมง 11 UTC: ok เลื่อน 0 · corr 0.495 อันดับสอง 0.053', 'EURUSD ทั้งปี 2010 ชั่วโมง 14 UTC: ok เลื่อน 0 · corr 0.481 อันดับสอง 0.059', 'EURUSD: ok 45 ผิด 0 ไม่ชัด 7 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 3 จาก 3 · ผล 0'] || 07+11 wrong, 14 absent: exit 0 ['ไม่ชัด เลื่อน -2 · corr 0.451 อันดับสอง 0.308 · ช่วงเปลี่ยนเวลา'] -> 14 arrives: exit 0 ['ไม่ชัด เลื่อน -2 · corr 0.291 อันดับสอง 0.252 · ช่วงเปลี่ยนเวลา']
+jit 0.6 vol 0.8 seed 2: true clock exit 0 ['EURUSD ทั้งปี 2010 ชั่วโมง 07 UTC: ok เลื่อน 0 · corr 0.511 อันดับสอง 0.050', 'EURUSD ทั้งปี 2010 ชั่วโมง 11 UTC: ok เลื่อน 0 · corr 0.521 อันดับสอง 0.055', 'EURUSD ทั้งปี 2010 ชั่วโมง 14 UTC: ok เลื่อน 0 · corr 0.499 อันดับสอง 0.058', 'EURUSD: ok 47 ผิด 0 ไม่ชัด 5 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 3 จาก 3 · ผล 0'] || 07+11 wrong, 14 absent: exit 1 ['ผิด เลื่อน -2 · corr 0.708 อันดับสอง 0.273 · ช่วงเปลี่ยนเวลา'] -> 14 arrives: exit 1 ['ผิด เลื่อน -2 · corr 0.435 อันดับสอง 0.167 · ช่วงเปลี่ยนเวลา']
+jit 0.6 vol 0.8 seed 3: true clock exit 0 ['EURUSD ทั้งปี 2010 ชั่วโมง 07 UTC: ok เลื่อน 0 · corr 0.508 อันดับสอง 0.040', 'EURUSD ทั้งปี 2010 ชั่วโมง 11 UTC: ok เลื่อน 0 · corr 0.507 อันดับสอง 0.051', 'EURUSD ทั้งปี 2010 ชั่วโมง 14 UTC: ok เลื่อน 0 · corr 0.498 อันดับสอง 0.051', 'EURUSD: ok 46 ผิด 0 ไม่ชัด 6 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 3 จาก 3 · ผล 0'] || 07+11 wrong, 14 absent: exit 0 ['ไม่ชัด เลื่อน -2 · corr 0.471 อันดับสอง 0.322 · ช่วงเปลี่ยนเวลา'] -> 14 arrives: exit 0 ['ไม่ชัด เลื่อน -2 · corr 0.278 อันดับสอง 0.251 · ช่วงเปลี่ยนเวลา']
+jit 1.0 vol 1.0 seed 1: true clock exit 4 ['EURUSD ทั้งปี 2010 ชั่วโมง 07 UTC: ok เลื่อน 0 · corr 0.391 อันดับสอง 0.057', 'EURUSD ทั้งปี 2010 ชั่วโมง 11 UTC: ok เลื่อน 0 · corr 0.379 อันดับสอง 0.060', 'EURUSD ทั้งปี 2010 ชั่วโมง 14 UTC: ok เลื่อน 0 · corr 0.390 อันดับสอง 0.059', 'EURUSD: ok 14 ผิด 0 ไม่ชัด 38 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 0 จาก 3 · ผล 4'] || 07+11 wrong, 14 absent: exit 4 ['ไม่ชัด เลื่อน -2 · corr 0.323 อันดับสอง 0.242 · ช่วงเปลี่ยนเวลา'] -> 14 arrives: exit 4 ['ไม่ชัด เลื่อน 97 · corr 0.211 อันดับสอง 0.199 · ช่วงเปลี่ยนเวลา']
+jit 1.0 vol 1.0 seed 2: true clock exit 0 ['EURUSD ทั้งปี 2010 ชั่วโมง 07 UTC: ok เลื่อน 0 · corr 0.408 อันดับสอง 0.054', 'EURUSD ทั้งปี 2010 ชั่วโมง 11 UTC: ok เลื่อน 0 · corr 0.401 อันดับสอง 0.051', 'EURUSD ทั้งปี 2010 ชั่วโมง 14 UTC: ok เลื่อน 0 · corr 0.377 อันดับสอง 0.058', 'EURUSD: ok 22 ผิด 0 ไม่ชัด 30 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 1 จาก 3 · ผล 0'] || 07+11 wrong, 14 absent: exit 1 ['ผิด เลื่อน -2 · corr 0.614 อันดับสอง 0.218 · ช่วงเปลี่ยนเวลา'] -> 14 arrives: exit 1 ['ผิด เลื่อน -2 · corr 0.359 อันดับสอง 0.152 · ช่วงเปลี่ยนเวลา']
+jit 1.0 vol 1.0 seed 3: true clock exit 0 ['EURUSD ทั้งปี 2010 ชั่วโมง 07 UTC: ok เลื่อน 0 · corr 0.407 อันดับสอง 0.060', 'EURUSD ทั้งปี 2010 ชั่วโมง 11 UTC: ok เลื่อน 0 · corr 0.393 อันดับสอง 0.057', 'EURUSD ทั้งปี 2010 ชั่วโมง 14 UTC: ok เลื่อน 0 · corr 0.388 อันดับสอง 0.046', 'EURUSD: ok 19 ผิด 0 ไม่ชัด 33 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 0 จาก 3 · ผล 0'] || 07+11 wrong, 14 absent: exit 0 ['ไม่ชัด เลื่อน -2 · corr 0.377 อันดับสอง 0.280 · ช่วงเปลี่ยนเวลา'] -> 14 arrives: exit 0 ['ไม่ชัด เลื่อน 0 · corr 0.270 อันดับสอง 0.207 · ช่วงเปลี่ยนเวลา']
+jit 1.0 vol 0.8 seed 1: true clock exit 4 ['EURUSD ทั้งปี 2010 ชั่วโมง 07 UTC: ok เลื่อน 0 · corr 0.280 อันดับสอง 0.062', 'EURUSD ทั้งปี 2010 ชั่วโมง 11 UTC: ok เลื่อน 0 · corr 0.271 อันดับสอง 0.062', 'EURUSD ทั้งปี 2010 ชั่วโมง 14 UTC: ok เลื่อน 0 · corr 0.294 อันดับสอง 0.067', 'EURUSD: ok 3 ผิด 0 ไม่ชัด 49 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 0 จาก 3 · ผล 4'] || 07+11 wrong, 14 absent: exit 4 ['ไม่ชัด เลื่อน -22 · corr 0.239 อันดับสอง 0.220 · ช่วงเปลี่ยนเวลา'] -> 14 arrives: exit 4 ['ไม่ชัด เลื่อน 5 · corr 0.212 อันดับสอง 0.189 · ช่วงเปลี่ยนเวลา']
+jit 1.0 vol 0.8 seed 2: true clock exit 4 ['EURUSD ทั้งปี 2010 ชั่วโมง 07 UTC: ok เลื่อน 0 · corr 0.317 อันดับสอง 0.045', 'EURUSD ทั้งปี 2010 ชั่วโมง 11 UTC: ok เลื่อน 0 · corr 0.299 อันดับสอง 0.058', 'EURUSD ทั้งปี 2010 ชั่วโมง 14 UTC: ไม่ชัด เลื่อน 0 · corr 0.270 อันดับสอง 0.073', 'EURUSD: ok 5 ผิด 0 ไม่ชัด 47 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 1 จาก 3 · ผล 4'] || 07+11 wrong, 14 absent: exit 1 ['ผิด เลื่อน -2 · corr 0.543 อันดับสอง 0.218 · ช่วงเปลี่ยนเวลา'] -> 14 arrives: exit 4 ['ไม่ชัด เลื่อน -2 · corr 0.307 อันดับสอง 0.169 · ช่วงเปลี่ยนเวลา']
+jit 1.0 vol 0.8 seed 3: true clock exit 4 ['EURUSD ทั้งปี 2010 ชั่วโมง 07 UTC: ok เลื่อน 0 · corr 0.315 อันดับสอง 0.059', 'EURUSD ทั้งปี 2010 ชั่วโมง 11 UTC: ไม่ชัด เลื่อน 0 · corr 0.259 อันดับสอง 0.061', 'EURUSD ทั้งปี 2010 ชั่วโมง 14 UTC: ok เลื่อน 0 · corr 0.266 อันดับสอง 0.054', 'EURUSD: ok 1 ผิด 0 ไม่ชัด 51 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 0 จาก 3 · ผล 4'] || 07+11 wrong, 14 absent: exit 4 ['ไม่ชัด เลื่อน -2 · corr 0.254 อันดับสอง 0.252 · ช่วงเปลี่ยนเวลา'] -> 14 arrives: exit 4 ['ไม่ชัด เลื่อน 0 · corr 0.230 อันดับสอง 0.220 · ช่วงเปลี่ยนเวลา']
+morning only early 10, first 20 Wednesdays: exit 0 | EURUSD ทั้งปี 2010 ชั่วโมง 07 UTC: ไม่ชัด เลื่อน 0 · corr 0.482 อันดับสอง 0.315 | EURUSD: ok 44 ผิด 0 ไม่ชัด 8 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 0 | USDJPY ทั้งปี 2010 ชั่วโมง 07 UTC: ไม่ชัด เลื่อน 0 · corr 0.482 อันดับสอง 0.315 | USDJPY: ok 44 ผิด 0 ไม่ชัด 8 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 0
+morning only early 10, first 30 Wednesdays: exit 0 | EURUSD ทั้งปี 2010 ชั่วโมง 07 UTC: ไม่ชัด เลื่อน -10 · corr 0.464 อันดับสอง 0.339 | EURUSD: ok 40 ผิด 0 ไม่ชัด 12 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 0 | USDJPY ทั้งปี 2010 ชั่วโมง 07 UTC: ไม่ชัด เลื่อน -10 · corr 0.464 อันดับสอง 0.339 | USDJPY: ok 40 ผิด 0 ไม่ชัด 12 ไม่มี 0 ล้ม 0 จาก 52 วันพุธ · ช่วงเปลี่ยนเวลาที่ชี้ชัด 2 จาก 3 · ผล 0
+== r6b.out
+jump 0 sd 1s apart, ok/wrong/unclear: as is [0.99566667 0.         0.00433333] clipped at 3 mean |r| [0.99533333 0.         0.00466667]
+jump 0 sd 3s apart, ok/wrong/unclear: as is [0.99466667 0.         0.00533333] clipped at 3 mean |r| [0.994 0.    0.006]
+jump 20 sd 1s apart, ok/wrong/unclear: as is [0.98333333 0.01466667 0.002     ] clipped at 3 mean |r| [0.999 0.    0.001]
+jump 20 sd 3s apart, ok/wrong/unclear: as is [0.94833333 0.04766667 0.004     ] clipped at 3 mean |r| [0.994 0.    0.006]
+jump 30 sd 1s apart, ok/wrong/unclear: as is [9.82666667e-01 1.66666667e-02 6.66666667e-04] clipped at 3 mean |r| [0.99833333 0.         0.00166667]
+jump 30 sd 3s apart, ok/wrong/unclear: as is [0.94933333 0.04966667 0.001     ] clipped at 3 mean |r| [0.996 0.    0.004]
+== r6c.out
+HEAD true clock exits [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  HEAD: gold late 2 on 3 consecutive first Fridays: passes 0.72, when inside the last 20 0.78
+  HEAD: gold late 2 on 4 consecutive first Fridays: passes 0.52, when inside the last 20 0.64
+  HEAD: gold late 2 on 6 consecutive first Fridays: passes 0.22, when inside the last 20 0.35
+  HEAD: gold late 2 on 8 consecutive first Fridays: passes 0.07, when inside the last 20 0.09
+  HEAD: gold late 10 on 3 consecutive first Fridays: passes 0.83, when inside the last 20 0.92
+  HEAD: gold late 10 on 4 consecutive first Fridays: passes 0.68, when inside the last 20 0.85
+  HEAD: gold late 10 on 6 consecutive first Fridays: passes 0.34, when inside the last 20 0.60
+  HEAD: gold late 10 on 8 consecutive first Fridays: passes 0.14, when inside the last 20 0.31
+  HEAD: gold late 60 on 3 consecutive first Fridays: passes 0.54, when inside the last 20 0.64
+  HEAD: gold late 60 on 4 consecutive first Fridays: passes 0.31, when inside the last 20 0.47
+  HEAD: gold late 60 on 6 consecutive first Fridays: passes 0.08, when inside the last 20 0.19
+  HEAD: gold late 60 on 8 consecutive first Fridays: passes 0.01, when inside the last 20 0.06
+equal split true clock exits [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+  equal split: gold late 2 on 3 consecutive first Fridays: passes 0.71, when inside the last 20 0.61
+  equal split: gold late 2 on 4 consecutive first Fridays: passes 0.52, when inside the last 20 0.47
+  equal split: gold late 2 on 6 consecutive first Fridays: passes 0.20, when inside the last 20 0.25
+  equal split: gold late 2 on 8 consecutive first Fridays: passes 0.06, when inside the last 20 0.12
+  equal split: gold late 10 on 3 consecutive first Fridays: passes 0.85, when inside the last 20 0.77
+  equal split: gold late 10 on 4 consecutive first Fridays: passes 0.69, when inside the last 20 0.60
+  equal split: gold late 10 on 6 consecutive first Fridays: passes 0.32, when inside the last 20 0.31
+  equal split: gold late 10 on 8 consecutive first Fridays: passes 0.13, when inside the last 20 0.17
+  equal split: gold late 60 on 3 consecutive first Fridays: passes 0.56, when inside the last 20 0.52
+  equal split: gold late 60 on 4 consecutive first Fridays: passes 0.30, when inside the last 20 0.34
+  equal split: gold late 60 on 6 consecutive first Fridays: passes 0.05, when inside the last 20 0.05
+  equal split: gold late 60 on 8 consecutive first Fridays: passes 0.00, when inside the last 20 0.00
+12-day windows every 6 true clock exits [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4]
+  12-day windows every 6: gold late 2 on 3 consecutive first Fridays: passes 0.53, when inside the last 20 0.37
+  12-day windows every 6: gold late 2 on 4 consecutive first Fridays: passes 0.31, when inside the last 20 0.24
+  12-day windows every 6: gold late 2 on 6 consecutive first Fridays: passes 0.05, when inside the last 20 0.05
+  12-day windows every 6: gold late 2 on 8 consecutive first Fridays: passes 0.00, when inside the last 20 0.02
+  12-day windows every 6: gold late 10 on 3 consecutive first Fridays: passes 0.71, when inside the last 20 0.62
+  12-day windows every 6: gold late 10 on 4 consecutive first Fridays: passes 0.50, when inside the last 20 0.42
+  12-day windows every 6: gold late 10 on 6 consecutive first Fridays: passes 0.11, when inside the last 20 0.15
+  12-day windows every 6: gold late 10 on 8 consecutive first Fridays: passes 0.01, when inside the last 20 0.06
+  12-day windows every 6: gold late 60 on 3 consecutive first Fridays: passes 0.38, when inside the last 20 0.34
+  12-day windows every 6: gold late 60 on 4 consecutive first Fridays: passes 0.16, when inside the last 20 0.15
+  12-day windows every 6: gold late 60 on 6 consecutive first Fridays: passes 0.01, when inside the last 20 0.01
+  12-day windows every 6: gold late 60 on 8 consecutive first Fridays: passes 0.00, when inside the last 20 0.00
+== r6d.out
+FX early 10 before 12:30 server only, 100 days: change of t [-1.54 -1.96 -1.51 -1.74]
+FX early 10 before 12:30 server only, 150 days: change of t [-2.27 -2.8  -2.24 -2.78]
+== r7a.out
+rows used (1286, 2)
+a gold late, none: t [-0.   0.   0.8  1.9  0.5 -1.5 -0.4 -0.8] found 0.00 | weakest after dropping any 125 days [ 0.6  0.7  1.7  2.3  1.2 -0.9  0.2 -0.3] still found 0.00
+a gold late, one spell 125 days, 10 min: t [-3.7 -3.6 -2.3 -2.  -2.7 -4.7 -4.2 -3.8] found 1.00 | weakest after dropping any 125 days [-0.5 -0.2  0.6  1.7  0.7 -1.2 -1.2 -0.8] still found 0.00
+a gold late, one spell 190 days, 10 min: t [-5.6 -4.9 -4.6 -3.8 -4.2 -6.3 -6.  -5.3] found 1.00 | weakest after dropping any 125 days [-2.5 -1.6 -1.5 -0.1 -0.8 -2.9 -2.7 -2.2] still found 0.50
+a gold late, one spell 250 days, 10 min: t [-7.  -6.4 -6.1 -5.6 -5.9 -8.  -7.3 -6.6] found 1.00 | weakest after dropping any 125 days [-3.9 -3.3 -3.  -2.1 -2.8 -4.8 -4.2 -3.5] still found 1.00
+a gold late, two spells 83 days, 10 min: t [-4.3 -4.7 -3.5 -2.8 -4.2 -6.  -4.4 -4.1] found 1.00 | weakest after dropping any 125 days [-2.3 -2.6 -1.  -0.5 -1.9 -3.3 -2.1 -2. ] still found 0.75
+a gold late, two spells 125 days, 10 min: t [-6.9 -6.9 -5.2 -5.3 -6.5 -7.4 -6.3 -6.3] found 1.00 | weakest after dropping any 125 days [-4.2 -4.  -2.  -2.1 -3.2 -4.4 -3.3 -3.1] still found 1.00
+a gold late, every fifth day (one weekday), 10 min: t [-6.  -6.7 -5.5 -5.4 -5.6 -7.4 -6.5 -6.6] found 1.00 | weakest after dropping any 125 days [-5.2 -5.6 -4.4 -4.7 -4.7 -6.5 -5.6 -5.7] still found 1.00
+a gold late, every fifth day (one weekday), 2 min: t [-0.5 -0.8 -0.3  0.6 -0.4 -2.4 -1.3 -2. ] found 0.25 | weakest after dropping any 125 days [-0.1 -0.1  0.7  1.1  0.3 -1.8 -0.6 -1.3] still found 0.12
+a gold late, random 15% of days, 10 min: t [-5.1 -5.4 -3.5 -3.6 -4.  -5.8 -4.4 -6.2] found 1.00 | weakest after dropping any 125 days [-4.4 -4.6 -2.5 -2.7 -3.2 -5.1 -3.7 -5.4] still found 1.00
+a gold late, 17 days in each 160 (clock-change weeks), 60 min: t [-0.2  0.   1.3  1.6  0.6 -0.9 -0.2 -1.2] found 0.00 | weakest after dropping any 125 days [ 0.4  0.7  2.   2.   1.1 -0.4  0.2 -0.2] still found 0.00
+a gold late, 17 days in each 160, 10 min: t [-3.5 -4.2 -3.  -2.6 -3.5 -5.  -3.9 -5. ] found 1.00 | weakest after dropping any 125 days [-2.7 -3.4 -1.9 -2.1 -2.5 -4.1 -3.  -4. ] still found 1.00
+== r7b.out
+windows 15
+b true clock, years redrawn from 2012-2020: HEAD groups 0:0.518 4:0.482 1:0.000 | windows strict 0:0.400 4:0.600 1:0.000 | windows, unclear at 0 goes on 0:0.962 4:0.000 1:0.038
+b true clock, years redrawn from 2012-2019: HEAD groups 0:0.877 4:0.123 1:0.000 | windows strict 0:0.766 4:0.234 1:0.000 | windows, unclear at 0 goes on 0:1.000 4:0.000 1:0.000
+b true clock, days redrawn from 2012-2020: HEAD groups 0:0.282 4:0.717 1:0.002 | windows strict 0:0.196 4:0.801 1:0.003 | windows, unclear at 0 goes on 0:0.635 4:0.000 1:0.365
+b true clock, days redrawn from 2012-2019: HEAD groups 0:0.525 4:0.473 1:0.002 | windows strict 0:0.408 4:0.590 1:0.003 | windows, unclear at 0 goes on 0:0.841 4:0.000 1:0.160
+b gold late 1, 3 in a row: goes on, strict 0.23, unclear at 0 goes on 0.77
+b gold late 1, 4 in a row: goes on, strict 0.14, unclear at 0 goes on 0.62
+b gold late 1, 6 in a row: goes on, strict 0.03, unclear at 0 goes on 0.30
+b gold late 1, 8 in a row: goes on, strict 0.00, unclear at 0 goes on 0.07
+b gold late 1, every sixth: goes on, strict 0.04, unclear at 0 goes on 0.55
+b gold late 1, every fourth: goes on, strict 0.00, unclear at 0 goes on 0.25
+b gold late 1, every third: goes on, strict 0.00, unclear at 0 goes on 0.06
+b gold late 2, 3 in a row: goes on, strict 0.23, unclear at 0 goes on 0.80
+b gold late 2, 4 in a row: goes on, strict 0.12, unclear at 0 goes on 0.60
+b gold late 2, 6 in a row: goes on, strict 0.02, unclear at 0 goes on 0.25
+b gold late 2, 8 in a row: goes on, strict 0.00, unclear at 0 goes on 0.06
+b gold late 2, every sixth: goes on, strict 0.07, unclear at 0 goes on 0.66
+b gold late 2, every fourth: goes on, strict 0.00, unclear at 0 goes on 0.28
+b gold late 2, every third: goes on, strict 0.00, unclear at 0 goes on 0.04
+b gold late 10, 3 in a row: goes on, strict 0.29, unclear at 0 goes on 0.90
+b gold late 10, 4 in a row: goes on, strict 0.22, unclear at 0 goes on 0.77
+b gold late 10, 6 in a row: goes on, strict 0.07, unclear at 0 goes on 0.46
+b gold late 10, 8 in a row: goes on, strict 0.01, unclear at 0 goes on 0.14
+b gold late 10, every sixth: goes on, strict 0.25, unclear at 0 goes on 0.88
+b gold late 10, every fourth: goes on, strict 0.03, unclear at 0 goes on 0.68
+b gold late 10, every third: goes on, strict 0.00, unclear at 0 goes on 0.17
+b gold late 60, 3 in a row: goes on, strict 0.16, unclear at 0 goes on 0.60
+b gold late 60, 4 in a row: goes on, strict 0.07, unclear at 0 goes on 0.38
+b gold late 60, 6 in a row: goes on, strict 0.01, unclear at 0 goes on 0.07
+b gold late 60, 8 in a row: goes on, strict 0.00, unclear at 0 goes on 0.00
+b gold late 60, every sixth: goes on, strict 0.02, unclear at 0 goes on 0.47
+b gold late 60, every fourth: goes on, strict 0.00, unclear at 0 goes on 0.06
+b gold late 60, every third: goes on, strict 0.00, unclear at 0 goes on 0.00
+== r7c.out
+c vol 1.5 jit 0.6 normal: clear at the true minute / clear elsewhere / unclear: as is [1. 0. 0.] clipped [1. 0. 0.]
+c vol 1.5 jit 0.6 t3: clear at the true minute / clear elsewhere / unclear: as is [1. 0. 0.] clipped [1. 0. 0.]
+c vol 0.8 jit 0.6 normal: clear at the true minute / clear elsewhere / unclear: as is [0.90133333 0.         0.09866667] clipped [0.89066667 0.         0.10933333]
+c vol 0.8 jit 0.6 t3: clear at the true minute / clear elsewhere / unclear: as is [0.708 0.    0.292] clipped [0.494 0.    0.506]
+c vol 1.0 jit 1.0 normal: clear at the true minute / clear elsewhere / unclear: as is [0.354 0.    0.646] clipped [0.34333333 0.         0.65666667]
+c vol 1.0 jit 1.0 t3: clear at the true minute / clear elsewhere / unclear: as is [0.30733333 0.         0.69266667] clipped [0.12666667 0.         0.87333333]
+c vol 0.8 jit 1.0 normal: clear at the true minute / clear elsewhere / unclear: as is [0.05333333 0.         0.94666667] clipped [0.05133333 0.         0.94866667]
+c vol 0.8 jit 1.0 t3: clear at the true minute / clear elsewhere / unclear: as is [0.08133333 0.         0.91866667] clipped [0.01533333 0.         0.98466667]
+== r8b.out
+true clock years redrawn 2012-2020: goes on, unclear peak must be at 0 0.962, unclear window widened to 24 must be clear at 0 0.895
+true clock days redrawn 2012-2020: goes on, unclear peak must be at 0 0.645, unclear window widened to 24 must be clear at 0 0.742
+gold late 1, 4 in a row: goes on, at 0 0.61, widened 0.68
+gold late 1, 6 in a row: goes on, at 0 0.29, widened 0.47
+gold late 1, 8 in a row: goes on, at 0 0.06, widened 0.24
+gold late 1, every sixth: goes on, at 0 0.56, widened 0.39
+gold late 1, every fourth: goes on, at 0 0.28, widened 0.08
+gold late 2, 4 in a row: goes on, at 0 0.63, widened 0.72
+gold late 2, 6 in a row: goes on, at 0 0.26, widened 0.46
+gold late 2, 8 in a row: goes on, at 0 0.06, widened 0.19
+gold late 2, every sixth: goes on, at 0 0.62, widened 0.55
+gold late 2, every fourth: goes on, at 0 0.28, widened 0.10
+gold late 10, 4 in a row: goes on, at 0 0.76, widened 0.84
+gold late 10, 6 in a row: goes on, at 0 0.41, widened 0.63
+gold late 10, 8 in a row: goes on, at 0 0.13, widened 0.31
+gold late 10, every sixth: goes on, at 0 0.87, widened 0.84
+gold late 10, every fourth: goes on, at 0 0.70, widened 0.38
+gold late 60, 4 in a row: goes on, at 0 0.38, widened 0.57
+gold late 60, 6 in a row: goes on, at 0 0.07, widened 0.20
+gold late 60, 8 in a row: goes on, at 0 0.00, widened 0.04
+gold late 60, every sixth: goes on, at 0 0.42, widened 0.29
+gold late 60, every fourth: goes on, at 0 0.07, widened 0.02
+== r5.py
+# round 4 probes. synthetic FX, plus gold 2012-2020 move size (no direction, no FX). usage: r5.py <Scripts> <workdir> <m1 folder> <part>
+import sys, os, io, contextlib, lzma, tempfile
+sys.path.insert(0, sys.argv[1])
+import numpy as np, fl2_confirm as C
+from datetime import datetime, date, timedelta
+V=C.V; DK=C.DK; EP=datetime(1970,1,1); part=sys.argv[4]
+def quiet(f,*a):
+    b=io.StringIO()
+    with contextlib.redirect_stdout(b): r=f(*a)
+    return r,b.getvalue()
+def show(n,r,s): print(f"{n}: exit {r} | "+" | ".join(l for l in s.splitlines() if "พุธ ·" in l or "ทั้งปี" in l and "ok" not in l),flush=True)
+W=[d for d,_ in C.wednesdays(2010)]; o0=date(1970,1,1).toordinal()
+u=np.concatenate([np.arange((d.toordinal()-o0)*1440+240,(d.toordinal()-o0)*1440+1140) for d in W]); mn=u%1440; dn=u//1440; sv=V.M.server(u)
+def feed(seed,jit=.6,pip=1e-4,vol=1.5):
+    g=np.random.default_rng(seed); x=1.2*np.exp(np.cumsum(g.normal(0,vol*1e-4,len(u)))); q=lambda: np.rint(x/pip+g.normal(0,jit,len(u)))*pip; return q(),dict(zip(u.tolist(),q().tolist()))
+def site(D,gone=(),bad=()):
+    def get(url):
+        _e,_d,s,y,mo,da,h=url.split("/"); t0=datetime(int(y),int(mo)+1,int(da),int(h[:2])); t=int((t0-EP).total_seconds())//60
+        if (t0.date(),t0.hour) in gone: return 404,b""
+        if t0.date() in bad: return 200,b"garbage"
+        k=np.zeros(60,DK.REC); k["ms"]=np.arange(60)*60000+59000; k["bid"]=np.rint(1e5*np.array([D[t+i] for i in range(60)])); k["ask"]=k["bid"]; return 200,lzma.compress(k.tobytes(),lzma.FORMAT_ALONE)
+    return get
+def save(h,t,p): j=np.argsort(t,kind="stable"); t,p=t[j],p[j]; _,i=np.unique(t,return_index=True); np.savez(h,**{s+x:v for s in C.PAIR for x,v in (("_t",t[i]),("_p",np.log(p[i])))})
+num=lambda d:d.toordinal()-o0
+if part=="a":
+  with tempfile.TemporaryDirectory(dir=sys.argv[2]) as w:
+    h=os.path.join(w,"h.npz")
+    for sd in (1,2,3):
+        p,D=feed(sd); d=W[10]; save(h,sv+np.where((dn==num(d))&(mn<790),-2,0),p); f=os.path.join(w,f"a{sd}")
+        r,s=quiet(C.direct,h,f,2010,site(D,{(d,14)})); show(f"1 seed {sd} one day, 07+11 UTC wrong, 14 UTC file absent",r,s); print("   ",[l for l in s.splitlines() if str(d) in l])
+        r,s=quiet(C.direct,h,f,2010,site(D)); show(f"1 seed {sd} same folder, 14 UTC file arrives",r,s); print("   ",[l for l in s.splitlines() if str(d) in l])
+    p,D=feed(1)
+    for wk in (13,20,26,30,36):
+        save(h,sv+np.where((dn<=num(W[wk-1]))&(mn<630),-2,0),p); r,s=quiet(C.direct,h,os.path.join(w,f"m"),2010,site(D)); show(f"2 morning only early 2, first {wk} Wednesdays",r,s)
+    save(h,sv,p); f=os.path.join(w,"g")
+    for i in (1,2,3): r,s=quiet(C.direct,h,f,2010,site(D,bad={W[4]})); print(f"3 one day whose file never decodes, run {i}: exit {r}",flush=True)
+    a=np.arange(200*1440)+num(date(2013,1,7))*1440; q=np.cumsum(np.random.default_rng(5).normal(0,1e-4,len(a))); c=V.M.lags(a,q,a+1,q); print("4 HistData labelled at end of minute (stamp +1): same prints shift",int(np.nanargmax(c))-V.M.LAG)
+if part=="b":   # one-minute effect: feeds seconds apart, one dominant jump
+    g=np.random.default_rng(6)
+    for J in (0,8,13,20,30):
+        for lat in (1,3):
+            n=3000; cnt=dict(ok=0,x=0,u=0)
+            for _ in range(n):
+                o=[]; jh=g.integers(3); js=g.integers(120*60,180*60)
+                for k in range(3):
+                    e=g.normal(0,60**-.5,300*60)
+                    if k==jh: e[js]+=J*g.choice((-1,1))
+                    v=np.cumsum(e); i=np.arange(300)*60+59; y=v[i]+g.normal(0,.6,300); x=v[np.maximum(i-lat,0)][120:180]+g.normal(0,.6,60); o.append((np.diff(x),np.diff(y)))
+                X=np.concatenate([a for a,_ in o]); Y=np.stack([b for _,b in o]); c=np.array([np.corrcoef(X,Y[:,m:m+59].ravel())[0,1] for m in range(110,131)]); q=np.sort(c); m=int(np.argmax(c))-10; cnt["u" if q[-1]-q[-2]<C.CLEAR else "ok" if m==0 else "x"]+=1
+            print(f"5 jump {J} sd, feeds {lat}s apart: ok {cnt['ok']/n:.4f} wrong {cnt['x']/n:.4f} unclear {cnt['u']/n:.4f}",flush=True)
+if part in "bc":
+    A=[]; Q=[]; H=[]
+    for y in range(2012,2021):
+        gg=C.gold([os.path.join(sys.argv[3],f"XAUUSD_M1_{y}.csv")],0,99999); r=[]
+        for G,k in zip(gg["G"],gg["day"]):
+            d=date.fromordinal(o0+int(k))
+            if d.weekday()==2:
+                off=2+(C.last(y,3)<=d<C.last(y,10)); z=np.concatenate([np.diff(G[60*(hh+off):60*(hh+off)+60]) for hh in C.HRS]); z=z[np.isfinite(z)]
+                if len(z)>100: Q.append(np.abs(z).max()/np.median(np.abs(z))*.6745)
+            if d.weekday()!=4 or d.day>7: continue
+            m=510+60*(7+(C.last(y,3)<=d<C.last(y,10))-(C.us(y)[0]<=d<C.us(y)[1])); H.append((y,np.abs(G[m-125:m+126]-G[m-126:m+125])))
+    Q=np.array(Q); print("gold Wednesdays, largest minute in robust sd: share above 8/13/20/30",[round(float((Q>x).mean()),4) for x in (8,13,20,30)],"n",len(Q))
+if part=="c":
+    N=lambda x,s=0:(lambda v:np.where(np.isfinite(v),v,0)/np.nanmean(v))(x[65-s:186-s])   # gold late by s
+    X=[x for _,x in H]; yr=np.array([y for y,_ in H]); print("first Fridays",len(X))
+    def rate(size,k,s):
+        c={"ok":0,"ผิด":0,"ไม่ชัด":0}
+        for i in range(len(X)-size+1):
+            for a in range(0,size-k+1): c[C.peak(np.mean([N(X[i+j],s if a<=j<a+k else 0) for j in range(size)],0))[0]]+=1
+        t=sum(c.values()); return " ".join(f"{q/t:.2f}" for q in c.values())
+    for size in (12,20,24): print(f"6 group {size}, no shift: ok/wrong/unclear {rate(size,0,0)}",flush=True)
+    for size in (12,20):
+        for s in (2,10,60):
+            for k in (2,3,4,6,9): print(f"6 group {size}, {k} consecutive days gold late {s}: ok/wrong/unclear {rate(size,k,s)}",flush=True)
+    P=[]
+    for o in range(12):
+        z=[C.peak(np.mean([N(x) for x in X[i:i+12]],0))[0] for i in range(o,len(X)-83,1)]; 
+    P=[all(C.peak(np.mean([N(x) for x in X[i+12*j:i+12*j+(12 if j<6 else 20)]],0))[0]=="ok" for j in range(7)) for i in range(len(X)-91)]; print("7 all seven groups ok (92 consecutive first Fridays, every start)",np.mean(P),len(P))
+    g=np.random.default_rng(7); by=[[N(x) for x,y in zip(X,yr) if y==v] for v in range(2012,2021)]
+    for pool,nm in ((by,"2012-2020"),(by[:-1],"2012-2019")):
+        f=np.mean([all(C.peak(np.mean([b[j] for j in g.integers(0,len(b),12)],0))[0]=="ok" for b in (pool[i] for i in g.integers(0,len(pool),7))) for _ in range(4000)]); print(f"7 seven groups each redrawn from a random year of {nm}: all ok {f:.3f}")
+if part=="d":
+    def world(n,seed,b=(.35,-.25)):
+        g=np.random.default_rng(seed); e=g.normal(0,3e-4,(n,1440)); f=lambda r:np.cumsum(r*e+np.sqrt(1-r*r)*g.normal(0,3e-4,(n,1440)),1); return np.cumsum(e,1)+7,(f(b[0]),f(b[1]))
+    def st(G,S):
+        w=G.max(1)-G.min(1); R=np.array([np.median(w[i-14:i]) if i>=14 else np.nan for i in range(len(w))]); return C.tee(C.join(C.daysums(dict(G=G[14:],S=tuple(s[14:] for s in S),R=R[14:],yr=np.full(len(G)-14,2010)),2010)[2]))
+    late=lambda G,k:np.c_[np.repeat(G[:,:1],k,1),G[:,:-k]]
+    T={}
+    for r in range(4):
+        G,S=world(1300,400+r); a=st(G,S)
+        for seg in (63,125,190):
+            for k in (2,10): H=G.copy(); H[700:700+seg]=late(G[700:700+seg],k); T.setdefault(f"gold late {k}, {seg} days",[]).append(st(H,S)-a)
+        for seg in (100,150):
+            S2=tuple(s.copy() for s in S)
+            for s in S2: z=s[700:700+seg]; z[:,:750]=z[:,2:752].copy()
+            T.setdefault(f"FX early 2 before 12:30 server only, {seg} days",[]).append(st(G,S2)-a)
+    for k,v in T.items(): print("8",k,"change of t",np.round(v,2),flush=True)
+
+== r6.py
+# round 4 probes. synthetic FX, plus gold 2012-2020 move size (no direction, no FX). usage: r5.py <Scripts> <workdir> <m1 folder> <part>
+import sys, os, io, contextlib, lzma, tempfile
+sys.path.insert(0, sys.argv[1])
+import numpy as np, fl2_confirm as C
+from datetime import datetime, date, timedelta
+V=C.V; DK=C.DK; EP=datetime(1970,1,1); part=sys.argv[4]
+def quiet(f,*a):
+    b=io.StringIO()
+    with contextlib.redirect_stdout(b): r=f(*a)
+    return r,b.getvalue()
+def show(n,r,s): print(f"{n}: exit {r} | "+" | ".join(l for l in s.splitlines() if "พุธ ·" in l or "ทั้งปี" in l and "ok" not in l),flush=True)
+W=[d for d,_ in C.wednesdays(2010)]; o0=date(1970,1,1).toordinal()
+u=np.concatenate([np.arange((d.toordinal()-o0)*1440+240,(d.toordinal()-o0)*1440+1140) for d in W]); mn=u%1440; dn=u//1440; sv=V.M.server(u)
+def feed(seed,jit=.6,pip=1e-4,vol=1.5):
+    g=np.random.default_rng(seed); x=1.2*np.exp(np.cumsum(g.normal(0,vol*1e-4,len(u)))); q=lambda: np.rint(x/pip+g.normal(0,jit,len(u)))*pip; return q(),dict(zip(u.tolist(),q().tolist()))
+def site(D,gone=(),bad=()):
+    def get(url):
+        _e,_d,s,y,mo,da,h=url.split("/"); t0=datetime(int(y),int(mo)+1,int(da),int(h[:2])); t=int((t0-EP).total_seconds())//60
+        if (t0.date(),t0.hour) in gone: return 404,b""
+        if t0.date() in bad: return 200,b"garbage"
+        k=np.zeros(60,DK.REC); k["ms"]=np.arange(60)*60000+59000; k["bid"]=np.rint(1e5*np.array([D[t+i] for i in range(60)])); k["ask"]=k["bid"]; return 200,lzma.compress(k.tobytes(),lzma.FORMAT_ALONE)
+    return get
+def save(h,t,p): j=np.argsort(t,kind="stable"); t,p=t[j],p[j]; _,i=np.unique(t,return_index=True); np.savez(h,**{s+x:v for s in C.PAIR for x,v in (("_t",t[i]),("_p",np.log(p[i])))})
+num=lambda d:d.toordinal()-o0
+
+if part=="a":
+  with tempfile.TemporaryDirectory(dir=sys.argv[2]) as w:
+    h=os.path.join(w,"h.npz"); d=W[10]
+    for jit,vol in ((.6,.8),(1.,1.),(1.,.8)):
+        for sd in (1,2,3):
+            p,D=feed(sd,jit,1e-4,vol); f=os.path.join(w,f"a{sd}{jit}{vol}"); save(h,sv,p); r0,s0=quiet(C.direct,h,f+"t",2010,site(D)); L=[l for l in s0.splitlines() if l.startswith("EURUSD ทั้งปี") or l.startswith("EURUSD: ")]
+            save(h,sv+np.where((dn==num(d))&(mn<790),-2,0),p); r1,s1=quiet(C.direct,h,f,2010,site(D,{(d,14)})); r2,s2=quiet(C.direct,h,f,2010,site(D)); g=lambda s:[l[18:] for l in s.splitlines() if l.startswith("EURUSD "+str(d))]
+            print(f"jit {jit} vol {vol} seed {sd}: true clock exit {r0} {L} || 07+11 wrong, 14 absent: exit {r1} {g(s1)} -> 14 arrives: exit {r2} {g(s2)}",flush=True)
+    p,D=feed(1)
+    for wk in (20,30): save(h,sv+np.where((dn<=num(W[wk-1]))&(mn<630),-10,0),p); r,s=quiet(C.direct,h,os.path.join(w,"m"),2010,site(D)); show(f"morning only early 10, first {wk} Wednesdays",r,s)
+if part=="b":
+    g=np.random.default_rng(8)
+    def cl(x,k=3): m=k*np.nanmean(np.abs(x)); return np.clip(x,-m,m)
+    for J in (0,20,30):
+        for lat in (1,3):
+            n=3000; c0=[0,0,0]; c1=[0,0,0]
+            for _ in range(n):
+                X=[];Y=[]; jh=g.integers(3); js=g.integers(7200,10800)
+                for k in range(3):
+                    e=g.normal(0,60**-.5,18000)
+                    if k==jh: e[js]+=J*g.choice((-1,1))
+                    v=np.cumsum(e); i=np.arange(300)*60+59; X.append(np.diff(v[np.maximum(i-lat,0)][120:180]+g.normal(0,.6,60))); Y.append(np.diff(v[i]+g.normal(0,.6,300)))
+                X=np.concatenate(X); Y=np.stack(Y)
+                for f,cc in ((lambda x:x,c0),(cl,c1)):
+                    a,b=f(X),f(Y); c=np.array([np.corrcoef(a,b[:,m:m+59].ravel())[0,1] for m in range(110,131)]); q=np.sort(c); cc[2 if q[-1]-q[-2]<C.CLEAR else 0 if np.argmax(c)==10 else 1]+=1
+            print(f"jump {J} sd {lat}s apart, ok/wrong/unclear: as is {np.array(c0)/n} clipped at 3 mean |r| {np.array(c1)/n}",flush=True)
+if part=="c":
+    N=lambda x,s=0:(lambda v:np.where(np.isfinite(v),v,0)/np.nanmean(v))(x[65-s:186-s]); H=[]
+    for y in range(2012,2021):
+        gg=C.gold([os.path.join(sys.argv[3],f"XAUUSD_M1_{y}.csv")],0,99999)
+        for G,k in zip(gg["G"],gg["day"]):
+            d=date.fromordinal(o0+int(k))
+            if d.weekday()==4 and d.day<=7: m=510+60*(7+(C.last(y,3)<=d<C.last(y,10))-(C.us(y)[0]<=d<C.us(y)[1])); H.append(np.abs(G[m-125:m+126]-G[m-126:m+125]))
+    M=92; A={s:np.array([N(x,s) for x in H]) for s in (0,2,10,60)}
+    schemes={"HEAD":[(12*j,12*j+12 if j<6 else M) for j in range(7)],"equal split":[(int(x[0]),int(x[-1])+1) for x in np.array_split(np.arange(M),7)],"12-day windows every 6":[(a,min(a+12,M)) for a in range(0,M-11,6)]+[(M-12,M)]}
+    def run(Z,S): r=[C.peak(Z[a:b].mean(0))[0] for a,b in S]; return 1 if "ผิด" in r else 0 if set(r)=={"ok"} else 4
+    for nm,S in schemes.items():
+        print(nm,"true clock exits",[run(A[0][i:i+M],S) for i in range(len(H)-M+1)])
+        for s in (2,10,60):
+            for k in (3,4,6,8):
+                o=[]
+                for i in range(0,len(H)-M+1,3):
+                    for a in range(M-k+1): Z=A[0][i:i+M].copy(); Z[a:a+k]=A[s][i+a:i+a+k]; o.append((run(Z,S),a))
+                p=np.array([x==0 for x,_ in o]); t=np.array([a>=72 for _,a in o]); print(f"  {nm}: gold late {s} on {k} consecutive first Fridays: passes {p.mean():.2f}, when inside the last 20 {p[t].mean():.2f}",flush=True)
+if part=="d":
+    def world(n,seed,b=(.35,-.25)):
+        g=np.random.default_rng(seed); e=g.normal(0,3e-4,(n,1440)); f=lambda r:np.cumsum(r*e+np.sqrt(1-r*r)*g.normal(0,3e-4,(n,1440)),1); return np.cumsum(e,1)+7,(f(b[0]),f(b[1]))
+    def st(G,S):
+        w=G.max(1)-G.min(1); R=np.array([np.median(w[i-14:i]) if i>=14 else np.nan for i in range(len(w))]); return C.tee(C.join(C.daysums(dict(G=G[14:],S=tuple(s[14:] for s in S),R=R[14:],yr=np.full(len(G)-14,2010)),2010)[2]))
+    late=lambda G,k:np.c_[np.repeat(G[:,:1],k,1),G[:,:-k]]
+    for seg in (100,150):
+        o=[]
+        for r in range(4):
+            G,S=world(1300,400+r); a=st(G,S); S2=tuple(s.copy() for s in S)
+            for s in S2: z=s[700:700+seg]; z[:,:750]=z[:,10:760].copy()
+            o.append(st(G,S2)-a)
+        print(f"FX early 10 before 12:30 server only, {seg} days: change of t {np.round(o,2)}",flush=True)
+
+== r7.py
+# round 4 probes. synthetic FX, plus gold 2012-2020 move size (no direction, no FX). usage: r5.py <Scripts> <workdir> <m1 folder> <part>
+import sys, os, io, contextlib, lzma, tempfile
+sys.path.insert(0, sys.argv[1])
+import numpy as np, fl2_confirm as C
+from datetime import datetime, date, timedelta
+V=C.V; DK=C.DK; EP=datetime(1970,1,1); part=sys.argv[4]
+def quiet(f,*a):
+    b=io.StringIO()
+    with contextlib.redirect_stdout(b): r=f(*a)
+    return r,b.getvalue()
+def show(n,r,s): print(f"{n}: exit {r} | "+" | ".join(l for l in s.splitlines() if "พุธ ·" in l or "ทั้งปี" in l and "ok" not in l),flush=True)
+
+if part=="a":
+    def world(n,seed,b=(.35,-.25)):
+        g=np.random.default_rng(seed); e=g.normal(0,3e-4,(n,1440)); f=lambda r:np.cumsum(r*e+np.sqrt(1-r*r)*g.normal(0,3e-4,(n,1440)),1); return np.cumsum(e,1)+7,(f(b[0]),f(b[1]))
+    def T_(G,S):
+        w=G.max(1)-G.min(1); R=np.array([np.median(w[i-14:i]) if i>=14 else np.nan for i in range(len(w))]); return C.daysums(dict(G=G[14:],S=tuple(s[14:] for s in S),R=R[14:],yr=np.full(len(G)-14,2010)),2010)[2]
+    def late(G,k): return np.c_[np.repeat(G[:,:1],k,1),G[:,:-k]]
+    def tv(T): return C.tee(C.join(T))
+    def worst(T): n=len(T); return max(tv(np.delete(T,slice(a,a+125),0)) for a in [*range(0,n-125,21),n-125])
+    n=1300; g=np.random.default_rng(77); i=np.arange(n); lo=300
+    M={"none":(i<0,10),"one spell 125 days, 10 min":((i>=700)&(i<825),10),"one spell 190 days, 10 min":((i>=700)&(i<890),10),"one spell 250 days, 10 min":((i>=700)&(i<950),10),"two spells 83 days, 10 min":(((i>=500)&(i<583))|((i>=1000)&(i<1083)),10),"two spells 125 days, 10 min":(((i>=500)&(i<625))|((i>=1000)&(i<1125)),10),"every fifth day (one weekday), 10 min":(i%5==0,10),"every fifth day (one weekday), 2 min":(i%5==0,2),"random 15% of days, 10 min":(g.random(n)<.15,10),"17 days in each 160 (clock-change weeks), 60 min":(i%160<17,60),"17 days in each 160, 10 min":(i%160<17,10)}
+    O={k:[] for k in M}
+    for r in range(8):
+        G,S=world(n,700+r)
+        for k,(m,q) in M.items(): H=G.copy(); H[m]=late(G[m],q); T=T_(H,S); O[k].append((tv(T),worst(T)))
+        if r==0: print("rows used",T.shape)
+    for k,v in O.items(): v=np.array(v); print(f"a gold late, {k}: t {np.round(v[:,0],1)} found {(v[:,0]<-1.645).mean():.2f} | weakest after dropping any 125 days {np.round(v[:,1],1)} still found {((v[:,0]<-1.645)&(v[:,1]<-1.645)).mean():.2f}",flush=True)
+if part=="b":
+    N=lambda x,s=0:(lambda v:np.where(np.isfinite(v),v,0)/np.nanmean(v))(x[65-s:186-s]); H=[]; Y=[]; o0=date(1970,1,1).toordinal()
+    for y in range(2012,2021):
+        gg=C.gold([os.path.join(sys.argv[3],f"XAUUSD_M1_{y}.csv")],0,99999)
+        for G,k in zip(gg["G"],gg["day"]):
+            d=date.fromordinal(o0+int(k))
+            if d.weekday()==4 and d.day<=7: m=510+60*(7+(C.last(y,3)<=d<C.last(y,10))-(C.us(y)[0]<=d<C.us(y)[1])); H.append(np.abs(G[m-125:m+126]-G[m-126:m+125])); Y.append(y)
+    Y=np.array(Y); A={s:np.array([N(x,s) for x in H]) for s in (0,1,2,10,60)}; by={y:np.flatnonzero(Y==y) for y in range(2012,2021)}; M=92; g=np.random.default_rng(78)
+    head=[(12*j,12*j+12 if j<6 else M) for j in range(7)]; win=[(a,a+12) for a in range(0,M-11,6)]+[(M-12,M)]
+    def lab(Z,S): return [(C.peak(Z[a:b].mean(0))[0],int(np.argmax(Z[a:b].mean(0)))-60) for a,b in S]
+    def strict(L): return 1 if any(x=="ผิด" for x,_ in L) else 0 if all(x=="ok" for x,_ in L) else 4
+    def soft(L): return 1 if any(m!=0 for _,m in L) else 0
+    def seq(kind,pool):
+        if kind=="years": q=np.concatenate([by[y] for y in g.choice(pool,9)])
+        else: q=np.concatenate([g.choice(by[y],12) for y in g.choice(pool,9)])
+        return q[:M]
+    print("windows",len(win)); allm=[]
+    for kind in ("years","days"):
+        for pool,nm in ((range(2012,2021),"2012-2020"),(range(2012,2020),"2012-2019")):
+            R=[]
+            for _ in range(2000): Z=A[0][seq(kind,list(pool))]; a,b=lab(Z,head),lab(Z,win); R.append((strict(a),strict(b),soft(b)))
+            R=np.array(R); f=lambda c:" ".join(f"{e}:{(c==e).mean():.3f}" for e in (0,4,1)); print(f"b true clock, {kind} redrawn from {nm}: HEAD groups {f(R[:,0])} | windows strict {f(R[:,1])} | windows, unclear at 0 goes on {f(R[:,2])}",flush=True)
+    for s in (1,2,10,60):
+        for nm,mk in (("3 in a row",3),("4 in a row",4),("6 in a row",6),("8 in a row",8),("every sixth",-6),("every fourth",-4),("every third",-3)):
+            R=[]
+            for _ in range(1000):
+                q=seq("years",list(range(2012,2021))); Z=A[0][q]; j=np.arange(M); a=g.integers(0,M-mk+1) if mk>0 else g.integers(-mk); m=(j>=a)&(j<a+mk) if mk>0 else j%-mk==a; Z[m]=A[s][q][m]; b=lab(Z,win); R.append((strict(b)==0,soft(b)==0))
+            print(f"b gold late {s}, {nm}: goes on, strict {np.mean([x for x,_ in R]):.2f}, unclear at 0 goes on {np.mean([x for _,x in R]):.2f}",flush=True)
+if part=="c":
+    g=np.random.default_rng(79); cl=lambda x:np.clip(x,-3*np.mean(np.abs(x)),3*np.mean(np.abs(x)))
+    for vol,jit in ((1.5,.6),(.8,.6),(1.,1.),(.8,1.)):
+        for sh in (0,):
+            for tail in ("normal","t3"):
+                c={0:[0,0,0],1:[0,0,0]}
+                for _ in range(1500):
+                    X=[];Y=[]
+                    for k in range(3): e=g.normal(0,1,300) if tail=="normal" else g.standard_t(3,300)/3**.5; v=1e4*1.2+np.cumsum(e)*vol*1.2; X.append(np.diff(np.rint(v+g.normal(0,jit,300))[120:180])); Y.append(np.diff(np.rint(v+g.normal(0,jit,300))))
+                    X=np.concatenate(X); Y=np.stack(Y)
+                    for u in (0,1):
+                        a,b=(cl(X),cl(Y)) if u else (X,Y); a=(a-a.mean())/a.std(); r=[]
+                        for m in range(0,241): z=b[:,m:m+59].ravel(); r.append((a@(z-z.mean()))/len(z)/z.std())
+                        r=np.array(r); q=np.sort(r); c[u][2 if q[-1]-q[-2]<C.CLEAR else 0 if np.argmax(r)==120 else 1]+=1
+                    
+                print(f"c vol {vol} jit {jit} {tail}: clear at the true minute / clear elsewhere / unclear: as is {np.array(c[0])/1500} clipped {np.array(c[1])/1500}",flush=True)
+                if sh: break
+            if sh: break
+
+== r8.py
+# round 4 probes. synthetic FX, plus gold 2012-2020 move size (no direction, no FX). usage: r5.py <Scripts> <workdir> <m1 folder> <part>
+import sys, os, io, contextlib, lzma, tempfile
+sys.path.insert(0, sys.argv[1])
+import numpy as np, fl2_confirm as C
+from datetime import datetime, date, timedelta
+V=C.V; DK=C.DK; EP=datetime(1970,1,1); part=sys.argv[4]
+def quiet(f,*a):
+    b=io.StringIO()
+    with contextlib.redirect_stdout(b): r=f(*a)
+    return r,b.getvalue()
+def show(n,r,s): print(f"{n}: exit {r} | "+" | ".join(l for l in s.splitlines() if "พุธ ·" in l or "ทั้งปี" in l and "ok" not in l),flush=True)
+
+if part=="b":
+    N=lambda x,s=0:(lambda v:np.where(np.isfinite(v),v,0)/np.nanmean(v))(x[65-s:186-s]); H=[]; Y=[]; o0=date(1970,1,1).toordinal()
+    for y in range(2012,2021):
+        gg=C.gold([os.path.join(sys.argv[3],f"XAUUSD_M1_{y}.csv")],0,99999)
+        for G,k in zip(gg["G"],gg["day"]):
+            d=date.fromordinal(o0+int(k))
+            if d.weekday()==4 and d.day<=7: m=510+60*(7+(C.last(y,3)<=d<C.last(y,10))-(C.us(y)[0]<=d<C.us(y)[1])); H.append(np.abs(G[m-125:m+126]-G[m-126:m+125])); Y.append(y)
+    Y=np.array(Y); A={s:np.array([N(x,s) for x in H]) for s in (0,1,2,10,60)}; by={y:np.flatnonzero(Y==y) for y in range(2012,2021)}; M=92; g=np.random.default_rng(78)
+    head=[(12*j,12*j+12 if j<6 else M) for j in range(7)]; win=[(a,a+12) for a in range(0,M-11,6)]+[(M-12,M)]
+    def lab(Z,S): return [(C.peak(Z[a:b].mean(0))[0],int(np.argmax(Z[a:b].mean(0)))-60) for a,b in S]
+    def strict(L): return 1 if any(x=="ผิด" for x,_ in L) else 0 if all(x=="ok" for x,_ in L) else 4
+    def soft(L): return 1 if any(m!=0 for _,m in L) else 0
+    def seq(kind,pool):
+        if kind=="years": q=np.concatenate([by[y] for y in g.choice(pool,9)])
+        else: q=np.concatenate([g.choice(by[y],12) for y in g.choice(pool,9)])
+        return q[:M]
+
+    def stop(Z,L,S,mode):
+        if any(x=="ผิด" for x,_ in L): return 1
+        for (x,m),(a,b) in zip(L,S):
+            if x=="ok": continue
+            if mode=="top" and m!=0: return 1
+            if mode=="wide":
+                a2=max(0,min(a-6,M-24)); y=C.peak(Z[a2:a2+24].mean(0))[0]
+                if y!="ok": return 1
+        return 0
+    for kind in ("years","days"):
+        o=[]
+        for _ in range(2000): Z=A[0][seq(kind,list(range(2012,2021)))]; L=lab(Z,win); o.append([stop(Z,L,win,k)==0 for k in ("top","wide")])
+        print(f"true clock {kind} redrawn 2012-2020: goes on, unclear peak must be at 0 {np.mean(o,0)[0]:.3f}, unclear window widened to 24 must be clear at 0 {np.mean(o,0)[1]:.3f}",flush=True)
+    for s in (1,2,10,60):
+        for nm,mk in (("4 in a row",4),("6 in a row",6),("8 in a row",8),("every sixth",-6),("every fourth",-4)):
+            o=[]
+            for _ in range(1000):
+                q=seq("years",list(range(2012,2021))); Z=A[0][q]; j=np.arange(M); a=g.integers(0,M-mk+1) if mk>0 else g.integers(-mk); m=(j>=a)&(j<a+mk) if mk>0 else j%-mk==a; Z[m]=A[s][q][m]; L=lab(Z,win); o.append([stop(Z,L,win,k)==0 for k in ("top","wide")])
+            print(f"gold late {s}, {nm}: goes on, at 0 {np.mean(o,0)[0]:.2f}, widened {np.mean(o,0)[1]:.2f}",flush=True)
+
