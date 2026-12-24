@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """de2_first14 — แยกแท่งที่ติดด่าน wild ใน 14 วันแรกของไฟล์ และรายงานวันหยุดกรอบแคบ (card DE-2 run §2 ข้อ 2) · รายงานอย่างเดียว ไม่แก้ข้อมูล ไม่ดูผลใด
-ใช้สูตรและเพดานของ de2_data (jump, WILD) · รอบข้าง = 60 วันที่มีแท่งก่อนและหลังวันนั้น · exit 1 = ส่วนหลัง 14 วันแรกเกินเพดานรายปี
+ใช้สูตรและเพดานของ de2_data (jump, WILD) · รอบข้าง = 60 วันที่มีแท่งก่อนและหลังวันนั้น · exit 1 = ส่วนหลัง 14 วันแรกเกินเพดานรายปี · 3 = มีแท่งติดใน 14 วันแรก ต้องตรวจ tick ดิบก่อนเดินต่อ · 0 = ไม่มีทั้งสอง
 usage: de2_first14.py <โฟลเดอร์ Scripts> <M1 csv…>  (ปีแรกก่อน)"""
 import sys, numpy as np
 sys.stdout.reconfigure(encoding="utf-8"); sys.path.insert(0, sys.argv[1]); import de2_data as D
@@ -12,4 +12,4 @@ r = np.maximum.reduceat(h, f) - np.minimum.reduceat(l, f); n = np.diff(np.r_[f, 
 for i in range(len(u)):
     m = np.median(np.r_[r[max(0, i - 60):i], r[i + 1:i + 61]])
     if r[i] < .2 * m: print("กรอบแคบ", day(i), "แท่ง", int(n[i]), "กรอบ", round(float(r[i]), 2), "มัธยฐานรอบข้าง", round(float(m), 2))
-print("[first14]", "FAIL" if bad else "PASS · ต้องตรวจ tick ดิบของ 14 วันแรกถ้ามีแท่งติด"); sys.exit(1 if bad else 0)
+hit = any(v[first].any() for v in N.values()); print("[first14]", "FAIL" if bad else "ต้องตรวจ tick ดิบของ 14 วันแรก" if hit else "PASS"); sys.exit(1 if bad else 3 if hit else 0)
