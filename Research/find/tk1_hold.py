@@ -14,5 +14,5 @@ g = np.random.default_rng(98); T, N = V.parts(A, Y); T2, n, k = V.tails(A, B, Y,
 RH = (.02, .03, .04, .05, .06, .08); P = np.stack([np.mean(np.concatenate([np.abs(x) > c for x in V.shifted(T, V.inject(A, A, Y, r), g, 4000)]), 0) for r in RH]); mk = np.array([m for _k, m, _w in V.CELLS]); sd = np.nanstd(Y, axis=(0, 1))
 print(f"[SIM-SEARCH · สลับเครื่องหมาย] วัน {len(Y)} · {len(V.CELLS)} ช่อง · เกณฑ์ {c:.3f} · ตาราง 10% {c2:.3f}")
 for m in range(nm):
-    j = mk == m; e = k[j].mean() / (1.755 * sd[m]); f = k[j].mean() / (.798 * sd[m])
+    j = mk == m; e = k[j].mean() / (D.E10 * sd[m]); f = k[j].mean() / (D.EALL * sd[m])
     print(f"ถือ {V.MS[m]} น.: sd {sd[m]:.4f} R · ต้นทุน {k[j].mean():.4f} R · corr คุ้มทุน 10% แรงสุด ~{e:.3f} ทุกครั้ง ~{f:.3f} · ครึ่งช่วง 10% {h[j].min():.4f}–{h[j].max():.4f} · พบต่ำสุดที่ " + " ".join(f"{r}={P[i, j].min():.3f}" for i, r in enumerate(RH)))

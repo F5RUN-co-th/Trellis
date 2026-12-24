@@ -17,4 +17,4 @@ for lab, ix in (("18 ช่อง (สามตลาด)", range(18)), ("12 ช
     ix = list(ix); t, t2 = T[:, ix], T2[:, ix]; c, c2 = (np.quantile(D.null(x, g, 40000), .95) for x in (t, t2)); h = c2 * np.sqrt((t2 ** 2).sum(0)) / n[ix]
     J = V.CELLS; V.CELLS = [J[i] for i in ix]; P = {r: np.mean(np.concatenate([np.abs(x) > c for x in V.shifted(t, V.inject(A, A, Y, r), g, 4000)]), 0) for r in (.02, .03, .04, .05)}; V.CELLS = J
     print(f"{lab}: เกณฑ์ {c:.3f} · " + " · ".join(f"corr {r}: ต่ำสุด {v.min():.3f} เฉลี่ย {v.mean():.3f} ≥0.8 {int((v >= .8).sum())}/{len(ix)}" for r, v in P.items()) + f" · 10% แรงสุด ครึ่งช่วง {h.min():.4f}–{h.max():.4f} R ต้นทุน {k[ix].min():.4f}–{k[ix].max():.4f} R ครึ่งช่วงเล็กกว่าต้นทุน {int((h < k[ix]).sum())}/{len(ix)}")
-sd = np.nanstd(Y, axis=(0, 1)); print("ส่วนเบี่ยงเบนของผล R (15, 30, 60)", sd.round(4), "corr คุ้มทุนของ 10% แรงสุดโดยประมาณ = ต้นทุน / (1.75 × sd)", (np.nanmean(cost) / 1.755 / sd).round(3))
+sd = np.nanstd(Y, axis=(0, 1)); print("ส่วนเบี่ยงเบนของผล R (15, 30, 60)", sd.round(4), "corr คุ้มทุนของ 10% แรงสุดโดยประมาณ = ต้นทุน / (2.063 × sd)", (np.nanmean(cost) / D.E10 / sd).round(3))
