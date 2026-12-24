@@ -1,0 +1,9 @@
+days that differ 50 2012-04-11 2012-06-19
+frozen rule (60 days) (2.7002, 0.07107)
+60 rows (2.8454, 0.04664)
+first scored day, frozen 2012-06-20 row 120 | 60 rows 2012-04-11
+only days from row 120 2012-06-20 frozen (2.7002, 0.07164) 60 rows (2.7002, 0.07164)
+only days from row 180 2012-09-12 frozen (2.6814, 0.07624) 60 rows (2.6814, 0.07624)
+only days from row 250 2012-12-19 frozen (2.2462, 0.23064) 60 rows (2.2462, 0.23064)
+only days from row 310 2013-03-15 frozen (2.3855, 0.16469) 60 rows (2.3855, 0.16469)
+exit=0

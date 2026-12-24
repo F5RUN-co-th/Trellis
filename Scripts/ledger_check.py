@@ -17,7 +17,7 @@ checks: (a) cover (b) reproduce-resolves (c) required-fields (d) frontier/carrie
         (j) status ต้องขึ้นต้นด้วย disposition token + superseded ต้องมี →target (enforce P4 · กัน silent false-negative)
         (k) ASSET(imported N) ใน SCRIPT INDEX ต้อง == จำนวน importer จริงบน disk · bare `ASSET` (ไม่มีเลข) = row เขียนมือ → FAIL (กัน index stale เงียบ — AD-4 F4 รอบ 15:
             stale 10/24 แถวขณะ validate PASS · fix = regenerate `--emit-index` ไม่ใช่แก้เลขมือ · เพิ่ม 2026-09-08 วินมอบเป็น technical)
-        (m) CLAIM ตั้งแต่ REVIEW_FROM: `observed:` ขึ้นต้นด้วย "Card <ชื่อ>" และ Plan/reviews/<ชื่อ>.json ผ่าน review_gate.schema
+        (m) CLAIM ตั้งแต่ REVIEW_FROM: `observed:` ขึ้นต้นด้วย "Card <ชื่อ>" และ Plan/reviews/<ชื่อ>.json ผ่าน review_gate.schema · ตั้งแต่ STRICT_FROM ผ่าน review_gate.strict ด้วย
             และเป็นของ script ใน `reproduce:` (กันรวมผลเข้า main โดยไม่มีบันทึกการตรวจ · ไม่ตรวจว่าเนื้อหาบันทึกถูก · เพิ่ม 2026-12-24)
             CLAIM ที่ไม่มี card (backfill · เครื่องมือ) = เพิ่มข้อยกเว้นพร้อมเหตุผลใน code ห้ามสร้างบันทึกย้อนหลังเพื่อให้ผ่าน
         (n) เฉพาะ branch ที่รวมผล (MERGE_BRANCHES) หรือ `--merge`: CLAIM เดียวกันต้องไม่มีคำว่ารอผู้ตรวจ และ `evidence-level:`
@@ -42,6 +42,7 @@ NONLIVE = ("superseded", "dead", "falsified", "inconclusive")
 STATUS_TOKENS = ("live", "terminal") + NONLIVE
 MERGE_BRANCHES = ("a4-commit-a", "main")   # (n) branch ที่ผลเข้า main · เปลี่ยน branch รวม = แก้ที่นี่
 WAITING = re.compile(r"รอ\s*(?:Engineer|SE|Claude)")
+STRICT_FROM = 45   # CLAIM แรกหลังพบว่าด่านรับช่อง a–g ที่เป็น "–" · MS-1 (25 ช่อง) และ RR-1 (12 ช่อง) ผ่านไปแล้ว ไม่แก้บันทึกย้อนหลัง
 REVIEW_FROM = 35   # CLAIM แรกที่ใช้บันทึก Plan/reviews ทุกใบหลังจากนี้ (0033 มีบันทึกก่อนกติกา · 0034 = AD-4 ใช้ด่านของตัวเอง)
 TOKEN_RE = re.compile(r"^(" + "|".join(STATUS_TOKENS) + r")\b")
 
@@ -224,7 +225,7 @@ def validate(scripts_dir, ledger_path, final=False):
     # (m) CLAIM ต้องมีบันทึก review ที่ครบ — ใช้ตัวตรวจเดียวกับที่คุมก่อนเปิดผล (review_gate.schema) ห้ามเขียนเกณฑ์ซ้ำที่นี่
     for cid, fields in claims.items():
         if int(cid[6:]) >= REVIEW_FROM:
-            for e in review_errors(fields, ledger_path.parent / "reviews"):
+            for e in review_errors(fields, ledger_path.parent / "reviews", int(cid[6:]) >= STRICT_FROM):
                 fail(f"(m) {cid} {e}")
             for e in pending_errors(fields, ledger_path.parent.parent) if final else ():
                 fail(f"(n) {cid} {e}")
@@ -251,7 +252,7 @@ def on_merge_branch(root):
     return r.returncode != 0 or r.stdout.strip() in MERGE_BRANCHES + ("HEAD",)
 
 
-def review_errors(fields, folder):
+def review_errors(fields, folder, strict=False):
     """→ รายการข้อผิดของบันทึก review ของ CLAIM หนึ่งตัว"""
     import review_gate
     card = re.match(r"Card ([A-Z0-9]+-\d+)\b", fields.get("observed", ""))
@@ -262,7 +263,7 @@ def review_errors(fields, folder):
         return [f"ไม่มีบันทึก review Plan/reviews/{p.name}"]
     try:
         rec = json.loads(p.read_text(encoding="utf-8"))
-        bad = [f"{p.name}: {b}" for b in review_gate.schema(rec)]
+        bad = [f"{p.name}: {b}" for b in review_gate.schema(rec) + (review_gate.strict(rec) if strict else [])]
         script = Path(str(rec.get("script"))).name
         bad += [f"{p.name}: {rec.get(k)} ไม่อยู่ใน files ของรอบล่าสุด" for k in ("script", "card_file")
                 if rec.get(k) not in rec["rounds"][-1]["files"]]
@@ -448,6 +449,9 @@ def self_test():
     last = lambda **k: json.dumps({**rec, "rounds": [{**rec["rounds"][0], **k}]})
     run_case("(m) บันทึกครบ → ไม่ fire", fx_m(), "(m)", expect_present=False)
     run_case("(m) CLAIM ก่อนกติกา ไม่มีบันทึก → ไม่ fire", fx_m("CLAIM-0034", None), "(m)", expect_present=False)
+    run_case("(m) ใบเก่า ไม่มีช่องใหม่ → ไม่ fire", fx_m("CLAIM-0044"), "(m)", expect_present=False)
+    run_case("(m) ใบใหม่ ไม่มีช่องใหม่", fx_m("CLAIM-0045"), "gates_reviewed")
+    run_case("(m) ใบใหม่ ครบ → ไม่ fire", fx_m("CLAIM-0045", json.dumps({**rec, "gates_reviewed": 1})), "(m)", expect_present=False)
     run_case("(m) ไม่มีบันทึก", fx_m(body=None), "ไม่มีบันทึก review")
     run_case("(m) observed ไม่บอกชื่อ card", fx_m(observed="x"), "observed ไม่ขึ้นต้น")
     run_case("(m) verdict FAIL", fx_m(body=last(verdict="FAIL")), "verdict ล่าสุด = FAIL")
