@@ -14,4 +14,4 @@ for l in t:
 print("== tracker open")
 T = open(R + "TRELLIS-010_continuous_tracker.md", encoding="utf-8").read().replace("\r\n", "\n"); a = T.index("\n## ข. ") + 1; b = T.index("\n## ", a)
 for i, l in enumerate(T[a:b].split("\n"), T[:a].count("\n") + 1):
-    if l.startswith("|") and ("จบ" not in l or "ยังไม่ทดสอบ" in l or "เปิด ·" in l): print(i, l[:480])
+    if l.startswith("|") and ("จบ" not in l or "ยังไม่ทดสอบ" in l or "เปิด ·" in l or "blocker" in l): print(i, l[:480])
