@@ -160,7 +160,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `stageb_pipeline` :: EXPERIMENT=legacy→ARCHIVE
 - `td1_daily_trend` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0030(card TD-1 · แนวโน้ม 1–12 เดือนทายทิศวันถัดไป · ถือข้ามวัน · fixing รายวัน 1979–2017 · 2026-12-23)
 - `test_b_direction_decomp` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0009
-- `tk1_tokyo` :: EXPERIMENT=self-test(card TK-1 DRAFT · ยังไม่ freeze · ช่วงตลาดโตเกียว)
+- `tk1_tokyo` :: EXPERIMENT=live(card TK-1 · FROZEN 24 ธ.ค. · ช่วงโตเกียว ค่าเงินและเงิน → ทอง 60/240 นาที)
 - `tp1_card` :: ASSET(imported 7) :: EXPERIMENT=superseded→CLAIM-0015
 - `tp1_tick_features` :: ASSET(imported 1) :: EXPERIMENT=superseded→CLAIM-0015
 - `tp2_inference` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0016
