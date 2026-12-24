@@ -1,0 +1,212 @@
+{
+ "card": "BD-1",
+ "script": "Scripts/bd1_big_day.py",
+ "card_file": "Plan/TRELLIS-010_card_BD1_big_day.md",
+ "note": "แปลงด้วย script จากตารางใน tracker §ฏ24 · utc = เวลา claude-verify · files = sha ของ commit ที่ส่งตรวจ",
+ "rounds": [
+  {
+   "round": 1,
+   "engineer": "ac113a21871b500dc",
+   "utc": "2026-12-24 13:02",
+   "commit": "e58aada",
+   "verdict": "PASS-with-changes",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_BD1_big_day.md": "d34ff6b20bbfd6a51820c5b8266be607eaac21551e1c4f0c7bf5850b358b4e24",
+    "Scripts/bd1_big_day.py": "6c5ed15b9646d6324674e17a4c3f58b1310a632ab04787dedcc10a604baa21ad",
+    "Scripts/sd1_short_daily.py": "6cfa7692e722a89b279cc249d1ad8c6c4b78d0e2deceb2b434959cc0ebfba5da",
+    "Scripts/mx1_macro_trend.py": "aad31079078a551b3cd28f0050e7ad9a01f5c25cc8acb081655196a34b842aff",
+    "Scripts/fx1_dollar_lead.py": "9f39ff91af886f9d4468c8dbd62bc996b3ca8881b6a26fea6233d88216286d5e",
+    "Scripts/td1_daily_trend.py": "8b296e322104626ec2a65144163cb444189c294e21d6f1322bfc4548d821fd7f"
+   },
+   "findings": [
+    {
+     "id": "1",
+     "title": "โลกที่ทองมีแนวโน้มไม่ใช่โลกที่ไม่มีผล",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · โลกของ Claude เอง 4,000 โลก (seed 24123101–02 · เทียบโลกคู่เดียวกัน): พบเพิ่ม 0.0055 (se 0.0025) ที่เกณฑ์ 5% และ 0.0112 (se 0.0034) ที่ 10% · t เฉลี่ยช่องทอง +0.24 / +0.54 · จริง · Engineer วัด 0.008 ของ Claude 0.0055 ต่างกันในช่วง se · โอกาสตกด่านเดิม 0.12 ที่อัตรา 0.055 และ 0.23 ที่ 0.058"
+    },
+    {
+     "id": "2",
+     "title": "ใส่สัญญาณช่องทองจากวันแรงก่อนใส่",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · รัน 4,000 ครั้งต่อช่อง (seed 24123103–04): แบบเดิม 0.793 / 0.775 · เดินทีละวัน 0.815 / 0.823 · จริง · Claude เขียน \"(ประมาณ)\" ไว้แต่ไม่ได้วัดว่าคลาดเท่าไร"
+    },
+    {
+     "id": "3",
+     "title": "selftest ไม่จับขนาดที่ใส่ผิด",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · รัน `bd1_fix2.py`: selftest ใหม่จับ 6 จาก 6 mutant · จริง"
+    },
+    {
+     "id": "4",
+     "title": "selftest ไม่ตรวจตัวหารของการถือ 1 วัน",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · `bd1_big_day.py:65` เรียก `var(q, 5)` อย่างเดียว · mutant K=1 ถูกจับหลังแก้ · จริง"
+    },
+    {
+     "id": "5",
+     "title": "mutant อื่นที่รอด",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · `bd1_mut.py` ระบุ mutant ห้าแบบ · Engineer ตรวจผลพิมพ์ของ `test` แยก 10 ช่องแล้ว · จริง · ไม่ได้รัน mutant ห้าแบบนี้ซ้ำ"
+    },
+    {
+     "id": "6",
+     "title": "เปิดเผยการทับกับ SD-1 แคบไป",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Inferred",
+     "evidence": "Inferred · card §2 ไม่บอกว่าช่องทับกัน · ตัวเลขสหสัมพันธ์เป็นของ Engineer ไม่ได้วัดซ้ำ · ตรรกะถูก: ตลาดเดียวกัน วันถือเดียวกัน"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "R1 เพดาน 6% + สอง se เฉพาะโลกที่ทองมีแนวโน้ม",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง: ด่านวัดสิ่งที่ควรวัด",
+     "b": "จริง วัดเองแล้ว",
+     "c": "ตั้งก่อนรันด่าน พร้อมเหตุ",
+     "d": "จับความผิดปกติใต้ 7.5% ในโลกนั้นยากขึ้น อีกสองโลกคงเดิม",
+     "e": "ฟังก์ชันเดียว",
+     "f": "ไม่แตะ MX-1 และ SD-1",
+     "g": "นับเฉพาะช่องที่ไม่ใช่ทอง = ดอลลาร์ก็ได้ผลจากแนวโน้มทองด้วย (t เฉลี่ย −0.18) · ตัดโลกนี้ออก = เสียการตรวจ"
+    },
+    {
+     "id": "R2 เดินทีละวัน",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง: ความไวถูกต้อง",
+     "b": "จริง วัดเองแล้ว",
+     "c": "แก้ที่ต้นเหตุ",
+     "d": "ป้ายช่องทองถูก",
+     "e": "หกบรรทัด",
+     "f": "ช่องอื่นใช้ทางเดิม",
+     "g": "ใส่แบบเดิมแล้วประกาศว่าต่ำไป = ป้ายยังผิด"
+    },
+    {
+     "id": "ข้อ 3, 4 ข้อตรวจใหม่ใน selftest",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง",
+     "b": "ความผิดแบบนี้เคยเกิดจริง (R2)",
+     "c": "mutation test",
+     "d": "กัน R2 กลับมา",
+     "e": "สองบรรทัด",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "ข้อ 5 ไม่แก้",
+     "decision": "รับ",
+     "note": "ประกาศเป็น residual",
+     "a": "อ้อม",
+     "b": "ผลพิมพ์ตรวจแยกแล้ว",
+     "c": "–",
+     "d": "ความเสี่ยงเหลือน้อย",
+     "e": "ไม่มี",
+     "f": "ไม่มี",
+     "g": "–"
+    },
+    {
+     "id": "ข้อ 6 เพิ่มใน §2",
+     "decision": "รับ",
+     "note": "ติดป้าย [Engineer]",
+     "a": "ตรง: ความซื่อตรงของใบ",
+     "b": "จริง",
+     "c": "เปิดเผยก่อนล็อก",
+     "d": "ผู้อ่านรู้ว่าส่วนใหม่คือถือ 5 วัน",
+     "e": "หนึ่งบรรทัด",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "โลกที่ทองมีแนวโน้มพบเพิ่ม 0.0055 (se 0.0025)",
+     "checked": "claude",
+     "how": "bd1_check_r1.py seed 24123101–24123102 · 4,000 โลก"
+    },
+    {
+     "value": "พบเพิ่ม 0.008",
+     "checked": "engineer",
+     "how": "bd1_se.py ของ Engineer"
+    },
+    {
+     "value": "ความไวช่องทองเดินทีละวัน 0.815 / 0.823",
+     "checked": "claude",
+     "how": "bd1_check_r1.py seed 24123104"
+    },
+    {
+     "value": "สหสัมพันธ์ของ t กับ SD-1 0.64–0.69 และ 0.27–0.29",
+     "checked": "engineer",
+     "how": "bd1_se.py ของ Engineer"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "engineer": "ac113a21871b500dc",
+   "utc": "2026-12-24 13:05",
+   "commit": "167bfba",
+   "verdict": "PASS",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_BD1_big_day.md": "745a38181360971d0e484e58158496f10885d7073a861a9a01e6b40ce71c4e16",
+    "Scripts/bd1_big_day.py": "21a0cdb0bbe99f7e8c537b4eed47e8c8e8d879e03d0df5937a2f9ab36c66faa3",
+    "Scripts/sd1_short_daily.py": "6cfa7692e722a89b279cc249d1ad8c6c4b78d0e2deceb2b434959cc0ebfba5da",
+    "Scripts/mx1_macro_trend.py": "aad31079078a551b3cd28f0050e7ad9a01f5c25cc8acb081655196a34b842aff",
+    "Scripts/fx1_dollar_lead.py": "9f39ff91af886f9d4468c8dbd62bc996b3ca8881b6a26fea6233d88216286d5e",
+    "Scripts/td1_daily_trend.py": "8b296e322104626ec2a65144163cb444189c294e21d6f1322bfc4548d821fd7f"
+   },
+   "findings": [
+    {
+     "id": "1",
+     "title": "ตัวเลข 0.55 ทำซ้ำจาก repo ไม่ครบ",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · `bd1_check_r1.py` โหมด `world` จบที่ `np.savez` ไม่มีขั้นนับ และไม่มี `.out` ใน `167bfba` · จริง · Claude สรุปนอกไฟล์"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "เพิ่มขั้นนับและเก็บ `.out` พร้อม commit ผลด่าน",
+     "decision": "รับ",
+     "note": "",
+     "a": "อ้อม: ตัวเลขใน card ตรวจซ้ำได้",
+     "b": "จริง",
+     "c": "ตัวเลขมี script และผลดิบ",
+     "d": "ทำซ้ำได้",
+     "e": "หนึ่งโหมด + หนึ่งไฟล์",
+     "f": "ไม่อยู่ใน hash ของ FREEZE",
+     "g": "ไม่มี"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "เพดาน 0.0638 และ 0.0750",
+     "checked": "engineer",
+     "how": "sum กับ npz จำลอง 7 กรณี"
+    }
+   ]
+  }
+ ]
+}
