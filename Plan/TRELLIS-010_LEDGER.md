@@ -91,7 +91,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `dc2_delay` :: EXPERIMENT=live(card DC-2 · รายงานเข้าช้าหลัง test · ไม่ใช้ตัดสิน)
 - `dc2_run` :: ASSET(imported 2) :: EXPERIMENT=live(ช่อง D/2ชม ของ EV-1 บนข้อมูลก่อนปี 2011 · ยังไม่รัน test)
 - `de2_clock` :: ASSET(imported 1) :: EXPERIMENT=live(card DE-2 · พิสูจน์นาฬิกา M1 ด้วยราคา fixing)
-- `de2_data` :: ASSET(imported 1) :: EXPERIMENT=live(card DE-2 · ดาวน์โหลด tick ฟรีและแปลง M1 · ยังไม่ดึงข้อมูลใหม่)
+- `de2_data` :: ASSET(imported 2) :: EXPERIMENT=live(card DE-2 · ดาวน์โหลด tick ฟรีและแปลง M1 · ยังไม่ดึงข้อมูลใหม่)
 - `de2_run` :: ASSET(imported 3) :: EXPERIMENT=live(card DE-2 · posrange 12–16 บนข้อมูลใหม่ · ยังไม่รัน test)
 - `diag_analyze` :: EXPERIMENT=legacy→ARCHIVE
 - `dir_features` :: ASSET(imported 4)
