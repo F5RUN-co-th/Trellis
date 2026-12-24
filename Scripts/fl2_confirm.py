@@ -2,8 +2,8 @@
 # -*- coding: utf-8 -*-
 """fl2_confirm — card FL-2: ยืนยันสองช่องของ FL-1 (USDJPY ขึ้นเกินที่ทองอธิบายได้ → ทองลงใน 15 นาที) บนข้อมูลก่อนปี 2011
 คะแนน เหตุการณ์ และผล = fl1_fx_lead และ lg1_lead (ไม่แก้) · ไฟล์นี้มีเฉพาะการโหลด นาฬิกา สถิติสองช่อง และลำดับเปิดผล
-usage: fl2_confirm.py --selftest | prep <out.npz> <HistData csv…> | same <hist.npz> <fx.npz ของ XA-1> | clock <hist 2012–2016.npz> <hist 2003–2010.npz> <โฟลเดอร์ s_XUDL*.csv> <ปีแรกที่ตรวจ> | direct <hist 2003–2010.npz> <โฟลเดอร์ tick> <ปีแรกที่ตรวจ> | cover|power|test <hist 2003–2010.npz> <npz ของ DE-2…> -- <M1 csv…>
-same, clock, direct ใช้ค่าเงินกับค่าเงินเท่านั้น · cover นับแท่ง · power ใช้ผลที่สลับเครื่องหมายทั้งวันเท่านั้น · test ต้องมีบรรทัด FL2-FREEZE และลำดับของทุกใบก่อนหน้าครบ"""
+usage: fl2_confirm.py --selftest | prep <out.npz> <HistData csv…> | same <hist.npz> <fx.npz ของ XA-1> | clock <hist 2012–2016.npz> <hist 2003–2010.npz> <โฟลเดอร์ s_XUDL*.csv> <ปีแรกที่ตรวจ> | direct <hist 2003–2010.npz> <โฟลเดอร์ tick> <ปีแรกที่ตรวจ> | jump <ปีแรกที่ตรวจ> <M1 csv…> | cover|power|test <hist 2003–2010.npz> <npz ของ DE-2…> -- <M1 csv…>
+same, clock, direct ใช้ค่าเงินกับค่าเงินเท่านั้น · jump ใช้ขนาดการแกว่งของทองอย่างเดียว ไม่มีทิศ · clock เป็นรายงาน ไม่ใช่ด่าน · direct: exit 3 = เครือข่ายล้มเหลว รันต่อได้ · cover นับแท่ง · power ใช้ผลที่สลับเครื่องหมายทั้งวันเท่านั้น · test ต้องมีบรรทัด FL2-FREEZE และลำดับของทุกใบก่อนหน้าครบ"""
 import contextlib, io, os, sys, time
 from datetime import date, datetime, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -13,11 +13,14 @@ import de2_run as R
 import de2_clock as K
 import de2_data as DK
 Q, V, D = R.Q, F1.V, F1.D; CARD = os.path.join(HERE, "..", "Plan", "TRELLIS-010_card_FL2_usdjpy_confirm.md"); SEED, NNULL, NPOW = 20270917, 200000, 20000
-TWO = ("USDJPY 5 น. → ทอง 15 น. · 12–16", "USDJPY 15 น. → ทอง 15 น. · 06–11"); PICK = [V.NAME.index(x) for x in TWO]; RHO = (.0163, .0137); NEED, HAVE, ALIKE = .8, .8, .9; PAIR = F1.PAIR; REF = {"EURUSD": ("s_XUDLERD.csv", -1), "USDJPY": ("s_XUDLJYD.csv", 1)}; STALE = 5; LIKE, BACK = .8, 500; HRS = (12, 13, 14)
+TWO = ("USDJPY 5 น. → ทอง 15 น. · 12–16", "USDJPY 15 น. → ทอง 15 น. · 06–11"); PICK = [V.NAME.index(x) for x in TWO]; RHO = (.0163, .0137); NEED, HAVE, ALIKE = .8, .8, .9; PAIR = F1.PAIR; REF = {"EURUSD": ("s_XUDLERD.csv", -1), "USDJPY": ("s_XUDLJYD.csv", 1)}; STALE = 5; CLEAR, BACK = .2, 500; HRS = (7, 11, 14); LAG = 120
 
 
 def code(): return D.sha((R.code() + F1.code() + "".join(D.sha(open(os.path.join(HERE, x), "rb").read().replace(b"\r\n", b"\n")) for x in ("de2_clock.py", "de2_data.py", "fl2_confirm.py"))).encode())
 def freeze_line(hist, npz, m1): return "FL2-FREEZE sha256 " + D.sha((code() + "".join(D.sha(open(f, "rb").read()) for f in (hist, *sorted(npz), *m1))).encode())
+
+
+def stamp(y0, *files): return f"ปีแรก {y0} · code {code()[:12]} · ข้อมูล " + " ".join(D.sha(open(f, "rb").read())[:12] for f in files)
 
 
 def prep(out, files):
@@ -60,49 +63,101 @@ def table(t, p, fix):
 
 
 def clock(known, new, folder, y0):
-    """นาทีของราคาอ้างอิงรายวันหาจาก 2012–2016 แล้วใช้ตัดสินปี y0–2010 (เกณฑ์ de2_clock.judge) · จับการเลื่อนเป็นชั่วโมง ระดับนาทีใช้ direct"""
+    """นาทีของราคาอ้างอิงรายวันหาจาก 2012–2016 แล้วใช้ตัดสินปี y0–2010 (เกณฑ์ de2_clock.judge) · รายงานอย่างเดียว ด่านนาฬิกาคือ direct"""
     a, b, bad = np.load(known), np.load(new), 0
     for s in PAIR: d, E = table(a[s + "_t"], a[s + "_p"], daily(folder, s)); k = d < 17167; w = K.best(E[k])[0]; print(f"{s}: นาทีอ้างอิงจาก 2012–2016 = {w}"); bad += K.judge(d[k], E[k], w, 2012, 2016); d, E = table(b[s + "_t"], b[s + "_p"], daily(folder, s)); bad += K.judge(d, E, w, y0, 2010)
-    print(f"[clock] {'FAIL' if bad else 'PASS'}"); return 1 if bad else 0
+    print(f"[clock] รายงาน: {'ไม่ตรง' if bad else 'ตรง'} · {stamp(y0, known, new)}"); return 0
+
+
+def sun(y, m, n): f = date(y, m, 1); return f + timedelta(days=(6 - f.weekday()) % 7 + 7 * (n - 1))
+def last(y, m): return max(date(y, m, x) for x in range(25, 32) if date(y, m, x).weekday() == 6)
+def us(y): return (sun(y, 4, 1), last(y, 10)) if y < 2007 else (sun(y, 3, 2), sun(y, 11, 1))          # ช่วงเวลาฤดูร้อนของสหรัฐ (กฎใหม่ตั้งแต่ 2007)
 
 
 def samples(y0):
-    """วันพุธหนึ่งวันต่อเดือน (วันที่ 8–14) และวันพุธของทุกสัปดาห์ที่สหรัฐกับยุโรปปรับเวลาไม่ตรงกัน · ตั้งแต่ พ.ค. 2003 (เริ่มของข้อมูลทอง) ถึง 2010"""
-    sun = lambda y, m, n: (lambda f: f + timedelta(days=(6 - f.weekday()) % 7 + 7 * (n - 1)))(date(y, m, 1)); last = lambda y, m: max(date(y, m, x) for x in range(25, 32) if date(y, m, x).weekday() == 6); wed = lambda a: a + timedelta(days=(2 - a.weekday()) % 7); D1 = {wed(date(y, m, 8)): "" for y in range(y0, 2011) for m in range(1, 13)}
+    """(เดือนละสี่วันพุธตามลำดับที่ใช้: วันที่ 8–14, 15–21, 22–28, 1–7 · วันพุธของทุกสัปดาห์ที่สหรัฐกับยุโรปปรับเวลาไม่ตรงกัน) ตั้งแต่ พ.ค. 2003 (เริ่มของข้อมูลทอง) ถึง 2010"""
+    wed = lambda a: a + timedelta(days=(2 - a.weekday()) % 7); X = []
     for y in range(y0, 2011):
-        for a, b in ([(last(y, 3), sun(y, 4, 1))] if y < 2007 else [(sun(y, 3, 2), last(y, 3)), (last(y, 10), sun(y, 11, 1))]):
-            while a < b: D1[wed(a)] = "ช่วงเปลี่ยนเวลา"; a += timedelta(days=7)
-    return sorted((d, w) for d, w in D1.items() if d >= date(2003, 5, 5))
+        for a, b in ((last(y, 3), us(y)[0]), (last(y, 10), us(y)[1])):
+            a, b = sorted((a, b))
+            while a < b: X.append(wed(a)); a += timedelta(days=7)
+    return [[wed(date(y, m, k)) for k in (8, 15, 22, 1)] for y in range(y0, 2011) for m in range(1, 13) if (y, m) >= (2003, 5)], [d for d in X if d >= date(2003, 5, 5)]
 
 
 def tick(s, t, folder, get):
-    """log ของ bid สุดท้ายในแต่ละนาทีของชั่วโมง UTC t จาก Dukascopy · เก็บไฟล์ไว้ใช้ซ้ำ · ดึงไม่ได้ = โยนออก"""
-    f = os.path.join(folder, f"{s}_{t:%Y%m%d_%H}.bi5")
+    """log ของ bid สุดท้ายในแต่ละนาทีของชั่วโมง UTC t จาก Dukascopy · เก็บเฉพาะไฟล์ที่มี tick (404 หรือว่าง = NaN ไม่เก็บ รันใหม่จึงถามใหม่) · เครือข่ายล้มเหลว = โยนออก"""
+    f = os.path.join(folder, f"{s}_{t:%Y%m%d_%H}.bi5"); x = np.full(60, np.nan)
     if not os.path.exists(f):
         for i in range(4):
-            try: _c, b = get(f"/datafeed/{s}/{t:%Y}/{t.month - 1:02d}/{t:%d}/{t:%H}h_ticks.bi5"); DK.decode(b); break
+            try: _c, b = get(f"/datafeed/{s}/{t:%Y}/{t.month - 1:02d}/{t:%d}/{t:%H}h_ticks.bi5"); n = len(DK.decode(b)); break
             except Exception:
                 if i == 3: raise
                 if isinstance(get, DK.Site): time.sleep(20 * (i + 1))
+        if not n: return x
         with open(f + ".part", "wb") as h: h.write(b)
         os.replace(f + ".part", f)
-    k = DK.decode(open(f, "rb").read()); x = np.full(60, np.nan); x[k["ms"] // 60000] = np.log(k["bid"].astype(float)); return x
+    k = DK.decode(open(f, "rb").read()); x[k["ms"] // 60000] = np.log(k["bid"].astype(float)); return x
+
+
+def lag(T, P, s, d, folder, get):
+    """วันหนึ่ง: corr ของผลตอบแทนนาทีเดียว (3 ชั่วโมงแยกกัน) ที่ทุกการเลื่อน ±LAG → (สถานะ, ข้อความ)
+    ok = ชี้ชัดที่ 0 · ผิด = ชี้ชัดที่อื่น · ไม่ชัด = สูงสุดห่างอันดับสองไม่ถึง CLEAR · ไม่มี = นาทีร่วมไม่ถึง 60 · ล้ม = เครือข่าย"""
+    X, Y = [], []
+    for h in HRS:
+        t = datetime(d.year, d.month, d.day, h)
+        try: X.append(np.diff(tick(s, t, folder, get)))
+        except Exception as e: return "ล้ม", type(e).__name__
+        a = int(V.M.server(np.array([int((t - datetime(1970, 1, 1)).total_seconds()) // 60]))[0]) - LAG; y = np.full(60 + 2 * LAG, np.nan); i = slice(*np.searchsorted(T, [a, a + len(y)])); y[T[i] - a] = P[i]; Y.append(np.diff(y))
+    X, c = np.concatenate(X), np.full(2 * LAG + 1, np.nan)
+    for g in range(len(c)):
+        v = np.concatenate([y[g:g + 59] for y in Y]); o = np.isfinite(X) & np.isfinite(v)
+        if o.sum() >= 60 and X[o].std() > 0 and v[o].std() > 0: c[g] = np.corrcoef(X[o], v[o])[0, 1]
+    if np.isfinite(c).sum() < 2: return "ไม่มี", ""
+    m = int(np.nanargmax(c)); q = np.sort(c[np.isfinite(c)]); w = f"เลื่อน {m - LAG} · corr {q[-1]:.3f} อันดับสอง {q[-2]:.3f} ที่ 0 {c[LAG]:.3f}"; return "ไม่ชัด" if q[-1] - q[-2] < CLEAR else "ok" if m == LAG else "ผิด", w
+
+
+def walk(days, ask):
+    """ถามวันพุธของเดือนตามลำดับจนได้วันที่ชี้ชัดหรือเครือข่ายล้ม"""
+    L = []
+    for d in days:
+        L.append(ask(d))
+        if L[-1] in ("ok", "ผิด", "ล้ม"): break
+    return L
+
+
+def settle(M, X):
+    """M = สถานะของแต่ละเดือนเรียงกัน · X = สถานะของสัปดาห์เปลี่ยนเวลา → 1 ไม่ผ่าน (มีวันที่ผิด หรือไม่มีวันชี้ชัดสองเดือนติด) · 3 ยังตัดสินไม่ได้ รันต่อ · 0 ผ่าน"""
+    if any("ผิด" in L for L in [*M, X]): return 1
+    if any("ล้ม" in L for L in [*M, X]): return 3
+    e = ["ok" not in L for L in M]; return 1 if not M or any(a and b for a, b in zip(e, e[1:])) or e == [True] else 0
 
 
 def direct(hist, folder, y0, get=None):
-    """HistData เทียบ tick ของ Dukascopy (นาฬิกาเดียวกับทอง) คู่เงินเดียวกัน วันละ 3 ชั่วโมง: ทุกวันที่สุ่มต้องตรงที่สุดที่เลื่อน 0 นาที และ corr นาทีต่อนาที ≥ LIKE"""
-    z, get, bad, low, S = np.load(hist), get or DK.Site(1.), 0, 1., samples(y0); os.makedirs(folder, exist_ok=True)
+    """HistData เทียบ tick ของ Dukascopy คู่เงินเดียวกัน วันละ 3 ชั่วโมง · กติกาตัดสิน = settle ต่อคู่"""
+    if not 2003 <= y0 <= 2010: print(f"[direct] STOP ปี {y0} อยู่นอก 2003–2010"); return 2
+    z, get, (M, X), r = np.load(hist), get or DK.Site(1.), samples(y0), []; os.makedirs(folder, exist_ok=True)
     for s in PAIR:
-        for d, w in S:
-            t = datetime(d.year, d.month, d.day, HRS[0]); a = int(V.M.server(np.array([int((t - datetime(1970, 1, 1)).total_seconds()) // 60]))[0])
-            try: x = np.concatenate([tick(s, t.replace(hour=h), folder, get) for h in HRS])
-            except Exception as e: bad += 1; print(f"{s} {d} ดึงไม่ได้ {type(e).__name__} ✗", flush=True); continue
-            T, P = z[s + "_t"], z[s + "_p"]; y = np.full(420, np.nan); i = slice(*np.searchsorted(T, [a - 120, a + 300])); y[T[i] - a + 120] = P[i]; dx, dy, c = np.diff(x), np.diff(y), np.full(241, np.nan)
-            for g in range(241):
-                v = dy[g:g + 179]; o = np.isfinite(dx) & np.isfinite(v)
-                if o.sum() >= 60 and dx[o].std() > 0 and v[o].std() > 0: c[g] = np.corrcoef(dx[o], v[o])[0, 1]
-            m = int(np.nanargmax(c)) - 120 if np.isfinite(c).any() else None; ok = m == 0 and c[120] >= LIKE; bad += not ok; low = np.nanmin([low, c[120]]); print(f"{s} {d} {w} เลื่อน {m} · ที่ 0 {c[120]:.3f}{'' if ok else ' ✗'}", flush=True)
-    print(f"[direct] {'FAIL' if bad else 'PASS'} · {len(S)} วันต่อคู่ · ค่าที่ 0 ต่ำสุด {low:.3f} · ไม่ผ่าน {bad}"); return 1 if bad else 0
+        S = {}
+        def ask(d):
+            if d not in S: S[d], w = lag(z[s + "_t"], z[s + "_p"], s, d, folder, get); print(f"{s} {d} {S[d]} {w}", flush=True)
+            return S[d]
+        A, B = [walk(m, ask) for m in M], [ask(d) for d in X]; r.append(settle(A, B)); print(f"{s}: เดือนที่ชี้ชัด {sum('ok' in a for a in A)} จาก {len(A)} · สัปดาห์เปลี่ยนเวลาที่ชี้ชัด {B.count('ok')} จาก {len(B)} · วันที่ถาม " + " ".join(f"{k} {list(S.values()).count(k)}" for k in ("ok", "ผิด", "ไม่ชัด", "ไม่มี", "ล้ม")) + f" · ผล {r[-1]}", flush=True)
+    e = 1 if 1 in r else max(r); print(f"[direct] {('PASS', 'FAIL', '', 'ยังไม่ครบ: รันต่อ')[e]} · {stamp(y0, hist)}"); return e
+
+
+def jump(y0, files):
+    """นาฬิกาของทองเอง: วันศุกร์แรกของเดือน (ตัวเลขจ้างงานสหรัฐ 08:30 นิวยอร์ก) นาทีที่ทองแกว่งแรงสุดใน ±60 นาที ต้องห่างจาก 08:30 ไม่เกิน 1 นาที ทุกปี"""
+    if not 2003 <= y0 <= 2020: print(f"[jump] STOP ปี {y0} นอกช่วง"); return 2
+    d8 = lambda s: int(np.datetime64(s, "D").astype(int)); g = gold(files, d8("2003-05-05"), d8("2020-12-31")); bad = 0; last_y = max(date.fromordinal(719163 + int(x)).year for x in g["day"][[0, -1]])
+    for y in range(y0, last_y + 1):
+        r = []
+        for G, k in zip(g["G"], g["day"]):
+            d = date.fromordinal(719163 + int(k))
+            if d.year != y or d.weekday() != 4 or d.day > 7: continue
+            m = 510 + 60 * (7 + (last(y, 3) <= d < last(y, 10)) - (us(y)[0] <= d < us(y)[1])); x = np.abs(G[m - 60:m + 61] - G[m - 61:m + 60])
+            if np.isfinite(x).sum() >= 60 and np.nansum(x) > 0: r.append(np.where(np.isfinite(x), x, 0) / np.nanmean(x))
+        a = np.mean(r, 0) if len(r) >= 6 else np.zeros(121); o = np.argsort(-a); ok = len(r) >= 6 and abs(int(o[0]) - 60) <= 1; bad += not ok; print(f"{y}: {len(r)} วัน · แรงสุดที่ {int(o[0]) - 60:+d} นาที {a[o[0]]:.1f} เท่า · รองลงมา {int(o[1]) - 60:+d} {a[o[1]]:.1f}{'' if ok else ' ✗'}")
+    print(f"[jump] {'FAIL' if bad else 'PASS'} · {stamp(y0, *files)}"); return 1 if bad else 0
 
 
 def gold(files, lo, hi):
@@ -177,10 +232,11 @@ def mark(line, folder):
 
 
 def power(hist, npz, m1, folder=None):
+    if not os.path.isdir(folder or Q.RESULTS): print(f"STOP ไม่มีโฟลเดอร์ผล {folder or Q.RESULTS}"); return 2
     d, sh, y0, y1, _b = ready(hist, npz, m1)
     if not y1: print("[power] FAIL: ไม่มีปีที่ค่าเงินครบพอ"); return 1
     A, Y, T, N, _yr = daysums(d, y1); g = np.random.default_rng(SEED + 1); cut = np.quantile(null(join(T), NNULL, g), .05); P = {q: found(T, signal(A, Y, [q * r for r in RHO]) if q else 0 * T, cut, NPOW, g) for q in (0., 2 / 3, 1.)}; ok = P[1.] >= NEED
-    print(f"[FL-2] ปี {y1}–2010 · วัน {len(T)} · วันที่มีเหตุการณ์ {int((T != 0).any(1).sum())}\nไม่ใส่สัญญาณ {P[0.]:.4f} · ครึ่งหนึ่งของที่เห็นใน FL-1 {P[2 / 3]:.3f} · สามในสี่ {P[1.]:.3f} (ต้อง ≥ {NEED})\n[power] {'PASS' if ok else 'FAIL'}")
+    print(f"[FL-2] ปี {y1}–2010 · วัน {len(T)} · วันที่มีเหตุการณ์ {int((T != 0).any(1).sum())}\nไม่ใส่สัญญาณ {P[0.]:.4f} · ครึ่งหนึ่งของที่เห็นใน FL-1 {P[2 / 3]:.3f} · สามในสี่ {P[1.]:.3f} (ต้อง ≥ {NEED})\nปีแรกที่ต้องผ่าน direct และ jump {past(d['yr'], y1)} · {stamp(y1, hist, *m1)}\n[power] {'PASS' if ok else 'FAIL'}")
     if not ok: print("ไม่ผ่านด่าน = หยุด ไม่ test"); return 1
     line = freeze_line(hist, npz, m1)
     if not mark(line, folder or Q.RESULTS): print("STOP มีผลของใบก่อนหน้าแล้ว และบรรทัดที่ตรึงไว้ก่อนผลแรกไม่มีหรือไม่ตรง"); return 2
@@ -258,16 +314,37 @@ def selftest():
         def series(y0, y1, seed): d = np.arange(np.datetime64(f"{y0}-01-01"), np.datetime64(f"{y1 + 1}-01-01")).astype(int); m = (d[:, None] * 1440 + np.arange(800, 1260)).ravel(); return m, np.cumsum(np.random.default_rng(seed).normal(0, 1e-4, len(m)))
         old, new = series(2012, 2016, 1), series(2009, 2010, 2); save = lambda n, x, k=0: (np.savez(os.path.join(w, n), **{s + e: v for s in PAIR for e, v in (("_t", x[0] + k), ("_p", x[1]))}), os.path.join(w, n))[1]
         for s, (n, sg) in REF.items(): open(os.path.join(w, n), "w").write("DATE,X\n" + "".join(f"{date.fromordinal(719163 + int(a) // 1440):%d %b %Y},{np.exp(sg * b):.9f}\n" for x in (old, new) for a, b in zip(*x) if a % 1440 == 1079))
-        a, b, b60 = save("a.npz", old), save("b.npz", new), save("b60.npz", new, 60); ok("clock: ถูก = ผ่าน · ปีใหม่เลื่อน 60 นาที = ไม่ผ่าน · ปีที่ไม่มีข้อมูลไม่ถูกตัดสินเมื่อไม่ใช้", [quiet(clock, a, x, w, y)[0] for x, y in ((b, 2009), (b60, 2009), (b, 2008))] == [0, 1, 1])
-        W = dict(samples(2003)); ok("วันที่สุ่ม: ทุกเดือน พ.ค. 2003–ธ.ค. 2010 เป็นวันพุธ และทุกสัปดาห์ช่วงเปลี่ยนเวลา", len({(d.year, d.month) for d in W}) == 92 and all(d.weekday() == 2 for d in W) and sorted(d for d, x in W.items() if x and d.year in (2005, 2008)) == [date(2005, 3, 30), date(2008, 3, 12), date(2008, 3, 19), date(2008, 3, 26), date(2008, 10, 29)])
+        a, b, b60 = save("a.npz", old), save("b.npz", new), save("b60.npz", new, 60); ok("clock รายงาน: ถูก = ตรง · ปีใหม่เลื่อน 60 นาที = ไม่ตรง · ไม่หยุดใบ", [(q[0], "ไม่ตรง" in q[1]) for q in (quiet(clock, a, x, w, y) for x, y in ((b, 2009), (b60, 2009), (b, 2008)))] == [(0, False), (0, True), (0, True)])
+        M3, X3 = samples(2003); ok("วันที่สุ่ม: 92 เดือน เดือนละสี่วันพุธในเดือนนั้น และทุกสัปดาห์ช่วงเปลี่ยนเวลา", len(M3) == 92 and all(len({d for d in m}) == 4 and len({(d.year, d.month) for d in m}) == 1 and all(d.weekday() == 2 for d in m) and 8 <= m[0].day <= 14 for m in M3) and [d for d in X3 if d.year in (2005, 2008)] == [date(2005, 3, 30), date(2008, 3, 12), date(2008, 3, 19), date(2008, 3, 26), date(2008, 10, 29)])
         import lzma
         P = dict(zip(new[0].tolist(), new[1].tolist()))
-        def site(shift=0, gone=False):
+        def site(shift=0, gone=(), down=(), noise=(), pip=0.):
+            rg = np.random.default_rng(9)
             def get(u):
-                if gone: raise OSError
-                _e, _d, s, y, mo, da, h = u.split("/"); t = int((datetime(int(y), int(mo) + 1, int(da), int(h[:2])) - datetime(1970, 1, 1)).total_seconds()) // 60; q = V.M.server(np.arange(t, t + 60)); k = np.zeros(60, DK.REC); k["ms"] = np.arange(60) * 60000 + 59000; k["bid"] = np.rint(1e8 * np.exp([P.get(int(v) + shift, 0.) for v in q])); k["ask"] = k["bid"]; return 200, lzma.compress(k.tobytes(), lzma.FORMAT_ALONE)
+                _e, _d, s, y, mo, da, h = u.split("/"); D0 = date(int(y), int(mo) + 1, int(da))
+                if D0 in down: raise OSError
+                if D0 in gone: return 404, b""
+                t = int((datetime(D0.year, D0.month, D0.day, int(h[:2])) - datetime(1970, 1, 1)).total_seconds()) // 60; q = V.M.server(np.arange(t, t + 60)); k = np.zeros(60, DK.REC); k["ms"] = np.arange(60) * 60000 + 59000; v = np.array([P.get(int(x) + (shift(D0) if callable(shift) else shift), 0.) for x in q]) + rg.normal(0, 1, 60) * (.01 if D0 in noise else pip); k["bid"] = np.rint(1e8 * np.exp(v)); k["ask"] = k["bid"]; return 200, lzma.compress(k.tobytes(), lzma.FORMAT_ALONE)
             return get
-        R3 = [quiet(direct, b, os.path.join(w, f"t{n}"), 2009, g2) for n, g2 in enumerate((site(), site(1), site(-2), site(gone=True)))]; ok("direct: ตรง = ผ่าน · เหลื่อม 1 หรือ 2 นาที หรือดึงไม่ได้ = ไม่ผ่าน", [x[0] for x in R3] == [0, 1, 1, 1] and all("เลื่อน 0 " not in x[1] for x in R3[1:3]) and "✗" not in R3[0][1])
+        M9, X9 = samples(2009); one, two = set(M9[4]), set(M9[4] + M9[5]); n9 = iter(range(99)); go = lambda **k: quiet(direct, b, os.path.join(w, f"t{next(n9)}"), 2009, site(**k))
+        C9 = {"ตรง": (go(), 0), "เหลื่อม 1": (go(shift=1), 1), "เหลื่อม −2": (go(shift=-2), 1), "เหลื่อม 60": (go(shift=60), 1), "ผิดวันเดียว": (go(shift=lambda d: int(d == M9[7][0])), 1), "ผิดเฉพาะสัปดาห์เปลี่ยนเวลา": (go(shift=lambda d: 60 * (d == X9[0])), 1), "ราคาหยาบ corr ราว 0.6": (go(pip=1e-4), 0), "พุธแรกไม่มีไฟล์": (go(gone={M9[4][0]}), 0), "พุธแรกไม่ชัด": (go(noise={M9[4][0]}), 0), "ขาดหนึ่งเดือน": (go(gone=one), 0), "ขาดสองเดือนติด": (go(gone=two), 1), "ไม่ชัดสองเดือนติด": (go(noise=two), 1), "เครือข่ายล้ม": (go(down={M9[4][0]}), 3), "ล้มและมีวันผิด": (go(down={M9[4][0]}, shift=lambda d: int(d == M9[7][0])), 1)}
+        ok("direct สิบสี่กรณี" + "".join(f" · {n} ได้ {x[0]} ต้อง {e}" for n, (x, e) in C9.items() if x[0] != e), all(x[0] == e for x, e in C9.values()))
+        f9 = os.path.join(w, "again"); q1 = quiet(direct, b, f9, 2009, site(gone=two)); q2 = quiet(direct, b, f9, 2009, site()); ok("404 ไม่ถูกเก็บ: รันใหม่เมื่อมีไฟล์ = ผ่าน · ปีนอกช่วง = หยุด", q1[0] == 1 and q2[0] == 0 and quiet(direct, b, f9, 2011, site())[0] == 2)
+        import itertools
+        S5, bad5, n5 = ("ok", "ผิด", "ไม่ชัด", "ไม่มี", "ล้ม"), 0, 0
+        for e in itertools.product(S5, repeat=7):
+            A = [walk([0, 1], lambda d, i=i: e[2 * i + d]) for i in range(3)]; seen = sum(A, []) + [e[6]]; v = settle(A, [e[6]]); n5 += 1; clear = "".join("1" if "ok" in L else "0" for L in A)
+            bad5 += v != (1 if "ผิด" in seen else 3 if "ล้ม" in seen else 1 if "00" in clear else 0) or any(len(L) == 1 and L[0] in ("ไม่ชัด", "ไม่มี") for L in A)
+        ok(f"settle: ไล่ {n5} ลำดับ (3 เดือน × 2 วัน + สัปดาห์เปลี่ยนเวลา) ผิด {bad5}", n5 == 78125 and not bad5)
+        def bars(y, k):          # ทองจำลอง: กระโดดที่ 08:30 นิวยอร์กทุกศุกร์แรก เลื่อน k นาที
+            f1 = os.path.join(w, f"j{y}{k}.csv"); D1 = [date(y, 1, 1) + timedelta(days=i) for i in range(365)]; rj = np.random.default_rng(y); L = []; v = 1000.
+            for d in D1:
+                if d.weekday() > 4: continue
+                o = {2006: (date(2006, 4, 2), date(2006, 10, 29), date(2006, 3, 26), date(2006, 10, 29)), 2008: (date(2008, 3, 9), date(2008, 11, 2), date(2008, 3, 30), date(2008, 10, 26))}[y]; at = 930 - 60 * (o[0] <= d < o[1]) + 60 * (o[2] <= d < o[3]) + k
+                for m in range(420, 1200):
+                    v += rj.normal(0, .1) + (3. if m == at and d.weekday() == 4 and d.day <= 7 else 0); L.append(f"{d:%Y.%m.%d}\t{m // 60:02d}:{m % 60:02d}:00\t{v:.2f}\t{v:.2f}\t{v:.2f}\t{v:.2f}\t7\t0\t30\n")
+            open(f1, "w").writelines(L); return f1
+        ok("jump: กฎเวลาสหรัฐเก่าและใหม่ ตรง = ผ่าน · เหลื่อม 1 = ผ่าน · เหลื่อม 2 หรือ −2 หรือ 60 = ไม่ผ่าน", [quiet(jump, y, [bars(y, k)])[0] for y, k in ((2006, 0), (2008, 0), (2008, 1), (2008, 2), (2008, -2), (2006, 60))] == [0, 0, 0, 1, 1, 1])
     B, B2 = "1" * 64, "2" * 64; low = lambda n, b=B: f"{n}-STOP power 0.500 base {b} sha256 " + "0" * 64; res = lambda ok=True, b=B, later=None: dict(ok=ok, base=b, freeze="", later=later or {}); L = {1: (low("DC2"),), 2: (low("EV2N"),), 3: (low("MS2"),)}; st = lambda *r: [dict(lines=(), now=None, base=None, res=x) for x in r]
     ok("ลำดับ: ครบ · ใบถอนข้ามได้ · ใบแรกไม่ผ่าน/ถอนด้วยเหตุอื่น/base ต่าง/ไฟล์เสีย = ห้าม", [opened(st(*r), B) for r in ((res(),) * 4, (res(later=L), None, None, None), (res(later=L), res(), None, res()), (res(False),) + (res(),) * 3, (res(), None, res(), res()), (res(later={**L, 2: ("EV2N-STOP อื่น",)}), None, None, None), (res(later={**L, 1: (low("DC2", B2),)}), None, None, None), (res(), res(b=B2), res(), res()), (res(), "เสีย", res(), res()), (None,) * 4)] == [True] * 3 + [False] * 7)
     ok("ปีที่ต้องตรวจนาฬิกา = 500 แถวก่อนวันแรก", past(np.repeat([2004, 2005, 2006, 2007], 260), 2007) == 2005 and past(np.repeat([2006, 2007], 100), 2007) == 2006 and past(np.array([2010]), None) is None); bad += wholepath(write); print(f"[fl2] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
@@ -285,7 +362,7 @@ def wholepath(write):
     try:
         with tempfile.TemporaryDirectory() as w:
             q, h = write(w, 2010, -1); z = os.path.join(w, "z.npz"); src = D.sha(D.sha(open(q, "rb").read()).encode()); np.savez(z, src=src); R.load, R.use = lambda f: None, lambda A: (2010, None); NNULL, NPOW, RHO = 20000, 1000, (.5, .5); r, s = run(cover, h, [z], [q]); ok("cover นับและผ่าน", r == 0 and "ปีแรกที่ใช้ 2010" in s)
-            r, s = run(power, h, [z], [q], w); line = s.strip().splitlines()[-1]; ok("power ผ่าน = พิมพ์ freeze", r == 0 and line == freeze_line(h, [z], [q]) and .02 < float(s.split("ไม่ใส่สัญญาณ ")[1][:6]) < .08); RHO = (1e-4, 1e-4); r, s = run(power, h, [z], [q], w); ok("power ไม่ผ่าน = ไม่พิมพ์ freeze", r == 1 and "FREEZE" not in s)
+            ok("ไม่มีโฟลเดอร์ผล = หยุดก่อนคำนวณ", run(power, h, [z], [q], os.path.join(w, "none"))[0] == 2); r, s = run(power, h, [z], [q], w); line = s.strip().splitlines()[-1]; ok("power ผ่าน = พิมพ์ freeze", r == 0 and line == freeze_line(h, [z], [q]) and .02 < float(s.split("ไม่ใส่สัญญาณ ")[1][:6]) < .08); RHO = (1e-4, 1e-4); r, s = run(power, h, [z], [q], w); ok("power ไม่ผ่าน = ไม่พิมพ์ freeze", r == 1 and "FREEZE" not in s)
             z2 = os.path.join(w, "z2.npz"); np.savez(z2, src="x")
             try: run(cover, h, [z2], [q]); e = False
             except SystemExit: e = True
@@ -312,6 +389,7 @@ def main(a):
     if m == "same" and len(f) == 2: return same(*f)
     if m == "clock" and len(f) == 4: return clock(*f[:3], int(f[3]))
     if m == "direct" and len(f) == 3: return direct(f[0], f[1], int(f[2]))
+    if m == "jump" and len(f) > 1: return jump(int(f[0]), f[1:])
     if m in ("cover", "power", "test") and "--" in f: i = f.index("--"); return dict(cover=cover, power=power, test=test)[m](f[0], f[1:i], f[i + 1:])
     print(__doc__); return 2
 
