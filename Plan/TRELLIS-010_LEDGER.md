@@ -757,4 +757,4 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - **reproduce:** python Scripts/review_gate.py run Plan/reviews/FL-1.json Scripts/fl1_fx_lead.py test fx.npz <ไฟล์ผลใหม่> XAUUSD_M1_2012.csv … XAUUSD_M1_2020.csv (fx.npz sha256 `d096d1b7…` ชุดเดียวกับ CLAIM-0033 · ผลดิบ Research/find/fl1_test_result_8ff6353.txt sha256 `823ffeed…`)
 
 ## CHARGES ที่ยังไม่มี CLAIM
-(ไม่มี)
+- TK-1 (card 25/40 family v3 · `test` 2026-12-24 08:52 UTC · FROZEN `6498f67` ใน branch `tk1`)
