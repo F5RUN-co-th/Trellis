@@ -1,0 +1,87 @@
+# round 2 probes, synthetic only: history depth, segment shifts, direct gate behaviour. usage: r2.py <Scripts> <workdir>
+import sys, os, io, contextlib, lzma, tempfile
+sys.path.insert(0, sys.argv[1])
+import numpy as np, fl2_confirm as C
+from datetime import datetime, date
+V=C.V; DK=C.DK
+def world(n,seed,b=(.35,-.25)):
+    g=np.random.default_rng(seed); e=g.normal(0,3e-4,(n,1440)); f=lambda r:np.cumsum(r*e+np.sqrt(1-r*r)*g.normal(0,3e-4,(n,1440)),1); return np.cumsum(e,1)+7,(f(b[0]),f(b[1])),g
+def ds(G,S,yr):
+    w=G.max(1)-G.min(1); R=np.array([np.median(w[i-14:i]) if i>=14 else np.nan for i in range(len(w))]); return C.daysums(dict(G=G[14:],S=tuple(s[14:] for s in S),R=R[14:],yr=yr[14:]),2010)[2]
+early=lambda s,k: np.c_[s[:,k:],np.repeat(s[:,-1:],k,1)]
+n=14+700; G,S,g=world(n,1); yr=np.r_[np.full(14+600,2009),np.full(100,2010)]; T0=ds(G,S,yr); i0=14+600
+for back in (250,251,400,499,500,501,520):
+    S2=tuple(s.copy() for s in S); r=i0-back
+    for s in S2: s[r]=np.cumsum(np.random.default_rng(back).normal(0,3e-3,1440))
+    print("1 FX of row -%d changed: max change of used daily sums %.2e"%(back,np.abs(ds(G,S2,yr)-T0).max()),flush=True)
+n=1300; yr=np.full(n,2010)
+for seg,k in ((21,2),(21,10),(21,60),(125,2),(125,10)):
+    o=[]
+    for r in range(4):
+        G,S,g=world(n,100+r); a=C.tee(C.join(ds(G,S,yr))); S2=tuple(s.copy() for s in S)
+        for s in S2: s[700:700+seg]=early(s[700:700+seg],k)
+        o.append(C.tee(C.join(ds(G,S2,yr)))-a)
+    print(f"2 {seg} trading days early by {k} min: change of t {np.round(o,2)}",flush=True)
+EP=datetime(1970,1,1)
+def feed(vol,jit,seed,pip,p0=1.2):
+    g=np.random.default_rng(seed); S=C.samples(2009); T=[];P=[];D={}
+    for d,_w in S:
+        u=int((datetime(d.year,d.month,d.day,9)-EP).total_seconds())//60; m=np.arange(u,u+540); x=p0*np.exp(np.cumsum(g.normal(0,vol*1e-4,540))); q=lambda: np.rint((x/pip)+g.normal(0,jit,540))*pip
+        T.append(V.M.server(m)); P.append(np.log(q())); D.update(zip(m.tolist(),q().tolist()))
+    return np.concatenate(T),np.concatenate(P),D
+def site(D,gone=()):
+    def get(u):
+        _e,_d,s,y,mo,da,h=u.split("/"); t0=datetime(int(y),int(mo)+1,int(da),int(h[:2])); t=int((t0-EP).total_seconds())//60
+        if (t0.date(),t0.hour) in gone: return 404,b""
+        k=np.zeros(60,DK.REC); k["ms"]=np.arange(60)*60000+59000; k["bid"]=np.rint(1e5*np.array([D[t+i] for i in range(60)])); k["ask"]=k["bid"]; return 200,lzma.compress(k.tobytes(),lzma.FORMAT_ALONE)
+    return get
+def run(h,f,get):
+    b=io.StringIO()
+    with contextlib.redirect_stdout(b): r=C.direct(h,f,2009,get)
+    return r,b.getvalue()
+save=lambda h,t,p: np.savez(h,**{s+x:v for s in C.PAIR for x,v in (("_t",t),("_p",p))})
+with tempfile.TemporaryDirectory(dir=sys.argv[2]) as w:
+    j=0
+    for vol in (1.,1.5,2.5):
+        for jit in (0.,.3,.6):
+            t,p,D=feed(vol,jit,j,1e-4); h=os.path.join(w,f"h{j}.npz"); save(h,t,p); r,s=run(h,os.path.join(w,f"t{j}"),site(D)); c=np.array([float(l.split("ที่ 0 ")[1].split()[0]) for l in s.splitlines() if "ที่ 0 " in l and l[0]!="["]); print(f"3 minute vol {vol} bp, feed noise {jit} pip: exit {r} days {len(c)} corr min {c.min():.3f} median {np.median(c):.3f} below .8 {(c<.8).mean():.3f}",flush=True); j+=1
+    t,p,D=feed(2.5,0.,99,1e-4); h=os.path.join(w,"h.npz"); save(h,t,p); d0=C.samples(2009)[5][0]
+    r,s=run(h,os.path.join(w,"a"),site(D)); print("4 all present: exit",r)
+    r,s=run(h,os.path.join(w,"b"),site(D,{(d0,13)})); print("4 one hour 404: exit",r,[l for l in s.splitlines() if str(d0) in l])
+    r,s=run(h,os.path.join(w,"c"),site(D,{(d0,x) for x in C.HRS})); print("4 one day 404: exit",r,[l for l in s.splitlines() if "✗" in l])
+    r,s=run(h,os.path.join(w,"c"),site(D)); print("4 same folder, server now has the file: exit",r,[l for l in s.splitlines() if "✗" in l])
+    k=V.M.server(np.array([int((datetime(d0.year,d0.month,d0.day,12)-EP).total_seconds())//60]))[0]; q=(t<k)|(t>=k+180); save(h,t[q],p[q]); r,s=run(h,os.path.join(w,"a"),site(D)); print("4 HistData missing one sampled day: exit",r,s.splitlines()[-1])
+with tempfile.TemporaryDirectory(dir=sys.argv[2]) as w:
+    a=C.mark("L1",w),C.mark("L2",w); open(os.path.join(w,"DC2.txt"),"w").write("x"); print("5 marker: write, overwrite, then after a result: other line, same line",a,C.mark("L1",w),C.mark("L2",w))
+    try: C.mark("L",os.path.join(w,"none")); print("5 missing folder accepted")
+    except Exception as e: print("5 missing results folder:",type(e).__name__)
+
+# ==== output
+1 FX of row -250 changed: max change of used daily sums 3.96e-03
+1 FX of row -251 changed: max change of used daily sums 3.94e-03
+1 FX of row -400 changed: max change of used daily sums 2.07e-03
+1 FX of row -499 changed: max change of used daily sums 9.38e-05
+1 FX of row -500 changed: max change of used daily sums 3.77e-05
+1 FX of row -501 changed: max change of used daily sums 2.78e-16
+1 FX of row -520 changed: max change of used daily sums 2.36e-16
+2 21 trading days early by 2 min: change of t [-0.08  0.06 -0.14 -0.19]
+2 21 trading days early by 10 min: change of t [-0.69 -0.5  -0.57 -0.97]
+2 21 trading days early by 60 min: change of t [-0.11  0.13  0.22 -0.3 ]
+2 125 trading days early by 2 min: change of t [-0.31 -0.41 -0.6  -0.84]
+2 125 trading days early by 10 min: change of t [-3.05 -2.76 -3.61 -3.65]
+3 minute vol 1.0 bp, feed noise 0.0 pip: exit 0 days 60 corr min 1.000 median 1.000 below .8 0.000
+3 minute vol 1.0 bp, feed noise 0.3 pip: exit 1 days 60 corr min 0.701 median 0.802 below .8 0.467
+3 minute vol 1.0 bp, feed noise 0.6 pip: exit 1 days 60 corr min 0.458 median 0.603 below .8 1.000
+3 minute vol 1.5 bp, feed noise 0.0 pip: exit 0 days 60 corr min 1.000 median 1.000 below .8 0.000
+3 minute vol 1.5 bp, feed noise 0.3 pip: exit 0 days 60 corr min 0.867 median 0.905 below .8 0.000
+3 minute vol 1.5 bp, feed noise 0.6 pip: exit 1 days 60 corr min 0.692 median 0.788 below .8 0.700
+3 minute vol 2.5 bp, feed noise 0.0 pip: exit 0 days 60 corr min 1.000 median 1.000 below .8 0.000
+3 minute vol 2.5 bp, feed noise 0.3 pip: exit 0 days 60 corr min 0.954 median 0.962 below .8 0.000
+3 minute vol 2.5 bp, feed noise 0.6 pip: exit 0 days 60 corr min 0.864 median 0.909 below .8 0.000
+4 all present: exit 0
+4 one hour 404: exit 0 ['EURUSD 2009-04-08  เลื่อน 0 · ที่ 0 1.000', 'USDJPY 2009-04-08  เลื่อน 0 · ที่ 0 1.000']
+4 one day 404: exit 1 ['EURUSD 2009-04-08  เลื่อน None · ที่ 0 nan ✗', 'USDJPY 2009-04-08  เลื่อน None · ที่ 0 nan ✗']
+4 same folder, server now has the file: exit 1 ['EURUSD 2009-04-08  เลื่อน None · ที่ 0 nan ✗', 'USDJPY 2009-04-08  เลื่อน None · ที่ 0 nan ✗']
+4 HistData missing one sampled day: exit 1 [direct] FAIL · 30 วันต่อคู่ · ค่าที่ 0 ต่ำสุด 1.000 · ไม่ผ่าน 2
+5 marker: write, overwrite, then after a result: other line, same line (True, True) False True
+5 missing results folder: FileNotFoundError
