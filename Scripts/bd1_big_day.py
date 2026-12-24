@@ -6,7 +6,7 @@ import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import sd1_short_daily as S
 import numpy as np
-M, F, T = S.M, S.F, S.T; CARD = os.path.join(HERE, "..", "Plan", "TRELLIS-010_card_BD1_big_day.md"); SEED = 20270902; CUT = 1.65; HOLD = (1, 5); GATE = {1: .15, 5: .35}; NPOW = 4000; NZERO = 10000; RHO = .1; CAPR = .06; sdcode = S.code
+M, F, T = S.M, S.F, S.T; CARD = os.path.join(HERE, "..", "Plan", "TRELLIS-010_card_BD1_big_day.md"); SEED = 20270902; CUT = 1.65; HOLD = (1, 5); GATE = {1: .15, 5: .35}; NPOW = 4000; NZERO = 10000; RHO = .1; CAPR = .06; TREND = .06; sdcode = S.code
 CELL = [(j, H) for j in range(5) for H in HOLD]; NAME = [f"{S.MK[j]} ถือ {H} วัน" for j, H in CELL]
 def code(): return F.sha((F.sha(open(os.path.abspath(__file__), "rb").read().replace(b"\r\n", b"\n")) + S.F.sha(open(os.path.join(HERE, "sd1_short_daily.py"), "rb").read().replace(b"\r\n", b"\n")) + S.mxcode()).encode())
 def freeze_line(d): return "BD1-FREEZE sha256 " + F.sha((code() + "".join(F.sha(open(f, "rb").read()) for f in M.names(d))).encode())
@@ -28,14 +28,28 @@ def var(q, H): K = H + 4; return (q ** 2).sum(-1) + 2 * sum((1 - k / (K + 1)) * 
 def stats(R, vol, start): Q = scores(R, vol, start); return np.stack([Q[..., a, :].sum(-1) / np.sqrt(var(Q[..., a, :], H)) for a, (_j, H) in enumerate(CELL)], -1)
 
 
-M.stats, M.code, M.SEED = stats, code, SEED          # null, observed, world และ sum ของ MX-1 เรียกสามชื่อนี้ตอนรัน
+M.stats, M.code, M.SEED = stats, code, SEED          # null, observed และ world ของ MX-1 เรียกสามชื่อนี้ตอนรัน
 
 
 def inject(B, vol, start, a, d):
-    """ผลทองช่วงที่ถือหลังวันแรง += d เท่าของความผันผวนรายวัน กระจายเท่ากันทุกวันที่ถือ · ช่องของทองใช้วันแรงก่อนใส่ (ประมาณ)"""
-    B = B.copy(); j, H = CELL[a]; i = days(B.shape[-1]); z = events(B, j, S.first(start)[j]) * vol[i - T.V] * d / H
+    """ผลทองช่วงที่ถือหลังวันแรง += d เท่าของความผันผวนรายวัน กระจายเท่ากันทุกวันที่ถือ · ช่องของทองเดินทีละวันเพราะวันแรงเปลี่ยนตามผลที่ใส่"""
+    B = B.copy(); j, H = CELL[a]; i = days(B.shape[-1])
+    if not j:
+        r = B[:, 0]; c = F.level(r ** 2)
+        for u in i: x = r[:, u - 1]; r[:, u + 1:u + 1 + H] += (np.sign(x) * (np.abs(x) > CUT * np.sqrt(np.maximum((c[:, u - 1] - c[:, u - 1 - T.V]) / T.V, 1e-12))) * vol[u - T.V] * d / H)[:, None]; c[:, u + 1] = c[:, u] + r[:, u] ** 2
+        return B
+    z = events(B, j, S.first(start)[j]) * vol[i - T.V] * d / H
     for h in range(H): B[:, 0, i + 1 + h] += z
     return B
+
+
+def total(files):
+    """TREND = เพดานของโลกที่ทองมีแนวโน้ม: ใบนี้ไม่หักแนวโน้ม ช่องของทองจึงมีผลจริงเล็กน้อยในโลกนั้น"""
+    Z = [np.load(f) for f in files]
+    if {str(z["code"]) for z in Z} != {code()} or len({int(z["seed"]) for z in Z}) != len(Z): print("[bd1] FAIL: npz จาก code อื่น หรือ seed ซ้ำ"); return 1
+    ok = True
+    for k, name in M.KIND: p = np.concatenate([z[k] for z in Z]); n = len(p); b = TREND if k == "p1" else M.ALPHA; fa = (p <= M.ALPHA).mean(); top = b + 2 * np.sqrt(b * (1 - b) / n); ok &= n >= M.MINW and fa <= top; print(f"{name}: พบ {fa:.4f} จาก {n} โลก (เพดาน {top:.4f}) · p เฉลี่ย {p.mean():.3f}")
+    print(f"[bd1] {'PASS' if ok else 'FAIL'}"); return 0 if ok else 1
 
 
 def power(d):
@@ -58,13 +72,15 @@ def test(d):
 def selftest():
     bad = []
     def ok(n, c): bad.extend([] if c else [n]); print("  OK " if c else "  BAD", n, flush=True)
-    ok("ค่าคงที่ตรงกับ card", (SEED, CUT, HOLD, GATE, NPOW, NZERO, RHO, CAPR) == (20270902, 1.65, (1, 5), {1: .15, 5: .35}, 4000, 10000, .1, .06) and M.SEED == SEED and M.code() == code() != sdcode() and M.stats is stats)
+    ok("ค่าคงที่ตรงกับ card", (SEED, CUT, HOLD, GATE, NPOW, NZERO, RHO, CAPR, TREND) == (20270902, 1.65, (1, 5), {1: .15, 5: .35}, 4000, 10000, .1, .06, .06) and M.SEED == SEED and M.code() == code() != sdcode() and M.stats is stats)
     g = np.random.default_rng(1); n = 3000; R, start = M.fake(g, n, True); E, m = M.center(R, start); vol = T.vols(E[0]); i = days(n); s0 = S.first(start); k = 700; t = i[k]
     z = np.array([[np.sign(R[j, u - 1]) * (abs(R[j, u - 1]) > 1.65 * np.sqrt((R[j, u - 61:u - 1] ** 2).mean())) if q >= s0[j] else 0 for q, u in enumerate(i)] for j in range(5)]); ok("วันแรง = คำนวณแยกทีละวัน", all(np.array_equal(events(R, j, s0[j]), z[j]) for j in range(5)) and min((z != 0).sum(1)) > 30)
     Q = scores(R, vol, start); y = np.array([[R[0, u + 1:u + 1 + H].sum() / np.sqrt((E[0, u - 60:u] ** 2).mean()) for u in i] for H in HOLD]); ok("คะแนนทุกช่อง = คำนวณแยก และทองเข้าที่ i+1 ออกที่ i+1+H", all(np.allclose(Q[a], z[j] * (y[HOLD.index(H)] - y[HOLD.index(H)].mean())) for a, (j, H) in enumerate(CELL)))
-    q = Q[3][:400]; f = np.array([[max(0, 1 - abs(a - b) / 10) for b in range(400)] for a in range(400)]); ok("ตัวหารของ t ถือ 5 วัน = ผลรวมถ่วงน้ำหนักของทุกคู่วันที่ห่างไม่เกิน 9 วัน", np.isclose(var(q, 5), q @ f @ q)); ok("น้ำมันไม่มีวันแรงก่อนข้อมูลเริ่ม", start[2] > 0 and not Q[8][:start[2]].any())
+    q = Q[3]; f = {H: np.maximum(0, 1 - np.abs(np.subtract.outer(np.arange(len(q)), np.arange(len(q)))) / (H + 5)) for H in HOLD}; ok("ตัวหารของ t = ผลรวมถ่วงน้ำหนักของทุกคู่วันที่ห่างไม่เกิน H + 4 วัน", all(np.isclose(var(q, H), q @ f[H] @ q) for H in HOLD)); ok("น้ำมันไม่มีวันแรงก่อนข้อมูลเริ่ม", start[2] > 0 and not Q[8][:start[2]].any())
     P = R.copy(); P[:, t:] = .03; ok("วันแรงไม่ใช้ข้อมูลหลังวันตัดสิน", all(np.array_equal(events(P, j, s0[j])[:k + 1], z[j][:k + 1]) for j in range(5))); P = R.copy(); P[0, t] += .01; W = scores(P, vol, start); ok("เว้นหนึ่งวันก่อนเข้า", np.allclose((W - Q)[:, k], z[[j for j, _ in CELL], k] * -(P[0, t] - R[0, t]) * np.array([sum(1 / vol[u - T.V] for u in i if u + 1 <= t < u + 1 + H) / len(i) for _j, H in CELL])))
     B = M.flip(E, m, g, 60); t0 = stats(B, vol, start); ok("ใส่ 0 = ไม่เปลี่ยน", all(np.allclose(inject(B, vol, start, a, 0.), B) for a in range(10))); ok("null ใช้สถิติของใบนี้", np.allclose(M.null(R, start, np.random.default_rng(3), 50), np.abs(stats(M.flip(E, m, np.random.default_rng(3), 50), vol, start)).max(-1)))
+    def added(a, d): j, H = CELL[a]; X = inject(B, vol, start, a, d); w = np.zeros_like(X[:, 0]); [np.add.at(w, (slice(None), i + 1 + h), events(X, j, s0[j]) * vol[i - T.V] * d / H) for h in range(H)]; return np.allclose(X[:, 0] - B[:, 0], w, atol=1e-9) and np.array_equal(X[:, 1:], B[:, 1:])
+    ok("ผลที่ใส่รวม = d เท่าของความผันผวนต่อวันแรงของข้อมูลหลังใส่ กระจายเท่ากันทุกวันที่ถือ", all(added(a, GATE[H]) for a, (_j, H) in enumerate(CELL)))
     for a, nm in enumerate(NAME): x = 2 * GATE[CELL[a][1]]; w = [(stats(inject(B, vol, start, a, u), vol, start) - t0).mean(0) for u in (x, -x)]; ok(f"ใส่ที่ช่อง{nm} ±{x}: t เปลี่ยน {w[0][a]:+.1f} / {w[1][a]:+.1f} ถูกทิศ และช่องของตลาดนี้เปลี่ยนมากสุด", w[0][a] > 2 and w[1][a] < -2 and np.abs(w[0]).argmax() // 2 == a // 2)
     print(f"[bd1] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
@@ -74,11 +90,7 @@ def main(a):
     m, f = (a[1] if len(a) > 1 else ""), a[2:]
     if m == "--selftest": return selftest()
     if m == "world" and len(f) == 3: M.world(f[0], int(f[1]), int(f[2])); return 0
-    if m == "sum" and f:
-        import contextlib, io
-        b = io.StringIO()
-        with contextlib.redirect_stdout(b): r = M.total(f)
-        print(b.getvalue().replace("[mx1]", "[bd1]"), end=""); return r
+    if m == "sum" and f: return total(f)
     if m == "power" and len(f) == 1: return power(f[0])
     if m == "test" and len(f) == 2:
         if freeze_line(f[0]) not in open(CARD, encoding="utf-8").read().splitlines(): print("STOP ไม่มีบรรทัด BD1-FREEZE ของ code + ข้อมูลชุดนี้ใน card"); return 2
