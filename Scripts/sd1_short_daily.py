@@ -65,7 +65,7 @@ def test(d):
     print("บรรยายเท่านั้น (ไม่ใช้ตัดสิน · เครื่องหมายเลือกหลังเห็นผล):")
     for a, ((j, h), nm) in enumerate(zip(CELL, NAME)):
         s = s0[j]; x = signal(F.level(R[j]), rms(R[j]), h, i[s:]); w = np.sign(t[a]) * x / vol[i[s:] - T.V]; turn = np.abs(np.diff(np.r_[0., w])); y = Y[s:]
-        print(f"{nm}: ต้นทุนต่อขา " + " · ".join(f"{c * 100:.3f}% = {(w * h1[s:] - c * turn).mean() / (w * h1[s:] - c * turn).std() * q252:+.2f}" for c in (0., .00015, .0005)) + " ต่อปี · t ราย 10 ปี " + " / ".join(f"{b.sum() / np.sqrt((b ** 2).sum()):+.2f}" for z in (1979, 1989, 1999, 2009) for b in [Q[a][(y >= z) & (y < z + 10)]] if len(b) > 250))
+        print(f"{nm}: ต้นทุนต่อขา " + " · ".join(f"{c * 100:.3f}% = {(w * h1[s:] - c * turn).mean() / (w * h1[s:] - c * turn).std() * q252:+.2f}" for c in (0., .00015, .0005)) + " ต่อปี · t ราย 10 ปี " + " / ".join(f"{tstat(b):+.2f}" for z in (1979, 1989, 1999, 2009) for b in [Q[a][(y >= z) & (y < z + 10)]] if len(b) > 250))
 
 
 def selftest():
@@ -79,7 +79,7 @@ def selftest():
     ok("คะแนนทุกช่อง = OLS แยก", all(r)); ok("น้ำมันเริ่มตามวันเริ่มของข้อมูล ตลาดอื่นใช้ครบ", [len(q) for q in Q] == [len(i)] * 8 + [len(i) - start[2]] * 2 and start[2] > 0)
     q = Q[3]; f = np.array([[(max(0, 1 - abs(a - b) / 6)) for b in range(400)] for a in range(400)]); ok("ตัวหารของ t = ผลรวมถ่วงน้ำหนักของทุกคู่วันที่ห่างไม่เกิน 5 วัน", np.isclose(var(q[:400]), q[:400] @ f @ q[:400])); b, w = interval(q, 2.7); ok("ช่วง 95% ไม่คร่อมศูนย์เมื่อและต่อเมื่อ |t| เกินเกณฑ์", np.isclose(b / w, tstat(q) / 2.7) and np.isclose(b, q.mean() / np.sqrt((q ** 2).mean()) * q252))
     P = R.copy(); P[:, t:] = .03; u = [[signal(F.level(x[j]), rms(x[j]), h, i[:k + 1]) for j, h in CELL] for x in (R, P)]; ok("ไม่ใช้ข้อมูลหลังวันตัดสิน", np.array_equal(u[0], u[1])); P = R.copy(); P[0, t] += .01; ok("เว้นหนึ่งวันก่อนเข้า", F.parts(P[0], P[1], vol)[2][k] == y[k] and F.parts(P[0], P[1], vol)[2][k - 1] != y[k - 1])
-    B = M.flip(E, m, g, 60); t0 = stats(B, vol, start); ok("ใส่ 0 = ไม่เปลี่ยน", all(np.allclose(inject(B, vol, start, a, 0.), B) for a in (0, 3))); ok("null ใช้สถิติของใบนี้", np.allclose(M.null(R, start, np.random.default_rng(3), 50), np.abs(stats(M.flip(E, m, np.random.default_rng(3), 50), vol, start)).max(-1)))
+    B = M.flip(E, m, g, 60); L = lag1(B, m, RHO); ok("แถวตรวจเติมผลทองของวันก่อนวันเดียว ตลาดอื่นคงเดิม", np.allclose(L[:, 0, 1:] - B[:, 0, 1:], RHO * (B[:, 0] - m[0])[:, :-1]) and np.array_equal(L[:, 0, 0], B[:, 0, 0]) and np.array_equal(L[:, 1:], B[:, 1:])); t0 = stats(B, vol, start); ok("ใส่ 0 = ไม่เปลี่ยน", all(np.allclose(inject(B, vol, start, a, 0.), B) for a in (0, 3))); ok("null ใช้สถิติของใบนี้", np.allclose(M.null(R, start, np.random.default_rng(3), 50), np.abs(stats(M.flip(E, m, np.random.default_rng(3), 50), vol, start)).max(-1)))
     for a, nm in enumerate(NAME): w = [(stats(inject(B, vol, start, a, x), vol, start) - t0).mean(0) for x in (.12, -.12)]; ok(f"ใส่ที่ช่อง{nm} ±0.12: t เปลี่ยน {w[0][a]:+.1f} / {w[1][a]:+.1f} และช่องนี้เปลี่ยนมากสุด", w[0][a] > 4.3 and w[1][a] < -4.3 and np.abs(w[0]).argmax() == a)
     print(f"[sd1] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
