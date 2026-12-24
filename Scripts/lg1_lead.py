@@ -11,8 +11,8 @@ import xa1_fx as M
 D = M.D; CARD = os.path.join(HERE, "..", "Plan", "TRELLIS-010_card_LG1_silver_lead.md"); SEED = 20270115
 GRID = np.arange(360, 1246, 15); WINS = (("06–11", slice(0, 24)), ("12–16", slice(24, 44)), ("17–20", slice(44, 60))); KS, MS = (5, 15), (15, 30, 60)
 CELLS = [(k, m, w) for k in range(2) for m in range(3) for w in range(3)]; NAME = [f"เงิน {KS[k]} น. → ทอง {MS[m]} น. · {WINS[w][0]}" for k, m, w in CELLS]
-GOLD = ("1", "5", "15", "60", "ตั้งแต่ 01:00"); EXTRA = ("3", "10", "30", "120", "|5|"); STALE, FULL, SLIP, TOP = 5, 600, .02, 1.2815516
-NFLIP, NLEAK, NTEST = 4000, 20000, 200000; RHO, NEED, LEAK = (.02, .03, .04, .06), .03, .05; CAP_LEAK, CAP_WORLD, POS = .0569, .0638, .8; MODES = ((0., 1), (.1, 1), (.3, 1), (.3, 0)); WORLDS, WSEED = 1998, (20270121, 20270122, 20270123)   # โลกทั้งหมด · แบ่งเท่ากันตาม seed
+GOLD = ("1", "3", "5", "10", "15", "30", "60", "120", "ตั้งแต่ 01:00"); EXTRA = ("2", "7", "12", "20", "45", "90", "180", "|5|"); STALE, FULL, SLIP, TOP = 5, 600, .02, 1.2815516
+NFLIP, NLEAK, NTEST = 4000, 100000, 200000; RHO, NEED, LEAK = (.02, .03, .04, .06), .03, .05; CAP_LEAK, CAP_WORLD, POS = .0569, .0638, .8; MODES = ((0., 1), (.1, 1), (.3, 1), (.3, 0)); WORLDS, WSEED = 1998, (20270121, 20270122, 20270123)   # โลกทั้งหมด · แบ่งเท่ากันตาม seed
 
 
 def code(): return D.sha((M.code() + D.sha(open(os.path.abspath(__file__), "rb").read().replace(b"\r\n", b"\n"))).encode())
@@ -51,10 +51,10 @@ def ff(P):
 
 
 def feats(G, S):
-    """(เงิน 2 · ทองที่หัก 5 · ทองที่ใช้ตรวจการรั่ว 5) ที่ทุกเวลาบนตาราง · ต้องมีแท่งของทั้งสองตลาดในนาทีสุดท้าย และทุกค่าครบ"""
+    """(เงิน 2 · ทองที่หัก 9 · ทองที่ไม่ได้หักแต่ใช้ตรวจการรั่ว 8) ที่ทุกเวลาบนตาราง · ต้องมีแท่งของทั้งสองตลาดในนาทีสุดท้าย และค่าเงินกับทองที่หักครบ"""
     g, s, now = ff(G), ff(S), GRID - 1; r = lambda P, k: P[:, now] - P[:, now - k]; i = np.isfinite(G[:, 60:126]).argmax(1) + 60; b = np.take_along_axis(G, i[:, None], 1)
-    F = np.stack([r(s, k) for k in KS], 2); X = np.stack([r(g, k) for k in (1, 5, 15, 60)] + [g[:, now] - b], 2); E = np.stack([r(g, k) for k in (3, 10, 30, 120)] + [np.abs(r(g, 5))], 2)
-    ok = np.isfinite(G[:, now]) & np.isfinite(S[:, now]) & np.isfinite(F).all(2) & np.isfinite(X).all(2) & np.isfinite(E).all(2); return [np.where(ok[..., None], v, np.nan) for v in (F, X, E)]
+    F = np.stack([r(s, k) for k in KS], 2); X = np.stack([r(g, k) for k in map(int, GOLD[:-1])] + [g[:, now] - b], 2); E = np.stack([r(g, k) for k in map(int, EXTRA[:-1])] + [np.abs(r(g, 5))], 2)
+    ok = np.isfinite(G[:, now]) & np.isfinite(S[:, now]) & np.isfinite(F).all(2) & np.isfinite(X).all(2); return [np.where(ok[..., None], v, np.nan) for v in (F, X, E)]
 
 
 def outcome(G, R, gap=1): e = GRID - 1 + gap; g = ff(G); return np.stack([g[:, e + m] - G[:, e] for m in MS], 2) / R[:, None, None]
@@ -106,7 +106,7 @@ def power(ag, files):
 
 def leak(ag, files):
     """ผลของทองล้วนทีละตัว corr 0.05 · ตัวใดเกินเพดาน = หยุดทั้งใบ"""
-    d, A, _B, Y, Z, _c = prepare(ag, files); T, _n = parts(A, Y); g = np.random.default_rng(SEED + 1); c = np.quantile(D.null(T, g, 40000), .95); bad = 0
+    d, A, _B, Y, Z, _c = prepare(ag, files); T, _n = parts(A, Y); g = np.random.default_rng(SEED + 1); c = np.quantile(D.null(T, g, NTEST), .95); bad = 0
     for j, q in enumerate(GOLD + EXTRA): f = np.mean(np.concatenate([np.abs(t).max(1) > c for t in shifted(T, inject(np.repeat(Z[..., j:j + 1], 2, 2), A, Y, LEAK), g, NLEAK)])); bad += f > CAP_LEAK; print(f"ทอง {q} น.: พบผิด {f:.4f}{' ✗' if f > CAP_LEAK else ''}")
     print(f"[leak] {'FAIL' if bad else 'PASS'} · เพดาน {CAP_LEAK} · {NLEAK} ครั้งต่อตัว"); return 1 if bad else 0
 
@@ -171,7 +171,7 @@ def selftest():
         e = load(a, [q]); k0 = 14 * 700; ok("อ่านไฟล์: close, spread (ช่อง 9 × 0.01), กรอบวัน และเวลาของเงินตรงช่อง", len(e["G"]) == 6 and np.isclose(e["G"][0, 300], np.log(c[k0])) and np.isclose(e["sp"][0, 303], (31 + (k0 + 3) % 5) * .01) and np.isclose(e["S"][0, 300], np.log(c[k0] / 50)) and np.isnan(e["G"][0, 299]) and np.isclose(e["R"][0], np.median([np.log((c[j * 700:j * 700 + 700].max() + 1) / (c[j * 700:j * 700 + 700].min() - 2)) for j in range(14)])))
     A, B = score(F, X); G2 = d["G"].copy(); G2[200:] *= 1.5; A2, B2 = score(*feats(G2, d["S"])[:2]); ok("คะแนนและ 10% แรงสุดของวันก่อนหน้าไม่เปลี่ยนเมื่ออนาคตเปลี่ยน", np.array_equal(A[:200], A2[:200]) and np.array_equal(B[:200], B2[:200])); late = A[200:]; ok(f"10% แรงสุด = {B[200:].mean():.3f}", .08 < B[200:].mean() < .12)
     Z = trail(X); H = np.round(X * 1e3) / 1e3; H[::7, 3] = np.nan; H[100:320, 5] = np.nan; H[:, 6] = 0; ok("trail เท่ากับของ DE-1 ทุกตัว รวมค่าซ้ำและค่าขาด", all(np.array_equal(trail(v), D.trail(v)) for v in (X, H, F)) and len(np.unique(H)) < H.size / 50)
-    z = lambda a, b: abs(np.corrcoef(a[150:].ravel(), b[150:].ravel())[0, 1]); ok("หักทองแล้วความสัมพันธ์เหลือน้อย", z(A[..., 1], Z[..., 2]) < .06 < .3 < z(trail(F)[..., 1], Z[..., 2]))
+    z = lambda a, b: abs(np.corrcoef(a[150:].ravel(), b[150:].ravel())[0, 1]); v = GOLD.index("15"); ok("หักทองแล้วความสัมพันธ์เหลือน้อย", z(A[..., 1], Z[..., v]) < .06 < .3 < z(trail(F)[..., 1], Z[..., v]))
     T, N = parts(A, Y); g = np.random.default_rng(3); f = g.integers(0, 2, (3, len(T))) * 2. - 1; V = inject(A, A, Y, .05); q = next(shifted(T, V, np.random.default_rng(3), 3)); ok("สูตรปิดของการสลับ + สัญญาณ = คำนวณตรง", np.allclose(q, [((T * x[:, None] + V).sum(0) / np.sqrt(((T * x[:, None] + V) ** 2).sum(0))) for x in f])); i = 4; k, m, w = CELLS[i]; s = WINS[w][1]; ok("corr ที่ใส่ = ที่ขอ", np.isclose(V[:, i].sum() / N[i], .05, rtol=.02))
     cost = np.full((len(Y), 60), .02); T2, n, c = tails(A, B, Y, cost); b = B[:, s, k] & (A[:, s, k] != 0); ok("ตาราง 10% = คำนวณตรง", np.isclose(T2[:, i].sum(), (np.sign(A[:, s, k]) * Y[:, s, m])[b].sum()) and n[i] == b.sum() and np.isclose(c[i], .02))
     L = toy(334, 2, .5); y = outcome(L["G"], L["R"]); t = D.tstat(parts(score(*feats(L["G"], L["S"])[:2])[0], y)[0]); ok(f"ใส่การนำ 5 นาทีแล้วพบ (t {t[0]:+.1f})", t[0] > 5)
@@ -194,9 +194,9 @@ def wholepath():
         k = toy(234, 5, .5); t0 = int(np.datetime64("2012-01-02", "m").astype(np.int64)); G, S = k["G"][:, 60:1380], k["S"][:, 60:1380]; C = np.round(np.exp(G), 2); m = (t0 + np.arange(len(G))[:, None] * 1440 + np.arange(60, 1380)).ravel(); q, ag = os.path.join(w, "m.csv"), os.path.join(w, "a.npz"); np.savez(ag, XAGUSD_t=m, XAGUSD_p=S.ravel())
         with open(q, "w", encoding="utf-8") as h: h.writelines(f"{v[:10].replace('-', '.')}\t{v[11:]}\t{p:.2f}\t{p:.2f}\t{p:.2f}\t{p:.2f}\t7\t0\t{300 + i % 7}\n" for i, (v, p) in enumerate(zip(m.astype("M8[m]").astype(str), C.ravel())))
         d, A, _B, Y, _Z, cost = prepare(ag, [q]); r = np.log(C.max(1) / C.min(1)); i, j = 150, 37; e = (i + 14) * 1320 + GRID[j] - 60; ok("ต้นทุน = (spread + 0.02) ÷ ราคา ÷ มัธยฐานกรอบ 14 วันก่อน (คำนวณด้วยมือ)", np.isclose(cost[i, j], ((300 + e % 7) * .01 + .02) / C[i + 14, GRID[j] - 60] / np.median(r[i:i + 14])))
-        X = np.concatenate(feats(d["G"], d["S"])[1:], 2); n = GRID - 1; y = [d["G"][:, n] - (d["G"][:, [60]] if s.startswith("ตั้ง") else d["G"][:, n - int(s.strip("|"))]) for s in GOLD + EXTRA]; ok("ชื่อทองสิบตัวตรงกับคอลัมน์", all(np.allclose(X[..., v], np.abs(z) if s[0] == "|" else z) for v, (s, z) in enumerate(zip(GOLD + EXTRA, y))))
+        X = np.concatenate(feats(d["G"], d["S"])[1:], 2); n = GRID - 1; y = [d["G"][:, n] - (d["G"][:, [60]] if s.startswith("ตั้ง") else d["G"][:, n - int(s.strip("|"))]) for s in GOLD + EXTRA]; ok("ชื่อทองทุกตัวตรงกับคอลัมน์", all(np.allclose(X[..., v], np.abs(z) if s[0] == "|" else z) for v, (s, z) in enumerate(zip(GOLD + EXTRA, y))))
         CARD, NTEST, NLEAK, WORLDS, RHO, NEED = os.path.join(w, "card.md"), 4000, 2000, 6, (.03, .3), .3; o = os.path.join(w, "o.txt"); open(CARD, "w").close()
-        r, s = run("power", ag, q); line = s.strip().splitlines()[-1]; ok("power จบและพิมพ์บรรทัด freeze เมื่อผ่าน", r == 0 and line == freeze_line(ag, [q]) and s.count("ครึ่งช่วง") == 18); RHO, NEED = (.0001, .0002), .0001; r, s = run("power", ag, q); ok("power ไม่ผ่าน = ไม่พิมพ์บรรทัด freeze", r == 1 and "LG1-FREEZE" not in s); r, s = run("leak", ag, q); ok("leak จบครบสิบตัว", r in (0, 1) and s.count("พบผิด") == 10)
+        r, s = run("power", ag, q); line = s.strip().splitlines()[-1]; ok("power จบและพิมพ์บรรทัด freeze เมื่อผ่าน", r == 0 and line == freeze_line(ag, [q]) and s.count("ครึ่งช่วง") == 18); RHO, NEED = (.0001, .0002), .0001; r, s = run("power", ag, q); ok("power ไม่ผ่าน = ไม่พิมพ์บรรทัด freeze", r == 1 and "LG1-FREEZE" not in s); r, s = run("leak", ag, q); ok("leak จบครบทุกตัว", r in (0, 1) and s.count("พบผิด") == len(GOLD + EXTRA) == 17)
         P = [os.path.join(w, f"w{s}.npz") for s in WSEED]; [run("world", p, str(s), "2", ag, q) for p, s in zip(P, WSEED)]; r, s = run("sum", *P); r2, s2 = run("sum", *P[:2]); r3, s3 = run("sum", P[0], P[0], P[1]); ok("world แล้ว sum ครบสามชุดจึงตัดสิน · ขาดชุดหรือซ้ำ = FAIL", s.count("พบ") == 4 and r2 == r3 == 1 and "ต้องเป็น code นี้" in s2 and "ต้องเป็น code นี้" in s3)
         r, s = run("test", ag, o, q); ok("ไม่มีบรรทัด freeze = test ไม่รันและไม่สร้างไฟล์ผล", r == 2 and "STOP" in s and not os.path.exists(o))
         with open(CARD, "w", encoding="utf-8") as h: h.write(line + "\n")
