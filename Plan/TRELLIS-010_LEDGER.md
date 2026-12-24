@@ -808,4 +808,4 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - **reproduce:** python Scripts/sd1_short_daily.py test <ข้อมูล MX-1> <ไฟล์ผลใหม่> (ข้อมูลชุดเดียวกับ CLAIM-0032 · ผลดิบ Research/find/sd1_test_result_abe19e2.txt sha256 `ccc578ac…`) · [แก้ 2026-12-24: เดิมเรียกผ่าน review_gate.py run ซึ่งตอนนี้ใช้เปิดผลครั้งแรกเท่านั้น · argument เดิม]
 
 ## CHARGES ที่ยังไม่มี CLAIM
-(ไม่มี)
+- **28/40 family v3** — card BD-1 (branch `bd1` · FROZEN `1af37e3`) charge ที่ `test` 2026-12-24
