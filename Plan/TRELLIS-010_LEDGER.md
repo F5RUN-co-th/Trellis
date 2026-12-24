@@ -790,4 +790,4 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - **reproduce:** python Scripts/review_gate.py run Plan/reviews/TM-1.json Scripts/tm1_turn_of_month.py test fix.csv <ไฟล์ผลใหม่> (fix.csv ชุดเดียวกับ CLAIM-0030 · ผลดิบ Research/find/tm1_test_result_9eebc18.txt sha256 `80c930eb…`)
 
 ## CHARGES ที่ยังไม่มี CLAIM
-(ไม่มี)
+- SD-1 (card 27/40 family v3 · `test` 2026-12-24 11:31 UTC · FROZEN `abe19e2` ใน branch `sd1`)
