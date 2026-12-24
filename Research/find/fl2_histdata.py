@@ -18,9 +18,9 @@ def unzip(blob, name):
 
 
 def rows(b, pair, year):
-    """ตรวจเนื้อ csv: หกช่อง ทุกแถวเป็นปีที่ขอ มีครบ 12 เดือน ราคาอยู่ในช่วงของคู่ · นับเวลาที่ย้อน (`prep` เรียงเอง) → บรรทัดของ manifest"""
+    """ตรวจเนื้อ csv: หกช่อง (ราคาอาจมีช่องว่างต่อท้าย พบจริงใน EURUSD มี.ค. 2004) ทุกแถวเป็นปีที่ขอ มีครบ 12 เดือน ราคาอยู่ในช่วงของคู่ · นับเวลาที่ย้อน (`prep` เรียงเอง) → บรรทัดของ manifest"""
     name = f"DAT_ASCII_{pair}_M1_{year}.csv"; L = b.decode("ascii").replace("\r", "").strip().split("\n"); t = [x[:15] for x in L]
-    assert len(L) > 1000 and all(re.fullmatch(r"\d{8} \d{6}(;[0-9.]+){5}", x) for x in L), "รูปแบบแถวไม่ตรง"
+    assert len(L) > 1000 and all(re.fullmatch(r"\d{8} \d{6}(;[0-9.]+ *){5}", x) for x in L), "รูปแบบแถวไม่ตรง"
     assert all(x[:4] == str(year) for x in t), "มีแถวนอกปีที่ขอ"; assert len({x[4:6] for x in t}) == 12, "ไม่ครบ 12 เดือน"
     lo, hi = PAIR[pair]; assert all(lo < float(p) < hi for x in L for p in x.split(";")[1:5]), "ราคานอกช่วงของคู่"; back = sum(a > c for a, c in zip(t, t[1:])); return f"{name} แถว {len(L)} · {t[0]} ถึง {t[-1]} · เวลาย้อน {back} · sha256 {hashlib.sha256(b).hexdigest()}"
 
@@ -59,7 +59,7 @@ def selftest():
             if not data: p, y = u.split("/")[-2:]; return (page or f'<form id="file_down" method="POST"><input type="hidden" name="tk" value="k1" /><input type="hidden" name="date" value="{y}" /><input type="submit" value="x" /><input name="datemonth" value="{y}" /><input name="platform" value="ASCII" /><input name="timeframe" value="M1" /><input name="fxpair" value="{p.upper()}" /></form>').encode()
             if wrong == data["date"]: return b"<html>limit</html>"
             assert None not in data; p = price or {"EURUSD": 1.1, "USDJPY": 110}[data["fxpair"]]; y = int(data["date"]) + year; q = io.BytesIO()
-            with zipfile.ZipFile(q, "w") as z: z.writestr(f"DAT_ASCII_{data['fxpair']}_M1_{data['date']}.csv", "".join(f"{y}{m:02d}05 {i // 60:02d}{i % 60:02d}00;{p};{p};{p};{p};0\n" for m in range(1, days + 1) for i in range(1200 // days)))
+            with zipfile.ZipFile(q, "w") as z: z.writestr(f"DAT_ASCII_{data['fxpair']}_M1_{data['date']}.csv", "".join(f"{y}{m:02d}05 {i // 60:02d}{i % 60:02d}00;{p}{'  ' * (m == 3)};{p};{p};{p};0\n" for m in range(1, days + 1) for i in range(1200 // days)))
             return q.getvalue()
         return get
     with tempfile.TemporaryDirectory() as w:
