@@ -1,0 +1,26 @@
+days 2293 events 126976 | cut 2.901 | se of corr 0.0046 0.0064
+k 5 corr of residual after 9 with residual after 5: 0.9991 | size ratio 1.0003
+k 15 corr of residual after 9 with residual after 5: 0.9993 | size ratio 1.0004
+leak: 1: 0.0506 · 3: 0.0484 · 5: 0.0502 · 10: 0.0505 · 15: 0.0499 · 30: 0.0490 · 60: 0.0491 · 120: 0.0491 · ตั้งแต่ 01:00: 0.0479 · 2: 0.0498 · 7: 0.0514 · 12: 0.0506 · 20: 0.0514 · 45: 0.0504 · 90: 0.0498 · 180: 0.0493 · |5|: 0.0493
+silver 18: cut 2.893 · power at 0.03 min 0.968 mean 0.989
+fx 36: cut 3.113 · power at 0.03 min 0.910 mean 0.981
+all 54: cut 3.230 · power at 0.03 min 0.894 mean 0.975
+lead spread over 5 min, strength 0.0 | mean t k5 m15 cells: remove 5 → -0.11 remove 9 → -0.12 | k15 m15: 0.39 0.37 | mean max|t| [2.14 2.14]
+lead spread over 5 min, strength 0.04 | mean t k5 m15 cells: remove 5 → 8.75 remove 9 → 8.77 | k15 m15: 5.69 5.66 | mean max|t| [9.95 9.99]
+lead spread over 20 min, strength 0.0 | mean t k5 m15 cells: remove 5 → -0.11 remove 9 → -0.12 | k15 m15: 0.39 0.37 | mean max|t| [2.14 2.14]
+lead spread over 20 min, strength 0.04 | mean t k5 m15 cells: remove 5 → 15.91 remove 9 → 15.9 | k15 m15: 20.01 19.99 | mean max|t| [22.06 22.  ]
+silver same-minute corr 0.674
+  gold one minute late 30%, extra random stale 0%, gap 0: mean t k5 m15 +4.52 · worlds with max|t| > 2.90 1.00, > 3.11 1.00 (n 12)
+  gold one minute late 100%, extra random stale 0%, gap 0: mean t k5 m15 +12.61 · worlds with max|t| > 2.90 1.00, > 3.11 1.00 (n 12)
+  gold one minute late 100%, extra random stale 0%, gap 1: mean t k5 m15 +0.11 · worlds with max|t| > 2.90 0.00, > 3.11 0.00 (n 12)
+  gold one minute late 100%, extra random stale 30%, gap 1: mean t k5 m15 +4.09 · worlds with max|t| > 2.90 1.00, > 3.11 1.00 (n 12)
+EURUSD same-minute corr 0.292
+  gold one minute late 30%, extra random stale 0%, gap 0: mean t k5 m15 +1.51 · worlds with max|t| > 2.90 0.50, > 3.11 0.33 (n 12)
+  gold one minute late 100%, extra random stale 0%, gap 0: mean t k5 m15 +5.07 · worlds with max|t| > 2.90 1.00, > 3.11 1.00 (n 12)
+  gold one minute late 100%, extra random stale 0%, gap 1: mean t k5 m15 -0.14 · worlds with max|t| > 2.90 0.00, > 3.11 0.00 (n 12)
+  gold one minute late 100%, extra random stale 30%, gap 1: mean t k5 m15 +1.47 · worlds with max|t| > 2.90 0.50, > 3.11 0.25 (n 12)
+USDJPY same-minute corr -0.289
+  gold one minute late 30%, extra random stale 0%, gap 0: mean t k5 m15 -1.65 · worlds with max|t| > 2.90 0.50, > 3.11 0.50 (n 12)
+  gold one minute late 100%, extra random stale 0%, gap 0: mean t k5 m15 -5.51 · worlds with max|t| > 2.90 1.00, > 3.11 1.00 (n 12)
+  gold one minute late 100%, extra random stale 0%, gap 1: mean t k5 m15 +0.10 · worlds with max|t| > 2.90 0.08, > 3.11 0.08 (n 12)
+  gold one minute late 100%, extra random stale 30%, gap 1: mean t k5 m15 -1.63 · worlds with max|t| > 2.90 0.58, > 3.11 0.42 (n 12)
