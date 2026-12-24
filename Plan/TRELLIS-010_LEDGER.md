@@ -162,8 +162,9 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `tp1_tick_features` :: ASSET(imported 1) :: EXPERIMENT=superseded→CLAIM-0015
 - `tp2_inference` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0016
 - `walk_forward` :: EXPERIMENT=reproduce-only(v4 anchored-WF +876)
-- `xa1_fx` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0033(card XA-1 · ค่าเงินระหว่างวัน → ทิศทองถึงสิ้นวัน)
+- `xa1_fx` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0033(card XA-1 · ค่าเงินระหว่างวัน → ทิศทองถึงสิ้นวัน)
 - `sv1_silver` :: EXPERIMENT=live→CLAIM-0039(card SV-1 · โลหะเงินระหว่างวัน → ทิศทองถึงสิ้นวัน · 2026-12-24)
+- `lg1_lead` :: EXPERIMENT=live(card LG-1 · เงินนำทองระดับไม่กี่นาที · 18 ช่อง · frozen 2026-12-24 · ยังไม่มี claim)
 
 ## CLAIMS
 
