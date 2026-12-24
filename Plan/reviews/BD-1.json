@@ -2,7 +2,7 @@
  "card": "BD-1",
  "script": "Scripts/bd1_big_day.py",
  "card_file": "Plan/TRELLIS-010_card_BD1_big_day.md",
- "note": "แปลงด้วย script จากตารางใน tracker §ฏ24, §ฑ4.11, §ฑ4.12 และ §ฑ5 · utc = เวลา claude-verify · files = sha ของ commit ที่ระบุในรอบ",
+ "note": "แปลงด้วย script จากตารางใน tracker §ฏ24, §ฑ4.11, §ฑ4.12, §ฑ5 และ §ฑ5.1 · utc = เวลา claude-verify · files = sha ของ commit ที่ระบุในรอบ",
  "rounds": [
   {
    "round": 1,
@@ -442,7 +442,7 @@
     {
      "id": "D2",
      "title": "code แยกของ SD-1 ไม่ได้ใช้ `load`",
-     "tag": "ผลจากการแก้",
+     "tag": "ใหม่",
      "material": "N",
      "class": "C",
      "result": "Verified",
@@ -545,6 +545,130 @@
      "how": "สูตรของ power"
     }
    ]
+  },
+  {
+   "round": 6,
+   "engineer": "a612136c797706bc8",
+   "utc": "2026-12-24 16:08",
+   "commit": "ef10fbb",
+   "verdict": "PASS",
+   "verdict_note": "ตรวจผลด่านทั้งหมดของ DRAFT 3",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_BD1_big_day.md": "a119078624b86504709054c0d3ba1b5d1d4cad23630fee3ed4af1946f4172215",
+    "Scripts/bd1_big_day.py": "5267b4d93909bd5ff880939eaf5b92463a3006375ad027b402220c7f17f28177",
+    "Scripts/sd1_short_daily.py": "6cfa7692e722a89b279cc249d1ad8c6c4b78d0e2deceb2b434959cc0ebfba5da",
+    "Scripts/mx1_macro_trend.py": "aad31079078a551b3cd28f0050e7ad9a01f5c25cc8acb081655196a34b842aff",
+    "Scripts/fx1_dollar_lead.py": "9f39ff91af886f9d4468c8dbd62bc996b3ca8881b6a26fea6233d88216286d5e",
+    "Scripts/td1_daily_trend.py": "8b296e322104626ec2a65144163cb444189c294e21d6f1322bfc4548d821fd7f",
+    "Research/find/bd1_rehearse.py": "815ed27bc70c0d5c6c0b4f27405fd38e448fba03e1188882e85dd3d4b861fed1"
+   },
+   "findings": [
+    {
+     "id": "G1",
+     "title": "ด่านเริ่มก่อน commit card ราว 19 วินาที",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · `git log --format=%ci` `d2442a8` 21:44:20 ไทย · ด่านเริ่ม 21:44:01 · Scripts ไม่ต่างระหว่าง `93de195` กับ HEAD · จริง · ไม่กระทบผล เพราะ code และเพดาน commit ก่อนแล้ว"
+    },
+    {
+     "id": "G2",
+     "title": "ด่าน `review_gate` ยังไม่ผ่านเพราะไม่มี `gates_reviewed`",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · รัน `check` ได้ข้อเดียวนี้ · จริง · รอรอบนี้อยู่"
+    },
+    {
+     "id": "G3",
+     "title": "ป้ายของ D2 ผิด",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · §ฑ5 แถว D2 · จริง · แก้เป็น \"ใหม่\""
+    },
+    {
+     "id": "G4",
+     "title": "บันทึกไม่มี sha ของ script ซ้อม",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · `BD-1.json` รอบ 5 มี card และ script ห้าไฟล์ · จริง"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "Y1 บันทึกรอบ 6 พร้อม `gates_reviewed` 6 และ sha ของ script ซ้อม",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง",
+     "b": "จริง (G2, G4)",
+     "c": "บันทึกครบก่อนเปิดผล",
+     "d": "ด่านเครื่องตรวจได้",
+     "e": "แก้ไฟล์เดียว",
+     "f": "แก้ script ซ้อมภายหลังต้องเปิดรอบใหม่",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "Y2 ซ้อม แล้ว FREEZE แล้ว `check` แล้ว `run` ครั้งเดียว",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง",
+     "b": "จริง: เป็นลำดับใน card §4",
+     "c": "ล็อกก่อนเห็นผล",
+     "d": "ไม่รันซ้ำได้",
+     "e": "ซ้อมและ `test` อย่างละราว 20 นาที",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "Y3 เกณฑ์ของ `test` ต้องตรงกับ `power`",
+     "decision": "รับ",
+     "note": "ไม่ตรง = ห้ามเขียน CLAIM",
+     "a": "ตรง",
+     "b": "จริง (§ฑ5 D3)",
+     "c": "ตรวจของจริง",
+     "d": "จับ code ไม่ตรงด่าน",
+     "e": "อ่านสองบรรทัด",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "Y4 ใบต่อไป commit card ก่อนเริ่มด่าน",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง",
+     "b": "จริง (G1)",
+     "c": "ลำดับเวลาตรวจได้",
+     "d": "ไม่ต้องอธิบายย้อนหลัง",
+     "e": "ไม่มี",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "จำนวนโลกที่พบ 50, 59 และ 54 จาก 1,002",
+     "checked": "claude",
+     "how": "นับจาก g3_w1–3.npz"
+    },
+    {
+     "value": "บรรทัด FREEZE 596a2217…",
+     "checked": "claude",
+     "how": "freeze_line บน .19"
+    },
+    {
+     "value": "รันโลกซ้ำ 4 โลกได้ p ตรง",
+     "checked": "engineer",
+     "how": "probe_audit2c/f_gate.py"
+    }
+   ]
   }
- ]
+ ],
+ "gates_reviewed": 6
 }
