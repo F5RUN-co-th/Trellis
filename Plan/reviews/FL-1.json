@@ -241,6 +241,116 @@
      "how": "ls1.py seed 20271441 บน .19 หลัง verdict และก่อนรันด่าน · probe_fl1/ls1_claude.out"
     }
    ]
+  },
+  {
+   "round": 3,
+   "engineer": "a2fa08809bc287c97",
+   "utc": "2026-12-24 04:44",
+   "commit": "5cc5b20",
+   "verdict": "PASS",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_FL1_fx_lead.md": "8e05346fe9ccb9120ab2cebf42455fc41b7514b449927ccd4ccc4feda3f475b9",
+    "Scripts/fl1_fx_lead.py": "9a858d23d8a454df52e00ac7055f808d0aa88c997f242eb2b9659bdd5fe068de",
+    "Scripts/lg1_lead.py": "0cc7192d7ef3556ed165a5a92b56e86b3866f3c364b799410746fa7a32a244b7",
+    "Scripts/xa1_fx.py": "63bdd81dae0731b19836c7782713bcd1be9e8edb3305ab0ed20ae17688f509f3",
+    "Scripts/de1_hourly_direction.py": "53e457f953823fcd1fcbd04bcc26322c90a828ca71faf79ce1a89afd05f1a836",
+    "Scripts/dir_features.py": "5d6fc8b048806f346170ea7a50e56ce3a097760647b9e9f3e3d355d76774f137",
+    "Scripts/nl1_pairs.py": "763e6a29a6fd26947adf601bd341b248a0368c0306dfc9881ef09b7b93a21f0e",
+    "Scripts/nl2_windows.py": "7bbf93cc8783fa9922176e6103d9704af78725b9be926cc9264a6f5a6508f204",
+    "Research/find/fl1_rehearse.py": "74cea3bfa6ad771ee4c83738c169f11e7852f4f0c99e1a499143f228578deefa"
+   },
+   "findings": [
+    {
+     "id": "G1",
+     "title": "§7 เขียน \"ก่อนรันด่าน\" คลาด",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": ".19: `power` 03:21:18, `leak` 03:22:56, `p1.npz` 03:24:04, `p5.npz` 03:24:25 UTC · `world` เริ่ม 03:24:26 (นับถอยจาก etimes 3,886 วิ ณ 04:29:12) · ถูก · ก่อน `world` เท่านั้น ไม่ใช่ก่อน `power`/`leak` · ส่วนที่ SE เป็น Inferred ยืนยันแล้ว"
+    },
+    {
+     "id": "G2",
+     "title": "JSON ต้องมีรอบ 3",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "รัน `check` เอง exit 1: card เปลี่ยนและขาด 5 script · ถูก"
+    },
+    {
+     "id": "G3",
+     "title": "F6 รอบ 2 ล้าสมัย",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "`FL-1.json` รอบ 2 F6 note \"SE ยังไม่ตรวจ ส่งพร้อมผลด่าน\" · ถูก ณ ตอนนี้ และตรงตามเวลาที่เขียน จึงไม่แก้ย้อนหลัง"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "G2 รอบ 3 ใส่ card และ script ทั้ง 8 ไฟล์",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง: ผูกสิ่งที่ตรวจกับสิ่งที่รัน",
+     "b": "จริง: `check` STOP",
+     "c": "ตรวจได้ด้วยเครื่อง",
+     "d": "integrity ดีขึ้น ด้านอื่นไม่กระทบ",
+     "e": "แปดบรรทัด",
+     "f": "ไม่แตะ code",
+     "g": "ไม่มี เพราะ `check` บังคับ"
+    },
+    {
+     "id": "G1 จดเวลาจริงใน JSON/tracker ไม่แก้ card",
+     "decision": "รับ",
+     "note": "ใส่ใน CLAIM ด้วย",
+     "a": "ตรง: รายงานตามจริง",
+     "b": "จริง: เวลาไฟล์",
+     "c": "บันทึกแก้มีร่องรอย",
+     "d": "ตรวจย้อนหลังได้",
+     "e": "หนึ่งบรรทัด",
+     "f": "ไม่มี · แก้ card จะทำให้ PASS หมดผล",
+     "g": "แก้ card แบบ `changed` ได้แต่ถ้อยคำไม่กระทบผล ไม่คุ้ม"
+    },
+    {
+     "id": "G3 จดในรอบ 3",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง: สถานะปัจจุบันถูก",
+     "b": "จริง",
+     "c": "ไม่แก้บันทึกย้อนหลัง",
+     "d": "ตรวจย้อนหลังได้",
+     "e": "หนึ่งบรรทัด",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "CLAIM รายงานอัตราพบผิดและความไวที่ corr 0.02",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง: น้ำหนักของผลอ่านถูก",
+     "b": "จริง: card §5 บังคับข้อแรก",
+     "c": "เปิดเผยความไว",
+     "d": "ผู้อ่านเห็นขอบเขต",
+     "e": "สองบรรทัด",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "world 96 / 82 / 89 จาก 1998 · 201 จาก 201",
+     "checked": "claude",
+     "how": "นับ P ≤ 0.05 จาก gates/w2027022{1,2,3}.npz บน .19 · SE เทียบได้เฉพาะอัตราที่พิมพ์"
+    },
+    {
+     "value": "บรรทัด FREEZE d66a3b3a…",
+     "checked": "claude",
+     "how": "fl1_rehearse พิมพ์ freeze_line ใหม่จาก clone 5cc5b20 กับข้อมูลจริงบน .19 · SE ไม่ได้คำนวณซ้ำ"
+    }
+   ]
   }
  ]
 }
