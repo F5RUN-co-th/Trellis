@@ -71,6 +71,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `al1_recency` :: EXPERIMENT=live→CLAIM-0028(card AL-1 · ความสัมพันธ์ที่เพิ่งใช้ได้ยังใช้ได้วันนี้ไหม · 420 ช่อง · 2026-12-23)
 - `archive_check` :: EXPERIMENT=self-test(archive gate (ก)–(ง) + โครงสร้าง chunk ของ archive ใต้ Scripts/ad4_cert_out_v2/ · spec host19_supervisor :116 · §13 R15-5 · `--self-test` fixture สังเคราะห์ · tool ของ repo แบบ ledger_check · ไม่ใช่ gate วิจัย · 2026-10-23)
 - `asian_bo_sim` :: EXPERIMENT=legacy→ARCHIVE
+- `bd1_big_day` :: EXPERIMENT=self-test(card BD-1 DRAFT 2026-12-24 · หลังวันที่ตลาดเคลื่อนแรงผิดปกติ → ทิศทองวันถัดๆ ไป)
 - `brain_v1_ceiling` :: EXPERIMENT=legacy→ARCHIVE
 - `brain_v1_run` :: ASSET(imported 27) :: EXPERIMENT=reproduce-only(canonical-walker · regression 1487/1487)
 - `c10_ms_features` :: EXPERIMENT=legacy→ARCHIVE
@@ -158,7 +159,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `pin_ad4` :: EXPERIMENT=self-test(seal/check ของ pin block ad4_card.py · card AD-4 §7(11)(12)(12b) · commit spec · F2 รอบ 24)
 - `r13_sigma` :: EXPERIMENT=reproduce-only(σ-generator readout sd(log σ)/ramp-share · card AD-4 §7(5) · synthetic)
 - `review_gate` :: ASSET(imported 1) :: EXPERIMENT=tooling→(ตรวจบันทึก review ก่อนเรียก test ของ card ฝั่งหา · ไม่ใช่ผลวิจัย · 2026-12-23)
-- `sd1_short_daily` :: EXPERIMENT=live→CLAIM-0044(card SD-1 · ผลตอบแทน 1 และ 5 วันล่าสุด → ทิศทองวัน i+1 ถึง i+2 · 2026-12-24)
+- `sd1_short_daily` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0044(card SD-1 · ผลตอบแทน 1 และ 5 วันล่าสุด → ทิศทองวัน i+1 ถึง i+2 · 2026-12-24)
 - `stage0_join` :: ASSET(imported 2) :: EXPERIMENT=reproduce-only(stage0-join · carried h0)
 - `stage0_verify_import` :: EXPERIMENT=legacy→ARCHIVE
 - `stageb_pipeline` :: EXPERIMENT=legacy→ARCHIVE
