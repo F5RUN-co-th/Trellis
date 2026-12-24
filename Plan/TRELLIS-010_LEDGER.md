@@ -757,3 +757,4 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 
 ## CHARGES ที่ยังไม่มี CLAIM
 - TK-1 (card 25/40 family v3 · `test` 2026-12-24 08:52 UTC · FROZEN `6498f67` ใน branch `tk1`)
+- TM-1 (card 26/40 family v3 · `test` 2026-12-24 09:20 UTC · FROZEN `9eebc18` ใน branch `tm1`)
