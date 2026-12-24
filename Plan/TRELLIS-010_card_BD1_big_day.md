@@ -45,3 +45,5 @@
 
 ## 6. คำทำนาย
 p > 0.05
+
+BD1-FREEZE sha256 596a221779ed7c1e7f3c5a9fa46f779ff9c795fa1f40a3f7eaedda293de6f5b5

@@ -72,7 +72,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `al1_recency` :: EXPERIMENT=live→CLAIM-0028(card AL-1 · ความสัมพันธ์ที่เพิ่งใช้ได้ยังใช้ได้วันนี้ไหม · 420 ช่อง · 2026-12-23)
 - `archive_check` :: EXPERIMENT=self-test(archive gate (ก)–(ง) + โครงสร้าง chunk ของ archive ใต้ Scripts/ad4_cert_out_v2/ · spec host19_supervisor :116 · §13 R15-5 · `--self-test` fixture สังเคราะห์ · tool ของ repo แบบ ledger_check · ไม่ใช่ gate วิจัย · 2026-10-23)
 - `asian_bo_sim` :: EXPERIMENT=legacy→ARCHIVE
-- `bd1_big_day` :: EXPERIMENT=self-test(card BD-1 DRAFT 2026-12-24 · หลังวันที่ตลาดเคลื่อนแรงผิดปกติ → ทิศทองวันถัดๆ ไป)
+- `bd1_big_day` :: EXPERIMENT=self-test(card BD-1 FROZEN 2026-12-24 · รอ test · หลังวันที่ตลาดเคลื่อนแรงผิดปกติ → ทิศทองวันถัดๆ ไป)
 - `brain_v1_ceiling` :: EXPERIMENT=legacy→ARCHIVE
 - `brain_v1_run` :: ASSET(imported 27) :: EXPERIMENT=reproduce-only(canonical-walker · regression 1487/1487)
 - `c10_ms_features` :: EXPERIMENT=legacy→ARCHIVE
