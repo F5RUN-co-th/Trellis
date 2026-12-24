@@ -21,7 +21,7 @@ checks: (a) cover (b) reproduce-resolves (c) required-fields (d) frontier/carrie
             และเป็นของ script ใน `reproduce:` (กันรวมผลเข้า main โดยไม่มีบันทึกการตรวจ · ไม่ตรวจว่าเนื้อหาบันทึกถูก · เพิ่ม 2026-12-24)
             CLAIM ที่ไม่มี card (backfill · เครื่องมือ) = เพิ่มข้อยกเว้นพร้อมเหตุผลใน code ห้ามสร้างบันทึกย้อนหลังเพื่อให้ผ่าน
         (n) เฉพาะ branch ที่รวมผล (MERGE_BRANCHES) หรือ `--merge`: CLAIM เดียวกันต้องไม่มีคำว่ารอผู้ตรวจ และ `evidence-level:`
-            อ้างไฟล์ Research/find/*_recompute.py ที่มีจริง (กันรวมร่างที่ยังไม่ผ่านการตรวจหลังเปิดผล · จับการลืม ไม่จับหลักฐานเท็จ)
+            อ้างไฟล์ Research/find/<ชื่อ card>_*recompute.py ที่มีจริง (กันรวมร่างที่ยังไม่ผ่านการตรวจหลังเปิดผล · จับการลืม ไม่จับหลักฐานเท็จ)
 """
 import ast
 import json
@@ -235,18 +235,20 @@ def pending_errors(fields, root):
     level, bad = fields.get("evidence-level", ""), []
     if WAITING.search(level + " " + fields.get("fairness", "")):
         bad.append("ยังรอผู้ตรวจ — ห้ามรวมก่อน execution review จบ")
-    if not any((root / p).is_file() for p in re.findall(r"Research/find/\w+_recompute\.py", level)):
-        bad.append("evidence-level ไม่อ้างไฟล์ Research/find/*_recompute.py ที่มีจริง")
+    card = re.match(r"Card ([A-Z0-9]+)-(\d+)\b", fields.get("observed", ""))
+    own = "".join(card.groups()).lower() if card else ""          # LG-1 → lg1 · ไม่มีชื่อ card = ข้อ (m) แจ้งแล้ว
+    if not any((root / p).is_file() for p in re.findall(rf"Research/find/{own}_(?:\w+_)?recompute\.py", level)):
+        bad.append(f"evidence-level ไม่อ้างไฟล์ Research/find/{own}_*recompute.py ที่มีจริง")
     return bad
 
 
 def on_merge_branch(root):
-    """อยู่ branch ที่รวมผลไหม · ถาม git ไม่ได้ = ใช่ (เข้มไว้ก่อน)"""
+    """อยู่ branch ที่รวมผลไหม · ถาม git ไม่ได้ หรือ detached (git ตอบ "HEAD") = ใช่ (เข้มไว้ก่อน)"""
     try:
         r = subprocess.run(["git", "-C", str(root), "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True)
     except OSError:
         return True
-    return r.returncode != 0 or r.stdout.strip() in MERGE_BRANCHES
+    return r.returncode != 0 or r.stdout.strip() in MERGE_BRANCHES + ("HEAD",)
 
 
 def review_errors(fields, folder):
@@ -463,7 +465,16 @@ def self_test():
     run_case("(n) ร่างบน branch ของใบ → ไม่ fire", fx_m(level=wait), "(n)", expect_present=False)
     run_case("(n) อ้างไฟล์ที่ไม่มี", fx_m(level=done), "ที่มีจริง", final=True)
     run_case("(n) ไม่อ้างไฟล์", fx_m(level="L1", made=True), "ที่มีจริง", final=True)
+    run_case("(n) อ้างไฟล์ของใบอื่น", fx_m(observed="Card YY-1 — x", level=done, made=True), "yy1_*recompute.py ที่มีจริง", final=True)
     run_case("(n) CLAIM ก่อนกติกา → ไม่ fire", fx_m("CLAIM-0034", None, level=wait), "(n)", expect_present=False, final=True)
+
+    with tempfile.TemporaryDirectory() as td:
+        git = lambda *a: subprocess.run(["git", "-C", td, "-c", "user.name=t", "-c", "user.email=t@t", *a], capture_output=True)
+        got = [on_merge_branch(Path(td))]                                   # ยังไม่มี repo
+        git("init", "-b", "main"); git("commit", "--allow-empty", "-m", "a"); got.append(on_merge_branch(Path(td)))
+        git("checkout", "-b", "card"); got.append(on_merge_branch(Path(td)))
+        git("checkout", "--detach"); got.append(on_merge_branch(Path(td)))
+        passed.append(("(n) branch: ไม่มี repo · main · ของใบ · detached", got == [True, True, False, True], [str(got)]))
 
     print("=== ledger_check self-test ===")
     allok = True
