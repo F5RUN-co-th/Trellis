@@ -22,7 +22,7 @@ def rows(blob, pair, year):
 
 
 def web(url, data=None, ref=None):
-    q = urllib.request.Request(url, urllib.parse.urlencode(data).encode() if data else None, {"User-Agent": "Mozilla/5.0 (compatible; python-urllib)", **({"Referer": ref} if ref else {})})
+    q = urllib.request.Request(url, urllib.parse.urlencode(data).encode() if data else None, {"Referer": ref} if ref else {})
     with urllib.request.urlopen(q, timeout=120) as r: return r.read()
 
 
