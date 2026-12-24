@@ -107,7 +107,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `ev2_first` :: EXPERIMENT=live→CLAIM-0027(card EV-2 · ข้ามเลขกลมครั้งแรกของวันแล้วไปต่อไหม · 2 ช่อง · 2026-12-23)
 - `exhaustion_fade` :: EXPERIMENT=live→CLAIM-0003
 - `fade_dataset` :: EXPERIMENT=live→CLAIM-0003
-- `fd1_first_day` :: EXPERIMENT=self-test(card FD-1 DRAFT 2026-12-24 · ผลตอบแทน 1 และ 5 วันล่าสุดของทอง → ทิศทองวันแรกหลังสัญญาณ)
+- `fd1_first_day` :: EXPERIMENT=self-test(card FD-1 หยุดที่ด่านความไว 2026-12-24 · ผลตอบแทน 1 และ 5 วันล่าสุดของทอง → ทิศทองวันแรกหลังสัญญาณ)
 - `fx1_dollar_lead` :: ASSET(imported 3) :: EXPERIMENT=live→CLAIM-0031(card FX-1 · แนวโน้มดอลลาร์ทายทิศทองวันถัดไปเกินกว่าแนวโน้มทอง · 2026-12-23)
 - `gate1_mi_ceiling` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0007
 - `gate2_population` :: EXPERIMENT=live→CLAIM-0007
