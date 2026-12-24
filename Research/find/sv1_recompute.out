@@ -1,0 +1,25 @@
+shapes (2313, 16, 17) (2313, 20, 2) (2313,) <U10 ['2012-01-03'] ['2020-12-31'] years 2012 2020 dup days 0
+first/last date 2012-01-03 2020-12-31
+hours in npz 16
+coverage 0.9507
+seed 20271231 flips 200000 | max|t| 1.5521 p 0.49152 | 95% cut of max|t| 2.6035
+cell | corr t adj_p years | se | 95% CI per cell | upper|r| 1.96 | upper|r| simultaneous | breakeven lower
+06-11 60min: -0.0020 -0.253 0.9999 5/9 | 0.00799 | [-0.0177,+0.0136] | 0.0177 (<be True, <lo True) | 0.0228 (<be True, <lo True) | 0.039 0.029
+06-11 since01: -0.0309 -1.552 0.4915 7/9 | 0.01992 | [-0.0700,+0.0081] | 0.0700 (<be False, <lo False) | 0.0828 (<be False, <lo False) | 0.039 0.029
+12-16 60min: +0.0045 +0.497 0.9950 5/9 | 0.00906 | [-0.0133,+0.0222] | 0.0222 (<be True, <lo True) | 0.0281 (<be True, <lo True) | 0.048 0.04
+12-16 since01: -0.0097 -0.485 0.9957 5/9 | 0.02010 | [-0.0491,+0.0297] | 0.0491 (<be False, <lo False) | 0.0621 (<be False, <lo False) | 0.048 0.04
+17-21 60min: +0.0108 +0.975 0.8792 6/9 | 0.01107 | [-0.0109,+0.0325] | 0.0325 (<be True, <lo True) | 0.0396 (<be True, <lo True) | 0.088 0.082
+17-21 since01: -0.0009 -0.048 1.0000 5/9 | 0.01920 | [-0.0385,+0.0367] | 0.0385 (<be True, <lo True) | 0.0509 (<be True, <lo True) | 0.088 0.082
+
+shapes (2313, 16, 17) (2313, 20, 2) (2313,) <U10 ['2012-01-03'] ['2020-12-31'] years 2012 2020 dup days 0
+first/last date 2012-01-03 2020-12-31
+hours in npz 16
+coverage 0.9507
+seed 20271232 flips 200000 | max|t| 1.5521 p 0.49440 | 95% cut of max|t| 2.6026
+cell | corr t adj_p years | se | 95% CI per cell | upper|r| 1.96 | upper|r| simultaneous | breakeven lower
+06-11 60min: -0.0020 -0.253 0.9999 5/9 | 0.00799 | [-0.0177,+0.0136] | 0.0177 (<be True, <lo True) | 0.0228 (<be True, <lo True) | 0.039 0.029
+06-11 since01: -0.0309 -1.552 0.4944 7/9 | 0.01992 | [-0.0700,+0.0081] | 0.0700 (<be False, <lo False) | 0.0828 (<be False, <lo False) | 0.039 0.029
+12-16 60min: +0.0045 +0.497 0.9947 5/9 | 0.00906 | [-0.0133,+0.0222] | 0.0222 (<be True, <lo True) | 0.0281 (<be True, <lo True) | 0.048 0.04
+12-16 since01: -0.0097 -0.485 0.9953 5/9 | 0.02010 | [-0.0491,+0.0297] | 0.0491 (<be False, <lo False) | 0.0621 (<be False, <lo False) | 0.048 0.04
+17-21 60min: +0.0108 +0.975 0.8793 6/9 | 0.01107 | [-0.0109,+0.0325] | 0.0325 (<be True, <lo True) | 0.0396 (<be True, <lo True) | 0.088 0.082
+17-21 since01: -0.0009 -0.048 1.0000 5/9 | 0.01920 | [-0.0385,+0.0367] | 0.0385 (<be True, <lo True) | 0.0509 (<be True, <lo True) | 0.088 0.082
