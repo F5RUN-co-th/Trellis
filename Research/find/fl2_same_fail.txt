@@ -1,0 +1,48 @@
+== prep 2003-2010
+EURUSD: 2622925 แถว · นาทีซ้ำ 0 · 2003-01-01T19:00 ถึง 2010-12-31T14:58 EST · ผลตอบแทนนาทีเดียวใหญ่สุด 1.74%
+USDJPY: 2624685 แถว · นาทีซ้ำ 0 · 2003-01-01T18:59 ถึง 2010-12-31T14:57 EST · ผลตอบแทนนาทีเดียวใหญ่สุด 1.40%
+exit=0
+== prep 2012-2020
+EURUSD: 3343245 แถว · นาทีซ้ำ 120 · 2012-01-02T02:00 ถึง 2020-12-31T16:58 EST · ผลตอบแทนนาทีเดียวใหญ่สุด 1.28%
+USDJPY: 3335426 แถว · นาทีซ้ำ 120 · 2012-01-02T02:00 ถึง 2020-12-31T16:58 EST · ผลตอบแทนนาทีเดียวใหญ่สุด 2.28%
+exit=0
+== same
+EURUSD: 2012 หนาว เลื่อน +0 (1 นาที 0.98 · 5 นาที 0.981) · 2012 ร้อน เลื่อน +60 (1 นาที 0.00 · 5 นาที -0.015) ✗ · 2013 หนาว เลื่อน +0 (1 นาที 0.98 · 5 นาที 0.992) · 2013 ร้อน เลื่อน +60 (1 นาที 0.00 · 5 นาที -0.015) ✗ · 2014 หนาว เลื่อน +0 (1 นาที 0.99 · 5 นาที 0.999) · 2014 ร้อน เลื่อน +60 (1 นาที 0.00 · 5 นาที -0.006) ✗ · 2015 หนาว เลื่อน +0 (1 นาที 0.99 · 5 นาที 0.998) · 2015 ร้อน เลื่อน +60 (1 นาที 0.00 · 5 นาที -0.003) ✗ · 2016 หนาว เลื่อน +0 (1 นาที 0.97 · 5 นาที 0.977) · 2016 ร้อน เลื่อน +60 (1 นาที 0.00 · 5 นาที 0.013) ✗ · 2017 หนาว เลื่อน +0 (1 นาที 0.96 · 5 นาที 0.967) · 2017 ร้อน เลื่อน +60 (1 นาที 0.01 · 5 นาที 0.008) ✗ · 2018 หนาว เลื่อน +0 (1 นาที 0.97 · 5 นาที 0.978) · 2018 ร้อน เลื่อน +60 (1 นาที 0.01 · 5 นาที 0.011) ✗ · 2019 หนาว เลื่อน +0 (1 นาที 0.99 · 5 นาที 0.999) · 2019 ร้อน เลื่อน +60 (1 นาที 0.00 · 5 นาที -0.009) ✗ · 2020 หนาว เลื่อน +0 (1 นาที 0.99 · 5 นาที 0.999) · 2020 ร้อน เลื่อน +60 (1 นาที 0.01 · 5 นาที 0.002) ✗ · ส่วนต่างราคามัธยฐาน 1.48 bp
+USDJPY: 2012 หนาว เลื่อน +0 (1 นาที 0.97 · 5 นาที 0.971) · 2012 ร้อน เลื่อน +60 (1 นาที 0.00 · 5 นาที 0.001) ✗ · 2013 หนาว เลื่อน +0 (1 นาที 0.99 · 5 นาที 0.993) · 2013 ร้อน เลื่อน +60 (1 นาที 0.00 · 5 นาที 0.007) ✗ · 2014 หนาว เลื่อน +0 (1 นาที 0.99 · 5 นาที 0.998) · 2014 ร้อน เลื่อน +60 (1 นาที 0.01 · 5 นาที -0.000) ✗ · 2015 หนาว เลื่อน +0 (1 นาที 0.99 · 5 นาที 0.999) · 2015 ร้อน เลื่อน +60 (1 นาที 0.00 · 5 นาที -0.015) ✗ · 2016 หนาว เลื่อน +0 (1 นาที 0.97 · 5 นาที 0.969) · 2016 ร้อน เลื่อน +60 (1 นาที 0.02 · 5 นาที 0.039) ✗ · 2017 หนาว เลื่อน +0 (1 นาที 0.97 · 5 นาที 0.976) · 2017 ร้อน เลื่อน +60 (1 นาที 0.01 · 5 นาที 0.010) ✗ · 2018 หนาว เลื่อน +0 (1 นาที 0.97 · 5 นาที 0.972) · 2018 ร้อน เลื่อน +60 (1 นาที 0.00 · 5 นาที -0.000) ✗ · 2019 หนาว เลื่อน +0 (1 นาที 0.97 · 5 นาที 0.998) · 2019 ร้อน เลื่อน +60 (1 นาที 0.00 · 5 นาที -0.005) ✗ · 2020 หนาว เลื่อน +0 (1 นาที 0.99 · 5 นาที 0.999) · 2020 ร้อน เลื่อน +60 (1 นาที 0.00 · 5 นาที 0.003) ✗ · ส่วนต่างราคามัธยฐาน 1.71 bp
+[same] FAIL
+exit=1
+== hd_open.py: weekend open and Friday close labels, no prices
+EURUSD 2003 {'EU only': {'17h': 1}, 'Friday close US summer': {'16h': 25, '12h': 1, '13h': 1}, 'Friday close US winter': {'16h': 22, '11h': 1}, 'US+EU summer': {'17h': 26, '16h': 2, '20h': 1}, 'winter': {'17h': 21, '16h': 1}}
+EURUSD 2004 {'EU only': {'17h': 1}, 'Friday close US summer': {'16h': 28, '17h': 1, '19h': 1}, 'Friday close US winter': {'16h': 17, '13h': 1, '18h': 1}, 'US+EU summer': {'17h': 20, '20h': 7, '16h': 2}, 'winter': {'17h': 15, '20h': 2, '16h': 1}}
+EURUSD 2005 {'EU only': {'18h': 1}, 'Friday close US summer': {'16h': 30}, 'Friday close US winter': {'16h': 13, '21h': 1}, 'US+EU summer': {'17h': 29, '16h': 1}, 'winter': {'17h': 11, '20h': 1, '19h': 1}}
+EURUSD 2006 {'EU only': {'17h': 1}, 'Friday close US summer': {'16h': 30}, 'Friday close US winter': {'16h': 21}, 'US+EU summer': {'17h': 27, '16h': 3}, 'winter': {'17h': 19, '20h': 1}}
+EURUSD 2007 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 18}, 'US only': {'17h': 3}, 'US+EU summer': {'17h': 31}, 'winter': {'17h': 18}}
+EURUSD 2008 {'Friday close US summer': {'16h': 33, '17h': 1}, 'Friday close US winter': {'16h': 18}, 'US only': {'17h': 4}, 'US+EU summer': {'17h': 30}, 'winter': {'17h': 18}}
+EURUSD 2009 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 16, '17h': 1, '21h': 1}, 'US only': {'17h': 4}, 'US+EU summer': {'17h': 30}, 'winter': {'17h': 17, '18h': 1}}
+EURUSD 2010 {'Friday close US summer': {'16h': 26, '17h': 8}, 'Friday close US winter': {'16h': 13, '17h': 3, '15h': 1}, 'US only': {'17h': 3}, 'US+EU summer': {'17h': 31}, 'winter': {'17h': 17}}
+EURUSD 2012 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 18}, 'US only': {'17h': 3}, 'US+EU summer': {'17h': 31}, 'winter': {'17h': 18}}
+EURUSD 2013 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 18}, 'US only': {'17h': 4}, 'US+EU summer': {'17h': 30}, 'winter': {'17h': 18}}
+EURUSD 2014 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 18}, 'US only': {'17h': 4}, 'US+EU summer': {'17h': 29, '15h': 1}, 'winter': {'17h': 18}}
+EURUSD 2015 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 17, '13h': 1}, 'US only': {'17h': 4}, 'US+EU summer': {'17h': 30}, 'winter': {'17h': 18}}
+EURUSD 2016 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 17}, 'US only': {'17h': 3}, 'US+EU summer': {'17h': 31}, 'winter': {'17h': 17}}
+EURUSD 2017 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 17}, 'US only': {'17h': 3}, 'US+EU summer': {'17h': 31}, 'winter': {'17h': 17}}
+EURUSD 2018 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 18}, 'US only': {'17h': 3}, 'US+EU summer': {'17h': 31}, 'winter': {'17h': 18}}
+EURUSD 2019 {'Friday close US summer': {'16h': 30, '15h': 4}, 'Friday close US winter': {'16h': 18}, 'US only': {'16h': 4}, 'US+EU summer': {'17h': 29, '23h': 1}, 'winter': {'17h': 18}}
+EURUSD 2020 {'Friday close US summer': {'16h': 30, '15h': 4}, 'Friday close US winter': {'16h': 17, '02h': 1}, 'US only': {'16h': 4}, 'US+EU summer': {'17h': 30}, 'winter': {'17h': 18}}
+USDJPY 2003 {'EU only': {'17h': 1}, 'Friday close US summer': {'16h': 26, '12h': 1, '13h': 1}, 'Friday close US winter': {'16h': 22, '11h': 1}, 'US+EU summer': {'17h': 26, '16h': 2, '20h': 1}, 'winter': {'17h': 22}}
+USDJPY 2004 {'EU only': {'17h': 1}, 'Friday close US summer': {'16h': 30}, 'Friday close US winter': {'16h': 17, '13h': 1, '18h': 1}, 'US+EU summer': {'17h': 18, '20h': 7, '16h': 4}, 'winter': {'17h': 14, '20h': 2, '16h': 2}}
+USDJPY 2005 {'EU only': {'18h': 1}, 'Friday close US summer': {'16h': 30}, 'Friday close US winter': {'16h': 13, '21h': 1}, 'US+EU summer': {'17h': 29, '16h': 1}, 'winter': {'17h': 11, '20h': 1, '19h': 1}}
+USDJPY 2006 {'EU only': {'17h': 1}, 'Friday close US summer': {'16h': 30}, 'Friday close US winter': {'16h': 21}, 'US+EU summer': {'17h': 27, '16h': 3}, 'winter': {'17h': 19, '20h': 1}}
+USDJPY 2007 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 18}, 'US only': {'17h': 3}, 'US+EU summer': {'17h': 31}, 'winter': {'17h': 18}}
+USDJPY 2008 {'Friday close US summer': {'16h': 33, '17h': 1}, 'Friday close US winter': {'16h': 18}, 'US only': {'17h': 4}, 'US+EU summer': {'17h': 30}, 'winter': {'17h': 18}}
+USDJPY 2009 {'Friday close US summer': {'16h': 32, '17h': 2}, 'Friday close US winter': {'16h': 17, '21h': 1}, 'US only': {'17h': 4}, 'US+EU summer': {'17h': 30}, 'winter': {'17h': 17, '18h': 1}}
+USDJPY 2010 {'Friday close US summer': {'16h': 25, '17h': 9}, 'Friday close US winter': {'16h': 13, '17h': 3, '15h': 1}, 'US only': {'17h': 3}, 'US+EU summer': {'17h': 31}, 'winter': {'17h': 17}}
+USDJPY 2012 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 18}, 'US only': {'17h': 3}, 'US+EU summer': {'17h': 31}, 'winter': {'17h': 18}}
+USDJPY 2013 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 18}, 'US only': {'17h': 4}, 'US+EU summer': {'17h': 30}, 'winter': {'17h': 18}}
+USDJPY 2014 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 18}, 'US only': {'17h': 4}, 'US+EU summer': {'17h': 29, '15h': 1}, 'winter': {'17h': 18}}
+USDJPY 2015 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 17, '13h': 1}, 'US only': {'17h': 4}, 'US+EU summer': {'17h': 30}, 'winter': {'17h': 18}}
+USDJPY 2016 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 17}, 'US only': {'17h': 3}, 'US+EU summer': {'17h': 31}, 'winter': {'17h': 17}}
+USDJPY 2017 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 17}, 'US only': {'17h': 3}, 'US+EU summer': {'17h': 31}, 'winter': {'17h': 17}}
+USDJPY 2018 {'Friday close US summer': {'16h': 34}, 'Friday close US winter': {'16h': 18}, 'US only': {'17h': 3}, 'US+EU summer': {'17h': 31}, 'winter': {'17h': 18}}
+USDJPY 2019 {'Friday close US summer': {'16h': 30, '15h': 4}, 'Friday close US winter': {'16h': 18}, 'US only': {'16h': 3, '17h': 1}, 'US+EU summer': {'17h': 29, '19h': 1}, 'winter': {'17h': 18}}
+USDJPY 2020 {'Friday close US summer': {'16h': 30, '15h': 4}, 'Friday close US winter': {'16h': 17, '02h': 1}, 'US only': {'16h': 4}, 'US+EU summer': {'17h': 30}, 'winter': {'17h': 18}}
