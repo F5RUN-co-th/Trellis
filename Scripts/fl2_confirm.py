@@ -116,18 +116,13 @@ def shifts(X, Y):
 def top(c): q = np.sort(c[np.isfinite(c)]); return int(np.nanargmax(c)) - LAG, q[-1], q[-2]
 
 
-def even(v): k = np.isfinite(v); s = np.abs(v[k]).sum() / max(k.sum(), 1); return v / (s or 1.)
-
-
-def best(o, group=False):
-    """ok = ชี้ชัดที่ 0 · ผิด = ชี้ชัดที่นาทีอื่นเดียวกัน ทั้งค่าเดิมและเมื่อตัดค่าที่ 3 เท่าของขนาดเฉลี่ย (กันราคากระโดดครั้งเดียวใกล้ขอบนาที) · ไม่ชัด = ไม่ชี้ชัดหรือสองแบบไม่ตรงกัน · ไม่มี = นาทีร่วมไม่ถึง 60
-    ชี้ชัด: หนึ่งวัน = สูงสุดห่างอันดับสอง ≥ CLEAR · group (หลายสัปดาห์) = ทุกสัปดาห์ถ่วงเท่ากันด้วยขนาดเฉลี่ยของตัวเอง และอันดับสองไม่เกินครึ่งของสูงสุด (ไม่ขึ้นกับความหยาบของราคา)"""
+def best(o):
+    """ok = ชี้ชัดที่ 0 · ผิด = ชี้ชัดที่นาทีอื่นเดียวกัน ทั้งค่าเดิมและเมื่อตัดค่าที่ 3 เท่าของขนาดเฉลี่ย (กันราคากระโดดครั้งเดียวใกล้ขอบนาที) · ไม่ชัด = สูงสุดห่างอันดับสองไม่ถึง CLEAR หรือสองแบบไม่ตรงกัน · ไม่มี = นาทีร่วมไม่ถึง 60"""
     if not o: return "ไม่มี", ""
-    if group: o = [(even(x), even(y)) for x, y in o]
-    clear = (lambda a, b: 0 < a >= 2 * b) if group else (lambda a, b: a - b >= CLEAR); X, Y = np.concatenate([x for x, _y in o]), np.stack([y for _x, y in o]); c = shifts(X, Y)
+    X, Y = np.concatenate([x for x, _y in o]), np.stack([y for _x, y in o]); c = shifts(X, Y)
     if np.isfinite(c).sum() < 2: return "ไม่มี", ""
-    m, a, b = top(c); w = "ไม่ชัด" if not clear(a, b) else "ok" if m == 0 else "ผิด"
-    if w == "ผิด": m2, a2, b2 = top(shifts(*(np.clip(v, -3 * np.nanmean(np.abs(v)), 3 * np.nanmean(np.abs(v))) for v in (X, Y)))); w = "ผิด" if m2 == m and clear(a2, b2) else "ไม่ชัด"
+    m, a, b = top(c); w = "ไม่ชัด" if a - b < CLEAR else "ok" if m == 0 else "ผิด"
+    if w == "ผิด": m2, a2, b2 = top(shifts(*(np.clip(v, -3 * np.nanmean(np.abs(v)), 3 * np.nanmean(np.abs(v))) for v in (X, Y)))); w = "ผิด" if m2 == m and a2 - b2 >= CLEAR else "ไม่ชัด"
     return w, f"เลื่อน {m} · corr {a:.3f} อันดับสอง {b:.3f}"
 
 
@@ -137,8 +132,8 @@ def judge_days(days, hours, late=False):
     if "ผิด" in [*days, *hours]: return 1
     if "ไม่ถาม" in days or ("ล้ม" in days and not late): return 4 if late else 3
     run = far = 0
-    for x in days: run = run + 1 if x in ("ไม่มี", "ล้ม") else 0; far = max(far, run)          # วันที่ไม่ชัดตัดสินด้วยหน้าต่างรายชั่วโมง
-    return 4 if far > MISS or set(hours) != {"ok"} else 0
+    for x in days: run = 0 if x == "ok" else run + 1; far = max(far, run)
+    return 4 if far > MISS or "ok" not in days or set(hours) != {"ok"} else 0
 
 
 def settle(r, stopped, k):
@@ -160,7 +155,7 @@ def direct(hist, folder, y0, get=None, today=None):
             try: o = pairs(z[s + "_t"], z[s + "_p"], s, d, folder, shut if off else get)
             except Exception as e: S.append("ไม่ถาม" if off else "ล้ม"); O.append(None); down += 1; print(f"{s} {d} {S[-1]} {type(e).__name__}", flush=True); continue
             down = down if off else 0; x, w = best(o); S.append(x); O.append(o); print(f"{s} {d} {x} {w}{' · ช่วงเปลี่ยนเวลา' if turn else ''}", flush=True)
-        H = [(h, a, b, *best([O[i][n] for i in range(a, b) if O[i]], True)) for n, h in enumerate(HRS) for a, b in spans(len(W))]; r.append(judge_days(S, [x[3] for x in H], k >= PATIENT)); print("\n".join(f"{s} ชั่วโมง {h:02d} UTC {W[a][0]} ถึง {W[b - 1][0]}: {x} {w}" for h, a, b, x, w in H)); print(f"{s}: " + " ".join(f"{q} {S.count(q)}" for q in ("ok", "ผิด", "ไม่ชัด", "ไม่มี", "ล้ม", "ไม่ถาม")) + f" จาก {len(S)} สัปดาห์ · หน้าต่างรายชั่วโมงที่ ok {sum(x[3] == 'ok' for x in H)} จาก {len(H)} · ช่วงเปลี่ยนเวลาที่ชี้ชัด {sum(x == 'ok' for x, (_d, u) in zip(S, W) if u)} จาก {sum(u for _d, u in W)} · ผล {r[-1]}", flush=True)
+        H = [(h, a, b, *best([O[i][n] for i in range(a, b) if O[i]])) for n, h in enumerate(HRS) for a, b in spans(len(W))]; r.append(judge_days(S, [x[3] for x in H], k >= PATIENT)); print("\n".join(f"{s} ชั่วโมง {h:02d} UTC {W[a][0]} ถึง {W[b - 1][0]}: {x} {w}" for h, a, b, x, w in H)); print(f"{s}: " + " ".join(f"{q} {S.count(q)}" for q in ("ok", "ผิด", "ไม่ชัด", "ไม่มี", "ล้ม", "ไม่ถาม")) + f" จาก {len(S)} สัปดาห์ · หน้าต่างรายชั่วโมงที่ ok {sum(x[3] == 'ok' for x in H)} จาก {len(H)} · ช่วงเปลี่ยนเวลาที่ชี้ชัด {sum(x == 'ok' for x, (_d, u) in zip(S, W) if u)} จาก {sum(u for _d, u in W)} · ผล {r[-1]}", flush=True)
     e = settle(r, False, k)
     if e:
         with open(book + ".part", "w", encoding="utf-8") as h: h.write(" ".join([*sorted({*log, today}), *["STOP"] * (e == 1)]))
@@ -359,7 +354,7 @@ def selftest():
             if m.sum() >= 60 and v[m].std() > 0: slow[q] = np.corrcoef(xv[m], v[m])[0, 1]
         ok(f"corr ทุกการเลื่อนเท่ากับคิดทีละการเลื่อน (คิดได้ {np.isfinite(slow).sum()} จาก {len(slow)})", np.allclose(shifts(xv, yv), slow, atol=1e-9, equal_nan=True) and 0 < np.isnan(slow).sum() < len(slow))
         ok("08:30 นิวยอร์ก: ปกติ 15:30 server · 1 เม.ย. 2005 และสัปดาห์ที่ปรับเวลาไม่ตรงกัน", [nfp(d) for d in (date(2005, 1, 7), date(2005, 7, 1), date(2005, 4, 1), date(2010, 11, 5), date(2008, 3, 14))] == [930, 930, 990, 870, 870])
-        gj = np.random.default_rng(3); i9 = np.arange(300) * 60 + 59; V9 = [np.cumsum(gj.normal(0, 60 ** -.5, 18000)) for _ in range(3)]; V9[0][7258:] += 40; o9 = lambda lag, sec: [(np.diff(v[i9 - sec][120 + lag:180 + lag]), np.diff(v[i9])) for v in V9]; X9, Y9 = np.concatenate([x for x, _y in o9(0, 3)]), np.stack([y for _x, y in o9(0, 3)]); ok("best: ราคากระโดดครั้งเดียวใกล้ขอบนาที ไม่ถูกนับว่าผิด · เหลื่อมจริงยังผิด · ไม่มีข้อมูล = ไม่มี", top(shifts(X9, Y9))[0] == -1 and top(shifts(X9, Y9))[1] - top(shifts(X9, Y9))[2] >= CLEAR and best(o9(0, 3))[0] == "ไม่ชัด" and best(o9(-1, 0))[0] == "ผิด" and best([])[0] == "ไม่มี" and best(o9(0, 3), True)[0] != "ผิด" and best(o9(-1, 0), True)[0] == "ผิด")
+        gj = np.random.default_rng(3); i9 = np.arange(300) * 60 + 59; V9 = [np.cumsum(gj.normal(0, 60 ** -.5, 18000)) for _ in range(3)]; V9[0][7258:] += 40; o9 = lambda lag, sec: [(np.diff(v[i9 - sec][120 + lag:180 + lag]), np.diff(v[i9])) for v in V9]; X9, Y9 = np.concatenate([x for x, _y in o9(0, 3)]), np.stack([y for _x, y in o9(0, 3)]); ok("best: ราคากระโดดครั้งเดียวใกล้ขอบนาที ไม่ถูกนับว่าผิด · เหลื่อมจริงยังผิด · ไม่มีข้อมูล = ไม่มี", top(shifts(X9, Y9))[0] == -1 and top(shifts(X9, Y9))[1] - top(shifts(X9, Y9))[2] >= CLEAR and best(o9(0, 3))[0] == "ไม่ชัด" and best(o9(-1, 0))[0] == "ผิด" and best([])[0] == "ไม่มี")
         import lzma
         P = dict(zip(new[0].tolist(), new[1].tolist()))
         def site(shift=0, gone=(), down=(), noise=(), pip=0., only=PAIR):
@@ -373,7 +368,7 @@ def selftest():
         W9 = [d for d, _u in weekly(2010)]; U9 = [d for d, u in weekly(2010) if u]; n9 = iter(range(99)); nine = lambda k: {*W9[20:20 + k]}
         def go(day=None, folder=None, keep=False, **k):          # ไม่ keep = ล้างบันทึกของรอบก่อน
             [os.remove(os.path.join(w, x)) for x in os.listdir(w) if x.endswith(".direct") and not keep]; return quiet(direct, b, os.path.join(w, folder or f"t{next(n9)}"), 2010, site(**k), day)
-        C9 = {"ตรง": (go(), 0), "เหลื่อม 1": (go(shift=1), 1), "เหลื่อม −2": (go(shift=-2), 1), "เหลื่อม 60": (go(shift=60), 1), "ผิดวันเดียว": (go(shift=lambda d: int(d == W9[7])), 1), "ผิดเฉพาะช่วงเปลี่ยนเวลา": (go(shift=lambda d: 60 * (d == U9[0])), 1), "ผิดเฉพาะเช้าทุกสัปดาห์": (go(shift=lambda d, h: 2 * (h == 7)), 1), "ผิดเฉพาะเช้า 7 สัปดาห์": (go(shift=lambda d, h: 2 * (h == 7 and d in W9[18:25])), 4), "ราคาหยาบ corr ราว 0.6": (go(pip=1e-4), 0), "ไม่มีไฟล์ 8 สัปดาห์": (go(gone=nine(8)), 0), "ไม่มีไฟล์ 9 สัปดาห์": (go(gone=nine(9)), 4), "ไม่มีไฟล์สลับสัปดาห์ รวม 20": (go(gone={*W9[4:44:2]}), 0), "ไม่ชัด 15 สัปดาห์": (go(noise=nine(15)), 4), "เครือข่ายล้ม": (go(down={W9[4]}), 3), "ล้มสลับสำเร็จ 7 สัปดาห์ ถามจนครบ": (go(down={*W9[4:18:2]}), 3), "ผิดเฉพาะ EURUSD": (go(shift=1, only=("EURUSD",)), 1), "ผิดเฉพาะ USDJPY": (go(shift=1, only=("USDJPY",)), 1), "ล้มและมีวันผิด": (go(down={W9[4]}, shift=lambda d: int(d == W9[7])), 1)}
+        C9 = {"ตรง": (go(), 0), "เหลื่อม 1": (go(shift=1), 1), "เหลื่อม −2": (go(shift=-2), 1), "เหลื่อม 60": (go(shift=60), 1), "ผิดวันเดียว": (go(shift=lambda d: int(d == W9[7])), 1), "ผิดเฉพาะช่วงเปลี่ยนเวลา": (go(shift=lambda d: 60 * (d == U9[0])), 1), "ผิดเฉพาะเช้าทุกสัปดาห์": (go(shift=lambda d, h: 2 * (h == 7)), 1), "ผิดเฉพาะเช้า 7 สัปดาห์": (go(shift=lambda d, h: 2 * (h == 7 and d in W9[18:25])), 4), "ราคาหยาบ corr ราว 0.6": (go(pip=1e-4), 0), "ไม่มีไฟล์ 8 สัปดาห์": (go(gone=nine(8)), 0), "ไม่มีไฟล์ 9 สัปดาห์": (go(gone=nine(9)), 4), "ไม่มีไฟล์สลับสัปดาห์ รวม 20": (go(gone={*W9[4:44:2]}), 0), "ไม่ชัด 9 สัปดาห์": (go(noise=nine(9)), 4), "เครือข่ายล้ม": (go(down={W9[4]}), 3), "ล้มสลับสำเร็จ 7 สัปดาห์ ถามจนครบ": (go(down={*W9[4:18:2]}), 3), "ผิดเฉพาะ EURUSD": (go(shift=1, only=("EURUSD",)), 1), "ผิดเฉพาะ USDJPY": (go(shift=1, only=("USDJPY",)), 1), "ล้มและมีวันผิด": (go(down={W9[4]}, shift=lambda d: int(d == W9[7])), 1)}
         ok(f"direct {len(C9)} กรณี" + "".join(f" · {n} ได้ {x[0]} ต้อง {e}" for n, (x, e) in C9.items() if x[0] != e), all(x[0] == e for x, e in C9.values()) and "ไม่ถาม 0" in C9["ล้มสลับสำเร็จ 7 สัปดาห์ ถามจนครบ"][0][1]); q0 = []; g0 = site(down=set(W9)); go(folder="clean"); quiet(direct, b, os.path.join(w, "down"), 2010, lambda u: (q0.append(u), g0(u))); ok(f"ต้นทางล่ม = หยุดถามหลังห้าวัน (ขอ {len(q0)} ครั้ง)", len(q0) == 2 * 5 * 4)
         bad_d = lambda d: int(d == W9[11]); again = [go(f"d{i}", "again", i > 0, gone=x, shift=y)[0] for i, (x, y) in enumerate((({*W9[9:19]}, bad_d), ({W9[9]}, bad_d), ((), 0)))]; ok(f"รันซ้ำเมื่อไฟล์มาทีหลัง: ขาด → เห็นวันที่ผิด → หยุดถาวร แม้เปลี่ยนโฟลเดอร์ {again}", again == [4, 1, 1] and go("d9", "other", True)[0] == 1 and go("d9", "other")[0] == 0)
         one = [go(f"d{i}", "one", i > 0, down={W9[4]})[0] for i in (0, 0, 1, 1, 2)]; dead = [go(f"d{i}", "dead", i > 0, down={*W9[40:]})[0] for i in range(10)]; tail = [go(f"d{i}", "tail", i > 0, down={*W9[45:51]})[0] for i in range(3)]; ok(f"ช่วงท้ายสั้นที่มีวันไม่ถูกถาม = ไม่ผ่านแม้ครบกำหนด {tail}", tail == [3, 3, 4]); ok(f"ไฟล์ล้มถาวรหนึ่งวัน = ผ่านในวัน UTC ที่สาม {one} · ต้นทางล่มถาวร = ไม่ผ่าน และหยุดใบในวันที่สิบ {dead}", one == [3, 3, 3, 3, 0] and dead == [3, 3] + [4] * 7 + [1]); ok("ปีนอกช่วง = หยุด", quiet(direct, b, os.path.join(w, "x"), 2011, site())[0] == 2)
