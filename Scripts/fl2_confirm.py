@@ -11,7 +11,7 @@ import fl1_fx_lead as F1
 import de2_run as R
 import de2_clock as K
 Q, V, D = R.Q, F1.V, F1.D; CARD = os.path.join(HERE, "..", "Plan", "TRELLIS-010_card_FL2_usdjpy_confirm.md"); SEED, NNULL, NPOW = 20270917, 200000, 20000
-TWO = ("USDJPY 5 น. → ทอง 15 น. · 12–16", "USDJPY 15 น. → ทอง 15 น. · 06–11"); PICK = [V.NAME.index(x) for x in TWO]; RHO = (.0163, .0137); NEED, HAVE = .8, .8; PAIR = F1.PAIR; REF = {"EURUSD": ("s_XUDLERD.csv", -1), "USDJPY": ("s_XUDLJYD.csv", 1)}; STALE = 5
+TWO = ("USDJPY 5 น. → ทอง 15 น. · 12–16", "USDJPY 15 น. → ทอง 15 น. · 06–11"); PICK = [V.NAME.index(x) for x in TWO]; RHO = (.0163, .0137); NEED, HAVE, ALIKE = .8, .8, .9; PAIR = F1.PAIR; REF = {"EURUSD": ("s_XUDLERD.csv", -1), "USDJPY": ("s_XUDLJYD.csv", 1)}; STALE = 5
 
 
 def code(): return D.sha((R.code() + F1.code() + "".join(D.sha(open(os.path.join(HERE, x), "rb").read().replace(b"\r\n", b"\n")) for x in ("de2_clock.py", "fl2_confirm.py"))).encode())
@@ -32,13 +32,18 @@ def seasons(t):
     d = t.astype("M8[m]"); mo = d.astype("M8[M]").astype(int) % 12 + 1; return d.astype("M8[Y]").astype(int) + 1970, {"หนาว": np.isin(mo, (11, 12, 1, 2)), "ร้อน": np.isin(mo, (4, 5, 6, 7, 8, 9))}
 
 
+def five(t, a, b):
+    """corr ของผลตอบแทน 5 นาทีของสองแหล่ง บนนาทีที่มีแท่งทั้งสองแหล่งทั้งสองปลาย"""
+    i = np.searchsorted(t, t - 5); m = t[i] == t - 5; return np.corrcoef((a - a[i])[m], (b - b[i])[m])[0, 1]
+
+
 def same(hist, fx):
-    """ผลตอบแทนนาทีของ HistData เทียบไฟล์ที่ FL-1 ใช้ (2012–2020 · นาฬิกาพิสูจน์แล้ว) · ต้องตรงกันที่เลื่อน 0 นาทีทุกปีทุกฤดู"""
+    """HistData เทียบไฟล์ที่ FL-1 ใช้ (2012–2020 · นาฬิกาพิสูจน์แล้ว) ทุกปีทุกฤดู: ผลตอบแทนนาทีตรงกันที่เลื่อน 0 นาที · ผลตอบแทน 5 นาที corr ≥ ALIKE"""
     a, b, bad = np.load(hist), np.load(fx), 0
     for s in PAIR:
         t, i, j = np.intersect1d(a[s + "_t"], b[s + "_t"], return_indices=True); (y, S), row = seasons(b[s + "_t"]), []
         for v in range(2012, 2021):
-            for n, k in S.items(): g = k & (y == v); c = V.M.lags(b[s + "_t"][g], b[s + "_p"][g], a[s + "_t"], a[s + "_p"]); m = int(np.nanargmax(c)) - V.M.LAG; bad += m != 0; row.append(f"{v} {n} เลื่อน {m:+d} ({c[V.M.LAG]:.2f}){' ✗' if m else ''}")
+            for n, k in S.items(): g = k & (y == v); c = V.M.lags(b[s + "_t"][g], b[s + "_p"][g], a[s + "_t"], a[s + "_p"]); m = int(np.nanargmax(c)) - V.M.LAG; q = seasons(t)[1][n] & (seasons(t)[0] == v); e = five(t[q], a[s + "_p"][i][q], b[s + "_p"][j][q]); x = m != 0 or not e >= ALIKE; bad += x; row.append(f"{v} {n} เลื่อน {m:+d} (1 นาที {c[V.M.LAG]:.2f} · 5 นาที {e:.3f}){' ✗' if x else ''}")
         print(f"{s}: " + " · ".join(row) + f" · ส่วนต่างราคามัธยฐาน {np.median(np.abs(a[s + '_p'][i] - b[s + '_p'][j])) * 1e4:.2f} bp")
     print(f"[same] {'FAIL' if bad else 'PASS'}"); return 1 if bad else 0
 
@@ -152,7 +157,7 @@ def report(A, Y, T, N, yr, y1):
     U = join(T); t = tee(U); W = null(U, NNULL, np.random.default_rng(SEED)); p = (1 + (W <= t).sum()) / (NNULL + 1); r, se = T.sum(0) / N, np.sqrt((T ** 2).sum(0)) / N
     print(f"[FL-2] ปี {y1}–2010 · วัน {len(T)} · t {t:+.3f} (เกณฑ์ {np.quantile(W, .05):+.3f}) · p = {p:.5f} (ด้านเดียวทิศลบ · สลับทั้งวัน {NNULL:,} ครั้ง) · {'พบ' if p <= .05 else 'ไม่พบ'}")
     for i, n in enumerate(TWO): print(f"{n}: corr {r[i]:+.4f} · ช่วง 95% รายช่อง {r[i] - 1.96 * se[i]:+.4f} ถึง {r[i] + 1.96 * se[i]:+.4f} · t {T[:, i].sum() / np.sqrt((T[:, i] ** 2).sum()):+.2f} · เหตุการณ์ {int((A[:, V.WINS[V.CELLS[PICK[i]][2]][1], V.CELLS[PICK[i]][0]] != 0).sum())}")
-    print("บรรยายเท่านั้น · Σ U รายปี: " + " · ".join(f"{y} {U[yr == y].sum():+.3f}" for y in np.unique(yr))); return p <= .05
+    print("บรรยายเท่านั้น · Σ U รายปี: " + " · ".join(f"{y} {U[yr == y].sum():+.3f}" for y in np.unique(yr))); return bool(p <= .05)
 
 
 def selftest():
@@ -180,7 +185,7 @@ def selftest():
         q8, h8 = write(w, 2008); q, h = write(w, 2009, -1); d = load(h, [q]); y = 2009; A, Y, T, N, yr = daysums(d, y); U = join(T); g = np.random.default_rng(1); W = null(U, 20000, g); ok(f"USDJPY นำทองทิศลบ → t {tee(U):+.1f} พบ · ทิศบวกไม่พบ", tee(U) < -4 and tee(join(daysums(load(h8, [q8]), 2008)[2])) > 4)
         ok(f"null: 5% ล่าง {np.quantile(W, .05):+.2f}", abs(np.quantile(W, .05) + 1.645) < .06); Z = np.r_[T, 0 * T[:7]]; ok("วันว่างไม่เปลี่ยน t", np.isclose(tee(join(Z)), tee(U))); X = signal(A, Y, RHO); ok("corr ที่ใส่ = ที่ขอ ทิศลบทั้งสองช่อง", np.allclose(X.sum(0) / N, [-r for r in RHO], rtol=.03))
         f = g.integers(0, 2, len(T)) * 2. - 1; M = f[:, None] * T; c = np.quantile(W, .05); ok("สัดส่วนที่พบ: ไม่ใส่ราว 5% · ใส่มาก ≈ 1 · ใส่ผิดทิศ ≈ 0", abs(found(M, 0 * M, c, 4000, g) - .05) < .02 and found(M, 40 * X, c, 500, g) > .95 and found(M, -40 * X, c, 500, g) < .01)
-        r, s = quiet(report, A, Y, T, N, yr, y); L = s.splitlines(); ok("รายงาน: p ด้านเดียวเท่าการนับตรง · สองช่อง · รายปี", r is True and "· พบ" in L[0] and len(L) == 4 and quiet(report, A, Y, -T, N, yr, y)[0] is False)
+        r, s = quiet(report, A, Y, T, N, yr, y); L = s.splitlines(); ok("รายงาน: ทิศลบ = พบ · ทิศบวก = ไม่พบ · สองช่องและรายปีครบ", r is True and "· พบ" in L[0] and len(L) == 4 and quiet(report, A, Y, -T, N, yr, y)[0] is False)
     ok("ปีแรกที่ใช้", [first(s, y) for s, y in (({2005: .9, 2006: .9, 2007: .7, 2008: .9, 2009: .9, 2010: .9}, 2005), ({y: .9 for y in range(2003, 2011)}, 2006), ({2009: .9, 2010: .5}, 2009), ({2008: .9, 2010: .9}, 2008))] == [2008, 2006, None, 2010])
     with tempfile.TemporaryDirectory() as w:                                    # HistData: EST คงที่ → server · ฤดูหนาว +7 ชม. ร้อน +8 ชม. (ยุโรป) · 15 มี.ค. 2008 สหรัฐปรับแล้วแต่ยุโรปยัง
         for s in PAIR: open(os.path.join(w, f"DAT_ASCII_{s}_M1_2008.csv"), "w").write("".join(f"{x};1.5;1.6;1.4;{c};0\n" for x, c in (("20080115 100000", 1.5), ("20080115 100100", 1.51), ("20080317 100000", 1.52), ("20080715 100000", 1.53))))
@@ -191,7 +196,7 @@ def selftest():
         ok("ปี 2021 = หยุดตั้งแต่อ่าน", e)
     g = np.random.default_rng(2); d0 = int(np.datetime64("2012-01-02", "D").astype(int)); n = 366; p = np.cumsum(g.normal(0, 1e-4, n * 1440)); t = d0 * 1440 + np.arange(n * 1440); fix = {d0 + i: float(np.exp(p[i * 1440 + 1079])) for i in range(n)}; su = seasons(t)[1]["ร้อน"]; go = lambda t: quiet(K.judge, *table(t, p, fix), 1080, 2012, 2012)[0]; ok("นาฬิกา: ถูก = ผ่าน · ร้อนเลื่อน 1 ชม. = ไม่ผ่าน", go(t) == 0 and quiet(K.judge, *(lambda i: table(t[i] + 60 * su[i], p[i], fix))(~su | (np.r_[su[60:], np.zeros(60, bool)])), 1080, 2012, 2012)[0] == 1)
     with tempfile.TemporaryDirectory() as w:
-        i = np.sort(g.choice(len(t), len(t) - 9000, False)); a, b, c = (os.path.join(w, x) for x in "abc"); yy = np.concatenate([t + (int(np.datetime64(f"{y}-01-02", "D").astype(int)) - d0) * 1440 for y in range(2012, 2021)]); u, j = np.unique(yy, return_index=True); pp = np.cumsum(g.normal(0, 1e-4, len(u))); sv = lambda f, t: np.savez(f, **{s + x: v for s in PAIR for x, v in (("_t", t), ("_p", pp))}); sv(a, u); sv(b, u + 60); ok("same: ตรงกัน = ผ่าน · เลื่อน 60 นาที = ไม่ผ่าน", quiet(same, a + ".npz", a + ".npz")[0] == 0 and quiet(same, b + ".npz", a + ".npz")[0] == 1)
+        i = np.sort(g.choice(len(t), len(t) - 9000, False)); a, b, c = (os.path.join(w, x) for x in "abc"); yy = np.concatenate([t + (int(np.datetime64(f"{y}-01-02", "D").astype(int)) - d0) * 1440 for y in range(2012, 2021)]); u, j = np.unique(yy, return_index=True); pp = np.cumsum(g.normal(0, 1e-4, len(u))); sv = lambda f, t: np.savez(f, **{s + x: v for s in PAIR for x, v in (("_t", t), ("_p", pp))}); sv(a, u); sv(b, u + 60); pp = pp + g.normal(0, 1.5e-4, len(pp)); sv(c, u); ok("same: ตรงกัน = ผ่าน · เลื่อน 60 นาที หรือราคาไม่เหมือน = ไม่ผ่าน", [quiet(same, x + ".npz", a + ".npz")[0] for x in (a, b, c)] == [0, 1, 1])
     B, B2 = "1" * 64, "2" * 64; low = lambda n, b=B: f"{n}-STOP power 0.500 base {b} sha256 " + "0" * 64; res = lambda ok=True, b=B, later=None: dict(ok=ok, base=b, freeze="", later=later or {}); L = {1: (low("DC2"),), 2: (low("EV2N"),), 3: (low("MS2"),)}; st = lambda *r: [dict(lines=(), now=None, base=None, res=x) for x in r]
     ok("ลำดับ: ครบ · ใบถอนข้ามได้ · ใบแรกไม่ผ่าน/ถอนด้วยเหตุอื่น/base ต่าง/ไฟล์เสีย = ห้าม", [opened(st(*r), B) for r in ((res(),) * 4, (res(later=L), None, None, None), (res(later=L), res(), None, res()), (res(False),) + (res(),) * 3, (res(), None, res(), res()), (res(later={**L, 2: ("EV2N-STOP อื่น",)}), None, None, None), (res(later={**L, 1: (low("DC2", B2),)}), None, None, None), (res(), res(b=B2), res(), res()), (res(), "เสีย", res(), res()), (None,) * 4)] == [True] * 3 + [False] * 7)
     bad += wholepath(write); print(f"[fl2] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
