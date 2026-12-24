@@ -1,4 +1,4 @@
-"""FL-2 (synthetic เท่านั้น · เขียนโดย Engineer รอบ 6): นาฬิกาที่ถูกผ่านด่าน direct บ่อยแค่ไหนที่ 100–400 สัปดาห์ หนึ่งคู่เงิน · เกณฑ์ 0.2 ของด่าน และเกณฑ์สัดส่วนที่ไม่ใช้ · usage: python fl2_direct_long.py <โฟลเดอร์ Scripts> <จำนวนโลก> <seed> <ราคาที่ 0–4> · ตัวสร้างราคาเดียวกับ fl2_direct_oc.py · seed ของผลใน .out ไม่ได้บันทึกไว้"""
+"""FL-2 (synthetic เท่านั้น · เขียนโดย Engineer รอบ 6): นาฬิกาที่ถูกผ่านด่าน direct บ่อยแค่ไหนที่ 100–400 สัปดาห์ หนึ่งคู่เงิน · เกณฑ์ 0.2 ของด่าน และเกณฑ์สัดส่วนที่ไม่ใช้ · usage: python fl2_direct_long.py <โฟลเดอร์ Scripts> <จำนวนโลก> <seed> <ราคาที่ 0–4> · ตัวสร้างราคาเดียวกับ fl2_direct_oc.py · ผลใน .out มาจาก seed 171, 172 (60 โลก) และ 173, 174 (30 โลก) ของราคาที่ 0–3"""
 import sys; sys.path.insert(0, sys.argv[1]); sys.stdout.reconfigure(encoding="utf-8")
 import numpy as np, fl2_confirm as C
 W, g, N = int(sys.argv[2]), np.random.default_rng(int(sys.argv[3])), 400; price = ((1.5, .6, "normal"), (1.5, .6, "t3"), (.8, .6, "normal"), (.8, .6, "t3"), (1., 1., "t3"))[int(sys.argv[4])]
