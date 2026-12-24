@@ -1,0 +1,20 @@
+(1.5, 0.6, 'normal') 60 worlds, true clock, one pair
+  100 weeks: rule 0.2 pass 1.000 wrong 0.000 | ratio rule pass 0.983 wrong 0.000
+  200 weeks: rule 0.2 pass 1.000 wrong 0.000 | ratio rule pass 0.983 wrong 0.000
+  300 weeks: rule 0.2 pass 1.000 wrong 0.000 | ratio rule pass 0.983 wrong 0.000
+  400 weeks: rule 0.2 pass 0.967 wrong 0.000 | ratio rule pass 0.933 wrong 0.000
+(1.5, 0.6, 't3') 60 worlds, true clock, one pair
+  100 weeks: rule 0.2 pass 0.950 wrong 0.000 | ratio rule pass 0.967 wrong 0.000
+  200 weeks: rule 0.2 pass 0.900 wrong 0.000 | ratio rule pass 0.867 wrong 0.000
+  300 weeks: rule 0.2 pass 0.850 wrong 0.000 | ratio rule pass 0.833 wrong 0.000
+  400 weeks: rule 0.2 pass 0.783 wrong 0.000 | ratio rule pass 0.817 wrong 0.000
+(0.8, 0.6, 'normal') 30 worlds, true clock, one pair
+  100 weeks: rule 0.2 pass 0.667 wrong 0.000 | ratio rule pass 0.800 wrong 0.000
+  200 weeks: rule 0.2 pass 0.433 wrong 0.000 | ratio rule pass 0.600 wrong 0.000
+  300 weeks: rule 0.2 pass 0.267 wrong 0.000 | ratio rule pass 0.500 wrong 0.000
+  400 weeks: rule 0.2 pass 0.233 wrong 0.000 | ratio rule pass 0.500 wrong 0.000
+(0.8, 0.6, 't3') 30 worlds, true clock, one pair
+  100 weeks: rule 0.2 pass 0.133 wrong 0.000 | ratio rule pass 0.533 wrong 0.000
+  200 weeks: rule 0.2 pass 0.000 wrong 0.033 | ratio rule pass 0.400 wrong 0.033
+  300 weeks: rule 0.2 pass 0.000 wrong 0.033 | ratio rule pass 0.233 wrong 0.033
+  400 weeks: rule 0.2 pass 0.000 wrong 0.033 | ratio rule pass 0.033 wrong 0.033
