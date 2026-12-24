@@ -17,9 +17,9 @@ for D in itertools.product(E, repeat=4):
             for days in ((1, 2, 3, 4), (1, 1, 1, 2, 3, 4)):
                 n += 1; stop = False; R = []
                 for i, k in enumerate(days):
-                    s = raw[1 if i == 0 else 2]; s = [("ไม่ถาม" if w >= j and x == "ล้ม" or w >= j and x == "ไม่มี" else x) for w, x in enumerate(s)] if always or i == 0 else s; v = C.settle([C.judge_days(s, [h], k >= C.PATIENT), 0], stop, k); gap = "11" in "".join("0" if x == "ok" else "1" for x in s)
-                    note("เห็นว่าผิดแล้วไม่หยุด", ("ผิด" in s or h == "ผิด") and v != 1); note("เคยหยุดแล้วกลับมาผ่าน", stop and v != 1); note("ผ่านทั้งที่มีช่วงขาด วันที่ไม่ถูกถาม หรือชั่วโมงไม่ชัด", v == 0 and (gap or "ok" not in s or "ไม่ถาม" in s or h != "ok")); note("ผ่านก่อนครบกำหนดทั้งที่ยังล้ม", v == 0 and "ล้ม" in s and k < C.PATIENT)
-                    note("หยุดโดยไม่มีเหตุ", v == 1 and not stop and "ผิด" not in s and h != "ผิด" and k < C.LAST); note("หลักฐานครบแต่ไม่ผ่าน", v != 0 and not stop and not gap and "ok" in s and not {"ผิด", "ล้ม", "ไม่ถาม"} & {*s} and h == "ok"); note("3 โดยไม่มีเครือข่ายล้ม หรือหลังครบกำหนด", v == 3 and (not {"ล้ม", "ไม่ถาม"} & {*s} or k >= C.PATIENT)); stop |= v == 1; R.append(v)
+                    s = raw[1 if i == 0 else 2]; s = [("ไม่ถาม" if w >= j and x == "ล้ม" or w >= j and x == "ไม่มี" else x) for w, x in enumerate(s)] if always or i == 0 else s; v = C.settle([C.judge_days(s, [h], k >= C.PATIENT), 0], stop, k); gap = "11" in "".join("1" if x in ("ไม่มี", "ล้ม", "ไม่ถาม") else "0" for x in s)
+                    note("เห็นว่าผิดแล้วไม่หยุด", ("ผิด" in s or h == "ผิด") and v != 1); note("เคยหยุดแล้วกลับมาผ่าน", stop and v != 1); note("ผ่านทั้งที่มีช่วงขาด วันที่ไม่ถูกถาม หรือชั่วโมงไม่ชัด", v == 0 and (gap or "ไม่ถาม" in s or h != "ok")); note("ผ่านก่อนครบกำหนดทั้งที่ยังล้ม", v == 0 and "ล้ม" in s and k < C.PATIENT)
+                    note("หยุดโดยไม่มีเหตุ", v == 1 and not stop and "ผิด" not in s and h != "ผิด" and k < C.LAST); note("หลักฐานครบแต่ไม่ผ่าน", v != 0 and not stop and not gap and not {"ผิด", "ล้ม", "ไม่ถาม"} & {*s} and h == "ok"); note("3 โดยไม่มีเครือข่ายล้ม หรือหลังครบกำหนด", v == 3 and (not {"ล้ม", "ไม่ถาม"} & {*s} or k >= C.PATIENT)); stop |= v == 1; R.append(v)
                 note("ค้าง: ครบวันสุดท้ายแล้วยังไม่จบ", R[-1] not in (0, 1))
 m = 0
 for k in range(5):
