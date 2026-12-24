@@ -30,6 +30,7 @@ Hypothesis-Elimination-Matrix (qualitative · **ไม่มีเลข posteri
 | Data channel นอกราคาทอง: EURUSD และ USDJPY 5 / 15 นาทีล่าสุด → ทองใน 15 / 30 / 60 นาที | **FL-1 12-24: พบหลักฐานระดับ card เกินกว่าตัวแปรทอง 9 ตัว (p 0.0037 · 36 ช่อง · ไม่ผ่าน BH ของโครงการ) บน SEARCH 2012–2020 เฉพาะ USDJPY (ขึ้น → ทองลง) 4 ช่องในช่วง 06–16 · 10% ที่สัญญาณแรงสุดขยับ 0.0025–0.0059 R (ช่วง 95% พร้อมกันคร่อมศูนย์ทั้งสี่ช่อง) เทียบต้นทุนราว 0.021 R จึงไม่คุ้มต้นทุนทั้งสองทิศครบ 36 ช่อง ที่ช่วง 95% พร้อมกัน [CLAIM-0041]** | **open (หลักฐานระดับ card ว่ามีข้อมูลเรื่องทิศ ยังไม่ใช่กำไร · ปิดเฉพาะการเทรด 10% แรงสุดด้วยตัวแปรและการถือนี้ · ยังตัดไม่ได้ว่า spread ชั่วขณะหรือราคาค้างมีส่วน · ช่องถือ 60 นาทีมาจากการเคลื่อนทั้งชั่วโมงของ USDJPY [post-hoc] · ยังไม่ปิด: ผลที่มีเฉพาะ 1% แรงสุด, การถือต่ำกว่า 15 นาที, การนำที่สั้นกว่าหนึ่งนาที, 02–05)** |
 | Data channel นอกราคาทอง: USDJPY, EURUSD และเงิน 5 / 15 นาทีล่าสุด → ทองใน 60 / 240 นาที ช่วงตลาดโตเกียว 02:15–05:45 | **TK-1 12-24: ไม่พบส่วนที่เกินกว่าตัวแปรทอง 8 ตัว (p 0.121 · 12 ช่อง) บน SEARCH 2012–2020 · 10% ที่สัญญาณแรงสุดไม่คุ้มต้นทุนทั้งสองทิศ 10 จาก 12 ช่อง ที่ช่วง 95% พร้อมกัน · USDJPY 5 → 240 และ EURUSD 15 → 240 ยังไม่มีคำตอบ [CLAIM-0042]** | **open (ปิดเฉพาะการเทรด 10% แรงสุดใน 10 ช่องนั้น · ความสัมพันธ์ขนาดที่ FL-1 พบ corr 0.02 จับได้เพียง 0.13–0.73 จึงยังไม่ตอบ · ยังไม่ปิด: ผลที่มีเฉพาะ 1% แรงสุด, การถืออื่น, การนำที่สั้นกว่าหนึ่งนาที)** |
 | ปฏิทิน: วันในสัปดาห์และเดือน (fixing รายวัน 1979–2017) → ทิศทองรายวัน | CA-1 12-23: หยุดที่ด่านความไว (card CA-1 §6) · ไม่ได้คำนวณผลบนข้อมูลจริง · ไม่ใช่หลักฐานว่าไม่มีผล | **ยังไม่ทดสอบ** (เงื่อนไขเปิดใหม่ = card CA-1 §7) |
+| ปฏิทิน: ช่วงเปลี่ยนเดือน (วันทำการสุดท้ายถึงวันที่สาม · fixing รายวัน 1979–2017) → ทิศทองรายวัน | **TM-1 12-24: ไม่พบ (p 0.555 · ช่องเดียว) · ต่างจากวันอื่น −0.100 ต่อปี ช่วง 95% −0.425 ถึง +0.225 [CLAIM-0043]** | **open (ปิดเฉพาะค่าเฉลี่ยทั้งช่วงนอกช่วง 95% นั้น · ยังไม่ปิด: ผลที่เล็กกว่า, นิยามช่วงอื่น, ปลายไตรมาสหรือปลายปีแยก, ผลระหว่างวัน)** |
 | Magnitude channel (label-agnostic) | in-sample MI 6/19 (**DIAGNOSTIC/overfit-floor** · de-cluster [5,1,6]) · OOS straddle-net-cost **dead** [CLAIM-0007→0009] · "+0.66 sturdier" เดิม = demoted no-artifact · day-mean not-detected [CLAIM-0013] · at-trigger ผ่าน intraday-features = **structurally blocked** [CLAIM-0014] | **open (เฉพาะ session-open form ที่ยังไม่เทส · prior บาง · priority ต่ำ)** |
 | Discovery: additive opp **realizable** ด้วย ex-ante trigger | validation 07-10: ceiling ยืน (+1.5..+4 · n~30) แต่ **0/7 trigger-config FWE** · anchor ลบ [CLAIM-0004] · **DE-1 12-22: ทิศรายชั่วโมงไม่ผูก trigger = หลักฐานอ่อน (posrange 12–16 · p 0.044 ระดับ card · ไม่ผ่าน BH ของโครงการ · corr ใกล้จุดคุ้มทุน) ยังไม่ใช่กำไร [CLAIM-0024]** | **open (ceiling-only — กุญแจ = ex-ante discovery ไม่ใช่ trigger เพิ่ม · ถัดไป = ยืนยัน posrange 12–16 บนข้อมูลที่ไม่เคยเห็น · card DE-2 · walk-forward บน SEARCH เลื่อน เพราะโอกาสผ่านต่ำแม้มีจริง)** |
 
@@ -160,7 +161,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `stage0_verify_import` :: EXPERIMENT=legacy→ARCHIVE
 - `stageb_pipeline` :: EXPERIMENT=legacy→ARCHIVE
 - `td1_daily_trend` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0030(card TD-1 · แนวโน้ม 1–12 เดือนทายทิศวันถัดไป · ถือข้ามวัน · fixing รายวัน 1979–2017 · 2026-12-23)
-- `tm1_turn_of_month` :: EXPERIMENT=live(card TM-1 · FROZEN 24 ธ.ค. · ช่วงเปลี่ยนเดือน → ทองรายวัน)
+- `tm1_turn_of_month` :: EXPERIMENT=live→CLAIM-0043(card TM-1 · ช่วงเปลี่ยนเดือน → ทองรายวัน · 2026-12-24)
 - `test_b_direction_decomp` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0009
 - `tk1_tokyo` :: EXPERIMENT=live→CLAIM-0042(card TK-1 · ช่วงโตเกียว ค่าเงินและเงิน → ทอง 60/240 นาที · 12 ช่อง · 2026-12-24)
 - `tp1_card` :: ASSET(imported 7) :: EXPERIMENT=superseded→CLAIM-0015
@@ -772,6 +773,21 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - **scope-of-death:** เฉพาะการเทรด 10% แรงสุดใน 10 ช่องตาม `supported` บน SEARCH · ไม่ใช่ falsification ของค่าเงินหรือเงินช่วงตลาดโตเกียว
 - **budget:** **25/40 family v3** (charge ที่ `test` 2026-12-24)
 - **reproduce:** python Scripts/review_gate.py run Plan/reviews/TK-1.json Scripts/tk1_tokyo.py test mk.npz <ไฟล์ผลใหม่> XAUUSD_M1_2012.csv … XAUUSD_M1_2020.csv (mk.npz = fx.npz + ag.npz ด้วย `merge` · ผลดิบ Research/find/tk1_test_result_6498f67.txt sha256 `7b33a07e…`)
+
+### CLAIM-0043
+- **observed:** Card TM-1 — ผลตอบแทนของทองที่จบในวันทำการสุดท้ายของเดือนหรือ 3 วันทำการแรก (1,832 จาก 9,646 วัน · เข้าที่ fixing ก่อนวันนั้น · หารความผันผวน 60 วันก่อนหน้า) เทียบกับวันอื่น บน LBMA fixing รายวัน 1979-03-28 ถึง 2017-05-26: **t = −0.560 (เกณฑ์ 1.819) · p = 0.555 (สองด้าน · ช่องเดียว · สลับเครื่องหมายทั้งก้อนจากกลางเดือนถึงกลางเดือน 20,000 ครั้ง) → ไม่พบ** · ความต่างจากวันอื่นคิดเป็นกำไรต่อความเสี่ยง −0.100 ต่อปี ช่วง 95% −0.425 ถึง +0.225 (ก่อนต้นทุน)
+- **supported:** ใต้นิยามนี้ ไม่พบว่าทองในช่วงเปลี่ยนเดือนต่างจากวันอื่นโดยเฉลี่ย 1979–2017 · ข้อมูลไม่เข้ากับความต่างที่สูงกว่า +0.225 หรือต่ำกว่า −0.425 ต่อปี ที่ช่วง 95%
+- **not-yet-supported:** ความต่างที่อยู่ในช่วง 95% นั้น (ความไวที่ 0.3 ต่อปี 0.445 · ที่ 0.4 0.681 · ที่ 0.5 0.856) · ผลที่กลับทิศระหว่างยุค (t ราย 10 ปี −0.34 / −1.16 / −0.57 / +1.11 · บรรยายเท่านั้น) · ผลหลังปี 2017 · นิยามช่วงอื่น · ปลายไตรมาสหรือปลายปีแยก · ผลระหว่างวัน · ผลเมื่อไม่หารความผันผวน (ไม่ได้ทดสอบ · กำไรดิบที่พิมพ์เป็นการบรรยาย) · ไม่ได้แยกวันข่าวจ้างงานสหรัฐหรือวันหยุดปีใหม่
+- **evidence-level:** L1 (รอ Engineer คำนวณซ้ำ · `Research/find/tm1_recompute.py`)
+- **dependencies:** tm1_turn_of_month · ca1_calendar · td1_daily_trend · CLAIM-0030 (ราคาและวันชุดเดียวกัน ไม่อิสระต่อกัน) · ราคา fixing `XUDLGPD` ของธนาคารกลางอังกฤษ (sha256 `1befacbf…`)
+- **invalidated-by:** ราคา fixing หรือปฏิทินวันทำการผิดเมื่อเทียบแหล่งที่สอง
+- **kind:** experiment
+- **status:** live
+- **fairness:** field-tag[SIM fixing รายวัน 1979–2017 · ครอบบางส่วนของ SEARCH และ 2003–2010 · lockbox/guard ไม่แตะ] · pipeline-owned[Y] · null-control[โลกจำลอง 4,002 โลกต่อแบบ: ไม่มีอะไรให้ทำนาย 0.0515 · ทองมีแนวโน้มของตัวเอง 0.5 / 1.0 ต่อปี 0.0497 / 0.0515 · แนวโน้ม 20 วัน 0.0512 (เพดาน 0.0569) · แถวไม่ใส่สัญญาณ 0.0541 จากเพดาน 0.0544] · seed-robust[p 0.551 จากการสลับ 400,000 ครั้งด้วยอีก seed (`Research/find/tm1_400k.out`)] · leak-guard[Y · FROZEN `9eebc18` ก่อน `test` · ผ่าน `review_gate.py` · Engineer พบบทความเรื่องทองช่วงเปลี่ยนเดือนตั้งแต่ปี 2006 ก่อน `test` แต่ Claude ไม่ได้เปิดอ่าน] · verified-by[รอ Engineer]
+- **correction-lineage:** DRAFT 1 อ้างเงินเข้ากองทุนเป็นกลไกโดยไม่ค้นแหล่ง · ถอนก่อนรันด่าน เพราะงาน McConnell–Xu สรุปว่าไม่ใช่ · คำทำนายก่อนรัน p > 0.05 = ถูก
+- **scope-of-death:** เฉพาะความต่างโดยเฉลี่ยของช่วง −1 ถึง +3 ที่อยู่นอกช่วง −0.425 ถึง +0.225 ต่อปี บน fixing 1979–2017 · ไม่ใช่ falsification ของผลปฏิทินทั้งหมด
+- **budget:** **26/40 family v3** (charge ที่ `test` 2026-12-24)
+- **reproduce:** python Scripts/review_gate.py run Plan/reviews/TM-1.json Scripts/tm1_turn_of_month.py test fix.csv <ไฟล์ผลใหม่> (fix.csv ชุดเดียวกับ CLAIM-0030 · ผลดิบ Research/find/tm1_test_result_9eebc18.txt sha256 `80c930eb…`)
 
 ## CHARGES ที่ยังไม่มี CLAIM
 (ไม่มี)
