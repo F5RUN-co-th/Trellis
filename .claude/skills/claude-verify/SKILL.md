@@ -41,7 +41,7 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 - **Item 1:** every Claude Verify of an SE deep review (plan, fix plan, run output, or Claude's work) runs through this skill; ad-hoc verifies are not allowed. The trigger is unchanged. After an Engineer report the output is relay + `รอคำสั่ง` (CLAUDE.md:73), and the verify starts when Win orders it.
 - **Item 2:** apply §3 step 10 + §4 to every proposal.
 - In Trellis, the criteria map like this:
-  - a = goal / anchor (S-n · TRELLIS-010 DIRECTION edge)
+  - a = เป้าหมายของวินที่หัวไฟล์นี้: ระบุข้อ (1)/(2)/(3) และพาไปถึงอย่างไร · "ตรง" เฉยๆ = ไม่ได้ตอบ · ข้อเสนอย่อยอ้างคำตอบของงานแม่ได้ · S-n ใช้ประกอบ ไม่ใช่แทน
   - b = class A/B + evidence
   - c = Industry / Best Practice · production-ready (Working Rule 4)
   - d = Security · Reliability · Performance · Maintainability · Scalability · Operability. For research work this includes measurement integrity, reproducibility, and .19 venue safety.

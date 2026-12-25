@@ -14,6 +14,7 @@
    - ทุกตัวเลขที่เขียนลงเอกสาร: รันสดจาก script + ติดป้ายสนามวัด (sim/tester)
    - lockbox 2024–26: ห้าม signal/threshold selection · ศึกษา execution-fidelity ได้ (Stage 0)
    - ทุก test ที่รัน: +1 เข้า budget ใน Progress Log ทันที
+   - **ก่อนหยิบงาน ตอบว่างานนี้พาไปถึงเป้าหมายของวินข้อไหน อย่างไร (เป้าหมาย = หัว `CLAUDE.md`) · ตอบไม่ได้ = ไม่หยิบ แม้เป็นงานถัดไปตามลำดับ**
 4. **ทำเฉพาะ Stage ปัจจุบัน** — ถึง Gate → Engineer adversarial review → Claude Verify → **หยุดรอวิน**
 
 ## จบ session ทุกครั้ง

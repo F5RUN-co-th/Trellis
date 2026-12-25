@@ -84,10 +84,12 @@ Structural cause ไม่ใช่ symptom · ยืนยันไม่ได
 **FAIL** (ระบุ blocking issues) · **PASS-with-changes** (enumerate changes ที่ต้อง apply) · **PASS**
 > PASS-with-changes **ไม่ใช่เขียว** — Claude ต้อง apply + Claude-Verify + วินสั่ง ก่อน implement ต่อ
 > **verdict ผูกกับ class (2026-10-21 · วินอนุมัติ):** FAIL / PASS-with-changes ได้เฉพาะเมื่อมี Required อย่างน้อย 1 ข้อที่เป็น class **A หรือ B** (B ต้องมี counterfactual) และอ้าง requirement/spec ที่ quote ได้ · finding ทั้งหมดเป็น class C → verdict = **PASS** + รายการ "Outside this fix" (Claude ประกาศเป็น residual) · Introduced-by-this-plan นับตาม class ของ defect ที่ระบุ (กระทบ correctness = A/B · ไม่กระทบ = C)
+> **ข้อยกเว้นเดียวของกฎ class:** งานไม่พาไปถึงเป้าหมายของวิน = FAIL ได้โดยไม่ต้องมี class A/B · ช่อง Class เขียน `Goal` · Material = Y · ห้ามปิดรอบจนแก้ · งานเครื่องมือหรือเอกสารตอบด้วยงานแม่ได้ เมื่อระบุชื่องานแม่และงานแม่ผ่านข้อนี้แล้ว
 
 ### Report shape (relay ให้วินอ่านได้ทันที)
 ```
 ## Track: <top-level track → interrupt → sub-loop นี้ → เหลืออะไร>
+## Goal: ข้อ (1)/(2)/(3) · อย่างไร | ไม่ถึง
 ## Findings
 | # | Finding | Evidence | Confidence | Class | Tag | Material | Severity |
 ## Root cause

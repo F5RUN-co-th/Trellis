@@ -93,6 +93,8 @@ Every SE proposal is weighed on criteria a–h (the head of `.claude/skills/clau
 - A step is not done while an item Claude disagreed with is still open.
 
 ## 5. The loop
+**ก่อนหยิบงาน ตอบว่างานนี้พาไปถึงเป้าหมายของวินข้อไหน อย่างไร (เป้าหมาย = หัว `CLAUDE.md`) · ตอบไม่ได้ = ไม่หยิบ แม้เป็นงานถัดไปตามลำดับ**
+
 1. **Read** the master plan + tracker + STATUS + the latest Progress Log, fresh from disk. Take the next step in the tracker's order and read the code/spec it touches.
 2. **Plan** the step in depth. Follow the plan; do not re-analyse what it already settles.
    - For a bug or defect, include S-n → RC-n before the fix.
