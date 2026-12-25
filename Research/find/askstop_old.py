@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """askstop_old — รัน CLAIM เก่าซ้ำด้วย exit ฝั่ง SHORT ที่ตรวจ ask โดยไม่แก้ไฟล์เดิม (แทนฟังก์ชันในหน่วยความจำ · จำนวนจุดที่แทนต้องตรงที่กำหนด มิฉะนั้นหยุด)
-usage: askstop_old.py <repo> <v4|0002|0002s|0004a|0004b|0009|0010|0014|0015|0016|0017|0018|0019|0020|0023_<ส่วน>_<จำนวนส่วน>|0034> <old|new|quick> [โฟลเดอร์ ask_<ปี>.npz]     ไม่ให้โฟลเดอร์ = ค่าประมาณจาก spread เฉลี่ย
+usage: askstop_old.py <repo> <v4|0002|0002s|0004a|0004b|0009|0010|0014|0015|0016|0017|0018|0019|0020|0023_<ส่วน>_<จำนวนส่วน>|0023_describe|0034> <old|new|quick> [โฟลเดอร์ ask_<ปี>.npz]     ไม่ให้โฟลเดอร์ = ค่าประมาณจาก spread เฉลี่ย
 quick = exit เดิม สลับ 20 ครั้ง (เฉพาะ 0015–0018) ใช้ตรวจว่าค่า observed เท่าที่ลงทะเบียนเท่านั้น p ใช้ไม่ได้ · 0023 = ความไวบนกำไรที่จัดคู่ใหม่ เขียน csv ที่ ../ce1_<ใบ>_<โหมด>.csv ไม่ทับไฟล์เดิม · 0016 พิมพ์ "DISCOVERY" เมื่อค่าใหม่ต่างจากค่าที่จดไว้ ซึ่งเป็นปกติของโหมด new"""
 import importlib, importlib.util, os, sys
 import numpy as np
@@ -52,6 +52,7 @@ if card == "0034":                                                              
         s = s.replace(a, b)
     print(f"[askstop_old] 0034 {mode}: วัดซ้ำหลังเห็นผลเดิม (post-hoc) · ไม่ใช่คำตัดสินใหม่", flush=True); sys.argv = [p, os.path.abspath(repo), "1000", "5"]; exec(compile(s, p, "exec"), {"__name__": "__main__", "__file__": p}); sys.exit(0)
 name, args = JOB[card]; m = importlib.import_module(name)
+if card == "0023_describe": print(f"[askstop_old] 0023 describe {mode}: ค่าที่ CE-1 ตรึงไว้ ไม่แตะความสัมพันธ์จริง", flush=True); sys.exit(m.main([name, "--describe"]))
 if card.startswith("0023_"): sh, ns = card.split("_")[1:]; print(f"[askstop_old] 0023 {mode}: ส่วน {sh} จาก {ns} · ไม่คำนวณความสัมพันธ์จริง", flush=True); sys.exit(m.main([name, f"../ce1_{card}_{mode}.csv", sh, ns, *map(str, m.DRAWS)]))
 if mode == "quick":
     import tp1_card, tp2_inference
