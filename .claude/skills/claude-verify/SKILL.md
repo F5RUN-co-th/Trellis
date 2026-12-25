@@ -1,6 +1,6 @@
 ---
 name: claude-verify
-description: Claude Verify step of the Trellis 3-Phase Gate. Use it every time a Claude Verify is done on an SE / Engineer (mql5-ea-engineer) or external deep review of a plan, a fix plan, run output, or Claude's work. Check every finding against the real artifact, evaluate every SE proposal against criteria a-g, decide as the technical owner, write a Thai report, then STOP. Trigger: Win's order (/claude-verify, or the words "Claude Verify" / "Claude-Verify"). Never start a verify that Win did not order (an active trellis-continuous mode counts as the order).
+description: Claude Verify step of the Trellis 3-Phase Gate. Use it every time a Claude Verify is done on an SE / Engineer (mql5-ea-engineer) or external deep review of a plan, a fix plan, run output, or Claude's work. Check every finding against the real artifact, evaluate every SE proposal against criteria a-h, decide as the technical owner, write a Thai report, then STOP. Trigger: Win's order (/claude-verify, or the words "Claude Verify" / "Claude-Verify"). Never start a verify that Win did not order (an active trellis-continuous mode counts as the order).
 disallowed-tools: Edit Write MultiEdit NotebookEdit
 argument-hint: "[report/plan ที่จะ verify · ไฟล์/claim ที่วินชี้]"
 ---
@@ -21,6 +21,7 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
   e.มีความซับซ้อนหรือต้นทุนเพิ่มขึ้นเท่าใด
   f.มีความเสี่ยงหรือ Regression ต่อระบบเดิมหรือไม่
   g.มีทางเลือกอื่นที่ดีกว่าในเชิงเทคนิคและคุ้มค่ากว่าหรือไม่
+  h.how likely the problem is to really happen on our system —
   หลักการตัดสินใจ:
   -ไม่รับทุกข้อเสนอของ SE โดยปราศจากการวิเคราะห์
   -ไม่ปฏิเสธข้อเสนอที่ดีเพียงเพราะแตกต่างจากแผนเดิม
@@ -43,6 +44,7 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
   - e = complexity-gate (§หลักดีที่สุด)
   - f = regression against frozen claims, pins, and receipts
   - g = §หลักดีที่สุด, finding a "C"
+  - h (added by Win 2026-12-25) = the likelihood on our real machines, data and way of running, not only in theory or in a case built to show it. State what must happen first, whether it has happened before (log / run output), and how often we would meet it, then: เกิดแล้ว / น่าจะเกิด / โอกาสต่ำ / ไม่รู้, with evidence (no evidence = ไม่รู้, never "ต่ำ"). Weigh it with the damage and with e: low likelihood + small or already detected damage = do not fix, record it as a limitation; low likelihood + severe or silent damage = still guard against it, by the smallest means.
 
 ## 0. Hard limits (read first, never skip)
 - **This turn is verify only.** Do not change project files (Plan/ · Issue/ · LEDGER · STATUS · card · Scripts/ · Experts/ · .claude/), memory, git, or remote state. That means no Edit / Write / MultiEdit / NotebookEdit, and no Bash that writes: no redirects into the repo, no `python -c` writes, no `git add/commit/push/checkout/stash`, and no `ledger_check --emit-index` that writes a file.
@@ -86,7 +88,7 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 7. **Numbers:** every number must come from a script or tool output run in this round, labeled with its field (sim / MT5 tester / synthetic-certify / .19). Claude never types a summary number itself. Do not promote evidence across sources silently.
 8. **Earlier Claude claims:** re-check any earlier claim of Claude's that the finding touches. If Claude was wrong, say so once, plainly. A correction changes only that one fact; do not flip the rest of the model.
 9. **Self-grading:** if the work being verified is Claude's own (script, sim, plan), declare it as self-assessment, not independent verification (§Verify ≠ Self-grading).
-10. **Every SE proposal (fix / recommendation)** must be assessed against **criteria a–g** (Win 2026-12-22, top of this file), one line per criterion with evidence, or `n/a` with the reason. Then give a disposition:
+10. **Every SE proposal (fix / recommendation)** must be assessed against **criteria a–h** (Win 2026-12-22, top of this file), one line per criterion with evidence, or `n/a` with the reason. Then give a disposition:
     - **รับ** (take as is)
     - **รับแบบปรับ** (take in another form; say how and why)
     - **ไม่รับ** (do not take; give the reason)
@@ -119,7 +121,7 @@ Claude skill. Claude vertify ไม่ได้ใช้แบบมั่วซ
 ## 6. Report (Thai)
 1. Track line · anchor line
 2. Table `# | Tag | Material | Class | ผล | หลักฐาน (เปิดเองรอบนี้) | ผลตรวจข้ออ้าง`, one row per finding ID. This table is the ledger.
-3. The SE proposal assessment: one block per proposal ID with `a … g` and the disposition (§3 step 10).
+3. The SE proposal assessment: one block per proposal ID with `a … h` and the disposition (§3 step 10).
 4. `ข้อที่เห็นต่าง` (with evidence), or "ไม่มี". For each item, add "ส่งกลับ Engineer แล้ว" and what was sent (§4).
 5. Decisions (reason + trade-off).
 6. The fix plan as the **exact artifact text or diff**, quoted inline. Draft files are written only in the step Win orders next.
