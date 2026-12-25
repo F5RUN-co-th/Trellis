@@ -1,7 +1,7 @@
 ---
 name: trellis-continuous
 description: Continuous mode for any Trellis track Win names when turning the mode on (research on .19 · EA/MQL5 · docs/governance). It is a generic core plus a per-kind profile (§7). Each step goes plan → SE (mql5-ea-engineer) review → claude-verify → Claude decides → act only on PASS → record → next step, without waiting for Win's input until Win types "หยุด". Steps on the §6 hard-stop list and the profile's own hard-stops always wait for Win. Use only when Win turns the mode on (/trellis-continuous <track> [profile]) or when that mode's computed finish-time reminder fires.
-argument-hint: "[track] [profile: research-19 | ea-mql5 | docs]"
+argument-hint: "[track] [profile: goal-edge | research-19 | ea-mql5 | docs]"
 ---
 
 # Trellis continuous mode (adapted from erfx ci-continuous · Win orders 2026-12-22 · generic core + profiles)
@@ -140,7 +140,7 @@ Stop, state exactly what is needed once, and keep working on every step that doe
   - A turn the reminder starts may carry out the next step only if every condition of that step holds and it is not on the §6 list.
 - **Polling:** no long poll loop locally (CLAUDE.md §สนามรัน).
 - **Failed reads:** a failed read (ssh/parse) counts as a failure, never as a value. Set one new reminder for the next read; 5 failures in a row → stop and report.
-- **End state:** every turn ends in exactly one state: a finish-time reminder set or an SE review running, waiting on Win (§6), or a stop Win ordered.
+- **End state:** every turn ends in exactly one state: a finish-time reminder set or an SE review running, waiting on Win (§6), or a stop Win ordered. Saying that work will continue is not an end state: if a step can be done now, start it in this turn.
 - **Cron limits:** a reminder lives only as long as the session ("dies when Claude exits"). The mode does not carry over to a new session: it starts off until Win types `/trellis-continuous` again. The tracker records where it stopped.
 
 ## Each report to Win
@@ -201,3 +201,21 @@ Each profile defines its self-check, its test / run, its rerun rule, how it wait
   - an edit to CLAUDE.md (§6)
   - deleting a document or a claim
   - superseding a frozen LEDGER claim (that needs evidence + annotation, never an overwrite)
+
+### 7.4 `goal-edge`: หาและพิสูจน์ edge ตามเป้าหมายของวิน
+- **Master plan:** `Plan/TRELLIS-010_goal_system.md` · ลำดับงาน เกณฑ์ และสิ่งที่ทำต่อเมื่อผ่าน ไม่ผ่าน หรือยังบอกไม่ได้ = ตาราง §1 ของแผน · tracker บอกสถานะของขั้นเหล่านี้ · แถวใน tracker ที่ไม่อยู่ในหกขั้นและไม่ได้เตรียมของให้ขั้นใด = ไม่หยิบ
+- **ขั้น 1–3 (หาและออกแบบ):** อ่านสมุด → เขียนด่านกระดาษ §4 ครบ (ก)(ข)(ค) → SE → บันทึกลงสมุดทั้งผ่านและไม่ผ่าน · ผ่านแล้วจึงเขียนกติกาเป็น card ใน §ข ของ tracker และตรึงทุกอย่างที่ §1 กำหนด รวมตัวจำลองโอกาสผ่านขั้น 5 ก่อนเห็นผลขั้น 4
+- **ขั้น 4 (ทดสอบ):** เปิดผลได้เมื่อขั้น 3 ได้ SE PASS + claude-verify และ commit FREEZE แล้ว · ตัดสินด้วย `Scripts/goal_measure.py` · คำสั่งล่วงหน้าของวินข้อ 2 ครอบ FREEZE การคิดงบ การเปิดผล และ CLAIM ของขั้นนี้ ภายในงบรวม 40 ที่เหลือตาม STATUS
+- **ขั้น 5 (ยืนยัน):** ตามเงื่อนไข §1 ของแผน ตัดสินด้วยตัววัดเดียวกัน และต้องมีคำสั่งวินที่ระบุขั้น 5 จดไว้หัว tracker (วินสั่งล่วงหน้าได้)
+- **ขั้น 6:** ใช้ profile `ea-mql5`
+- **ไม่มีแนวทางใดผ่านด่านกระดาษ:** ห้ามเปิดผลเพื่อให้มีงาน · ทำหนึ่งรอบ = ประเมินทุกแถวที่ §4 เขียนว่ายังไม่ได้ประเมิน แล้วหาเหตุใหม่ที่ไม่ซ้ำสมุดทั้งสองเล่ม · จดวันที่และผลของรอบลง tracker · SE ตรวจว่าครบ · ยังไม่มี = รายงานวินว่าขาดอะไร แล้วรอ · เริ่มรอบใหม่เมื่อวินตอบหรือมีข้อมูลใหม่เท่านั้น
+- **Self-check:** `ledger_check` · `register_find.py --check` · `--selftest` ของทุก script ที่แตะ
+- **Test / run:** ที่รันตาม CLAUDE.md §สนามรัน · งานที่ `host19_run.py` ไม่มีโหมด รันตรงด้วย `nice -n 19 … -I -B` · hard-stop ของ 7.1 เป็นของ profile นั้น ไม่ใช้กับ profile นี้
+- **Rerun rule:** แก้ code ก่อนเปิดผล = รัน selftest และส่ง SE ใหม่ · ผลขั้น 4 เปิดได้ไม่เกินสองครั้งต่อหนึ่งเหตุ คิดงบทุกครั้ง · ขั้น 5 ไม่มีครั้งที่สอง
+- **Waiting:** ตาม §Waiting
+- **Hard-stops:**
+  - ขั้น 5 ที่ยังไม่มีคำสั่งวิน
+  - ข้อมูลปี 2021–2026
+  - ข้อมูลที่ต้องจ่ายเงินหรือสมัครบัญชี
+  - demo และเงินจริง
+  - ครบหนึ่งรอบแล้วยังไม่มีแนวทางผ่าน
