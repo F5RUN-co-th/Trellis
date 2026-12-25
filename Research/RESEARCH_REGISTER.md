@@ -92,7 +92,6 @@
 
 | คำถาม (คำค้นอื่น) | คำตอบ | ทดสอบแบบไหน | หลักฐาน | ห้ามสรุปเกินนี้ | เปิดใหม่ได้เมื่อ |
 |---|---|---|---|---|---|
-| คำถาม | คำตอบ | ทดสอบแบบไหน | หลักฐาน | ห้ามสรุปเกินนี้ | เปิดใหม่ได้เมื่อ |
 | grid ที่เติมไม้สวนราคาบน M1 กำไรไหม (กริด, ถัว, scalp, basket, mean reversion, AGS v1.2 v2) | ติดลบ | MT5 real-tick · 8 ช่วงของปี 2023–2024 (v2 ถึง v3) · ช่วงของ v1.2 ไม่แน่ใจ | Plan/TRELLIS-004_quant_edge_upgrade.md:10 · Plan/TRELLIS-005_adaptive_win_engine.md:10 · Plan/TRELLIS-009_dual_asian_breakout.md:13 | เฉพาะ grid ที่เข้าสวน EMA ด้วย lot คงที่ ไม่ใช่ grid ทุกแบบ | มีเหตุเข้าที่กำไรเองก่อนใช้ grid และวินสั่ง |
 | grid แพ้เพราะอะไร (basket ลึก, เติมหลายชั้น, โดนเทรนด์ลาก, เข้าทิศเดิมซ้ำ) | พบแต่ยังไม่ยืนยัน | ไม้จาก MT5 · 8 ช่วงของปี 2023–2024 · ใช้ช่วงนี้ออกแบบ v3 แล้ว | Plan/TRELLIS-007_smart_exit_grid.md:25 · Plan/TRELLIS-007_smart_exit_grid.md:26 · Plan/TRELLIS-007_smart_exit_grid.md:29 · Plan/TRELLIS-007_smart_exit_grid.md:35 | อธิบาย grid v2 ชุดนี้ · ไม่มีตัวแปรตอนเข้าที่บอกล่วงหน้าได้ว่า basket จะลึก | มีข้อมูลตอนเข้าแบบใหม่ที่ไม่เคยเก็บ |
 | ตัด basket เมื่อเติมถึงชั้นที่กำหนด และห้ามเข้าทิศเดิมซ้ำ ช่วย grid ไหม (depth falsify, re-entry guard, v3) | ติดลบ | MT5 · 10 รอบ ปี 2023–2024 | Plan/TRELLIS-010_ARCHIVE_prereframe.md:47 · Plan/TRELLIS-010_ARCHIVE_prereframe.md:48 · Plan/TRELLIS-009_dual_asian_breakout.md:14 | ขาดทุนย้ายจากไม้ลึกไปเป็นไม้ตัดหลายครั้ง · ไม่ใช่ข้อสรุปของ exit บนเหตุเข้าอื่น | เหตุเข้าเปลี่ยน |
