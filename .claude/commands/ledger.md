@@ -8,6 +8,7 @@ SoR = `Plan/TRELLIS-010_LEDGER.md` · validator = `Scripts/ledger_check.py` (fie
 ## Pre-flight (บังคับทุกโหมด — ทำครบก่อนแตะงานใดๆ)
 
 1. **อ่านสด (ห้ามใช้ความจำ):** `Plan/TRELLIS-010_LEDGER.md` — `## CURRENT FRONTIER` + `## CARRIED-FORWARD` + CLAIM block ที่เกี่ยวทั้ง block · **`.claude/status/STATUS.md`** (Current Stage / Blockers — งานต้องเหมาะกับ stage และไม่ทับเรื่องที่รอ Win)
+   - **ค้นก่อนหา บันทึกหลังจบ (วินสั่ง 2026-12-26):** งานวิจัยทุกชนิดต้องอ่านคำถามในสมุดก่อน (`python Scripts/register_find.py --questions` แล้วค้นด้วยคำค้น) · เคยตอบแล้ว = ใช้คำตอบเดิม หรือบอกว่าครั้งนี้ต่างตรงไหน · จบแล้วบันทึกทุกครั้ง รวมที่ไม่พบหรือหยุดกลางทาง · ไม่มี = SE ให้ FAIL
 2. **รัน `python Scripts/ledger_check.py`:**
    - **PASS → เริ่มได้ทุกโหมด**
    - **FAIL → เข้าได้เฉพาะ `fix` (ซ่อม) และ `status` (read-only)** — โหมดอื่น STOP รายงานวิน ห้ามทำ result-work บน ledger ที่เน่า

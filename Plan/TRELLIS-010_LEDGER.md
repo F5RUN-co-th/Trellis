@@ -60,7 +60,6 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 > DISP ∈ live→CLAIM-NNNN | superseded→CLAIM-NNNN | legacy→ARCHIVE | reproduce-only(why) | self-test(why)
 
 ---
-
 - `ad1_card` :: ASSET(imported 3) :: EXPERIMENT=live→CLAIM-0019
 - `ad1_gate_calib` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0019
 - `ad2_card` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0020
@@ -139,6 +138,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `host19_main_real` :: EXPERIMENT=self-test(กติกาของ main ผ่าน classify_attempt/may_spawn/judge จริงบน LOG/record บนดิสก์ · R1–R5 · `--mutation` 17 + ตัวควบคุม · card AD-4 :144)
 - `host19_main_state` :: EXPERIMENT=self-test(โมดูลกติกาสถานะของ main · predicate · ไม่มี __main__ · host19_main_enum โหลดตาม path จึงไม่ถูกนับเป็น import · โหลดโดย host19_state.main_rules)
 - `host19_preflight` :: EXPERIMENT=self-test(ตัวตน input/env สำหรับ .19 · manifest จาก git blob ของ treeish + tar · reference จาก header_fields() · assert venue ที่วัดได้ · `venue --out` · Progress Log 2026-10-20/21)
+- `register_find` :: EXPERIMENT=self-test(ค้นและตรวจสมุดงานวิจัย ใช้โดย hook · ไม่มีผลวิจัยของตัวเอง)
 - `host19_run` :: ASSET(imported 1) :: EXPERIMENT=self-test(supervisor ทางเข้าเดียวของ preflight/regress/RG14 บน .19 · แทน `host19_run.sh` a47b192c (superseded · ไม่อยู่ใน manifest) · smoke2 บน .19 = gate · Progress Log 2026-10-21)
 - `host19_state` :: ASSET(imported 10)
 - `host19_watch` :: EXPERIMENT=self-test(ตีความ status check อ่านอย่างเดียวของ certify v2 A-1 บน .19 (stdin = output ssh + `ssh_rc=`) → OK/ALERT · spec host19_supervisor §14 A1-9 · `--selftest` case ต่อเกณฑ์ + ขอบ + negative control + main() + บรรทัด flip · `--mutation` ทุก mutant ใน MUTANTS ต้องถูก selftest จับ (CRASHED ไม่นับ) + control · จำนวน case/mutant = ผลสดของสองคำสั่งนี้ (ไม่คัดลอก · #11 F8) · คำสั่งเต็ม `python -I -B -X utf8 Scripts/host19_watch.py --selftest` (ไม่มี `-X utf8` บน console cp874 = UnicodeEncodeError exit 1 · #13 G3) · `A1_TOTAL` โหลดจาก cert_plan ตาม path (`spec_from_file_location` · rule g/k ของ ledger_check นับเฉพาะ import → dependency นี้ไม่ถูกนับเป็น imported ของ cert_plan · class เดียวกับ cert_plan → host19_state) · ไม่แตะ .19 · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-10-28)
