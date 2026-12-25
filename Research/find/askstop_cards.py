@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """askstop_cards — ผลของ stop ฝั่ง SHORT ที่แก้แล้วต่อใบที่ใช้ผลของ DE-1 (post-hoc บน SEARCH · ไม่คิดงบ · ไม่ตัดสินใหม่)
-make <repo> <โฟลเดอร์ผล> <โฟลเดอร์ ask หรือ approx> s0 s1 s2 = npz ชุดใหม่ เปลี่ยนเฉพาะ P[…,1] · run <repo> <ใบ> <โฟลเดอร์ npz> [ไฟล์ข้อมูลตลาดอื่น] = เรียก test() ของใบนั้นตรงๆ (เมล็ดสุ่มเดิม)"""
+make <repo> <โฟลเดอร์ผล> <โฟลเดอร์ ask หรือ approx> s0 s1 s2 = npz ชุดใหม่ เปลี่ยนเฉพาะ P[…,1] · run <repo> <ใบ> <โฟลเดอร์ npz> [ไฟล์ข้อมูลตลาดอื่น] = เรียก test() ของใบนั้นตรงๆ (เมล็ดสุ่มเดิม)
+events <repo> <EV1|EV2> <โฟลเดอร์ ask หรือ approx> <npz เดิม> <npz ใหม่> = แถวเดิม คำนวณผลสองฝั่งใหม่ แล้วเรียก test()"""
 import sys, os, importlib
 sys.stdout.reconfigure(encoding="utf-8"); mode, repo = sys.argv[1:3]; sys.path.insert(0, repo + "/Scripts")
 import numpy as np
@@ -25,10 +26,22 @@ def make(out, src, files):
                 if not np.isfinite(P[i, j, 1]): continue
                 q = int(gi[D.slot_bar(tm, hh, 30 if hh in D.OPEN else 240)]); assert old(x["iend"], q, -1, x["R"])[0] == P[i, j, 1], "ผลเดิมสร้างซ้ำไม่ตรง npz"
                 v = new(x["iend"], q, -1, x["R"])[0]; n += 1; ch += v != P[i, j, 1]; s += (v - P[i, j, 1]) / x["R"]; P[i, j, 1] = v
-        z["P"] = P; np.savez(os.path.join(out, os.path.basename(f)), **z)
+        z["P"] = P; z["exit"] = f"ask:{src}"; np.savez(os.path.join(out, os.path.basename(f)), **z)
     print(f"[make] ask = {src} · เหตุการณ์ {n} · SHORT เปลี่ยน {ch} · เฉลี่ย {s / n:+.6f} R")
 
 
+def events(card, src, npz, out):
+    """EV1 / EV2: คำนวณผลสองฝั่งของแถวเดิมใหม่ด้วย ask_exit.walk แล้วเรียก test() ของใบเดิม · ผลเดิมต้องสร้างซ้ำได้เท่า npz ก่อน"""
+    import ask_exit as A, brain_v1_run as B, ev1_events as V, ev2_first as W
+    if os.path.exists(out): raise SystemExit("[events] STOP: มีไฟล์ผลแล้ว")
+    M = dict(EV1=V, EV2=W)[card]; Z, _y = M.load(npz); ctx = with_ask(B.load_ctx(), src); tab = V.table(ctx); assert np.array_equal([x["date"] for x in tab], Z["date"]) and np.array_equal(ctx["tmin"][Z["q"] + 1], Z["tmin"]), "วันหรือแท่งไม่ตรง npz"
+    fin, late = (np.array([x[k] for x in tab])[Z["j"]] for k in ("fin", "late")); a = (ctx, Z["q"] + 1, fin, late, Z["R"], None, Z["sp"]); old, new = V.walk(*a), A.walk(*a)
+    for k, v in zip(("day", "two"), old): assert np.abs(v - Z[k]).max() < 1e-9, f"ผลเดิม {k} สร้างซ้ำไม่ตรง npz"
+    for k, u, v in zip(("day", "two"), old, new): assert np.array_equal(u[:, 0], v[:, 0]), "LONG เปลี่ยน"; print(f"[events] {card} ask = {src} · {k}: SHORT เปลี่ยน {(np.abs(u[:, 1] - v[:, 1]) > 1e-9).sum()} จาก {len(u)} · เฉลี่ย {((v - u)[:, 1] / Z['R']).mean():+.6f} R")
+    np.savez(out, **dict(Z, day=new[0], two=new[1], exit=f"ask:{src}")); M.test(out)
+
+
+if mode == "events": events(sys.argv[3], sys.argv[4], sys.argv[5], sys.argv[6]); sys.exit(0)
 if mode == "make": make(sys.argv[3], sys.argv[4], sys.argv[5:])
 elif mode == "run":
     M = importlib.import_module(CARD[sys.argv[3]]); F = [f"{sys.argv[4]}/s{i}.npz" for i in range(3)]; print(f"== {sys.argv[3]} · {sys.argv[4]}")

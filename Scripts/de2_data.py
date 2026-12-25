@@ -19,7 +19,7 @@ def hours(a, b):
     return out
 
 
-ASKGAP = {"แท่ง>10%": 354, "แท่ง>50%": 0, "วัน": 0}          # เพดานต่อปีของ asks() = ห้าเท่าของค่าเฉลี่ยต่อปีใน SEARCH 2012–2020 (กติกาเดียวกับ WILD · Research/find/ask_gate_search.py)
+ASKGAP = {"แท่ง>10%": 354, "แท่ง>25%": 1, "แท่ง>50%": 0, "วัน": 0}          # เพดานต่อปีของ asks() = ห้าเท่าของค่าเฉลี่ยต่อปีใน SEARCH 2012–2020 (กติกาเดียวกับ WILD · Research/find/ask_gate_search.py)
 
 
 def path(d, t): return os.path.join(d, f"{t:%Y}", f"{t:%m%d_%H}")
@@ -131,8 +131,8 @@ def jump(t, o, h, l, c, k):
 
 
 def asks(t, h, l, ah):
-    """ask ที่ทำให้ SHORT โดน stop ผิดปกติ (g = ask high − bid high · M = มัธยฐานกรอบ 14 วันก่อน) → แท่งที่ g เกินมัธยฐานของวันมากกว่า 10% และ 50% ของ M · วันที่มัธยฐานของ g เกิน 10% ของ M (ทำเครื่องหมายที่แท่งแรกของวัน)"""
-    _u, f, inv = np.unique(t // 1440, return_index=True, return_inverse=True); r = np.maximum.reduceat(h, f) - np.minimum.reduceat(l, f); M = np.array([np.median(r[max(0, i - 14):i]) if i else np.nan for i in range(len(f))]); g = ah - h; m = np.array([np.median(v) for v in np.split(g, f[1:])]); x = np.nan_to_num((g - m[inv]) / M[inv]); d = np.zeros(len(t), bool); d[f] = np.nan_to_num(m / M) > .1; return dict(zip(ASKGAP, (x > .1, x > .5, d)))
+    """ask ที่ทำให้ SHORT โดน stop ผิดปกติ (g = ask high − bid high · M = มัธยฐานกรอบ 14 วันก่อน) → แท่งที่ g เกินมัธยฐานของวันมากกว่า 10%, 25% และ 50% ของ M · วันที่มัธยฐานของ g เกิน 10% ของ M (ทำเครื่องหมายที่แท่งแรกของวัน)"""
+    _u, f, inv = np.unique(t // 1440, return_index=True, return_inverse=True); r = np.maximum.reduceat(h, f) - np.minimum.reduceat(l, f); M = np.array([np.median(r[max(0, i - 14):i]) if i else np.nan for i in range(len(f))]); g = ah - h; m = np.array([np.median(v) for v in np.split(g, f[1:])]); x = np.nan_to_num((g - m[inv]) / M[inv]); d = np.zeros(len(t), bool); d[f] = np.nan_to_num(m / M) > .1; return dict(zip(ASKGAP, (x > .1, x > .25, x > .5, d)))
 
 
 def wild(files):
@@ -196,7 +196,7 @@ def selftest():
         with tempfile.TemporaryDirectory() as q:
             p = os.path.join(q, "a.csv"); s = np.datetime_as_string(T.astype("M8[m]")); open(p, "w", encoding="utf-8").write("".join("\t".join([u[:10].replace("-", "."), u[11:16] + ":00"] + [f"{v:.4f}" for v in w] + ["5", "0", "30", f"{a - .1:.4f}", f"{a:.4f}"][:cols - 6]) + "\n" for u, w, a in zip(s, W, A))); return wild([p])
     def put(k, v, day=2): x = np.zeros(n); x[1440 * day + np.arange(k)] = v; return x
-    keep = dict(ASKGAP); ASKGAP.update({"แท่ง>10%": 100, "แท่ง>50%": 3, "วัน": 0}); v = [asky(put(100, .5)), asky(put(101, .5)), asky(put(3, 2.)), asky(put(4, 2.)), asky(put(1440, .5)), asky(put(101, .5), 9)]; ASKGAP.update(keep); ok("wild: ask เกินเพดานหนึ่งแท่ง (10% และ 50%) หรือกว้างทั้งวันหนึ่งวัน = ไม่ผ่าน · เท่าเพดาน = ผ่าน · ไฟล์ไม่มี ask = ไม่ตรวจ และบอก", v == [0, 1, 0, 1, 1, 0])
+    keep = dict(ASKGAP); ASKGAP.update({"แท่ง>10%": 100, "แท่ง>25%": 10, "แท่ง>50%": 3, "วัน": 0}); v = [asky(put(100, .5)), asky(put(101, .5)), asky(put(3, 2.)), asky(put(4, 2.)), asky(put(1440, .5)), asky(put(101, .5), 9), asky(put(10, .8)), asky(put(11, .8))]; ASKGAP.update(keep); ok("wild: ask เกินเพดานหนึ่งแท่ง (10%, 25% และ 50%) หรือกว้างทั้งวันหนึ่งวัน = ไม่ผ่าน · เท่าเพดาน = ผ่าน · ไฟล์ไม่มี ask = ไม่ตรวจ และบอก", v == [0, 1, 0, 1, 1, 0, 0, 1])
     print(f"[de2_data] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
 
