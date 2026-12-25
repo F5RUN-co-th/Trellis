@@ -15,17 +15,17 @@ def main():
     L = read("TRELLIS-010_LEDGER.md"); n = 0
     print("== FRONTIER ทุกแถว (ช่องแรก ... ช่องสถานะ)")
     for i, l in section(L, "## CURRENT FRONTIER"):
-        c = [x.strip() for x in l.strip().strip("|").split(" | ")]
-        if l.startswith("|") and len(c) >= 3 and not l.startswith("|---"): n += 1; print(i, c[0][:160], "...", c[-1][:700])
+        c = [x.strip() for x in l.strip().strip("|").split(" | ")]          # ช่องสถานะมี " | " ในตัวได้ ช่องที่เกินสามจึงรวมเข้าช่องสถานะ
+        if l.startswith("|") and len(c) >= 3 and not l.startswith("|---"): n += 1; print(i, c[0], "...", " | ".join(c[2:]))
     k = 0; name = ""
     print("== not-yet-supported ทุก CLAIM")
     for l in L.split("\n"):
         if l.startswith("### CLAIM-"): name = l[4:14]
-        if l.startswith("- **not-yet-supported:**"): k += 1; print(name, l[24:1100])
+        if l.startswith("- **not-yet-supported:**"): k += 1; print(name, l[24:])
     m = 0
     print("== §ข ทุกแถว")
     for i, l in section(read("TRELLIS-010_continuous_tracker.md"), "## ข. "):
-        if l.startswith("|") and not l.startswith("|---"): m += 1; print(i, l[:480])
+        if l.startswith("|") and not l.startswith("|---"): m += 1; print(i, l)
     print(f"[openrows] FRONTIER {n} แถว · not-yet-supported {k} ใบ · §ข {m} แถว (นับหัวตารางด้วย)")
     return 0 if n and k and m else 1
 

@@ -1,0 +1,25 @@
+[GUARD 3] mirror-symmetry property test:
+[PROPERTY TEST · mirror-symmetry sp=0] long=+0.170000 short=+0.170000 |Δ|=0.00e+00 → PASS
+[GUARD 1] reproduce per-trade mism==0 ✓ · Σcurrent=+531.1 == Σfacts(built)=+531.0 (✓) · n=1486/1487 (1 ตัด a<240) · full BASE_P=+532.8 · GUARD 2 future-mask ✓ · embargo N=2d
+⚠ FIELD = 2012-2020 SEARCH · money 2023-26 LOCKBOX (ไม่วัด) · WF-within-span ≠ true-OOS
+
+strategy (walk-exit · levels)           Σ$    /ไม้$      Σ/R
+  floor (coin-flip · fact)          -193.0   -0.198    -33.5
+  baseline (v4 dir · fact)          +376.0   +0.385    +48.9
+  predictor (learned · 1-seed illustr)    +210.5   +0.215    +16.5
+  ceiling (oracle UB · fact)       +4868.3   +4.983   +810.3
+
+[MULTI-SEED ROBUSTNESS · 9 roots · pipeline-owned · Engineer]
+  base−floor: point +0.582 (fact · seed-indep) · CI-lower min +0.133 max +0.232 → >0 ทุก seed (bootstrap-MC stable · ไม่ใช่ data-resample)
+  LINEAR aggregate: min -0.390 max -0.015 · CI-excl-0-positive=ไม่มี → ALL<0 ROBUST
+  GBM aggregate (seed-swept): min -0.469 max -0.192 · CI-excl-0-positive=ไม่มี → ALL<0 ROBUST
+  abstain% = **SEED-FRAGILE 17–66%** → ห้าม freeze ค่าเดียว (descriptor ไม่ robust)
+
+[READOUT · TERMINAL · seed-robust invariants · in-field SEARCH ไม่ใช่ OOS จริง]
+  • **v4 breakout-direction = edge จริง:** base−floor **+0.582$/ไม้ (point=fact · seed-indep)** · CI-lower > 0 ทุก 9 seed (min +0.133 · bootstrap-MC stable) = distinguishable จาก coin-flip
+  • **learned OHLC (19-feat) ไม่มี additive edge (SEED-ROBUST ทั้ง linear ∧ GBM-swept):** aggregate < 0 ทุก seed ทั้งสอง model · ไม่มี seed CI-excl-0-positive = inconclusive-to-null (ไม่ใช่ harmful)
+  • gate descriptors (abstain 17–66% · kept ~0–12/19) = **seed-fragile ไม่ freeze**
+  • **OHLC extractable ceiling = ยังไม่วัด** · oracle +4.98 → headroom +4.6$/ไม้ เหลือ = direction **ยังไม่ solved**
+  → TERMINAL: **19 OHLC features ไม่มีหลักฐาน additive direction signal ที่ real exit (seed-robust · linear ∧ GBM-swept)** · v4 breakout-direction = edge จริง CI-backed · ceiling ไม่ทราบ · headroom เหลือ · **ไม่ใช่ 'proven-zero'**
+  [OPTIONS ต่อ · caveated · Win ตัดสิน · ไม่ prescribe]: (a) monetize v4-direction ที่ CI-backed · (b) magnitude channel (ผลบวกจาก analysis แยก · ยังไม่ re-verify) · (c) richer-OHLC / (d) tick-price = hypotheses · (e) forward-test v4
+  ⚠ SEARCH 2012-2020 · WF≠true-OOS · conclusion seed-robust (9 roots) · **ไม่ใช่ 'proven-zero'**
