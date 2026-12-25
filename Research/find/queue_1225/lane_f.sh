@@ -11,7 +11,7 @@ C=Plan/TRELLIS-010_card_DE2_run.md
 for f in "$M" "$D/boe_fix.csv"; do h=$(sha256sum "$f" | cut -c1-64); [ ${#h} = 64 ] && grep -q "$h" "$C" || stop "sha of $(basename "$f") is not in the DE-2 card"; done
 low() { read -r a b < ${LOAD:-/proc/loadavg}; [ "${a%.*}" -lt 7 ]; }
 r() { n=$1; shift; while ! low; do sleep 20; done; nice -n 19 "$P" -B "$@" > "$O/$n.out" 2>&1; c=$?; say "$n exit=$c"; return $c; }
-gate() { v=$(grep -h -F -- "$2" "$O/$1.out" | head -1); [ -n "$v" ] || v=$(grep -h -F "] STOP: " "$O/$1.out" | tail -1); say "$1 result: ${v:-NONE = no verdict and no STOP line, crashed, read $1.out}"; }                    # บรรทัดคำตัดสิน ไม่มีก็บรรทัด STOP ของตัวรัน ไม่มีทั้งคู่ = ล้ม
+gate() { v=$(awk -v s="$2" 'index($0,s)==1{print;exit}' "$O/$1.out"); [ -n "$v" ] || v=$(grep -h "^\[[a-z0-9_]*\] STOP: " "$O/$1.out" | tail -1); say "$1 result: ${v:-NONE = no verdict and no STOP line, crashed, read $1.out}"; }                    # บรรทัดคำตัดสิน ไม่มีก็บรรทัด STOP ของตัวรัน ไม่มีทั้งคู่ = ล้ม · ยึดต้นบรรทัด เพราะ traceback พิมพ์ code ที่มีข้อความเดียวกัน
 two() { wait "$1"; a=$?; wait "$2"; b=$?; [ $a = 0 ] && [ $b = 0 ]; }
 X=Scripts
 { git rev-parse HEAD; git status --porcelain; } > "$O/repo.txt" 2>&1
