@@ -1,0 +1,17 @@
+(MS-1 part only; the XA-1 part used a 60-row minimum and is left out, see audit2_xa1_recompute.out)
+[MS-1] max|t| 3.0183 · p 0.30811 / other seed 0.30912 · cell ('17–21', 'แรงแนวโน้ม20', 'body')
+-- MS-1: 95% bounds, cut 3.5805, cells 204
+06–21: cells 68 | sensitive(80%) at BE 56 | excluded at BE: per-cell 62 simultaneous 51 | within sensitive: per-cell 56 simultaneous 51 | excluded at own detectable size (sensitive): per-cell 52 simultaneous 21
+12–16: cells 68 | sensitive(80%) at BE 47 | excluded at BE: per-cell 54 simultaneous 38 | within sensitive: per-cell 47 simultaneous 38 | excluded at own detectable size (sensitive): per-cell 47 simultaneous 30 | at lower BE 0.04: per-cell 52 simultaneous 21
+17–21: cells 68 | sensitive(80%) at BE 63 | excluded at BE: per-cell 68 simultaneous 63 | within sensitive: per-cell 63 simultaneous 60 | excluded at own detectable size (sensitive): per-cell 62 simultaneous 35 | at lower BE 0.082: per-cell 68 simultaneous 61
+total: per-cell 184 simultaneous 152
+vs file: max |t diff| 0.004985521279791107 max |corr diff| 4.9653250118748826e-05 max |detectable diff| 0.0010584631939595385
+sensitive set differs: []
+sensitive but NOT excluded per-cell at own detectable size: [(('06–21', 'ผันผวน20', 'ret5'), np.float64(0.0291), np.float64(0.02605)), (('06–21', 'ผันผวน20', 'ret15'), np.float64(0.02547), np.float64(0.0254)), (('06–21', 'ทิศแนวโน้ม20', 'ntrig30'), np.float64(0.02655), np.float64(0.02575)), (('06–21', 'กรอบเมื่อวาน', 'pos_x_slope'), np.float64(0.02384), np.float64(0.02375)), (('17–21', 'แรงแนวโน้ม20', 'body'), np.float64(0.04972), np.float64(0.04416))]
+sensitive but NOT excluded simultaneously at BE: [(('06–21', 'ผันผวน20', 'ret240'), np.float64(0.06339)), (('06–21', 'แรงแนวโน้ม20', 'ret240'), np.float64(0.05467)), (('06–21', 'ทิศแนวโน้ม20', 'ret240'), np.float64(0.04958)), (('06–21', 'ทิศแนวโน้ม20', 'vol30'), np.float64(0.05789)), (('06–21', 'กรอบเมื่อวาน', 'ret240'), np.float64(0.05387)), (('12–16', 'ผันผวน20', 'ret15'), np.float64(0.0576)), (('12–16', 'ผันผวน20', 'slope60'), np.float64(0.05044)), (('12–16', 'แรงแนวโน้ม20', 'dnwick'), np.float64(0.05046)), (('12–16', 'แรงแนวโน้ม20', 'body'), np.float64(0.0506)), (('12–16', 'ทิศแนวโน้ม20', 'ret5'), np.float64(0.05225)), (('12–16', 'ทิศแนวโน้ม20', 'ntrig30'), np.float64(0.05122)), (('12–16', 'ทิศแนวโน้ม20', 'dnwick'), np.float64(0.04859)), (('12–16', 'กรอบเมื่อวาน', 'ntrig30'), np.float64(0.04847)), (('12–16', 'กรอบเมื่อวาน', 'dnwick'), np.float64(0.04912)), (('17–21', 'แรงแนวโน้ม20', 'dist_pdh'), np.float64(0.08867)), (('17–21', 'ทิศแนวโน้ม20', 'dist_pdh'), np.float64(0.09167)), (('17–21', 'กรอบเมื่อวาน', 'dist_pdh'), np.float64(0.10833))]
+seed 882001: |t|>2 counts [14, 4, 3] (06-21 neg 14 pos 0) · share >= per window [0.00158, 0.35653, 0.52441] · same-sign >= 0.00053 · best window chosen 0.00371
+seed 882002: |t|>2 counts [14, 4, 3] (06-21 neg 14 pos 0) · share >= per window [0.00137, 0.35558, 0.52429] · same-sign >= 0.00049 · best window chosen 0.00363
+synthetic worlds (400, 204) share with >= real count in 06-21: 0.01 n 4
+[MS-1 post-hoc] own denominator per block: week (np.float64(2.949005958441033), np.float64(0.35867641323586763)) | month (np.float64(3.0190093978477734), np.float64(0.26338736612633873))
+sec 157
+exit=0

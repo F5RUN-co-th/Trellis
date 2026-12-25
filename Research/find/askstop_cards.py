@@ -43,9 +43,11 @@ def events(card, src, npz, out, check=False):
     np.savez(out, **dict(Z, day=new[0], two=new[1], exit=f"ask:{src}")); M.test(out)
 
 
+if mode == "events" and sys.argv[7:] not in ([], ["check"]): sys.exit(__doc__)
 if mode == "events": events(*sys.argv[3:7], check=sys.argv[7:] == ["check"]); sys.exit(0)
 if mode == "make": make(sys.argv[3], sys.argv[4], sys.argv[5:])
 elif mode == "run":
     M = importlib.import_module(CARD[sys.argv[3]]); F = [f"{sys.argv[4]}/s{i}.npz" for i in range(3)]; print(f"== {sys.argv[3]} · {sys.argv[4]}")
+    M = M if hasattr(M, "test") else M.M          # sv1_silver แทนค่าใน xa1_fx แล้วใช้ test ของ xa1_fx
     (M.test(sys.argv[5], F) if sys.argv[3] in ("XA1", "SV1") else M.test(F))
 else: sys.exit(__doc__)

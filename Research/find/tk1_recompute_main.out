@@ -1,0 +1,66 @@
+max|t| 2.3783
+== seed 4242301: p 0.12111 · cut 2.656 · cut10 2.673 · closed both ways 10/12
+USDJPY 5->60: corr -0.0147 t -1.97 p 0.3418 se 0.0075 up 0.0294 joint 0.0346 yrs 6/9 | top 3174 -0.0062 +- 0.0086 cost 0.0223 closed
+USDJPY 5->240: corr -0.0155 t -1.86 p 0.4247 se 0.0083 up 0.0319 joint 0.0377 yrs 5/9 | top 3178 -0.0130 +- 0.0181 cost 0.0223 OPEN
+USDJPY 15->60: corr -0.0144 t -1.97 p 0.3383 se 0.0073 up 0.0288 joint 0.0339 yrs 6/9 | top 3178 -0.0046 +- 0.0096 cost 0.0223 closed
+USDJPY 15->240: corr -0.0103 t -1.70 p 0.5578 se 0.0060 up 0.0221 joint 0.0264 yrs 5/9 | top 3178 +0.0015 +- 0.0143 cost 0.0223 closed
+EURUSD 5->60: corr +0.0007 t +0.09 p 1.0000 se 0.0081 up 0.0165 joint 0.0222 yrs 5/9 | top 3095 -0.0011 +- 0.0096 cost 0.0220 closed
+EURUSD 5->240: corr +0.0148 t +2.38 p 0.1211 se 0.0062 up 0.0269 joint 0.0313 yrs 6/9 | top 3097 +0.0062 +- 0.0145 cost 0.0220 closed
+EURUSD 15->60: corr +0.0038 t +0.45 p 1.0000 se 0.0086 up 0.0207 joint 0.0266 yrs 5/9 | top 3156 +0.0052 +- 0.0094 cost 0.0221 closed
+EURUSD 15->240: corr +0.0088 t +0.66 p 0.9993 se 0.0134 up 0.0350 joint 0.0444 yrs 7/9 | top 3157 +0.0109 +- 0.0282 cost 0.0221 OPEN
+XAGUSD 5->60: corr +0.0024 t +0.29 p 1.0000 se 0.0081 up 0.0182 joint 0.0238 yrs 6/9 | top 3177 -0.0000 +- 0.0074 cost 0.0222 closed
+XAGUSD 5->240: corr +0.0084 t +1.12 p 0.9455 se 0.0075 up 0.0231 joint 0.0283 yrs 6/9 | top 3174 -0.0007 +- 0.0127 cost 0.0222 closed
+XAGUSD 15->60: corr -0.0011 t -0.15 p 1.0000 se 0.0075 up 0.0158 joint 0.0210 yrs 5/9 | top 3236 +0.0017 +- 0.0095 cost 0.0224 closed
+XAGUSD 15->240: corr +0.0051 t +0.73 p 0.9983 se 0.0071 up 0.0190 joint 0.0239 yrs 5/9 | top 3238 +0.0047 +- 0.0157 cost 0.0224 closed
+== seed 4242302: p 0.12014 · cut 2.655 · cut10 2.669 · closed both ways 10/12
+USDJPY 5->60: corr -0.0147 t -1.97 p 0.3385 se 0.0075 up 0.0294 joint 0.0346 yrs 6/9 | top 3174 -0.0062 +- 0.0085 cost 0.0223 closed
+USDJPY 5->240: corr -0.0155 t -1.86 p 0.4208 se 0.0083 up 0.0319 joint 0.0377 yrs 5/9 | top 3178 -0.0130 +- 0.0180 cost 0.0223 OPEN
+USDJPY 15->60: corr -0.0144 t -1.97 p 0.3352 se 0.0073 up 0.0288 joint 0.0339 yrs 6/9 | top 3178 -0.0046 +- 0.0096 cost 0.0223 closed
+USDJPY 15->240: corr -0.0103 t -1.70 p 0.5553 se 0.0060 up 0.0221 joint 0.0264 yrs 5/9 | top 3178 +0.0015 +- 0.0142 cost 0.0223 closed
+EURUSD 5->60: corr +0.0007 t +0.09 p 1.0000 se 0.0081 up 0.0165 joint 0.0221 yrs 5/9 | top 3095 -0.0011 +- 0.0095 cost 0.0220 closed
+EURUSD 5->240: corr +0.0148 t +2.38 p 0.1201 se 0.0062 up 0.0269 joint 0.0313 yrs 6/9 | top 3097 +0.0062 +- 0.0145 cost 0.0220 closed
+EURUSD 15->60: corr +0.0038 t +0.45 p 1.0000 se 0.0086 up 0.0207 joint 0.0266 yrs 5/9 | top 3156 +0.0052 +- 0.0094 cost 0.0221 closed
+EURUSD 15->240: corr +0.0088 t +0.66 p 0.9994 se 0.0134 up 0.0350 joint 0.0444 yrs 7/9 | top 3157 +0.0109 +- 0.0281 cost 0.0221 OPEN
+XAGUSD 5->60: corr +0.0024 t +0.29 p 1.0000 se 0.0081 up 0.0182 joint 0.0238 yrs 6/9 | top 3177 -0.0000 +- 0.0074 cost 0.0222 closed
+XAGUSD 5->240: corr +0.0084 t +1.12 p 0.9460 se 0.0075 up 0.0231 joint 0.0283 yrs 6/9 | top 3174 -0.0007 +- 0.0127 cost 0.0222 closed
+XAGUSD 15->60: corr -0.0011 t -0.15 p 1.0000 se 0.0075 up 0.0158 joint 0.0210 yrs 5/9 | top 3236 +0.0017 +- 0.0095 cost 0.0224 closed
+XAGUSD 15->240: corr +0.0051 t +0.73 p 0.9984 se 0.0071 up 0.0190 joint 0.0239 yrs 5/9 | top 3238 +0.0047 +- 0.0157 cost 0.0224 closed
+== seed 4242303: p 0.12063 · cut 2.657 · cut10 2.671 · closed both ways 10/12
+USDJPY 5->60: corr -0.0147 t -1.97 p 0.3390 se 0.0075 up 0.0294 joint 0.0346 yrs 6/9 | top 3174 -0.0062 +- 0.0085 cost 0.0223 closed
+USDJPY 5->240: corr -0.0155 t -1.86 p 0.4216 se 0.0083 up 0.0319 joint 0.0377 yrs 5/9 | top 3178 -0.0130 +- 0.0180 cost 0.0223 OPEN
+USDJPY 15->60: corr -0.0144 t -1.97 p 0.3356 se 0.0073 up 0.0288 joint 0.0339 yrs 6/9 | top 3178 -0.0046 +- 0.0096 cost 0.0223 closed
+USDJPY 15->240: corr -0.0103 t -1.70 p 0.5548 se 0.0060 up 0.0221 joint 0.0264 yrs 5/9 | top 3178 +0.0015 +- 0.0143 cost 0.0223 closed
+EURUSD 5->60: corr +0.0007 t +0.09 p 1.0000 se 0.0081 up 0.0165 joint 0.0222 yrs 5/9 | top 3095 -0.0011 +- 0.0096 cost 0.0220 closed
+EURUSD 5->240: corr +0.0148 t +2.38 p 0.1206 se 0.0062 up 0.0269 joint 0.0313 yrs 6/9 | top 3097 +0.0062 +- 0.0145 cost 0.0220 closed
+EURUSD 15->60: corr +0.0038 t +0.45 p 1.0000 se 0.0086 up 0.0207 joint 0.0266 yrs 5/9 | top 3156 +0.0052 +- 0.0094 cost 0.0221 closed
+EURUSD 15->240: corr +0.0088 t +0.66 p 0.9994 se 0.0134 up 0.0350 joint 0.0444 yrs 7/9 | top 3157 +0.0109 +- 0.0281 cost 0.0221 OPEN
+XAGUSD 5->60: corr +0.0024 t +0.29 p 1.0000 se 0.0081 up 0.0182 joint 0.0239 yrs 6/9 | top 3177 -0.0000 +- 0.0074 cost 0.0222 closed
+XAGUSD 5->240: corr +0.0084 t +1.12 p 0.9456 se 0.0075 up 0.0231 joint 0.0283 yrs 6/9 | top 3174 -0.0007 +- 0.0127 cost 0.0222 closed
+XAGUSD 15->60: corr -0.0011 t -0.15 p 1.0000 se 0.0075 up 0.0158 joint 0.0210 yrs 5/9 | top 3236 +0.0017 +- 0.0095 cost 0.0224 closed
+XAGUSD 15->240: corr +0.0051 t +0.73 p 0.9984 se 0.0071 up 0.0190 joint 0.0239 yrs 5/9 | top 3238 +0.0047 +- 0.0157 cost 0.0224 closed
+== seed 4242304: p 0.12086 · cut 2.658 · cut10 2.668 · closed both ways 10/12
+USDJPY 5->60: corr -0.0147 t -1.97 p 0.3379 se 0.0075 up 0.0294 joint 0.0346 yrs 6/9 | top 3174 -0.0062 +- 0.0085 cost 0.0223 closed
+USDJPY 5->240: corr -0.0155 t -1.86 p 0.4190 se 0.0083 up 0.0319 joint 0.0377 yrs 5/9 | top 3178 -0.0130 +- 0.0180 cost 0.0223 OPEN
+USDJPY 15->60: corr -0.0144 t -1.97 p 0.3346 se 0.0073 up 0.0288 joint 0.0339 yrs 6/9 | top 3178 -0.0046 +- 0.0096 cost 0.0223 closed
+USDJPY 15->240: corr -0.0103 t -1.70 p 0.5546 se 0.0060 up 0.0221 joint 0.0264 yrs 5/9 | top 3178 +0.0015 +- 0.0142 cost 0.0223 closed
+EURUSD 5->60: corr +0.0007 t +0.09 p 1.0000 se 0.0081 up 0.0165 joint 0.0222 yrs 5/9 | top 3095 -0.0011 +- 0.0095 cost 0.0220 closed
+EURUSD 5->240: corr +0.0148 t +2.38 p 0.1209 se 0.0062 up 0.0269 joint 0.0313 yrs 6/9 | top 3097 +0.0062 +- 0.0145 cost 0.0220 closed
+EURUSD 15->60: corr +0.0038 t +0.45 p 1.0000 se 0.0086 up 0.0207 joint 0.0266 yrs 5/9 | top 3156 +0.0052 +- 0.0094 cost 0.0221 closed
+EURUSD 15->240: corr +0.0088 t +0.66 p 0.9993 se 0.0134 up 0.0350 joint 0.0444 yrs 7/9 | top 3157 +0.0109 +- 0.0281 cost 0.0221 OPEN
+XAGUSD 5->60: corr +0.0024 t +0.29 p 1.0000 se 0.0081 up 0.0182 joint 0.0239 yrs 6/9 | top 3177 -0.0000 +- 0.0074 cost 0.0222 closed
+XAGUSD 5->240: corr +0.0084 t +1.12 p 0.9463 se 0.0075 up 0.0231 joint 0.0283 yrs 6/9 | top 3174 -0.0007 +- 0.0127 cost 0.0222 closed
+XAGUSD 15->60: corr -0.0011 t -0.15 p 1.0000 se 0.0075 up 0.0158 joint 0.0210 yrs 5/9 | top 3236 +0.0017 +- 0.0095 cost 0.0224 closed
+XAGUSD 15->240: corr +0.0051 t +0.73 p 0.9983 se 0.0071 up 0.0190 joint 0.0239 yrs 5/9 | top 3238 +0.0047 +- 0.0157 cost 0.0224 closed
+== seed 4242305: p 0.12057 · cut 2.656 · cut10 2.669 · closed both ways 10/12
+USDJPY 5->60: corr -0.0147 t -1.97 p 0.3390 se 0.0075 up 0.0294 joint 0.0346 yrs 6/9 | top 3174 -0.0062 +- 0.0085 cost 0.0223 closed
+USDJPY 5->240: corr -0.0155 t -1.86 p 0.4224 se 0.0083 up 0.0319 joint 0.0377 yrs 5/9 | top 3178 -0.0130 +- 0.0180 cost 0.0223 OPEN
+USDJPY 15->60: corr -0.0144 t -1.97 p 0.3356 se 0.0073 up 0.0288 joint 0.0339 yrs 6/9 | top 3178 -0.0046 +- 0.0096 cost 0.0223 closed
+USDJPY 15->240: corr -0.0103 t -1.70 p 0.5562 se 0.0060 up 0.0221 joint 0.0264 yrs 5/9 | top 3178 +0.0015 +- 0.0142 cost 0.0223 closed
+EURUSD 5->60: corr +0.0007 t +0.09 p 1.0000 se 0.0081 up 0.0165 joint 0.0222 yrs 5/9 | top 3095 -0.0011 +- 0.0095 cost 0.0220 closed
+EURUSD 5->240: corr +0.0148 t +2.38 p 0.1206 se 0.0062 up 0.0269 joint 0.0313 yrs 6/9 | top 3097 +0.0062 +- 0.0145 cost 0.0220 closed
+EURUSD 15->60: corr +0.0038 t +0.45 p 1.0000 se 0.0086 up 0.0207 joint 0.0266 yrs 5/9 | top 3156 +0.0052 +- 0.0094 cost 0.0221 closed
+EURUSD 15->240: corr +0.0088 t +0.66 p 0.9995 se 0.0134 up 0.0350 joint 0.0444 yrs 7/9 | top 3157 +0.0109 +- 0.0281 cost 0.0221 OPEN
+XAGUSD 5->60: corr +0.0024 t +0.29 p 1.0000 se 0.0081 up 0.0182 joint 0.0238 yrs 6/9 | top 3177 -0.0000 +- 0.0074 cost 0.0222 closed
+XAGUSD 5->240: corr +0.0084 t +1.12 p 0.9457 se 0.0075 up 0.0231 joint 0.0283 yrs 6/9 | top 3174 -0.0007 +- 0.0127 cost 0.0222 closed
+XAGUSD 15->60: corr -0.0011 t -0.15 p 1.0000 se 0.0075 up 0.0158 joint 0.0210 yrs 5/9 | top 3236 +0.0017 +- 0.0095 cost 0.0224 closed
+XAGUSD 15->240: corr +0.0051 t +0.73 p 0.9986 se 0.0071 up 0.0190 joint 0.0239 yrs 5/9 | top 3238 +0.0047 +- 0.0157 cost 0.0224 closed

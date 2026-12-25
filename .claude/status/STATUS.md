@@ -1,13 +1,14 @@
 # Trellis — Implementation Status
 
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-24
 
 > **build/stage เท่านั้น · ไม่มี result-metric** (ผลทั้งหมด → `Plan/TRELLIS-010_LEDGER.md` keyed by Claim-ID) · doctrine/mechanism → `Plan/TRELLIS-010_v3_offensive_reframe.md` · narrative ก่อน reframe → `Plan/TRELLIS-010_ARCHIVE_prereframe.md`
 > DoD (CLAUDE.md): commit ที่แตะ experiment → update CLAIM block + FRONTIER · `python Scripts/ledger_check.py` ต้องผ่าน
 
 ## Current Stage — TRELLIS-010 v3 Offensive Reframe (research: DIRECTION edge)
 - **frame:** หา additive DIRECTION edge (root = engine edge ไม่ใช่ capital) · เป้า: $100 รอด + กำไรมาก + เข้าทุกโอกาส
-- **สถานะล่าสุด (09-03):** **Card AD-4 fine-cadence — certify v1 = KNOWN-DEFECT (Engineer execution-review R1/R2 + Claude-Verify ×2: F1 null-retention 27.8% · F2 calib-world ≠ H0 · F7 main stub) → วินอนุมัติ B′: บันทึก v1 (card §6.1/§7.1) · ไม่ pin · ไม่จอง claim · ไม่ charge → design v4 (C1 circular-shift null + triple H0-cal/redundancy-probe/H1 + §1 non-redundant) → design v5 + Alt-G/Alt-2 · deep review 23 รอบ (09-08/09) — **สถานะสด = แถว pipeline AD-4 + Blockers ด้านล่าง** [E13 รอบ 21 · ~~รอ Engineer R7~~ stale]** — แผน = `Plan/TRELLIS-010_card_AD4_fine_cadence.md` · script `Scripts/ad4_card.py` (~~`FROZEN_CERT` ว่าง~~ [2026-12-23: เติมแล้วที่ freeze-commit]) · **pre-approved (Win 09-03): outcome v2 ทั้ง ESTIMATION (~~7/40~~ 17/40) / FREE-KILL (exempt) · rule R6 ตัวอักษรเดิม** · ก่อนหน้า: AD-3 = STAGE-A KILL instrument-infeasible L1 budget-exempt [CLAIM-0021] · budget ~~คง **6/40**~~ = ดู LEDGER (เลขล่าสุดของ family v3) · **adaptive frontier ปิด 3 แกน (smooth AD-1 · recency AD-2 · detector AD-3) — แกน 4 fine-cadence ~~รอ A/B~~ รันแล้ว 12-23 · ผลดู CLAIM-0034** · residual คง: fold2016 NOT-adjudicated · P≈3.5 underpowered · MONO · aperiodic
+- **สถานะล่าสุด (12-25):** ใช้งบ 28/40 (card ล่าสุด BD-1) · โหมดต่อเนื่องเปิดอยู่ · การตรวจทั้งหมดครั้งที่ 2 ปิดครบแล้ว · active = ดึงทอง 2003–2007 สำหรับ DE-2, DC-2, EV2N, MS-2 (ยังไม่ freeze) · ลำดับงานและเวลา = `Plan/TRELLIS-010_continuous_tracker.md`
+- **สถานะก่อนหน้า (09-03 · AD-4 จบแล้ว 12-23 ดูแถว pipeline):** **Card AD-4 fine-cadence — certify v1 = KNOWN-DEFECT (Engineer execution-review R1/R2 + Claude-Verify ×2: F1 null-retention 27.8% · F2 calib-world ≠ H0 · F7 main stub) → วินอนุมัติ B′: บันทึก v1 (card §6.1/§7.1) · ไม่ pin · ไม่จอง claim · ไม่ charge → design v4 (C1 circular-shift null + triple H0-cal/redundancy-probe/H1 + §1 non-redundant) → design v5 + Alt-G/Alt-2 · deep review 23 รอบ (09-08/09) — **สถานะสด = แถว pipeline AD-4 + Blockers ด้านล่าง** [E13 รอบ 21 · ~~รอ Engineer R7~~ stale]** — แผน = `Plan/TRELLIS-010_card_AD4_fine_cadence.md` · script `Scripts/ad4_card.py` (~~`FROZEN_CERT` ว่าง~~ [2026-12-23: เติมแล้วที่ freeze-commit]) · **pre-approved (Win 09-03): outcome v2 ทั้ง ESTIMATION (~~7/40~~ 17/40) / FREE-KILL (exempt) · rule R6 ตัวอักษรเดิม** · ก่อนหน้า: AD-3 = STAGE-A KILL instrument-infeasible L1 budget-exempt [CLAIM-0021] · budget ~~คง **6/40**~~ = ดู LEDGER (เลขล่าสุดของ family v3) · **adaptive frontier ปิด 3 แกน (smooth AD-1 · recency AD-2 · detector AD-3) — แกน 4 fine-cadence ~~รอ A/B~~ รันแล้ว 12-23 · ผลดู CLAIM-0034** · residual คง: fold2016 NOT-adjudicated · P≈3.5 underpowered · MONO · aperiodic
 - **หมายเหตุ governance (09-03):** session 07-24/25 จบโดยไม่ต่อท้าย Progress Log/STATUS (ละเมิดกฎปิด session `/trellis-010`) → AD-4 อยู่เป็น untracked file 40 วัน · STATUS นี้เคยค้าง "AD-3" + Blockers ค้าง 07-11 → แก้ 09-03 · **Gate 0 clock-fix = ปิดแล้ว 07-04 (Engineer PASS-conditional · Progress Log)** — ไม่ใช่ blocker ของ tester/demo
 - **frontier + open/eliminated hypotheses:** LEDGER `## CURRENT FRONTIER`
 
@@ -34,6 +35,28 @@
 | AD-2 rolling-recency (card 6/40 · confirmatory KILL · clean freeze-commit · certify N=200 · estimation-first · execution-review PASS) | ✅ | CLAIM-0020 |
 | AD-3 regime-detector (STAGE-A KILL instrument-infeasible · SNR wall · budget-exempt · R4 corrected) | ✅ | CLAIM-0021 |
 | AD-4 fine-cadence quarterly expanding refit (design R1-R6 · certify v1 known-defect · **B′ → design v5 + Alt-G global rotation (§0 NORMATIVE N1-N13 · payoff-tuple rotation ทุก fold · dual statistic · KS⁺) · deep review 23 รอบ · Alt-2 refit ทุก fold · รอบ 23 apply แล้ว (pin block `ad4_card.py` = docstring v5 + SPEC_SHA/KS_T_UNITS/KS_ACHIEVED/RG14_TAGS · E15 ปิด (Engineer เห็นตรงกัน · วินสั่ง apply หลังเห็น patch) · (K) fail-closed · N10 docstring · tooling v15/v10) · Engineer commit-readiness review รอบ 24 = PASS-with-changes → apply แล้ว (deps +return_w · `pin_ad4.py` · pin block ก่อน `__main__`) · **commit spec `8271163` 09-09 (N11 freeze) → ขั้น 2 implement เสร็จ (`ad4_card.py` v2 + `tp1_card.py` return_w · regress RG1-13/15 PASS · RG7 oracle 3/3 · Engineer execution-review PASS-with-changes → apply F1-F12 แล้ว · RG14 W=50 กำลังรัน)** · **RG14 raise (09-09) → Engineer: spec defect §4 RG14 (comparator = stale-cache path ไม่ใช่ v5-local) → v6 re-entry 09-24 (วินสั่ง apply · SPEC_SHA ใหม่)** · **v6 C′ 09-24: RG12 ties/degeneracy = spec defect ที่สอง (collapse-only · N5 mapping)** · ~~ค้าง: regress v6 + RG14 (tags w50..w99) → Engineer (ขอบเขตที่เปลี่ยน)~~ [09-24: ~~regress + RG14 PASS · receipt ครบ~~ [แก้ 10-20] PASS 14:38 = closure 51d55003 (superseded) · closure ปัจจุบัน 9ed0224c: regress PASS บน Windows · RG14 22/50 (ถูก kill) · Engineer deep review = PASS-with-changes → doc sync] · ~~ค้าง: **RG14 ครบชุดบน .19 (venue = วินสั่ง · Progress Log 2026-10-20)**~~ [แก้ 10-22: B ทำแล้ว — S1 commit `958974d` → `run_958974d/` → preflight → regress → rg14 → accept บน .19 · ผล = LEDGER FRONTIER · archive `Scripts/ad4_cert_out_v2/host19_958974d/` · Progress Log 2026-10-22] [10-21: runner `host19_run.py` + `host19_state.py` แทน `host19_run.sh` · smoke2 บน .19 ผ่าน (Progress Log 2026-10-21) [แก้ 10-21: ผ่านเฉพาะเคสที่รัน · Engineer review พบ F1–F13 → r13] · r13: selftest 74/74 · F1 mutation 0/4→4/4 · smoke3 + chain `run_smoke3f` (checkpoint w50–w52 = A2) [แก้ 10-21: smoke3 L2 ไม่ได้ทดสอบ · OLD artifact ไม่เหลือ · รายการไม่ได้ทดสอบฉบับครบ = spec §11b] · ~~ค้าง: Engineer ตรวจ code r13 + output → วินสั่ง B~~ Engineer review r13 = PASS (class C ทั้งหมด · Progress Log 2026-10-21) · ~~ค้าง: วินสั่ง B~~ วินสั่ง B 10-21] → **commit v6 (~~E-24 card :91: card + `ad4_card.py` + `tp1_card.py` + tooling + `ad4_cert_out_v2/` commit เดียว~~ [แก้ 10-20] E-24 บังคับเฉพาะ card + `SPEC_SHA` ใน `ad4_card.py` commit เดียว · ผล RG14 ตามใน commit ถัดไปได้ · ~~รอวินสั่ง~~ [แก้ 10-22] ทำแล้ว: S1 `958974d` (ก่อนรัน) + result commit ผล B)** → ขั้น 3 pilot (รอวินสั่ง · [10-22] ต้องมาก่อน: โหมด pilot ใน `host19_run.py` (CMDS มีแค่ preflight/regress/rg14) + receipt ใน run dir ใหม่ — รัน regress+rg14 ใหม่ หรือ design โอน receipt = design ขั้น 3 ยังไม่เปิด · B ไม่ปลดล็อก pilot) → certify v2**) [2026-12-23: pilot · certify v2 · comparators จบ · freeze-commit ทำแล้ว · main บน .19 จบ ผ่าน accept และ execution-review] | ✅ | CLAIM-0034 |
+| CE-1 ความไวของการวัดทิศบนไม้ v4 (ไม่ใช้งบ) | ✅ | CLAIM-0023 |
+| DE-1 ทิศรายชั่วโมงจากตัวแปร OHLC (card 7/40) | ✅ | CLAIM-0024 |
+| NL-1 คู่ของตัวแปรรายชั่วโมง (card 8/40) | ✅ | CLAIM-0025 |
+| EV-1 ทิศหลังเหตุการณ์ในราคา (card 9/40) | ✅ | CLAIM-0026 |
+| EV-2 ราคาข้ามเลขกลม (card 10/40) | ✅ | CLAIM-0027 |
+| AL-1 การกลับทิศที่ไม่เป็นคาบ (card 11/40) | ✅ | CLAIM-0028 |
+| NL-2 คู่ของตัวแปรแยกช่วงวัน (card 12/40) | ✅ | CLAIM-0029 |
+| TD-1 แนวโน้มทองรายวัน (card 13/40) | ✅ | CLAIM-0030 |
+| FX-1 แนวโน้มดอลลาร์รายวัน (card 14/40) | ✅ | CLAIM-0031 |
+| MX-1 พันธบัตร หุ้น น้ำมันรายวัน (card 15/40) | ✅ | CLAIM-0032 |
+| XA-1 ค่าเงินรายชั่วโมงและตั้งแต่ต้นวัน (card 16/40) | ✅ | CLAIM-0033 |
+| RR-1 ดอกเบี้ยที่แท้จริงของสหรัฐรายวัน (card 18/40) | ✅ | CLAIM-0035 |
+| MS-1 ทิศตามสภาพตลาด (card 19/40) | ✅ | CLAIM-0036 |
+| JT-1 ตัวแปรรายชั่วโมงหลายตัวรวมกัน (card 20/40) | ✅ | CLAIM-0037 |
+| GT-1 สามตัวแปรพร้อมกัน (card 21/40) | ✅ | CLAIM-0038 |
+| SV-1 โลหะเงินรายชั่วโมงและตั้งแต่ต้นวัน (card 22/40) | ✅ | CLAIM-0039 |
+| LG-1 โลหะเงินระดับไม่กี่นาที (card 23/40) | ✅ | CLAIM-0040 |
+| FL-1 ค่าเงินระดับไม่กี่นาที (card 24/40) | ✅ | CLAIM-0041 |
+| TK-1 ค่าเงินและเงินช่วงตลาดโตเกียว (card 25/40) | ✅ | CLAIM-0042 |
+| TM-1 ช่วงเปลี่ยนเดือน (card 26/40) | ✅ | CLAIM-0043 |
+| SD-1 ผลตอบแทน 1 และ 5 วันล่าสุด (card 27/40) | ✅ | CLAIM-0044 |
+| BD-1 หลังวันที่ตลาดเคลื่อนแรง (card 28/40) | ✅ | CLAIM-0045 |
 
 ## Tooling / Governance
 - **Research Traceability System** [CLAIM-0011] — `Scripts/ledger_check.py` (validate + `--emit-index` + `--self-test`)

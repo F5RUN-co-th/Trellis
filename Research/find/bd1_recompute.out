@@ -1,0 +1,28 @@
+MAIN returns 9605 1979-01-02..2016-12-30 decisions 9350 | max|t| 1.9177 cut 2.766 p 0.4119 (100000 flips seed 909101) | intervals below use the card cut 2.756
+  gold 1d: events 922 t +0.907 mean +0.038 [-0.077,+0.153] p 0.9853
+  gold 5d: events 922 t +0.570 mean +0.062 [-0.239,+0.363] p 0.9996
+  usd 1d: events 950 t -0.302 mean -0.011 [-0.110,+0.089] p 1.0000
+  usd 5d: events 950 t +0.802 mean +0.068 [-0.167,+0.303] p 0.9943
+  rate 1d: events 982 t -1.285 mean -0.044 [-0.139,+0.050] p 0.8725
+  rate 5d: events 982 t -1.177 mean -0.092 [-0.309,+0.124] p 0.9216
+  stock 1d: events 978 t +0.798 mean +0.029 [-0.070,+0.127] p 0.9945
+  stock 5d: events 978 t -0.451 mean -0.041 [-0.289,+0.208] p 1.0000
+  oil 1d: events 772 t -1.918 mean -0.071 [-0.172,+0.031] p 0.4119
+  oil 5d: events 772 t -0.126 mean -0.010 [-0.229,+0.208] p 1.0000
+POST-HOC, all rows
+  event size 1.25: max|t| 1.876 at rate 5d cut 2.783 p 0.433 | t +0.84 +1.37 -0.40 -0.10 -1.76 -1.88 +1.32 -0.13 -0.12 -0.24 | events 1441-1885
+  event size 1.5: max|t| 1.892 at oil 1d cut 2.746 p 0.417 | t +0.80 +0.49 -0.42 +0.37 -1.25 -1.37 +0.53 -0.25 -1.89 -0.01 | events 985-1268
+  event size 2.0: max|t| 1.540 at rate 5d cut 2.751 p 0.707 | t +0.80 +0.59 -0.00 -0.11 -1.16 -1.54 +0.37 -0.23 -0.82 +0.51 | events 462-589
+  event size 2.5: max|t| 1.453 at stock 5d cut 2.754 p 0.773 | t +0.48 +1.22 -0.22 -0.16 -0.69 +0.08 +0.10 -1.45 -0.90 -0.19 | events 231-294
+  event rms window 20: max|t| 1.926 at rate 5d cut 2.762 p 0.405 | t +1.45 +1.07 -0.15 +0.37 -1.26 -1.93 +1.22 +0.37 -1.26 -0.48 | events 855-1110
+  event rms window 250->120: max|t| 2.280 at oil 1d cut 2.784 p 0.196 | t +0.95 +0.65 -0.23 +0.53 -1.12 -1.35 +1.29 -0.51 -2.28 -0.58 | events 785-941
+  gold scale window 20: max|t| 1.997 at oil 1d cut 2.758 p 0.346 | t +0.95 +0.70 -0.53 +0.17 -1.57 -1.12 +0.76 -0.31 -2.00 +0.34 | events 772-982
+  gold not scaled (log return): max|t| 2.261 at oil 1d cut 2.729 p 0.192 | t +0.34 +0.30 -0.42 +1.18 -0.68 -1.20 +1.21 +0.77 -2.26 -0.33 | events 772-982
+  no all-day mean removed: max|t| 1.931 at oil 1d cut 2.751 p 0.397 | t +0.90 +0.56 -0.31 +0.78 -1.28 -1.16 +0.78 -0.49 -1.93 -0.16 | events 772-982
+  gold trend 20/60/250 removed: max|t| 1.950 at oil 1d cut 2.752 p 0.380 | t +0.69 +0.29 -0.16 +1.00 -1.34 -1.33 +0.83 -0.39 -1.95 -0.21 | events 772-982
+  no autocorrelation in denominator: max|t| 1.931 at oil 1d cut 2.759 p 0.398 | t +0.93 +0.68 -0.30 +0.81 -1.25 -1.14 +0.80 -0.49 -1.93 -0.12 | events 772-982
+  autocorrelation 20 days: max|t| 1.921 at oil 1d cut 2.763 p 0.407 | t +0.87 +0.56 -0.31 +0.80 -1.32 -1.21 +0.77 -0.44 -1.92 -0.13 | events 772-982
+  skip two days: max|t| 2.132 at usd 1d cut 2.751 p 0.266 | t +0.30 +0.81 +2.13 +0.71 -1.59 -1.14 -1.46 -0.65 +0.17 +0.99 | events 772-982
+  only events with same-day US quotes: max|t| 1.660 at oil 1d cut 2.747 p 0.607 | t +0.91 +0.57 -0.30 +0.80 -1.45 -1.37 +0.97 -0.41 -1.66 +0.01 | events 621-952
+  drop events above 4 rms: max|t| 1.997 at oil 1d cut 2.779 p 0.348 | t +0.95 +0.47 -0.34 +0.80 -1.19 -1.09 +0.78 -0.12 -2.00 -0.16 | events 728-958
+  null flips whole months: max|t| 1.918 at oil 1d cut 2.227 p 0.408 | t +0.91 +0.57 -0.30 +0.80 -1.28 -1.18 +0.80 -0.45 -1.92 -0.13 | events 772-982

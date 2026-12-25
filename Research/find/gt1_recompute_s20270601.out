@@ -1,0 +1,35 @@
+days 2313 with events 2249 · events 34340 · cells 968 · max diff from the saved npz: t 1.1e-13 corr 8.2e-16 se 3.3e-17
+flips 200000 seed 20270601: max|t| 3.6421 |pos_x_slope|×ret60 · cut 3.9431 · p 0.15735 (se 0.00081)
+  two |pos_x_slope|×ret60 t +3.642 corr +0.0227 se 0.0062
+  two |slope60|×pos_x_slope t +3.554 corr +0.0210 se 0.0059
+  three ret60×slope60×pos_x_slope t +3.537 corr +0.0234 se 0.0066
+  two |pos_x_slope|×slope60 t +3.501 corr +0.0207 se 0.0059
+  two |dist_pdl|×vol30 t -3.303 corr -0.0346 se 0.0105
+  two |ret60|×pos_x_slope t +3.275 corr +0.0191 se 0.0058
+  one |pos_x_slope|×pos_x_slope t +3.165 corr +0.0180 se 0.0057
+  three posrange×slope60×clv5 t +3.040 corr +0.0169 se 0.0056
+  two |dist_pdh|×vol30 t -3.008 corr -0.0339 se 0.0113
+  two |slope60|×ret60 t +3.005 corr +0.0191 se 0.0064
+  three ret60×posrange×clv5 t +2.964 corr +0.0167 se 0.0056
+  three ret5×upwick×body t -2.736 corr -0.0162 se 0.0059
+corr 0.03 cell: excluded one 13/16 two 260/272 three 672/680 total 945/968 · not excluded: [np.str_('dist_pdh×dist_pdl×vol30'), np.str_('posrange×dist_pdh×dist_pdl'), np.str_('posrange×dist_pdh×vol30'), np.str_('posrange×dist_pdl×vol30'), np.str_('ret15×ret240×pos_x_slope'), np.str_('ret240×dist_pdh×dist_pdl'), np.str_('ret240×dist_pdl×vol30'), np.str_('ret60×slope60×pos_x_slope'), np.str_('|dist_pdh|×dist_pdh'), np.str_('|dist_pdh|×dist_pdl'), np.str_('|dist_pdh|×vol30'), np.str_('|dist_pdl|×dist_pdh'), np.str_('|dist_pdl|×dist_pdl'), np.str_('|dist_pdl|×posrange'), np.str_('|dist_pdl|×ret240'), np.str_('|dist_pdl|×vol30'), np.str_('|pos_x_slope|×ret60'), np.str_('|pos_x_slope|×slope60'), np.str_('|ret240|×vol30'), np.str_('|ret60|×pos_x_slope'), np.str_('|slope60|×pos_x_slope'), np.str_('|slope60|×ret60'), np.str_('|vol30|×vol30')]
+corr 0.03 all: excluded one 7/16 two 164/272 three 463/680 total 634/968
+corr 0.04 cell: excluded one 14/16 two 268/272 three 677/680 total 959/968 · not excluded: [np.str_('dist_pdh×dist_pdl×vol30'), np.str_('posrange×dist_pdh×dist_pdl'), np.str_('posrange×dist_pdl×vol30'), np.str_('|dist_pdh|×dist_pdh'), np.str_('|dist_pdh|×dist_pdl'), np.str_('|dist_pdh|×vol30'), np.str_('|dist_pdl|×dist_pdh'), np.str_('|dist_pdl|×dist_pdl'), np.str_('|dist_pdl|×vol30')]
+corr 0.04 all: excluded one 11/16 two 250/272 three 660/680 total 921/968
+corr 0.05 cell: excluded one 15/16 two 269/272 three 679/680 total 963/968 · not excluded: [np.str_('dist_pdh×dist_pdl×vol30'), np.str_('|dist_pdh|×vol30'), np.str_('|dist_pdl|×dist_pdh'), np.str_('|dist_pdl|×dist_pdl'), np.str_('|dist_pdl|×vol30')]
+corr 0.05 all: excluded one 14/16 two 265/272 three 675/680 total 954/968 · not excluded: [np.str_('dist_pdh×dist_pdl×vol30'), np.str_('posrange×dist_pdh×dist_pdl'), np.str_('posrange×dist_pdh×vol30'), np.str_('posrange×dist_pdl×vol30'), np.str_('ret240×dist_pdh×dist_pdl'), np.str_('|dist_pdh|×dist_pdh'), np.str_('|dist_pdh|×dist_pdl'), np.str_('|dist_pdh|×vol30'), np.str_('|dist_pdl|×dist_pdh'), np.str_('|dist_pdl|×dist_pdl'), np.str_('|dist_pdl|×posrange'), np.str_('|dist_pdl|×ret240'), np.str_('|dist_pdl|×vol30'), np.str_('|ret240|×vol30')]
+upper bound |r|+1.96se: quantiles 50/90/99/100% [0.0164 0.0233 0.0374 0.0652] · all-cells [0.0281 0.0356 0.0583 0.0934]
+max excluded value with cut: top cell 0.0472
+sec 110
+exit=0
+=====
+days 2313 with events 2249 · events 34340 · cells 968 · max diff from the saved npz: t 1.1e-13 corr 8.2e-16 se 3.3e-17
+t: {'|pos_x_slope|×ret60': 3.64, '|slope60|×pos_x_slope': 3.55, 'ret60×slope60×pos_x_slope': 3.54, '|pos_x_slope|×slope60': 3.5, '|ret60|×pos_x_slope': 3.27, '|pos_x_slope|×pos_x_slope': 3.17, '|slope60|×ret60': 3.0, '|ret60|×slope60': 2.7, '|ret60|×ret60': 2.02, '|slope60|×slope60': 2.69}
+corr between event scores (first row): [1.   0.74 0.88 0.74 0.82 0.66 0.91 0.81 0.59 0.67] · lowest pair 0.29
+corr between daily sums: min/median off-diagonal 0.3 0.74
+share of variance, first components [0.74 0.14 0.04 0.03]
+top-10 cells with |corr|>.5 to the best cell: observed 7 · under flips mean 2.1 share>=observed 0.008 · cells with |t|>=3: observed 10 · flips mean 2.4 share>=observed 0.018
+effective number of cells from cut (Bonferroni two-sided): 573.0
+corr of single scores ret60/slope60/pos_x_slope/posrange: [[1.0, 0.85, 0.75, 0.56], [0.85, 1.0, 0.9, 0.53], [0.75, 0.9, 1.0, 0.38], [0.56, 0.53, 0.38, 1.0]]
+sec 19
+exit=0

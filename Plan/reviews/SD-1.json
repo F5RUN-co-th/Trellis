@@ -1,0 +1,619 @@
+{
+ "card": "SD-1",
+ "script": "Scripts/sd1_short_daily.py",
+ "card_file": "Plan/TRELLIS-010_card_SD1_short_daily.md",
+ "note": "แปลงด้วย script จากตารางใน tracker §ฏ22 · utc = เวลา claude-verify · files = sha ของ commit ที่ส่งตรวจ",
+ "rounds": [
+  {
+   "round": 1,
+   "engineer": "ac113a21871b500dc",
+   "utc": "2026-12-24 09:14",
+   "commit": "a405e49",
+   "verdict": "PASS-with-changes",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_SD1_short_daily.md": "8c2aa4a98a91ff8a89c3d05d1c41667a49added906e81d855481bcc9f17cd583",
+    "Scripts/sd1_short_daily.py": "a7fe58c8d2443b6e919e7c2bfef76e0a3f70ec8f3b87f5647be899eeec0b24f3",
+    "Scripts/mx1_macro_trend.py": "aad31079078a551b3cd28f0050e7ad9a01f5c25cc8acb081655196a34b842aff",
+    "Scripts/fx1_dollar_lead.py": "9f39ff91af886f9d4468c8dbd62bc996b3ca8881b6a26fea6233d88216286d5e",
+    "Scripts/td1_daily_trend.py": "8b296e322104626ec2a65144163cb444189c294e21d6f1322bfc4548d821fd7f",
+    "Research/find/sd1_rehearse.py": "d6281212cb1262a696e8fbe54880f911c43360ade40330525f179429959dd173"
+   },
+   "findings": [
+    {
+     "id": "1",
+     "title": "null พบผิดราว 7.5% เมื่อผลทองวันติดกันสัมพันธ์กัน",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Partially",
+     "evidence": "Verified บางส่วน · `sd1:31` ตัวหารเดิม `sqrt(sum q²)` · `null` สลับรายวันจึงทำลายสหสัมพันธ์ของผลทอง · `se_nw.py` วัดทั้งสองตัวหาร · Claude เขียนตัวตรวจแยก `sd1_hac_check.py` (seed 24121601) ยังรันอยู่ · ตรรกะจริง: คะแนนวันติดกันสัมพันธ์กันเมื่อทั้งสัญญาณและผลสัมพันธ์กัน · ตัวเลข 0.075 ยังเป็นของ SE จนกว่าตัวตรวจจบ"
+    },
+    {
+     "id": "2",
+     "title": "เกณฑ์ 0.7 ไม่เคยวัด และทองไม่ถึง 0.80",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Partially",
+     "evidence": "Verified บางส่วน · `sd1_feasible.out` วัดเฉพาะ 0.6 และ 0.8 · จริงว่าไม่ได้วัด · 0.764/0.732 เป็นของ SE"
+    },
+    {
+     "id": "3",
+     "title": "หัวเรื่อง \"วันถัดไป\" ไม่ตรงช่วงที่วัด",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · card §3 เข้าที่ fixing i+1 จบ i+2 · selftest \"เว้นหนึ่งวันก่อนเข้า\" · จริง · ผลวันแรกไม่ถูกทดสอบ"
+    },
+    {
+     "id": "4",
+     "title": "\"ยังไม่มีใบใดทดสอบ\" ไม่ตรง DE-1",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · `de1_hourly_direction.py:16` มี `pd_ret`, `ret5d` · จริง · คำค้นเดิมของ Claude ไม่ครอบชื่อตัวแปร"
+    },
+    {
+     "id": "5",
+     "title": "แถว \"พบ\" ไม่มีกติกา BH",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · ค้น BH, 0.00125 ใน card SD-1 = 0 · จริง"
+    },
+    {
+     "id": "6",
+     "title": "หน่วย 0.7 ที่ใส่พิมพ์ออกมาเล็กกว่า",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Inferred",
+     "evidence": "Inferred · `sd1`: ใส่ก่อน `clear` หักตัวควบคุม · สมเหตุผล · 0.55–0.65 เป็นของ SE"
+    },
+    {
+     "id": "7",
+     "title": "0.7 มีกำไรเฉพาะต้นทุนต่ำ",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · `sd1_feasible.out` ต้นทุน 0.31–0.33 ที่ 0.015% · จริง · ที่ 0.05% ราว 1.0"
+    },
+    {
+     "id": "8",
+     "title": "rms รวมวันล่าสุด",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified จาก code · `rms()` · card เขียน \"ก่อนหน้า\" · จริง · ถ้อยคำผิด code ถูก"
+    },
+    {
+     "id": "9",
+     "title": "แยก 1 กับ 5 วันไม่ขาด",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Inferred",
+     "evidence": "Inferred · สองช่องใช้ผลวันเดียวกันร่วมกัน · สมเหตุผล · ตัวเลขเป็นของ SE"
+    },
+    {
+     "id": "10",
+     "title": "selftest ไม่คุมเกณฑ์และวันเริ่มน้ำมัน",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified จาก code · เกณฑ์เดิม 2.5 เทียบค่าจริง 4.8–5.7 · จริง · ไม่ได้รัน mutant ซ้ำ"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "R1 ตัวหารรวมสหสัมพันธ์ 5 วัน + แถวตรวจ ±0.1",
+     "decision": "รับ",
+     "note": "เพดานแถวตรวจตั้ง 0.06 เพราะ SE วัดได้ 0.0577 ที่ +0.1: **ยอมให้พบผิดถึง 6% ในกรณีนี้และเขียนไว้ใน card**",
+     "a": "ตรง: พบผิดเกิน 5% ใช้ตัดสินไม่ได้",
+     "b": "จริง (ข้อ 1)",
+     "c": "Newey–West เป็นวิธีมาตรฐาน",
+     "d": "อัตราพบผิดถูก",
+     "e": "code เพิ่มไม่กี่บรรทัด",
+     "f": "ใบเก่าใช้ตัวหารเดิม → ตรวจแล้วข้างล่าง",
+     "g": "สลับเป็นก้อน = SE วัดแล้วแย่กว่า"
+    },
+    {
+     "id": "R2 เกณฑ์ 0.8 · 4,000 ครั้ง",
+     "decision": "รับ",
+     "note": "null ใช้ 20,000 สำหรับเกณฑ์ และ 10,000 ต่อแถวตรวจ",
+     "a": "ตรง: ผลลบต้องมีความไวจริง",
+     "b": "จริง",
+     "c": "เกณฑ์ต้องวัด ณ ค่าที่อ้าง",
+     "d": "ขอบเขตผลลบหยาบขึ้น",
+     "e": "`power` นานขึ้น",
+     "f": "ไม่มี",
+     "g": "คง 0.7 แล้วยอมช่องทองตอบไม่ได้ = เสียช่องหลัก"
+    },
+    {
+     "id": "R3 แก้หัวเรื่องและแถวไม่พบ",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "ขอบเขตตรงสิ่งที่วัด",
+     "d": "กันอ่านผิด",
+     "e": "ถ้อยคำ",
+     "f": "ไม่มี",
+     "g": "เข้าทันทีที่ fixing i+1 ไม่ได้ เพราะหุ้นและพันธบัตรปิดหลัง fixing"
+    },
+    {
+     "id": "R4 ระบุ DE-1",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "ข้ออ้างว่าไม่มีต้องค้นครบ",
+     "d": "ความใหม่ถูกต้อง",
+     "e": "ถ้อยคำ",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "R5 เพิ่ม BH",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "ตรงกติกาโครงการ",
+     "d": "กันเรียก edge เร็วเกิน",
+     "e": "หนึ่งประโยค",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "6–9 ถ้อยคำ",
+     "decision": "รับ",
+     "note": "",
+     "a": "อ้อม",
+     "b": "จริง/สมเหตุผล",
+     "c": "เปิดเผยข้อจำกัด",
+     "d": "อ่านผลถูก",
+     "e": "ถ้อยคำ",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "10 selftest เข้มขึ้น",
+     "decision": "รับแบบปรับ",
+     "note": "(ส่งกลับ SE พร้อมรอบ 2)",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "test ต้องล้มเมื่อ code ผิด",
+     "d": "กันผลผิดก่อนเปิดครั้งเดียว",
+     "e": "หนึ่งค่าและหนึ่งข้อ",
+     "f": "ยังไม่รันด่าน",
+     "g": "เกณฑ์ 4.5 ของ SE ใกล้ค่าต่ำสุดที่ได้ 4.8 มาก ใช้ 4.3"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "ตัวหารเดิมพบผิด 0.0690 ที่ +0.1",
+     "checked": "claude",
+     "how": "sd1_hac_check.py seed 24121601"
+    },
+    {
+     "value": "ตัวหารเดิมพบผิด 0.0753–0.0763",
+     "checked": "engineer",
+     "how": "se_nw.py ของ Engineer"
+    },
+    {
+     "value": "ทองพบ 0.764 / 0.732 ที่ 0.7 ต่อปี",
+     "checked": "engineer",
+     "how": "se_probe.py ของ Engineer"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "engineer": "ac113a21871b500dc",
+   "utc": "2026-12-24 09:36",
+   "commit": "bfc1bc5",
+   "verdict": "PASS-with-changes",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_SD1_short_daily.md": "05e245c67bcb0f50ee9b6040c928c5ed6fcd08a3d51c5edd9fbafbb7de0ef448",
+    "Scripts/sd1_short_daily.py": "7d7324065e96be8549f1f80a5986bc81c1ffa71505b5d298ab99d05d2207cc3e",
+    "Scripts/mx1_macro_trend.py": "aad31079078a551b3cd28f0050e7ad9a01f5c25cc8acb081655196a34b842aff",
+    "Scripts/fx1_dollar_lead.py": "9f39ff91af886f9d4468c8dbd62bc996b3ca8881b6a26fea6233d88216286d5e",
+    "Scripts/td1_daily_trend.py": "8b296e322104626ec2a65144163cb444189c294e21d6f1322bfc4548d821fd7f",
+    "Research/find/sd1_rehearse.py": "d6281212cb1262a696e8fbe54880f911c43360ade40330525f179429959dd173"
+   },
+   "findings": [
+    {
+     "id": "1",
+     "title": "แถว +0.1 ใกล้เพดาน และไม่มีกติกาเมื่อตก",
+     "tag": "ผลจากการแก้",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · โอกาสตก 10% เป็น Inferred · วัดเอง 0.0571 · card §4 ข้อ 4 พูดถึงเฉพาะ `world` · `power()` หยุดเมื่อเกิน CAPR · จริง"
+    },
+    {
+     "id": "2",
+     "title": "§3 อ้าง 0.049 ชุดเดียว",
+     "tag": "ผลจากการแก้",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · `sd1_hac_check.out` 0.0487 จาก 3,000 ครั้ง เทียบ 0.0571 ที่วัดเอง · จริง · Claude อ่านการวัดชุดเดียวเป็นค่าแน่นอน"
+    },
+    {
+     "id": "3",
+     "title": "`daily_hac.py` เปิดข้อมูลจริงก่อน freeze",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · `daily_hac.out` พิมพ์ t สองแบบของสามใบเดิม · `rr1_hac.out` เพิ่มใบที่สี่ · จริง · ตัวหารใหม่และเกณฑ์ตรึงใน DRAFT 2 แล้วทั้งคู่ จึงต้องเปิดเผย ไม่ต้องเปลี่ยนแบบ"
+    },
+    {
+     "id": "4",
+     "title": "t ราย 10 ปีใช้ตัวหารเดิม",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · บรรทัดสุดท้ายของ `test()` · จริง · เป็นบรรทัดบรรยาย"
+    },
+    {
+     "id": "5",
+     "title": "selftest ไม่คุม `lag1`",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified จาก code · `selftest()` ไม่เรียก `lag1` · จริง · ไม่ได้รัน mutant ซ้ำ"
+    },
+    {
+     "id": "6",
+     "title": "docstring เขียน AR(1)",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · `sd1_hac_check.py` ฟังก์ชัน `ma` · จริง"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "R1 กติกาเมื่อตกแถวตรวจ",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง: กันตัดสินหลังเห็นผล",
+     "b": "จริง",
+     "c": "กติกาก่อนรัน",
+     "d": "ปิดช่องแก้ตามใจ",
+     "e": "ถ้อยคำ",
+     "f": "ไม่มี",
+     "g": "ขยับเพดาน = ลดเกณฑ์ · เพิ่มจำนวนครั้งลดโอกาสตกได้แต่ยังต้องมีกติกา"
+    },
+    {
+     "id": "R2 รายงานทุกชุด",
+     "decision": "รับ",
+     "note": "เติมค่าที่วัดเอง",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "ไม่เลือกค่าดี",
+     "d": "ความผิดที่เหลือเปิดเผย",
+     "e": "ถ้อยคำ",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "ข้อ 3 เปิดเผยใน §5",
+     "decision": "รับ",
+     "note": "รวม RR-1",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "เปิดเผยก่อน freeze",
+     "d": "ผู้อ่านรู้ว่าเห็นอะไร",
+     "e": "หนึ่งประโยค",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "ข้อ 4 ใช้ `tstat`",
+     "decision": "รับ",
+     "note": "",
+     "a": "อ้อม",
+     "b": "จริง",
+     "c": "ตัวหารเดียวทั้งใบ",
+     "d": "อ่านสม่ำเสมอ",
+     "e": "คำเดียว",
+     "f": "sha เปลี่ยน ต้องแก้ก่อนด่าน",
+     "g": "กำกับว่าใช้ตัวหารเดิม = คงสองแบบ"
+    },
+    {
+     "id": "ข้อ 5 selftest หนึ่งบรรทัด",
+     "decision": "รับ",
+     "note": "ในรอบนี้",
+     "a": "ตรง: แถวตรวจต้องทำงานจริง",
+     "b": "จริง",
+     "c": "test ต้องล้มเมื่อ code ผิด",
+     "d": "กันผ่านเงียบ",
+     "e": "หนึ่งบรรทัด",
+     "f": "sha เปลี่ยนพร้อมข้อ 4",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "ข้อ 6 docstring",
+     "decision": "รับ",
+     "note": "",
+     "a": "อ้อม",
+     "b": "จริง",
+     "c": "คำตรง code",
+     "d": "อ่านถูก",
+     "e": "ถ้อยคำ",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "ตัวหารใหม่พบผิด 0.0571 ที่ +0.1",
+     "checked": "claude",
+     "how": "sd1_lag_check.py seed 24122701–24122703 · 12,000 ครั้ง"
+    },
+    {
+     "value": "0.0600 (6,000) และ 0.0577 (3,000)",
+     "checked": "engineer",
+     "how": "se2_probe.py ของ Engineer"
+    },
+    {
+     "value": "ครอบพร้อมกัน 0.938–0.965",
+     "checked": "engineer",
+     "how": "se2_probe.py ของ Engineer"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "engineer": "ac113a21871b500dc",
+   "utc": "2026-12-24 10:18",
+   "commit": "e4655c4",
+   "verdict": "PASS",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_SD1_short_daily.md": "98e1dd31a89eb070b00381016d9600c4838ce70608e9bd30f37674aa87356b66",
+    "Scripts/sd1_short_daily.py": "6cfa7692e722a89b279cc249d1ad8c6c4b78d0e2deceb2b434959cc0ebfba5da",
+    "Scripts/mx1_macro_trend.py": "aad31079078a551b3cd28f0050e7ad9a01f5c25cc8acb081655196a34b842aff",
+    "Scripts/fx1_dollar_lead.py": "9f39ff91af886f9d4468c8dbd62bc996b3ca8881b6a26fea6233d88216286d5e",
+    "Scripts/td1_daily_trend.py": "8b296e322104626ec2a65144163cb444189c294e21d6f1322bfc4548d821fd7f",
+    "Research/find/sd1_rehearse.py": "d6281212cb1262a696e8fbe54880f911c43360ade40330525f179429959dd173"
+   },
+   "findings": [
+    {
+     "id": "1",
+     "title": "แถว +0.1 ต่ำเพราะเกณฑ์ชุดนี้สูง",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "B",
+     "result": "Partially",
+     "evidence": "Verified บางส่วน · รันเอง: เกณฑ์ 2.797 กับผล 12,000 ครั้งของ Claude ได้ 0.0449 / 0.0522 / 0.0458 · จริง · ค่ารวม 34,000 ครั้ง 0.054 เป็นของ SE"
+    },
+    {
+     "id": "2",
+     "title": "`test` ใช้เกณฑ์เดียวกับ `power`",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified จาก code · `sd1:53` และ `:61` เริ่มจาก `default_rng(SEED)` แล้วเรียก `null` 20,000 ครั้งเป็นอย่างแรก · จริง · ต่างได้เฉพาะถ้าข้อมูลหรือ code เปลี่ยน ซึ่ง FREEZE ผูกไว้"
+    },
+    {
+     "id": "3",
+     "title": "card ยังไม่มีผลด่าน",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · card SD-1 จบที่ §6 คำทำนาย · จริง"
+    },
+    {
+     "id": "4",
+     "title": "`sd1_lag_check.out` ทำซ้ำไม่ได้ทั้งเส้น",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · script จบที่ `np.savez` · จริง"
+    },
+    {
+     "id": "5",
+     "title": "`rr1_hac.out` ไม่อยู่ใน branch",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · `ls Research/find` ของ `sd1` มีเฉพาะ `daily_hac`, `sd1_hac_check` · จริง"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "หัวข้อผลด่านใน card",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "แบบ MX-1 §6",
+     "d": "ความไวอยู่กับ card",
+     "e": "หนึ่งตาราง",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "`rr1_hac.out` เข้า branch",
+     "decision": "รับ",
+     "note": "",
+     "a": "อ้อม",
+     "b": "จริง",
+     "c": "ที่มาครบ",
+     "d": "ตามรอยได้",
+     "e": "merge `a4-commit-a`",
+     "f": "ไม่มี",
+     "g": "ระบุชื่อ branch = ล้าสมัยเมื่อรวม"
+    },
+    {
+     "id": "ห้ามเปลี่ยน seed หลังเห็น 2.797",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง: ห้ามเลือกเกณฑ์",
+     "b": "จริง",
+     "c": "ลงทะเบียนก่อนรัน",
+     "d": "เข้มกว่าที่ประกาศเล็กน้อย",
+     "e": "ความไวลดเล็กน้อย นับใน `power` แล้ว",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "ห้ามวาง FREEZE ก่อน `sum`",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "ครบด่านก่อน",
+     "d": "กันข้ามด่าน",
+     "e": "ไม่มี",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "เพิ่มส่วนรวมผลใน `sd1_lag_check.py`",
+     "decision": "รับ",
+     "note": "",
+     "a": "อ้อม",
+     "b": "จริง",
+     "c": "ทำซ้ำได้",
+     "d": "ตามรอยได้",
+     "e": "สองบรรทัด",
+     "f": "ไม่แตะ code ของใบ",
+     "g": "ไม่มี"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "ที่เกณฑ์ 2.797: 0.0449 / 0.0522 / 0.0458",
+     "checked": "claude",
+     "how": "คำนวณจาก npz ของ sd1_lag_check"
+    },
+    {
+     "value": "รวมทุกชุด 34,000 ครั้ง 0.054",
+     "checked": "engineer",
+     "how": "se3_lag.py ของ Engineer"
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "engineer": "ac113a21871b500dc",
+   "utc": "2026-12-24 11:27",
+   "commit": "33aae85",
+   "verdict": "PASS",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_SD1_short_daily.md": "4cb2a55dc279431693379ac236118328f681a37422e582b014f1f7daa4891ae9",
+    "Scripts/sd1_short_daily.py": "6cfa7692e722a89b279cc249d1ad8c6c4b78d0e2deceb2b434959cc0ebfba5da",
+    "Scripts/mx1_macro_trend.py": "aad31079078a551b3cd28f0050e7ad9a01f5c25cc8acb081655196a34b842aff",
+    "Scripts/fx1_dollar_lead.py": "9f39ff91af886f9d4468c8dbd62bc996b3ca8881b6a26fea6233d88216286d5e",
+    "Scripts/td1_daily_trend.py": "8b296e322104626ec2a65144163cb444189c294e21d6f1322bfc4548d821fd7f",
+    "Research/find/sd1_rehearse.py": "d6281212cb1262a696e8fbe54880f911c43360ade40330525f179429959dd173"
+   },
+   "findings": [
+    {
+     "id": "1",
+     "title": "\"ไม่ใช่สามหลักฐาน\" ไม่ตรง",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · คำนวณเองจาก npz: สหสัมพันธ์ของ p แบบ 1–2 0.982, 1–3 −0.045 · `mx1:80-81` แบบ 3 ใช้โลก Q แยก · จริง · Claude เขียนคลุมเครือ"
+    },
+    {
+     "id": "2",
+     "title": "ค่าคาดคือ 101/201 ไม่ใช่ 0.5",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · คำนวณเอง: −2.98 / −2.91 / −2.55 se · จริง · Claude คำนวณเทียบ 0.5"
+    },
+    {
+     "id": "3",
+     "title": "การตรวจครอบแบบแรกเท่านั้น",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · `size_c.py` ใช้ `fake(…, True)` อย่างเดียว · Claude รันแบบ 3 เองด้วย seed 24122901–24122903 (1,500 โลก): p เฉลี่ย 0.5019 (−1.1 se), p ≤ 0.05 พบ 0.0327 · จริง · ผลของ SE (0.524) และของ Claude (0.502) อยู่สองข้างของค่าคาด ไม่พบว่าพบผิดเกิน"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "แก้บรรทัด `world`",
+     "decision": "รับ",
+     "note": "",
+     "a": "ตรง",
+     "b": "จริง",
+     "c": "ค่าคาดถูก",
+     "d": "อ่านถูก",
+     "e": "ถ้อยคำ",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    },
+    {
+     "id": "เพิ่มผลแบบ 2 และ 3",
+     "decision": "รับ",
+     "note": "เติมผลที่ Claude รัน",
+     "a": "ตรง: ครอบโลกครบ",
+     "b": "จริง",
+     "c": "วัดทุกแบบ",
+     "d": "ปิดข้อสงสัย",
+     "e": "ถ้อยคำ",
+     "f": "ไม่มี",
+     "g": "ไม่มี"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "world 62 / 58 / 49 จาก 1,002",
+     "checked": "claude",
+     "how": "นับจาก npz สามไฟล์บน .19"
+    },
+    {
+     "value": "สหสัมพันธ์ของ p 0.982 / −0.045 · ห่าง −2.98 / −2.91 / −2.55 se",
+     "checked": "claude",
+     "how": "คำนวณจาก npz เดียวกัน"
+    },
+    {
+     "value": "โลกใหม่แบบ 1 p เฉลี่ย 0.5139 · แบบ 3 0.5019",
+     "checked": "claude",
+     "how": "sd1_size_check.py และแบบ 3 seed 24122901–24122903"
+    },
+    {
+     "value": "โลกใหม่แบบ 2 และ 3 p เฉลี่ย 0.5062 / 0.5242",
+     "checked": "engineer",
+     "how": "se4_w.py ของ Engineer"
+    }
+   ],
+   "changed": {
+    "Plan/TRELLIS-010_card_SD1_short_daily.md": {
+     "sha": "ce35f5c7b35a7b5d5e0d197c9ec4e9ffe5191501274d65964e82a2e6c2dd121d",
+     "why": "ถ้อยคำใน §7: ค่าคาดของ p เฉลี่ยและผลโลกใหม่แบบ 2 และ 3 ตามข้อความที่ Engineer เขียนในรอบ 4 และเติมผลที่ Claude รัน · หัวเรื่องเปลี่ยน DRAFT 3 เป็นฉบับ freeze · ไม่เปลี่ยนเกณฑ์ seed หรือ code"
+    }
+   },
+   "stable_plan": "ข้อ 1–3 เป็น Material N ทั้งหมด · แก้เฉพาะถ้อยคำใน card §7 · Engineer ระบุว่าไม่ต้องตรวจซ้ำก่อนซ้อมและ freeze"
+  }
+ ]
+}

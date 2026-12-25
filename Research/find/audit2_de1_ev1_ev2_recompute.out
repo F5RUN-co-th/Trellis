@@ -1,0 +1,34 @@
+bars 3516292 sorted True
+days mine/project 2313 2313 same dates True
+payoff: events mine 44510 project 44494 both 44494 max|diff| 0.00e+00 n>1e-6 0
+posrange: events mine 35342 project 35342 both 35342 max|diff| 0.00e+00 n>1e-6 0
+ret60: events mine 35342 project 35342 both 35342 max|diff| 0.00e+00 n>1e-6 0
+open_ret: events mine 9168 project 9152 both 9152 max|diff| 0.00e+00 n>1e-6 0
+cells 79 max|t| 3.3275 [(('12-16', 4), np.float64(3.328)), (('06-21', 4), np.float64(3.324)), (('02-05', 6), np.float64(-3.273)), (('06-11', 2), np.float64(3.102)), (('06-11', 3), np.float64(3.015)), (('06-21', 3), np.float64(2.995))] (posrange=4 ret60=2)
+posrange 06-11 t 2.892  17-21 t 0.2
+flip by day: groups 2313 p_family 0.0494  95% 3.324  posrange 06-11 p_family 0.1870
+flip by week: groups 470 p_family 0.0617  95% 3.391  posrange 06-11 p_family 0.2193
+flip by month: groups 108 p_family 0.0749  95% 3.453  posrange 06-11 p_family 0.2500
+regrouped day: t posrange 12-16 3.328 max|t| 3.328 at ('12-16', 4) p_family 0.0495 p posrange 0.0495 · median var ratio 1.000 max 1.000
+regrouped week: t posrange 12-16 3.405 max|t| 3.440 at ('06-21', 4) p_family 0.0305 p posrange 0.0350 · median var ratio 1.026 max 1.351
+regrouped month: t posrange 12-16 3.552 max|t| 3.552 at ('12-16', 4) p_family 0.0165 p posrange 0.0165 · median var ratio 1.069 max 1.469
+posrange 12-16 by year sign+ 8 /9
+drop 5 largest days t 2.835
+drop 20 largest days t 2.137
+---- EV
+EV-1 events mine A 4844 D 16863 project A 4844 D 16863
+  max |daily diff| A 2h 0.00e+00 day 0.00e+00
+  max |daily diff| D 2h 0.00e+00 day 0.00e+00
+EV-1
+  t: A/two=2.312 A/day=2.840 Bpd/two=-0.263 Bpd/day=0.505 Bas/two=0.020 Bas/day=-1.390 D/two=-3.540 D/day=-2.871 E/two=1.306 E/day=0.587 C/day=-0.286 Gfix/two=0.425 Gset/two=-2.154 F=-0.926 | max D/two
+  flip by day: groups 2313 p_family 0.00522 · t grouped -3.540
+  flip by week: groups 470 p_family 0.00513 · t grouped -3.473
+  flip by month: groups 108 p_family 0.00417 · t grouped -3.215
+  drop largest days t [(5, np.float64(-3.713)), (20, np.float64(-4.411))]
+EV-2 events mine 2528 project 2528 max |daily diff| 2h 0.00e+00 day 0.00e+00
+EV-2
+  t: 2h=2.247 day=1.441 | max 2h
+  flip by day: groups 2313 p_family 0.04058 · t grouped 2.247
+  flip by week: groups 470 p_family 0.03159 · t grouped 2.324
+  flip by month: groups 108 p_family 0.02824 · t grouped 2.213
+  drop largest days t [(5, np.float64(1.375)), (20, np.float64(0.871))]
