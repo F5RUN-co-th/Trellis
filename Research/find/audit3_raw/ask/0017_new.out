@@ -1,0 +1,34 @@
+[askstop_old] new: วัดซ้ำหลังเห็นผลเดิม (post-hoc) · VERDICT, OUTCOME, DISCOVERY และ superseded ข้างล่างไม่ใช่คำตัดสินใหม่
+[askstop_old] ค่าประมาณ · v4 เดิม +532.8 ใหม่ +477.5 · เปลี่ยน 513 ไม้ (ผลใน facts ถูกแทนในหน่วยความจำ)
+[ES] rows=1486/1486 (rjR-missing dropped=0) · UNDEF==0 ✓ · slice-discipline ✓ 54 (no-lookahead power = smoke NEG-CTRL)
+[SETUP] n=1486 folds=['2015', '2016', '2017', '2018', '2019', '2020'] baseline=20 (19+rjR) ES=8 α=0.025 (m=2 · gate = S1+S2 เท่านั้น [P3])
+⚠ SIM-SEARCH · lockbox/guard ไม่แตะ · diagnostics ทั้งหมด = DESCRIPTIVE-ONLY non-gating
+
+[OBSERVED · script-owned] S1 linear-forced-median9 = -0.1976 (per-seed ['-0.0865', '-0.1981', '-0.4533', '-0.4546', '-0.4556', '-0.1976', '-0.0783', '-0.0600', '-0.0549'])
+[OBSERVED] S2 GBM-nested-median9 = -0.1587 (per-seed ['-0.1804', '-0.2730', '-0.0295', '-0.1864', '-0.0277', '-0.0545', '-0.1587', '-0.0040', '-0.2774'])
+
+[DIAG · non-gating] drop-one-scale (S1 observed เมื่อตัด features ของ scale นั้น):
+    drop δ=0.1: S1' = -0.1440 (Δ +0.0537)
+    drop δ=0.25: S1' = +0.0529 (Δ +0.2505)
+    drop δ=0.5: S1' = -0.1809 (Δ +0.0168)
+[DIAG] leave-max-out (os@0.1 |z|max=9.46sd · |z|>4sd = 13 วัน): จะรายงานผ่าน per-seed sensitivity ใน review (ตัด population กลาง pipeline เปลี่ยน folds — รายงาน z-профиль แทน)
+[DIAG] GATED-linear lift (seed 20260708) = -0.0868 — DESCRIPTIVE-ONLY นอก Bonferroni · ห้าม argue signal post-hoc
+
+[NULL S1 = OLS residual-perm · B=1000]
+    [ES1_S1] 10/1000 · 45s
+    [ES1_S1] 100/1000 · 449s
+    [ES1_S1] 500/1000 · 2358s
+    [ES1_S1] 1000/1000 · 4761s
+  p(S1) = 0.5984 · null mean -0.1643 · null-p95 +0.0693 · B=1000
+[NULL S2 = GBM-projection residual-perm · B=1000]
+    [ES1_S2] 10/1000 · 58s
+    [ES1_S2] 100/1000 · 577s
+    [ES1_S2] 500/1000 · 2573s
+    [ES1_S2] 1000/1000 · 4881s
+  p(S2) = 0.7542 · null mean -0.0665 · null-p95 +0.1446 · B=1000
+
+[DIAG ถาวร] null-mean: S1 -0.1643 · S2 -0.0665 — nested-lift point-positivity ≠ signal (บทเรียน CLAIM-0016)
+[MDE/sensitivity-floor emit] ต้อง observed ≳ null-p95 จึงจะ detect ที่ α นี้: S1 floor ≈ +0.0693 · S2 floor ≈ +0.1446 $/ไม้ (order-of-magnitude)
+
+[VERDICT · pipeline-owned] KILL — 8 DC encodings (δ∈{0.1,0.25,0.5}aw · M1 closes) · linear+GBM · real walk-exit · SEARCH — not-detected ≠ falsified (CLAIM-0013) · ไม่ใช่ event-stream ทั้งแนว · ไม่ใช่ tick-DC · ไม่ใช่ proven-zero · sensitivity-floor ≈ null-p95 (ดู emit)
+  p: S1=0.5984 · S2=0.7542 · α=0.025

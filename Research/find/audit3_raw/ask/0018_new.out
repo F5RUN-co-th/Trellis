@@ -1,0 +1,38 @@
+[askstop_old] new: วัดซ้ำหลังเห็นผลเดิม (post-hoc) · VERDICT, OUTCOME, DISCOVERY และ superseded ข้างล่างไม่ใช่คำตัดสินใหม่
+[askstop_old] ค่าประมาณ · v4 เดิม +532.8 ใหม่ +477.5 · เปลี่ยน 513 ไม้ (ผลใน facts ถูกแทนในหน่วยความจำ)
+[ES] rows=1486/1486 (rjR-missing dropped=0) · UNDEF==0 ✓ · slice-discipline ✓ 54 (no-lookahead power = smoke NEG-CTRL)
+[askstop_old] ค่าประมาณ · v4 เดิม +532.8 ใหม่ +477.5 · เปลี่ยน 513 ไม้ (ผลใน facts ถูกแทนในหน่วยความจำ)
+[P1 · POPULATION AUDIT] ES-1 n=1486 · ES-2 joined n=1486 · Jaccard=1.0000 · dropped=[]
+  overlap 100% — near-controlled comparison ยืน (membership asserted จริง)
+[SETUP] n=1486 folds=['2015', '2016', '2017', '2018', '2019', '2020'] baseline=20 tick-DC=8 α=0.025 (m=2 · gate = S1+S2 เท่านั้น)
+⚠ SIM-SEARCH · lockbox/guard ไม่แตะ · diagnostics = DESCRIPTIVE-ONLY non-gating
+
+[OBSERVED · script-owned] S1 linear-forced-median9 = -0.3788 (per-seed ['-0.3788', '-0.3810', '-0.6611', '-0.6847', '-0.5457', '-0.2935', '-0.2581', '-0.3275', '-0.2011'])
+[OBSERVED] S2 GBM-nested-median9 = -0.0318 (per-seed ['-0.0318', '-0.0184', '+0.2001', '-0.2662', '+0.0307', '-0.0593', '-0.0211', '-0.0357', '-0.4029'])
+
+[DIAG] drop-one-scale (S1' เมื่อตัด al+os ของ scale นั้น · tshare/dur คงอยู่):
+    drop δ=0.1: S1' = -0.4527 (Δ -0.0739)
+    drop δ=0.25: S1' = -0.2064 (Δ +0.1724)
+    drop δ=0.5: S1' = -0.2534 (Δ +0.1254)
+[DIAG] nested over baseline-28 (+M1-DC): S1 = -0.0719 · S2 = -0.0954 (resolution-specific increment · descriptive)
+[DIAG] os@0.1 z-profile: |z|max=5.87sd · |z|>4sd = 5 วัน (report-only · ไม่ recompute)
+[DIAG] GATED-linear lift (seed 20260708) = -0.0304 — non-gating
+
+[NULL S1 = OLS residual-perm · B=1000]
+    [ES2_S1] 10/1000 · 46s
+    [ES2_S1] 100/1000 · 463s
+    [ES2_S1] 500/1000 · 2294s
+    [ES2_S1] 1000/1000 · 4733s
+  p(S1) = 0.7672 · null mean -0.2719 · null-p95 -0.0452 · B=1000
+[NULL S2 = GBM-projection residual-perm · B=1000]
+    [ES2_S2] 10/1000 · 51s
+    [ES2_S2] 100/1000 · 474s
+    [ES2_S2] 500/1000 · 2395s
+    [ES2_S2] 1000/1000 · 4496s
+  p(S2) = 0.3487 · null mean -0.0814 · null-p95 +0.1571 · B=1000
+
+[DIAG ถาวร] null-mean: S1 -0.2719 · S2 -0.0814 — elevation per-feature-set (CLAIM-0016/0017) · point-positivity ≠ signal
+[MDE/sensitivity-floor emit] S1 floor ≈ -0.0452 · S2 floor ≈ +0.1571 $/ไม้
+
+[VERDICT · pipeline-owned] KILL — 8 tick-DC encodings (δ∈{0.1,0.25,0.5}aw · bid-only · classic dissection · tshare/dur wall-time) · linear+GBM · real walk-exit · SEARCH — not-detected ≠ falsified (CLAIM-0013) · ไม่ใช่ event-stream ทั้งแนว · ไม่ใช่ proven-zero
+  p: S1=0.7672 · S2=0.3487 · α=0.025

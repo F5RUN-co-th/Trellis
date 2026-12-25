@@ -1,0 +1,34 @@
+[askstop_old] new: วัดซ้ำหลังเห็นผลเดิม (post-hoc) · VERDICT, OUTCOME, DISCOVERY และ superseded ข้างล่างไม่ใช่คำตัดสินใหม่
+[askstop_old] ค่าประมาณ · v4 เดิม +532.8 ใหม่ +477.5 · เปลี่ยน 513 ไม้ (ผลใน facts ถูกแทนในหน่วยความจำ)
+[JOIN] rows=1486 kept=1486 nan-dropped={} missing-manifest=0 (A/B ใช้ population เดียวกัน = แฟร์ · M5 report)
+[SETUP] n=1486 folds=['2015', '2016', '2017', '2018', '2019', '2020'] α=0.0167 (m=3) B=1000 (escalate→5000 ถ้า borderline)
+⚠ SIM-SEARCH · lockbox/guard ไม่แตะ · S2 = CONFIRMATORY-NEGATIVE · selection-contaminated declared
+
+[OBSERVED · script-owned (R3 MAJOR-1)] S1 GBM-median9 = +0.0643 (per-seed ['+0.0426', '+0.0310', '+0.1060', '+0.0880', '+0.0915', '+0.0252', '+0.0643', '+0.1702', '+0.0269'])
+[OBSERVED] S2 forced-median9 = +0.0086 (per-seed ['+0.0086', '+0.0657', '-0.2375', '-0.2493', '-0.4069', '-0.1366', '+0.0476', '+0.0983', '+0.1531'])
+  ⚠ DISCOVERY: S1 emit +0.0643 ≠ provisional +0.1215 (LLM-transcribed/threading) — script-owned ชนะ · รายงานตามจริง
+  ⚠ DISCOVERY: S2 emit +0.0086 ≠ provisional -0.0742 (LLM-transcribed/threading) — script-owned ชนะ · รายงานตามจริง
+
+[NULL S1 primary = C-a GBM-projection residual-perm]
+    [S1_Ca] 10/1000 · 43s
+    [S1_Ca] 100/1000 · 438s
+    [S1_Ca] 500/1000 · 2159s
+    [S1_Ca] 1000/1000 · 4361s
+  p(S1 · C-a) = 0.4925 · null mean +0.0563 · B=1000
+[NULL S1 secondary = OLS residual-perm]
+    [S1_OLS] 10/1000 · 52s
+    [S1_OLS] 100/1000 · 452s
+    [S1_OLS] 500/1000 · 2456s
+    [S1_OLS] 1000/1000 · 5112s
+  p(S1 · OLS) = 0.5125 · null mean +0.0718 · B=1000
+[NULL S2 = OLS residual-perm (linear-matched)]
+    [S2_OLS] 10/1000 · 48s
+    [S2_OLS] 100/1000 · 476s
+    [S2_OLS] 500/1000 · 2381s
+    [S2_OLS] 1000/1000 · 4817s
+  p(S2) = 0.0370 · null mean -0.2341 · B=1000
+
+[DIAGNOSTIC ถาวร] null-mean elevation: S1-null mean = +0.0563 — mechanical property ของ nested-lift statistic (H0 ก็ให้ point-positive) · point-positivity ≠ signal
+
+[VERDICT · pipeline-owned] KILL — frontier tick-price eliminated · scope: 6 features · linear+GBM · real walk-exit · SEARCH 2012-2020 (ไม่ใช่ tick-price ทั้งแนว · ไม่ใช่ proven-zero · MDE-limited) · CLAIM-0015 → superseded→CLAIM-0016 (inference-completed · facts carried)
+  p: S1(C-a)=0.4925 · S1(OLS x-check)=0.5125 · S2=0.0370 · α=0.0167
