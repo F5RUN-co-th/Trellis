@@ -12,7 +12,7 @@ import numpy as np
 CARD = "TRELLIS-010_card_DE2_run.md"; SEED = 20261223; SHIFT = 10227; YEARS = 28; H0, H1 = 12, 16; CUT = 1.645; RHO = (0., .03, .042, .059); SPAN = ("2003-05-05", "2010-12-31"); SHARE, HOURS, GAP = .8, .9, 5; LAST = 18627          # 2020-12-31
 
 
-def code(): return D.sha((D.code_sha() + "".join(D.sha(open(os.path.join(HERE, x), "rb").read().replace(b"\r\n", b"\n")) for x in ("de2_run.py", "pre2011_seq.py"))).encode())
+def code(): return D.sha((D.code_sha() + "".join(D.sha(open(os.path.join(HERE, x), "rb").read().replace(b"\r\n", b"\n")) for x in ("de2_run.py", "pre2011_seq.py", "ask_exit.py"))).encode())
 
 
 def base(src):
@@ -20,11 +20,17 @@ def base(src):
     return D.sha((code() + str(src)).encode())
 
 
-def ctx_of(files):
-    """ctx รูปแบบเดียวกับ load_ctx() จากไฟล์ M1 ที่ระบุ · ปฏิทินเลื่อน 28 ปี · เวลาต้องเพิ่มขึ้นเสมอ"""
+def ctx_of(files, ask):
+    """ask = True: ต้องมี ask open และ ask high ทุกแถว (ใช้ exit ของ ask_exit) · False: ไม่ใส่ ask (exit เดิม ใช้เทียบกับ npz ที่ freeze เท่านั้น)
+    ctx รูปแบบเดียวกับ load_ctx() จากไฟล์ M1 ที่ระบุ · ปฏิทินเลื่อน 28 ปี · เวลาต้องเพิ่มขึ้นเสมอ"""
     L = [r.split("\t") for f in files for r in open(f, encoding="utf-8").read().splitlines()]; t = np.array([p[0].replace(".", "-") + "T" + p[1][:5] for p in L], "M8[m]").astype(np.int64) + SHIFT * 1440; assert (np.diff(t) > 0).all(), "เวลาซ้ำหรือไม่เรียง"
     if t[-1] // 1440 - SHIFT > LAST: raise SystemExit("[de2] STOP: ไฟล์ M1 มีแท่งหลังปี 2020 (guard/lockbox)")
-    A = np.array([[float(v) for v in (p[2], p[3], p[4], p[5], p[8])] for p in L]); day = t // 1440; return dict(t=t.astype("M8[m]"), tmin=t, o=A[:, 0], h=A[:, 1], l=A[:, 2], c=A[:, 3], sp=A[:, 4], hour=(t // 60) % 24, day=day, dow=(day + 4) % 7)
+    A = np.array([[float(v) for v in (p[2], p[3], p[4], p[5], p[8])] for p in L]); day = t // 1440; q = {}
+    if ask:
+        if any(len(p) != 11 for p in L): raise SystemExit("[de2] STOP: ไฟล์ M1 ไม่มี ask open และ ask high ครบทุกแถว")
+        B = np.array([[float(p[9]), float(p[10])] for p in L]); q = dict(ao=B[:, 0], ah=B[:, 1])
+        if (B[:, 0] < A[:, 0] - 1e-9).any() or (B[:, 1] < np.maximum(A[:, 1], B[:, 0]) - 1e-9).any(): raise SystemExit("[de2] STOP: ask ต่ำกว่า bid หรือ ask high ต่ำกว่า ask open")
+    return dict(q, t=t.astype("M8[m]"), tmin=t, o=A[:, 0], h=A[:, 1], l=A[:, 2], c=A[:, 3], sp=A[:, 4], hour=(t // 60) % 24, day=day, dow=(day + 4) % 7)
 
 
 def info(ctx):
@@ -41,21 +47,30 @@ def spans():
     a, b = np.datetime64(SPAN[0]), np.datetime64(SPAN[1]) + 1; return [(y, max(a, np.datetime64(f"{y}-01-01")), min(b, np.datetime64(f"{y + 1}-01-01"))) for y in range(int(SPAN[0][:4]), int(SPAN[1][:4]) + 1)]
 
 
-def build(path, shard, ns, files):
-    from opportunity_validation import build_days, trig_trade
-    ctx = ctx_of(files); every = build_days(ctx); days = every[shard::ns]; fast = {k: v.tolist() if k in ("o", "h", "l", "c", "sp", "hour", "dow") else v for k, v in ctx.items()}; X, E, P, C, miss = D.rows(ctx, days, D.close_out(fast, trig_trade))
-    np.savez(path, info=info(ctx), bars=np.unique(ctx["day"]) - SHIFT, X=X, P=P, C=C, R=np.array([x["R"] for x in days]), day=np.array([int(np.datetime64(x["dts"], "D").astype(int)) - SHIFT for x in days]), part=np.array([shard, ns, len(every)]), code=code(), src=D.sha("".join(D.sha(open(f, "rb").read()) for f in files).encode()))
+def outcomes(ctx, days):
+    """→ X E P C ข้าม · exit ใหม่เมื่อ ctx มี ask พร้อม P0 = ผลด้วย exit เดิม (รายงานอย่างเดียว) · ไม่มี ask = exit เดิม"""
+    from opportunity_validation import trig_trade
+    import ask_exit as AX
+    fast = {k: v.tolist() if k in ("o", "h", "l", "c", "sp", "hour", "dow", "ao", "ah") else v for k, v in ctx.items()}; old = D.rows(ctx, days, D.close_out(fast, trig_trade))
+    if "ao" not in ctx: return old, dict(exit="bid")
+    new = D.rows(ctx, days, D.close_out(fast, AX.trig)); return new, dict(exit="ask", P0=old[2])
+
+
+def build(path, shard, ns, files, ask):
+    from opportunity_validation import build_days
+    ctx = ctx_of(files, ask); every = build_days(ctx); days = every[shard::ns]; (X, E, P, C, miss), tag = outcomes(ctx, days)
+    np.savez(path, **tag, info=info(ctx), bars=np.unique(ctx["day"]) - SHIFT, X=X, P=P, C=C, R=np.array([x["R"] for x in days]), day=np.array([int(np.datetime64(x["dts"], "D").astype(int)) - SHIFT for x in days]), part=np.array([shard, ns, len(every)]), code=code(), src=D.sha("".join(D.sha(open(f, "rb").read()) for f in files).encode()))
     print(f"shard {shard}: วัน {len(days)} · เหตุการณ์ {int(np.isfinite(P[..., 0]).sum())} · ปิดที่แท่งสุดท้าย {int(C.sum())} · ข้าม {miss}")
 
 
-def load(files):
-    Z = [np.load(f) for f in files]; q = np.array([z["part"] for z in Z]); assert sorted(q[:, 0]) == list(range(q[0, 1])) and (q[:, 1:] == q[0, 1:]).all(), "shard ไม่ครบ"; assert {str(z["code"]) for z in Z} == {code()} and len({str(z["src"]) for z in Z}) == 1, "code หรือข้อมูลคนละชุด"
-    A = {k: np.concatenate([z[k] for z in Z]) for k in ("X", "P", "C", "R", "day")}; o = np.argsort(A["day"]); A = {k: v[o] for k, v in A.items()}; assert len(np.unique(A["day"])) == len(o) == q[0, 2], "จำนวนวันไม่ครบ"; A["info"], A["bars"] = Z[0]["info"], Z[0]["bars"]; A["yr"] = A["day"].astype("M8[D]").astype("M8[Y]").astype(int) + 1970; return A
+def load(files, kind="ask"):
+    Z = [np.load(f) for f in files]; assert {str(z["exit"]) for z in Z} == {kind}, f"npz ต้องสร้างด้วย exit แบบ {kind}"; q = np.array([z["part"] for z in Z]); assert sorted(q[:, 0]) == list(range(q[0, 1])) and (q[:, 1:] == q[0, 1:]).all(), "shard ไม่ครบ"; assert {str(z["code"]) for z in Z} == {code()} and len({str(z["src"]) for z in Z}) == 1, "code หรือข้อมูลคนละชุด"
+    A = {k: np.concatenate([z[k] for z in Z]) for k in ("X", "P", "C", "R", "day") + (("P0",) if kind == "ask" else ())}; o = np.argsort(A["day"]); A = {k: v[o] for k, v in A.items()}; assert len(np.unique(A["day"])) == len(o) == q[0, 2], "จำนวนวันไม่ครบ"; A["info"], A["bars"] = Z[0]["info"], Z[0]["bars"]; A["yr"] = A["day"].astype("M8[D]").astype("M8[Y]").astype(int) + 1970; return A
 
 
 def check(old, new):
     """SEARCH ผ่านปฏิทินที่เลื่อน ต้องเท่า npz ของ DE-1 ทุกค่า · ไม่พิมพ์ผลกำไร"""
-    O, N = D.load(old), load(new); d = np.array([str(x) for x in N["day"].astype("M8[D]")]); m = d >= "2012"; same = list(d[m]) == list(O["dts"]); bad = [k for k in ("X", "P", "C", "R") if not (same and np.array_equal(O[k], N[k][m], equal_nan=k != "C"))]          # ปี 2011 มีเฉพาะฝั่งที่เลื่อนปฏิทิน (DE-1 ใช้เป็นประวัติของ R เท่านั้น)
+    O, N = D.load(old), load(new, "bid"); d = np.array([str(x) for x in N["day"].astype("M8[D]")]); m = d >= "2012"; same = list(d[m]) == list(O["dts"]); bad = [k for k in ("X", "P", "C", "R") if not (same and np.array_equal(O[k], N[k][m], equal_nan=k != "C"))]          # ปี 2011 มีเฉพาะฝั่งที่เลื่อนปฏิทิน (DE-1 ใช้เป็นประวัติของ R เท่านั้น)
     print(f"[check] วัน {m.sum()} (ก่อน 2012 อีก {(~m).sum()}) · วันตรงกัน {same} · ตารางที่ไม่ตรง {bad} · {'FAIL' if bad or not same else 'PASS'}"); return 1 if bad or not same else 0
 
 
@@ -119,6 +134,7 @@ def freeze_line(files): return "DE2-FREEZE sha256 " + D.sha((code() + "".join(so
 
 def test(files):
     A = load(files); z, P = cell(A); y0, m = use(A); z, P, yr = z[m], P[m], A["yr"][m]; T, net, lng, n = day_sums(z, P); y = P[..., 0] - P[..., 1]; t = T.sum() / np.sqrt((T ** 2).sum()); p = (1 + (flips(T, 200000, np.random.default_rng(SEED)) >= t).sum()) / 200001; c = T.sum() / np.sqrt((z ** 2).sum() * (y ** 2).sum()); print(f"[DE-2] ปี {y0} ขึ้นไป · วัน {len(T)} · เกณฑ์หลัก: t {t:+.2f} · p ด้านเดียว {p:.4f} · corr {c:+.4f} · {'ผ่าน' if p <= .05 else 'ไม่ผ่าน'}\nรายปี (Σ คะแนน × y): " + " · ".join(f"{q} {T[yr == q].sum():+.2f}" for q in np.unique(yr)))
+    T0 = day_sums(*(v[m] for v in cell(dict(A, P=A["P0"]))))[0]; print(f"ด้วย exit เดิม (รายงานอย่างเดียว): t {T0.sum() / np.sqrt((T0 ** 2).sum()):+.2f}")
     if p <= .05: a, b = up(net), up(net - lng); print(f"เกณฑ์รอง: ไม้ {n.sum()} · สุทธิ {net.sum() / n.sum():+.4f} R/ไม้ t {a:+.2f} · เทียบถือ long เวลาเดียวกัน {(net - lng).sum() / n.sum():+.4f} R/ไม้ t {b:+.2f} · {'ผ่าน' if min(a, b) > 1.645 else 'ไม่ผ่าน'}\nสุทธิรายปี (R): " + " · ".join(f"{q} {net[yr == q].sum():+.2f}" for q in np.unique(yr)))
     return p <= .05
 
@@ -130,7 +146,7 @@ def selftest():
     def ctx(*T):
         with tempfile.TemporaryDirectory() as q:
             p = os.path.join(q, "a.csv"); open(p, "w", encoding="utf-8").write("".join(f"{s}\t1\t2\t0\t1\t5\t0\t30\n" for s in T))
-            try: return len(ctx_of([p])["o"])
+            try: return len(ctx_of([p], False)["o"])
             except SystemExit: return "หยุด"
     ok("ไฟล์ M1 ที่มีแท่งหลังปี 2020 = หยุดตั้งแต่อ่าน", [ctx("2005.01.03\t10:00:00", e) for e in ("2020.12.31\t23:59:00", "2021.01.01\t00:00:00", "2024.05.01\t10:00:00")] == [2, "หยุด", "หยุด"])
     a = np.arange(np.datetime64("2003-01-01"), np.datetime64("2021-01-01")); b = a + SHIFT; ymd = lambda v: [(int(str(x)[:4]), str(x)[4:]) for x in v]; ok("เลื่อน 28 ปี: วันเดือนและวันในสัปดาห์เดิมทุกวัน 2003–2020", all(q == (y + YEARS, r) for (y, r), q in zip(ymd(a), ymd(b))) and SHIFT % 7 == 0 and calendar.isleap(2032))
@@ -142,6 +158,21 @@ def selftest():
         except SystemExit: return "หยุด"
     out = lambda s: dict(A, day=np.r_[d[:-1], int(np.datetime64(s, "D").astype(int))]); ok("มีวันนอกช่วง (2011 · guard · ก่อน 2003-05-05) = หยุด", [stop(out(s)) for s in ("2010-12-31", "2011-01-03", "2021-06-01", "2003-05-02")] == [2006, "หยุด", "หยุด", "หยุด"])
     k = yr != 2008; low = hc.copy(); low[4, 1] = .89; ok("ปีที่ไม่มีแถวเลยหรือชั่วโมงขาดเกิน = ไม่ผ่าน", use(dict(P=P[k], day=d[k], yr=yr[k], info=hc, bars=A["bars"]))[0] == 2009 and stop(dict(P=P[yr < 2010], day=d[yr < 2010], yr=yr[yr < 2010], info=hc, bars=A["bars"])) == "หยุด" and use(dict(A, info=low))[0] == 2008); e = int(np.datetime64("2010-12-31", "D").astype(int)); cutb = lambda a, b: dict(A, bars=np.r_[np.arange(12000, a), np.arange(b, 15100)]); ok("วันทำการหายติดกันเกิน 5 หรือไฟล์จบก่อนกำหนด = หยุด · หายในปีที่ไม่ใช้ = ผ่าน", stop(cutb(e - 21, 15100)) == "หยุด" and stop(cutb(e - 600, e - 590)) == "หยุด" and stop(cutb(e - 600, e - 596)) == 2006 and stop(cutb(12600, 12700)) == 2006)
+    base_row = "2005.01.03\t10:{:02d}:00\t100.00\t101.00\t99.00\t100.00\t5\t0\t30"
+    def asks(*tail):
+        with tempfile.TemporaryDirectory() as q:
+            p = os.path.join(q, "a.csv"); open(p, "w", encoding="utf-8").write("".join(base_row.format(i) + e + "\n" for i, e in enumerate(tail)))
+            try: c = ctx_of([p], True); return c["ao"].tolist(), c["ah"].tolist()
+            except SystemExit: return "หยุด"
+    G = "\t100.30\t101.40"; ok("ask: ครบทุกแถว = ใช้ได้ · ขาดบางแถว ขาดทั้งหมด หรือ ask ต่ำกว่า bid = หยุด", [asks(G, G), asks(G, ""), asks("", ""), asks(G, "\t99.90\t101.40"), asks(G, "\t100.30\t100.90")] == [([100.3, 100.3], [101.4, 101.4])] + ["หยุด"] * 4)
+    import ask_exit as AX, opportunity_validation as OV
+    toy = D.toy_ctx(np.random.default_rng(4), 110); days = OV.build_days(toy); (_X, _E, P1, _C, _m), t1 = outcomes(AX.approx(toy), days); (_X, _E, P2, _C, _m), t2 = outcomes(toy, days); v = np.isfinite(P1[..., 1]); ch = np.mean(np.abs(P1[..., 1] - P2[..., 1])[v] > 1e-9); ok(f"build: LONG และผลเดิม P0 เท่าเดิมทุกไม้ · SHORT เปลี่ยน {ch:.3f} ของ {v.sum()} ไม้ · ป้าย exit ถูก", v.sum() > 500 and ch > 0 and np.array_equal(P1[..., 0], P2[..., 0], equal_nan=True) and np.array_equal(t1["P0"], P2, equal_nan=True) and (t1["exit"], t2["exit"]) == ("ask", "bid"))
+    with tempfile.TemporaryDirectory() as q:
+        def z(kind, **k): p = os.path.join(q, kind + ".npz"); np.savez(p, exit=kind, info=0, bars=0, X=np.zeros((1, 1)), P=np.zeros((1, 1)), C=np.zeros(1), R=np.ones(1), day=np.array([13000]), part=np.array([0, 1, 1]), code=code(), src="s", **k); return p
+        def got(p, *k):
+            try: load([p], *k); return True
+            except AssertionError: return False
+        a, b = z("ask", P0=np.zeros((1, 1))), z("bid"); ok("npz ของ exit เดิมใช้ได้เฉพาะ check · ของ exit ใหม่ใช้ได้เฉพาะด่านและ test", [got(a), got(b), got(a, "bid"), got(b, "bid")] == [True, False, False, True])
     print(f"[de2_run] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
 
@@ -149,7 +180,7 @@ def main(a):
     if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")
     m, f = (a[1] if len(a) > 1 else ""), a[2:]
     if m == "--selftest": return selftest()
-    if m == "build" and len(f) >= 4: build(f[0], int(f[1]), int(f[2]), f[3:]); return 0
+    if m in ("build", "rebuild") and len(f) >= 4: build(f[0], int(f[1]), int(f[2]), f[3:], m == "build"); return 0
     if m == "check" and "--" in f: i = f.index("--"); return check(f[:i], f[i + 1:])
     if m == "cover" and f: return cover(f)
     if m == "power" and f: return power(f)

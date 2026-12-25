@@ -95,10 +95,10 @@ def fetch(d, a, b, gap=1., get=None, wait=5., again=False):
 
 
 def bars(t, k):
-    """tick หนึ่งชั่วโมง → แถว M1 เวลา EET (ปัดราคาเป็น 2 ตำแหน่งต่อ tick ก่อนรวม เหมือนไฟล์เดิม)"""
+    """tick หนึ่งชั่วโมง → แถว M1 เวลา EET (ปัดราคาเป็น 2 ตำแหน่งต่อ tick ก่อนรวม เหมือนไฟล์เดิม) · สองช่องท้าย = ask open และ ask high ของแท่ง (ใช้ตรวจ stop ฝั่ง SHORT ใน ask_exit)"""
     def cents(v): u, i = np.unique(v, return_inverse=True); return np.array([float(f"{x * .001:.2f}") for x in u.tolist()])[i]
-    bid, ask = cents(k["bid"]), cents(k["ask"]); m = (k["ms"] // 60000).astype(int); g = np.flatnonzero(np.r_[True, np.diff(m) > 0]); e = np.r_[g[1:], len(m)]; sp = np.add.reduceat(np.rint((ask - bid) / .01), g) / (e - g); hi, lo = np.maximum.reduceat(bid, g), np.minimum.reduceat(bid, g); w = t.replace(tzinfo=timezone.utc)
-    return [f"{(w + timedelta(minutes=int(m[i]))).astimezone(EET):%Y.%m.%d\t%H:%M}:00\t{bid[i]:.2f}\t{hi[n]:.2f}\t{lo[n]:.2f}\t{bid[j - 1]:.2f}\t{j - i}\t0\t{round(float(sp[n]))}" for n, (i, j) in enumerate(zip(g, e))]
+    bid, ask = cents(k["bid"]), cents(k["ask"]); m = (k["ms"] // 60000).astype(int); g = np.flatnonzero(np.r_[True, np.diff(m) > 0]); e = np.r_[g[1:], len(m)]; sp = np.add.reduceat(np.rint((ask - bid) / .01), g) / (e - g); hi, lo = np.maximum.reduceat(bid, g), np.minimum.reduceat(bid, g); ah = np.maximum.reduceat(ask, g); w = t.replace(tzinfo=timezone.utc)
+    return [f"{(w + timedelta(minutes=int(m[i]))).astimezone(EET):%Y.%m.%d\t%H:%M}:00\t{bid[i]:.2f}\t{hi[n]:.2f}\t{lo[n]:.2f}\t{bid[j - 1]:.2f}\t{j - i}\t0\t{round(float(sp[n]))}\t{ask[i]:.2f}\t{ah[n]:.2f}" for n, (i, j) in enumerate(zip(g, e))]
 
 
 def m1(d, out, a, b):
@@ -141,8 +141,8 @@ def spikes(d, names, get=None):
 
 
 def same(new, old):
-    """ทุกแท่งในช่วงของไฟล์ใหม่ต้องตรงกับไฟล์เดิมทุกตัวอักษร"""
-    rd = lambda p: {r[:16]: r for r in open(p, encoding="utf-8").read().splitlines()}; A, B = rd(new), rd(old); lo, hi = min(A), max(A); B = {k: v for k, v in B.items() if lo <= k <= hi}; diff = [k for k in A.keys() & B.keys() if A[k] != B[k]]
+    """ทุกแท่งในช่วงของไฟล์ใหม่ต้องตรงกับไฟล์เดิมทุกตัวอักษร (เก้าช่องแรก · ไฟล์เดิมไม่มี ask)"""
+    rd = lambda p: {r[:16]: "\t".join(r.split("\t")[:9]) for r in open(p, encoding="utf-8").read().splitlines()}; A, B = rd(new), rd(old); lo, hi = min(A), max(A); B = {k: v for k, v in B.items() if lo <= k <= hi}; diff = [k for k in A.keys() & B.keys() if A[k] != B[k]]
     print(f"[same] ใหม่ {len(A)} · เดิมในช่วงเดียวกัน {len(B)} · มีฝั่งเดียว {len(A.keys() ^ B.keys())} · ค่าไม่ตรง {len(diff)}"); [print(A[k], "|", B[k]) for k in sorted(diff)[:5]]; return 1 if diff or A.keys() ^ B.keys() or not A else 0
 
 
@@ -164,8 +164,8 @@ def selftest():
         r1 = fetch(d, "2012-03-23", "2012-03-23", 0., fake, 0.); ok("ชั่วโมงที่ล้มเหลวถาวร → exit 1 และ m1 ไม่ทำงาน", r1 == 1 and m1(d, os.path.join(d, "x.csv"), "2012-03-23", "2012-03-23") == 1); t = H[0]; ex = lambda h, s: os.path.exists(path(d, t.replace(hour=h)) + s); ok("404 และไฟล์ว่าง = ไม่มีข้อมูล · ลองซ้ำแล้วได้ = มี · ไฟล์ขาดท้ายถูกดึงใหม่", ex(3, ".none") and ex(4, ".none") and ex(5, ".bi5") and ex(7, ".bi5") and not ex(6, ".bi5") and not ex(6, ".none"))
         fake.down = False; before = dict(calls); r2 = fetch(d, "2012-03-23", "2012-03-23", 0., fake, 0.); ok("รันซ้ำดึงเฉพาะชั่วโมงที่ล้มเหลว", r2 == 0 and [u for u in calls if calls[u] != before[u]] == [u for u in calls if "/06h" in u]); r0 = m1(d, os.path.join(d, "x.csv"), "2012-03-23", "2012-03-23"); ok("ตอบว่าไม่มีเพียงวันเดียว → m1 ไม่ทำงาน", r0 == 1)
         for h in (3, 4): q = path(d, t.replace(hour=h)) + ".none"; w = open(q, encoding="utf-8").read().split(); open(q, "w", encoding="utf-8").write(w[0] + " 2000-01-01")
-        fetch(d, "2012-03-23", "2012-03-23", 0., fake, 0., True); r3 = m1(d, os.path.join(d, "x.csv"), "2012-03-23", "2012-03-23"); L = open(os.path.join(d, "x.csv"), encoding="utf-8").read().splitlines(); b1, a1, b2 = (float(f"{v * .001:.2f}") for v in (1569085, 1570065, 1569500)); ok("แท่ง: เวลา EET ฤดูหนาว +2 · ปัดต่อ tick · spread เฉลี่ย · 22 ชม. × 3 แท่ง", r3 == 0 and len(L) == 66 and L[0] == f"2012.03.23\t02:00:00\t{b1:.2f}\t1569.50\t{b1:.2f}\t{b2:.2f}\t2\t0\t{round((round((a1 - b1) / .01) + 50) / 2)}")
-        ok("same จับค่าที่ต่างได้", same(os.path.join(d, "x.csv"), os.path.join(d, "x.csv")) == 0); open(os.path.join(d, "y.csv"), "w", encoding="utf-8").write("\n".join([L[0][:-1] + "9"] + L[1:-1]) + "\n"); ok("same ไม่ผ่านเมื่อค่าหรือจำนวนแท่งต่าง", same(os.path.join(d, "x.csv"), os.path.join(d, "y.csv")) == 1)
+        fetch(d, "2012-03-23", "2012-03-23", 0., fake, 0., True); r3 = m1(d, os.path.join(d, "x.csv"), "2012-03-23", "2012-03-23"); L = open(os.path.join(d, "x.csv"), encoding="utf-8").read().splitlines(); b1, a1, b2 = (float(f"{v * .001:.2f}") for v in (1569085, 1570065, 1569500)); ok("แท่ง: เวลา EET ฤดูหนาว +2 · ปัดต่อ tick · spread เฉลี่ย · 22 ชม. × 3 แท่ง", r3 == 0 and len(L) == 66 and L[0] == f"2012.03.23\t02:00:00\t{b1:.2f}\t1569.50\t{b1:.2f}\t{b2:.2f}\t2\t0\t{round((round((a1 - b1) / .01) + 50) / 2)}\t{a1:.2f}\t{a1:.2f}")
+        ok("same จับค่าที่ต่างได้", same(os.path.join(d, "x.csv"), os.path.join(d, "x.csv")) == 0); open(os.path.join(d, "y.csv"), "w", encoding="utf-8").write("\n".join([L[0].replace("\t0\t", "\t0\t9", 1)] + L[1:-1]) + "\n"); ok("same ไม่ผ่านเมื่อค่าหรือจำนวนแท่งต่าง", same(os.path.join(d, "x.csv"), os.path.join(d, "y.csv")) == 1)
         q = path(d, t.replace(hour=3)) + ".none"; open(q, "w", encoding="utf-8").write("404 2000-01-01"); r = one(d, t.replace(hour=3), lambda u: (200, tick), 0., True); ok("ถามซ้ำแล้วมีข้อมูล = ใช้ค่าใหม่", r == "มี" and ex(3, ".bi5") and not os.path.exists(q))
     v = np.full(40, 400000); w = v.copy(); w[10] = 350000; w[20:23] = 404000; w[30:34] = 404000; K = np.zeros(40, REC); K["ms"] = np.arange(40) * 1000; K["bid"] = w; K["ask"] = v + 500; K["ask"][30:34] += 4000; K["ask"][20:23] += 4000; K["bid"][5] = 401000; ok("broken: ตัดกลุ่ม 1 และ 3 tick กับ bid > ask · ไม่ตัดกลุ่ม 4 tick", np.flatnonzero(broken(K)).tolist() == [5, 10, 20, 21, 22])
     with tempfile.TemporaryDirectory() as d:

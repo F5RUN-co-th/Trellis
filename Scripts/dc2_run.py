@@ -39,27 +39,34 @@ def day_cover(ctx, tab):
     return np.array(out)
 
 
+def redo(ctx, tab, A):
+    """ctx มี ask = คำนวณผลสองฝั่งใหม่ด้วย ask_exit.walk (two0 = ผลด้วย exit เดิม รายงานอย่างเดียว) · ไม่มี ask = ผลเดิม"""
+    if "ao" not in ctx: return A
+    import ask_exit as AX
+    fin, late = (np.array([x[k] for x in tab])[A["j"]] for k in ("fin", "late")); day, two = AX.walk(ctx, A["q"] + 1, fin, late, A["R"], None, A["sp"]); return dict(A, day=day, two=two, two0=A["two"])
+
+
 def rows(ctx, tick=None):
     """→ แถวเหตุการณ์ D ตาม EV-1 + วันจริง (เลื่อนกลับ) · tick = {นาทีที่เลื่อนแล้ว: spread}"""
-    tab = E1.table(ctx); A = E1.assemble(ctx, tab, tick); m = A["kind"] == K; B = {k: A[k][m] for k in COL}; return dict(B, j=A["j"][m], date=A["date"] - R2.SHIFT, tmin=B["tmin"] - R2.SHIFT * 1440, avg=ctx["sp"][A["q"][m] + 1], open=ctx["o"][A["q"][m] + 1], full=day_cover(ctx, tab))
+    tab = E1.table(ctx); A = redo(ctx, tab, E1.assemble(ctx, tab, tick)); m = A["kind"] == K; B = {k: A[k][m] for k in COL + ("two0",) if k in A}; return dict(B, j=A["j"][m], date=A["date"] - R2.SHIFT, tmin=B["tmin"] - R2.SHIFT * 1440, avg=ctx["sp"][A["q"][m] + 1], open=ctx["o"][A["q"][m] + 1], full=day_cover(ctx, tab))
 
 
 def check(old, tick, files):
     """2012–2020 ผ่านทางนี้ต้องเท่าแถว D ของ npz ที่ freeze ของ EV-1 ทุกค่า · t ผ่าน daily และ tval ต้องเท่า CLAIM-0026 (SEARCH เปิดผลแล้ว)"""
     O = dict(np.load(old)); m = O["kind"] == K; T = {int(np.datetime64(r.split(",")[0].replace(" ", "T"), "m").astype(int)) + R2.SHIFT * 1440: float(r.split(",")[1]) for r in open(tick, encoding="utf-8").read().splitlines()[1:]}
-    N = rows(R2.ctx_of(files), T); n = N["date"][N["j"]] >= int(np.datetime64("2012-01-01", "D").astype(int)); bad = [k for k in COL if not np.array_equal(O[k][m], N[k][n])] + ([] if np.array_equal(O["date"][O["j"][m]], N["date"][N["j"][n]]) else ["วัน"]); t = tval(daily(N, 2012)[0]); bad += [] if round(t, 2) == -3.54 else ["t"]
+    N = rows(R2.ctx_of(files, False), T); n = N["date"][N["j"]] >= int(np.datetime64("2012-01-01", "D").astype(int)); bad = [k for k in COL if not np.array_equal(O[k][m], N[k][n])] + ([] if np.array_equal(O["date"][O["j"][m]], N["date"][N["j"][n]]) else ["วัน"]); t = tval(daily(N, 2012)[0]); bad += [] if round(t, 2) == -3.54 else ["t"]
     d = N["date"].astype("M8[D]").astype("M8[Y]").astype(int) + 1970; f = (N["full"] >= FULL).all(1); print(f"[dc2 check] เหตุการณ์ {int(m.sum())} · t บน SEARCH {t:+.3f} (CLAIM-0026: -3.54) · ที่ไม่ตรง {bad} · {'FAIL' if bad else 'PASS'}\nวันที่ครบ (นาทีที่มีแท่ง ≥ {FULL} ทั้งสองช่วง) ต่อวันทำการ: " + " · ".join(f"{y} {f[d == y].sum() / np.busday_count(f'{y}-01-01', f'{y + 1}-01-01'):.3f}" for y in np.unique(d))); return 1 if bad else 0
 
 
 def build(path, folder, files):
-    ctx = R2.ctx_of(files); A = rows(ctx); T = first_ticks(folder, np.unique(A["tmin"])); hit = np.array([t in T for t in A["tmin"].tolist()]); off = np.array([abs(T[t][0] - o) > .011 for t, o in zip(A["tmin"].tolist(), A["open"]) if t in T]); print(f"เหตุการณ์ {len(hit)} · ไม่มี tick {int((~hit).sum())} · bid ของ tick แรกไม่ตรง open {int(off.sum())}")
+    ctx = R2.ctx_of(files, True); A = rows(ctx); T = first_ticks(folder, np.unique(A["tmin"])); hit = np.array([t in T for t in A["tmin"].tolist()]); off = np.array([abs(T[t][0] - o) > .011 for t, o in zip(A["tmin"].tolist(), A["open"]) if t in T]); print(f"เหตุการณ์ {len(hit)} · ไม่มี tick {int((~hit).sum())} · bid ของ tick แรกไม่ตรง open {int(off.sum())}")
     if (~hit).any() or off.any(): raise SystemExit("[dc2] STOP: tick ดิบไม่ตรงกับ M1 (M1 ต้องสร้างจาก tick ชุดเดียวกัน)")
-    A = rows(ctx, {t + R2.SHIFT * 1440: s for t, (_b, s) in T.items()}); np.savez(path, code=code(), src=D.sha("".join(D.sha(open(f, "rb").read()) for f in files).encode()), **A); print(f"{path}: วัน {len(A['date'])}")
+    A = rows(ctx, {t + R2.SHIFT * 1440: s for t, (_b, s) in T.items()}); np.savez(path, exit="ask", code=code(), src=D.sha("".join(D.sha(open(f, "rb").read()) for f in files).encode()), **A); print(f"{path}: วัน {len(A['date'])}")
 
 
 def load(f, de2):
     """→ แถวที่ใช้ ปีแรก และผลรวมรายวัน (ทิศตาม DC × y) กับจำนวนไม้ต่อวัน · ปีแรก = ที่ช้ากว่าระหว่าง DE-2 กับความครบของวันในใบนี้"""
-    A = dict(np.load(f)); assert str(A["code"]) == code(), "npz สร้างจาก code อื่น"; B = R2.load(de2); assert str(A["src"]) == str(np.load(de2[0])["src"]), "M1 คนละชุดกับ DE-2"; y0, s = pick(A, R2.use(B)[0]); return A, y0, s
+    A = dict(np.load(f)); assert str(A["code"]) == code() and str(A["exit"]) == "ask" and "two0" in A, "npz สร้างจาก code หรือ exit อื่น"; B = R2.load(de2); assert str(A["src"]) == str(np.load(de2[0])["src"]), "M1 คนละชุดกับ DE-2"; y0, s = pick(A, R2.use(B)[0]); return A, y0, s
 
 
 def pick(A, first):
@@ -101,7 +108,7 @@ def power(f, de2):
 def test(f, de2):
     A, y0, _s = load(f, de2); T, N, yr, k = daily(A, y0); t, p = decide(T); m = k[A["j"]]; w = A["w"][m]; P = A["two"][m] / A["R"][m][:, None]; net = np.where(w > 0, P[:, 1], P[:, 0]); r = E1.partial(dict(A, kind=np.zeros(len(A["j"]))), m, "2ชม")
     print(f"[DC2] ปี {y0} ขึ้นไป · วัน {len(T)} · ไม้ {int(N.sum())} · t {t:+.2f} · p ด้านเดียว (ย้อน) {p:.5f} · {'ผ่าน' if p <= LEVEL else 'ไม่ผ่าน'} ที่ {LEVEL} · ย้อนเฉลี่ย {-T.sum() / N.sum() / 2:+.4f} R/ไม้ก่อนต้นทุน · t หลังหัก posrange, ret60 {r:+.2f}\nเทรดสวนหลังต้นทุน {net.mean():+.4f} R/ไม้ (รายงานอย่างเดียว) · รายปี (Σ ทิศ × y): " + " · ".join(f"{q} {T[yr == q].sum():+.2f}" for q in np.unique(yr)))
-    return p <= LEVEL
+    print(f"ด้วย exit เดิม (รายงานอย่างเดียว): t {tval(daily(dict(A, two=A['two0']), y0)[0]):+.2f}"); return p <= LEVEL
 
 
 def selftest():
@@ -110,6 +117,8 @@ def selftest():
     def ok(n, c): bad.extend([] if c else [n]); print("  OK " if c else "  BAD", n, flush=True)
     g = np.random.default_rng(9); ctx = E1.scene(g, "jump", 300); A = rows(ctx); B = E1.assemble(ctx, E1.table(ctx)); m = B["kind"] == K; ok(f"แถว D ({m.sum()}) เท่า EV-1 และวันที่เลื่อนกลับ", m.sum() > 300 and np.array_equal(A["two"], B["two"][m]) and np.array_equal(A["date"] + R2.SHIFT, B["date"])); ok("วันครบ = 1 เมื่อมีทุกนาที", np.allclose(A["full"], 1))
     T2 = rows(ctx, {int(t) + R2.SHIFT * 1440: 500. for t in A["tmin"]}); ok("spread ของ tick แรกเข้าถึงกำไรทุกไม้", (T2["sp"] == 500).all() and (T2["two"][:, 0] < A["two"][:, 0]).mean() > .99)
+    import ask_exit as AX
+    Q = rows(AX.approx(ctx)); s = np.abs(Q["two"][:, 1] - A["two"][:, 1]) > 1e-9; ok(f"ctx มี ask: LONG และ two0 เท่าเดิมทุกไม้ · SHORT เปลี่ยน {s.mean():.3f} · ไม่มี ask = ไม่มี two0", np.array_equal(Q["two0"], A["two"]) and np.array_equal(Q["two"][:, 0], A["two"][:, 0]) and s.any() and "two0" not in A and all(np.array_equal(Q[k], A[k]) for k in COL if k != "two"))
     n = 1700; N = g.poisson(7, n); T = g.normal(size=n) * np.sqrt(N) * .27; a = find(T, N, 0, g); b = find(T, N, .02, g); c = find(T, N, -.02, g); ok(f"ไม่มีผล {a[0]:.3f} / {a[1]:.3f} · ผลย้อนพบ {b[0]:.2f} · ผลไปต่อพบ {c[0]:.2f}", abs(a[0] - .05) < .01 and abs(a[1] - .025) < .006 and b[0] > .9 and c[0] < .01)
     d = np.arange(np.datetime64("2003-05-05"), np.datetime64("2011-01-01")); d = d[np.is_busday(d)].astype(int); yr = d.astype("M8[D]").astype("M8[Y]").astype(int) + 1970; F = np.ones((len(d), 2)); F[np.flatnonzero(yr == 2005)[:80], 1] = .5; Q = dict(date=d, full=F); ok("ปีที่วันไม่ครบถูกตัด และใช้ปีที่ช้ากว่า DE-2", pick(Q, 2003)[0] == 2006 and pick(Q, 2008)[0] == 2008)
     n = 1500; yr = np.repeat(np.arange(2003, 2009), 250); d = np.array([(np.datetime64(f"{y}-01-01") + i).astype(int) for y in range(2003, 2009) for i in range(250)]); j = np.repeat(np.arange(n), 4); w = g.choice([-1., 1.], 4 * n); R = 1 + g.random(4 * n)
