@@ -13,7 +13,7 @@ argument-hint: "[track] [profile: research-19 | ea-mql5 | docs]"
 
 **How this applies:**
 - **Win's questions come first, once (§0.1):** everything only Win can answer is asked together before the work starts, never one at a time in the middle.
-- **Quality does not drop for speed:** every step still goes through SE review, claude-verify and criteria a–g (§2–§4). No gate is skipped or loosened to keep moving.
+- **Quality does not drop for speed:** every step still goes through SE review, claude-verify and criteria a–h (§2–§4). No gate is skipped or loosened to keep moving.
 - **No confirmation questions and no technical questions:** Claude analyses, decides and records the reason and trade-off (§0–§1). Win gives goals and requirements only.
 - **Hard-stops (§6, §7) are not questions:** they are steps Win reserved. State once what is needed, and keep working on everything that does not depend on it.
 
@@ -73,7 +73,7 @@ Every SE review (plan, revised plan, diff, run output, or Claude's work) is foll
 - Any SE that touches .19 gets the erfx and no-signal limits as the first item of its brief.
 
 ## 3. Claude decides — SE advises
-Every SE proposal is weighed on criteria a–g (the head of `.claude/skills/claude-verify/SKILL.md`) with the decision principles there.
+Every SE proposal is weighed on criteria a–h (the head of `.claude/skills/claude-verify/SKILL.md`) with the decision principles there.
 - **Every finding or proposal Claude disagrees with, does not take, or takes in another form goes back to SE** with Claude's reasons and evidence. It goes in the next SE message, or at once if no SE round follows. Wording-only items under the stable-plan rule are the exception (`claude-verify` §4–§5): Claude decides, records it in the tracker, and the item does not stay open.
 - SE's answer is checked with `claude-verify`.
 - The item stays open in the tracker until that answer is verified. Claude never closes a disagreement on its own say.
