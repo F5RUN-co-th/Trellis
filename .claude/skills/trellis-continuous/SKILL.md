@@ -20,7 +20,10 @@ argument-hint: "[track] [profile: research-19 | ea-mql5 | docs]"
 **Goal:** finish the track Win names when the mode is turned on.
 - **Profile:** the kind of work, chosen from §7. If Win names it, use that. If not, Claude infers it from the track and writes it into the tracker with the reason. A track that spans several kinds uses one profile per step, written on each tracker row.
 - **Master plan** = the plan/card/issue doc of that track (`Plan/…` or `Issue/…`). Its location is written in the tracker.
-- **Tracker** = `Plan/<track-id>_continuous_tracker.md`. Claude creates it in the first step of the track: step order, profile per step, status, evidence, and each step's gate verdict.
+- **Tracker** = `Plan/<track-id>_continuous_tracker.md` (main file) plus the record files in `Plan/<track-id>_tracker/`. Claude creates them in the first step of the track. "The tracker" elsewhere in this skill means both.
+  - **Main file** (at most 150 lines): Win's advance orders and grants, master plan location, step order with the profile and status of each step, work in progress with expected finish, open items, open directions, where the mode stopped, and an index from section label to file.
+  - **Record files** (at most 300 lines each): the record of each round (round number, verify tables, evidence, gate verdict), in the file of its card or topic, or in `log_<n>.md` when it belongs to none. A full file continues in `<name>_2.md`, `<name>_3.md`.
+  - Every file is also at most 80,000 bytes. `ledger_check` (o) checks both limits for TRELLIS-010.
 - **Research results** go to the LEDGER only; STATUS stays result-free.
 - **Running:** the mode runs without waiting for Win's input until Win types "หยุด". Other messages from Win (questions, interjected work) are answered or done, and then the mode resumes.
 
