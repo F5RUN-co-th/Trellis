@@ -34,3 +34,4 @@ for name, q in (("ติด", d[k & hit]), ("ไม่ติด", d[k & ~hit & (
 if "ติด" not in rows: raise SystemExit(0)
 q, R = rows["ติด"]; keep = (np.abs(R[:, 2] / base - 1) <= .2) & (R[:, 5] <= .01) & (R[:, 7] == 0); print(f"\nกติกา: spread มัธยฐานของวันห่างจากมัธยฐานของปี ({base:.2f}) ไม่เกิน 20% · bid ขยับ ask ค้าง ≤ 0.01 · tick ผิดปกติ 0 → เข้าเกณฑ์ทั้งสาม {int(keep.sum())}/{len(keep)} · ไม่เข้า {[str(np.datetime64(int(x), chr(68))) for x in q[~keep]]}"); i = np.searchsorted(d, q); print("\nวัน (server) | m/M | M $ | tick | spread 5/50/95/สูงสุด | bid ขยับ ask ค้าง (สัดส่วน · ไกลสุด $) | tick ผิดปกติ")
 for x, j, v in zip(q, i, R): print(f"{np.datetime64(int(x), 'D')} {m[j] / M[j]:.3f} {M[j]:.2f} {int(v[0])} {v[1]:.2f}/{v[2]:.2f}/{v[3]:.2f}/{v[4]:.2f} {v[5]:.3f} {v[6]:.2f} {int(v[7])}")
+if abs(base / REF - 1) > .2: sys.exit(f"ปีนี้เกินระดับปี ({base:.2f} เทียบ {REF}) · กติการายวันข้างบนใช้ไม่ได้ ต้องตรวจ tick ดิบทั้งปี")
