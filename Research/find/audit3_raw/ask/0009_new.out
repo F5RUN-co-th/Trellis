@@ -1,0 +1,29 @@
+[PROPERTY TEST · mirror-symmetry sp=0] long=+0.170000 short=+0.170000 |Δ|=0.00e+00 → PASS
+[askstop_old] ค่าประมาณ · v4 เดิม +532.8 ใหม่ +477.5 · เปลี่ยน 513 ไม้ (ผลใน facts ถูกแทนในหน่วยความจำ)
+
+=== Test B · DIRECTION decomposition ที่ exit จริง v4 (walk · trailing+overnight) ===
+FIELD = 2012-2020 SEARCH · n_trades=1487 · reproduce current==facts.pnl ✓ (skip nan opp=0) · ⚠ money-span 2023-26 = LOCKBOX (ไม่วัด)
+  reproduce-first: Σcurrent=+477.5 vs BASE_P=+532.8 (⚠ ห่าง)
+
+  leg / metric                            ΣPnL     /ไม้ 95%CI(day-clust /ไม้)
+  floor = mean(long,short) [no-skill]    -402.1   -0.270
+  current = v4 direction-rule           +477.5   +0.321
+  ceiling = max(long,short) [oracle UB]   +7448.8   +5.009
+  current − floor  (DIRECTION skill)    +879.5   +0.591       [+0.221,+0.893]  ✓CI>0
+  ceiling − current (oracle regret UB)   +6971.4   +4.688       [+4.332,+5.077]  ✓CI>0
+  WR(current>opp) = 50.1%  ·  WR(current>0) = 47.7%
+
+  [PER-YEAR]  yr        n    floor  current  ceiling  cur−floor
+        2012    191    -47.4    -28.1  +1150.8      +19.3
+        2013    158    -66.3   +215.9   +959.4     +282.3
+        2014    161    -75.0    -31.9   +590.7      +43.0
+        2015    167    -20.1    +62.6   +733.2      +82.8
+        2016    155    -33.8    +81.9   +782.1     +115.7
+        2017    174    -18.7     -5.3   +664.3      +13.4
+        2018    160    -45.4    -21.1   +532.1      +24.3
+        2019    158    -10.6    -37.1   +659.5      -26.5
+        2020    163    -84.8   +240.5  +1376.7     +325.3
+
+[READOUT · honest · in-field mechanism decomposition ไม่ใช่ OOS]
+  cur−floor = +0.591/ไม้ CI[+0.263,+0.950] → DIRECTION-rule ของ v4 มี skill ที่ exit จริง (cur−floor>0 CI-clean) → 'direction ตาย' = label-specific ของ trade_R
+  ⚠ SEARCH 2012-2020 · partly WF-selected · regime-transfer ไป 2023-26 ไม่รับประกัน · OOS จริง = forward-test (ไม่ใช่ script นี้)

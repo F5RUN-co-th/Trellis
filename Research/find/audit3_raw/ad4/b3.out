@@ -1,0 +1,11 @@
+self rc=0
+[cert_plan] selftest 90/90 OK
+mut1 rc=0
+[mutation] 1/4: 9/9 OK
+mut3 rc=0
+[mutation] 3/4: 9/9 OK
+mut2 rc=0
+[mutation] 2/4: 9/9 OK
+mut0 rc=0
+[mutation] 0/4: 10/10 OK
+end

@@ -1,0 +1,128 @@
+[accept] b_start=2026-12-22 09:23:53 (UTC · derived)
+  preflight.1.log: OK (child_class=OK · rc=0)
+  regress.1.log: OK (child_class=OK · rc=0)
+  rg14.1.log: PASS (child_class=PASS · rc=0)
+  pilot.1.log: OK (child_class=OK · rc=0 · chunk h0pilot_0_30.csv)
+  cert_v2.1.log: OK (child_class=OK · rc=0 · chunk flip_c0_0_1.csv)
+  cert_v2.2.log: OK (child_class=OK · rc=0 · chunk flip_c1_0_1.csv)
+  cert_v2.3.log: OK (child_class=OK · rc=0 · chunk flip_c2_0_1.csv)
+  cert_v2.4.log: OK (child_class=OK · rc=0 · chunk flip_c3_0_1.csv)
+  cert_v2.5.log: OK (child_class=OK · rc=0 · chunk flip_c0_1_6.csv)
+  cert_v2.6.log: OK (child_class=OK · rc=0 · chunk flip_c0_6_11.csv)
+  cert_v2.7.log: OK (child_class=OK · rc=0 · chunk flip_c0_11_16.csv)
+  cert_v2.8.log: OK (child_class=OK · rc=0 · chunk flip_c0_16_21.csv)
+  cert_v2.9.log: OK (child_class=OK · rc=0 · chunk flip_c0_21_26.csv)
+  cert_v2.10.log: OK (child_class=OK · rc=0 · chunk flip_c0_26_31.csv)
+  cert_v2.11.log: OK (child_class=OK · rc=0 · chunk flip_c0_31_36.csv)
+  cert_v2.12.log: OK (child_class=OK · rc=0 · chunk flip_c0_36_41.csv)
+  cert_v2.13.log: OK (child_class=OK · rc=0 · chunk flip_c0_41_46.csv)
+  cert_v2.14.log: OK (child_class=OK · rc=0 · chunk flip_c0_46_50.csv)
+  cert_v2.15.log: OK (child_class=OK · rc=0 · chunk flip_c1_1_6.csv)
+  cert_v2.16.log: OK (child_class=OK · rc=0 · chunk flip_c1_6_11.csv)
+  cert_v2.17.log: OK (child_class=OK · rc=0 · chunk flip_c1_11_16.csv)
+  cert_v2.18.log: OK (child_class=OK · rc=0 · chunk flip_c1_16_21.csv)
+  cert_v2.19.log: OK (child_class=OK · rc=0 · chunk flip_c1_21_26.csv)
+  cert_v2.20.log: OK (child_class=OK · rc=0 · chunk flip_c1_26_31.csv)
+  cert_v2.21.log: OK (child_class=OK · rc=0 · chunk flip_c1_31_36.csv)
+  cert_v2.22.log: OK (child_class=OK · rc=0 · chunk flip_c1_36_41.csv)
+  cert_v2.23.log: OK (child_class=OK · rc=0 · chunk flip_c1_41_46.csv)
+  cert_v2.24.log: OK (child_class=OK · rc=0 · chunk flip_c1_46_50.csv)
+  cert_v2.25.log: OK (child_class=OK · rc=0 · chunk flip_c2_1_6.csv)
+  cert_v2.26.log: OK (child_class=OK · rc=0 · chunk flip_c2_6_11.csv)
+  cert_v2.27.log: OK (child_class=OK · rc=0 · chunk flip_c2_11_16.csv)
+  cert_v2.28.log: OK (child_class=OK · rc=0 · chunk flip_c2_16_21.csv)
+  cert_v2.29.log: OK (child_class=OK · rc=0 · chunk flip_c2_21_26.csv)
+  cert_v2.30.log: OK (child_class=OK · rc=0 · chunk flip_c2_26_31.csv)
+  cert_v2.31.log: OK (child_class=OK · rc=0 · chunk flip_c2_31_36.csv)
+  cert_v2.32.log: OK (child_class=OK · rc=0 · chunk flip_c2_36_41.csv)
+  cert_v2.33.log: OK (child_class=OK · rc=0 · chunk flip_c2_41_46.csv)
+  cert_v2.34.log: OK (child_class=OK · rc=0 · chunk flip_c2_46_50.csv)
+  cert_v2.35.log: OK (child_class=OK · rc=0 · chunk flip_c3_1_6.csv)
+  cert_v2.36.log: OK (child_class=OK · rc=0 · chunk flip_c3_6_11.csv)
+  cert_v2.37.log: OK (child_class=OK · rc=0 · chunk flip_c3_11_16.csv)
+  cert_v2.38.log: OK (child_class=OK · rc=0 · chunk flip_c3_16_21.csv)
+  cert_v2.39.log: OK (child_class=OK · rc=0 · chunk flip_c3_21_26.csv)
+  cert_v2.40.log: OK (child_class=OK · rc=0 · chunk flip_c3_26_31.csv)
+  cert_v2.41.log: OK (child_class=OK · rc=0 · chunk flip_c3_31_36.csv)
+  cert_v2.42.log: OK (child_class=OK · rc=0 · chunk flip_c3_36_41.csv)
+  cert_v2.43.log: OK (child_class=OK · rc=0 · chunk flip_c3_41_46.csv)
+  cert_v2.44.log: OK (child_class=OK · rc=0 · chunk flip_c3_46_50.csv)
+  gate gate.00000004.1797951072578332444.76.rec: rc=76 cause=resources reason=MemAvailable_MB=23552 load1=15.81
+  gate gate.00000005.1797951133228046489.76.rec: rc=76 cause=resources reason=MemAvailable_MB=21606 load1=15.05
+  gate gate.00000006.1797951193859791638.76.rec: rc=76 cause=resources reason=MemAvailable_MB=21075 load1=14.7
+  gate gate.00000007.1797951254437423632.76.rec: rc=76 cause=resources reason=MemAvailable_MB=21132 load1=14.63
+  gate gate.00000008.1797951315019557366.76.rec: rc=76 cause=resources reason=MemAvailable_MB=20857 load1=15.31
+  gate gate.00000009.1797951375629148961.76.rec: rc=76 cause=resources reason=MemAvailable_MB=20238 load1=15.75
+  gate gate.00000010.1797951436223698882.76.rec: rc=76 cause=resources reason=MemAvailable_MB=20727 load1=15.12
+  gate gate.00000011.1797951496750591468.76.rec: rc=76 cause=resources reason=MemAvailable_MB=21098 load1=14.8
+  gate gate.00000012.1797951557259589221.76.rec: rc=76 cause=resources reason=MemAvailable_MB=21122 load1=14.5
+  gate gate.00000013.1797951617831573906.76.rec: rc=76 cause=resources reason=MemAvailable_MB=21173 load1=15.15
+  gate gate.00000014.1797951678489226586.76.rec: rc=76 cause=resources reason=MemAvailable_MB=21173 load1=14.82
+  gate gate.00000015.1797951739193200596.76.rec: rc=76 cause=resources reason=MemAvailable_MB=21436 load1=14.81
+  gate gate.00000016.1797951799866956733.76.rec: rc=76 cause=resources reason=MemAvailable_MB=20845 load1=14.59
+  gate gate.00000017.1797951860500840081.76.rec: rc=76 cause=resources reason=MemAvailable_MB=21039 load1=14.89
+  gate gate.00000018.1797951921235530352.76.rec: rc=76 cause=resources reason=MemAvailable_MB=20923 load1=15.45
+  gate gate.00000019.1797951981947724954.76.rec: rc=76 cause=resources reason=MemAvailable_MB=22752 load1=15.04
+  gate gate.00000020.1797952042654941786.76.rec: rc=76 cause=resources reason=MemAvailable_MB=22596 load1=14.87
+  gate gate.00000021.1797952103393888375.76.rec: rc=76 cause=resources reason=MemAvailable_MB=21437 load1=14.68
+  gate gate.00000022.1797952164063227158.76.rec: rc=76 cause=resources reason=MemAvailable_MB=22149 load1=14.81
+  gate gate.00000023.1797952224676334619.76.rec: rc=76 cause=resources reason=MemAvailable_MB=21719 load1=15.26
+  gate gate.00000024.1797952285300734415.76.rec: rc=76 cause=resources reason=MemAvailable_MB=21017 load1=14.91
+  gate gate.00000025.1797952345965550536.76.rec: rc=76 cause=resources reason=MemAvailable_MB=20777 load1=14.44
+  gate gate.00000026.1797952406516030459.76.rec: rc=76 cause=resources reason=MemAvailable_MB=20562 load1=14.25
+  gate gate.00000027.1797952467107783585.76.rec: rc=76 cause=resources reason=MemAvailable_MB=20944 load1=14.54
+  gate gate.00000028.1797952527635771430.76.rec: rc=76 cause=resources reason=MemAvailable_MB=20906 load1=14.5
+  gate gate.00000029.1797952588164351346.76.rec: rc=76 cause=resources reason=MemAvailable_MB=20978 load1=14.49
+  gate gate.00000030.1797952648710649126.76.rec: rc=76 cause=resources reason=MemAvailable_MB=20638 load1=14.3
+  gate gate.00000031.1797952709329838698.76.rec: rc=76 cause=resources reason=MemAvailable_MB=20995 load1=14.89
+  gate gate.00000032.1797952769977934756.76.rec: rc=76 cause=resources reason=MemAvailable_MB=20917 load1=14.42
+  gate gate.00000033.1797952830626614745.76.rec: rc=76 cause=resources reason=MemAvailable_MB=21583 load1=14.2
+  gate gate.00000034.1797952891396957686.76.rec: rc=76 cause=resources reason=MemAvailable_MB=22617 load1=17.51
+  ตรวจครบ: fingerprint คงที่ · card/SPEC/closure · receipt หลัง B start · 50 world มีบรรทัดสดตรง checkpoint
+  post-B c1full/h0pilot/-/0/30: OK → OK
+  post-B blk7/flip/0/0/1: OK → OK
+  post-B blk7/flip/1/0/1: OK → OK
+  post-B blk7/flip/2/0/1: OK → OK
+  post-B blk7/flip/3/0/1: OK → OK
+  post-B blk7/flip/0/1/6: OK → OK
+  post-B blk7/flip/0/6/11: OK → OK
+  post-B blk7/flip/0/11/16: OK → OK
+  post-B blk7/flip/0/16/21: OK → OK
+  post-B blk7/flip/0/21/26: OK → OK
+  post-B blk7/flip/0/26/31: OK → OK
+  post-B blk7/flip/0/31/36: OK → OK
+  post-B blk7/flip/0/36/41: OK → OK
+  post-B blk7/flip/0/41/46: OK → OK
+  post-B blk7/flip/0/46/50: OK → OK
+  post-B blk7/flip/1/1/6: OK → OK
+  post-B blk7/flip/1/6/11: OK → OK
+  post-B blk7/flip/1/11/16: OK → OK
+  post-B blk7/flip/1/16/21: OK → OK
+  post-B blk7/flip/1/21/26: OK → OK
+  post-B blk7/flip/1/26/31: OK → OK
+  post-B blk7/flip/1/31/36: OK → OK
+  post-B blk7/flip/1/36/41: OK → OK
+  post-B blk7/flip/1/41/46: OK → OK
+  post-B blk7/flip/1/46/50: OK → OK
+  post-B blk7/flip/2/1/6: OK → OK
+  post-B blk7/flip/2/6/11: OK → OK
+  post-B blk7/flip/2/11/16: OK → OK
+  post-B blk7/flip/2/16/21: OK → OK
+  post-B blk7/flip/2/21/26: OK → OK
+  post-B blk7/flip/2/26/31: OK → OK
+  post-B blk7/flip/2/31/36: OK → OK
+  post-B blk7/flip/2/36/41: OK → OK
+  post-B blk7/flip/2/41/46: OK → OK
+  post-B blk7/flip/2/46/50: OK → OK
+  post-B blk7/flip/3/1/6: OK → OK
+  post-B blk7/flip/3/6/11: OK → OK
+  post-B blk7/flip/3/11/16: OK → OK
+  post-B blk7/flip/3/16/21: OK → OK
+  post-B blk7/flip/3/21/26: OK → OK
+  post-B blk7/flip/3/26/31: OK → OK
+  post-B blk7/flip/3/31/36: OK → OK
+  post-B blk7/flip/3/36/41: OK → OK
+  post-B blk7/flip/3/41/46: OK → OK
+  post-B blk7/flip/3/46/50: OK → OK
+  B-part PASS · post-B OK 45 key
+[accept] STATE = PASS

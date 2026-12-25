@@ -1,0 +1,26 @@
+[GUARD 3] mirror-symmetry property test:
+[PROPERTY TEST · mirror-symmetry sp=0] long=+0.170000 short=+0.170000 |Δ|=0.00e+00 → PASS
+[askstop_old] ค่าประมาณ · v4 เดิม +532.8 ใหม่ +477.5 · เปลี่ยน 513 ไม้ (ผลใน facts ถูกแทนในหน่วยความจำ)
+[GUARD 1] reproduce per-trade mism==0 ✓ · Σcurrent=+475.7 == Σfacts(built)=+475.7 (✓) · n=1486/1487 (1 ตัด a<240) · full BASE_P=+532.8 · GUARD 2 future-mask ✓ · embargo N=2d
+⚠ FIELD = 2012-2020 SEARCH · money 2023-26 LOCKBOX (ไม่วัด) · WF-within-span ≠ true-OOS
+
+strategy (walk-exit · levels)           Σ$    /ไม้$      Σ/R
+  floor (coin-flip · fact)          -213.4   -0.218    -35.1
+  baseline (v4 dir · fact)          +321.5   +0.329    +41.5
+  predictor (learned · 1-seed illustr)    +311.5   +0.319    +39.2
+  ceiling (oracle UB · fact)       +4747.9   +4.860   +790.0
+Traceback (most recent call last):
+  File "<T>/probe_askstop/repo_p2/Research/find/askstop_old.py", line 47, in <module>
+    else: m.main()
+          ^^^^^^^^
+  File "<T>/probe_askstop/repo_p2/Scripts/direction_at_real_exit.py", line 212, in main
+    gpt_s, glo_s, _ghi_s = gbm_eval(s)                # Engineer R1: sweep GBM ด้วย (random_state=s)
+                           ^^^^^^^^^^^
+  File "<T>/probe_askstop/repo_p2/Scripts/direction_at_real_exit.py", line 192, in gbm_eval
+    gm = LGBMClassifier(max_depth=3, n_estimators=150, learning_rate=0.05,
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<T>/probe_ce1/pylib/lightgbm/sklearn.py", line 1593, in __init__
+    super().__init__(
+  File "<T>/probe_ce1/pylib/lightgbm/sklearn.py", line 721, in __init__
+    raise LightGBMError(
+lightgbm.basic.LightGBMError: scikit-learn is required for lightgbm.sklearn. You must install scikit-learn and restart your session to use this module.

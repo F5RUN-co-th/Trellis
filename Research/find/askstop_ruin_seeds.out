@@ -1,0 +1,18 @@
+# facts เดิม: Research/h0/h0_day_facts_2012_2020.csv · รันบน .19
+n 1487 mean 0.3583 H 826
+$1.75 = 4.9x  mean 2.739%  sd 0.112  range 2.58-2.90  seeds<2%: 0/20
+$1.90 = 5.3x  mean 2.256%  sd 0.108  range 2.06-2.44  seeds<2%: 0/20
+$2.00 = 5.6x  mean 1.996%  sd 0.104  range 1.80-2.19  seeds<2%: 10/20
+$2.10 = 5.9x  mean 1.791%  sd 0.100  range 1.60-1.97  seeds<2%: 20/20
+$2.25 = 6.3x  mean 1.510%  sd 0.104  range 1.33-1.67  seeds<2%: 20/20
+$2.50 = 7.0x  mean 1.178%  sd 0.078  range 1.03-1.32  seeds<2%: 20/20
+crossing $ mean 2.001 range 1.92-2.08 = 5.58x (5.36-5.81)
+# facts ที่แก้ stop: probe_askstop/p2/facts_0001_k.csv
+n 1487 mean 0.3211 H 826
+$1.75 = 5.5x  mean 2.521%  sd 0.122  range 2.29-2.71  seeds<2%: 0/20
+$1.90 = 5.9x  mean 2.084%  sd 0.115  range 1.85-2.26  seeds<2%: 7/20
+$2.00 = 6.2x  mean 1.847%  sd 0.107  range 1.64-2.02  seeds<2%: 19/20
+$2.10 = 6.5x  mean 1.650%  sd 0.100  range 1.46-1.84  seeds<2%: 20/20
+$2.25 = 7.0x  mean 1.394%  sd 0.104  range 1.20-1.54  seeds<2%: 20/20
+$2.50 = 7.8x  mean 1.091%  sd 0.097  range 0.90-1.26  seeds<2%: 20/20
+crossing $ mean 1.934 range 1.85-2.01 = 6.02x (5.75-6.26)

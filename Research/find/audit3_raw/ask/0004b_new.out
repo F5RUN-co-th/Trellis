@@ -1,0 +1,23 @@
+[askstop_old] ค่าประมาณ · v4 เดิม +532.8 ใหม่ +477.5 · เปลี่ยน 513 ไม้ (ผลใน facts ถูกแทนในหน่วยความจำ)
+=== DISCOVERY probe v0 (prior-day breakout) · field=SEARCH · n_days=2317 ===
+trigger fired = 1738/2317 = 75.0% ของวัน
+Discovery P&L (ทุกวันที่ fire): sum=-1041.4 exp=-0.599 WR=45.1%
+
+  [cost diagnostic · NOT gate] all v4-missed (fire): n=544 exp=-2.877 — 94% chop, ไม่ใช่ gate population
+
+⭐ GATE Q2 — v4-missed ∧ oracle-OPPORTUNITY (population ที่ gate ต้องการ):
+  n=31 · Discovery P&L sum=+46.9 exp=+1.514 WR=54.8%  ← additive? (net+ = ผ่าน)
+    probe-dir == oracle-dir: n= 15 exp=+17.223 WR=100%
+    probe-dir ≠ oracle-dir: n= 16 exp=-13.213 WR=12%
+
+  per-year (v4-missed ∧ opp):
+    2012: n= 3 sum= +28.6 exp=+9.524
+    2013: n= 3 sum= -75.6 exp=-25.206
+    2014: n= 6 sum= -22.5 exp=-3.757
+    2015: n= 1 sum= +18.2 exp=+18.247
+    2016: n= 5 sum= -49.8 exp=-9.955
+    2018: n= 4 sum= +37.0 exp=+9.249
+    2019: n= 3 sum= +39.2 exp=+13.050
+    2020: n= 6 sum= +71.9 exp=+11.985
+
+⚠ v0 · scope=Momentum family (prior-day-break) · n เล็ก (ยังไม่ถึง 'signal' bar) · oracle=hindsight upper-bound (ต้อง trigger-constrained ก่อน claim capture · §9) · net+ = Discovery NOT falsified (ยังไม่ใช่ ceiling · Stage F premature)

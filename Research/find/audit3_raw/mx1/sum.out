@@ -1,0 +1,2 @@
+../../python/bin/python3.11: can't open file '<T>/probe_mx1/repo/Scripts/mx1_macro_trend.py': [Errno 2] No such file or directory
+exit=2

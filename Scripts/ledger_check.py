@@ -22,6 +22,7 @@ checks: (a) cover (b) reproduce-resolves (c) required-fields (d) frontier/carrie
             CLAIM ที่ไม่มี card (backfill · เครื่องมือ) = เพิ่มข้อยกเว้นพร้อมเหตุผลใน code ห้ามสร้างบันทึกย้อนหลังเพื่อให้ผ่าน
         (n) เฉพาะ branch ที่รวมผล (MERGE_BRANCHES) หรือ `--merge`: CLAIM เดียวกันต้องไม่มีคำว่ารอผู้ตรวจ และ `evidence-level:`
             อ้างไฟล์ Research/find/<ชื่อ card>_*recompute.py ที่มีจริง (กันรวมร่างที่ยังไม่ผ่านการตรวจหลังเปิดผล · จับการลืม ไม่จับหลักฐานเท็จ)
+        (o) ไฟล์ติดตามงาน: ไฟล์หลักไม่เกิน 150 บรรทัด ไฟล์บันทึกไม่เกิน 300 บรรทัด ทุกไฟล์ไม่เกิน 80,000 bytes (นับแบบ LF · กันไฟล์บวมจนตรวจไม่ได้)
 """
 import ast
 import json
@@ -229,6 +230,22 @@ def validate(scripts_dir, ledger_path, final=False):
                 fail(f"(m) {cid} {e}")
             for e in pending_errors(fields, ledger_path.parent.parent) if final else ():
                 fail(f"(n) {cid} {e}")
+
+    # (o) เพดานขนาดไฟล์ติดตามงาน
+    for e in size_errors(ledger_path.parent):
+        fail(f"(o) {e}")
+
+
+def size_errors(plan):
+    """ไฟล์ติดตามงานที่เกินเพดาน — เกิน = ขึ้นไฟล์ใหม่ ไม่ใช่ย่อหรือลบบันทึกเดิม"""
+    main, folder = plan / "TRELLIS-010_continuous_tracker.md", plan / "TRELLIS-010_tracker"
+    bad = []
+    for p in [main] * main.is_file() + sorted(folder.glob("*.md")):
+        x = p.read_bytes().replace(b"\r\n", b"\n")
+        n, cap = x.count(b"\n"), 150 if p == main else 300
+        if n > cap or len(x) > 80000:
+            bad.append(f"{p.name}: {n} บรรทัด {len(x)} bytes เกิน {cap} บรรทัด หรือ 80000 bytes")
+    return bad
 
 
 def pending_errors(fields, root):
@@ -479,6 +496,20 @@ def self_test():
         git("checkout", "-b", "card"); got.append(on_merge_branch(Path(td)))
         git("checkout", "--detach"); got.append(on_merge_branch(Path(td)))
         passed.append(("(n) branch: ไม่มี repo · main · ของใบ · detached", got == [True, True, False, True], [str(got)]))
+
+    # (o) ขอบเพดานพอดี = ผ่าน · เกินหนึ่ง = ไม่ผ่าน · CRLF นับเท่า LF · ต่อเข้า validate จริง
+    with tempfile.TemporaryDirectory() as td:
+        plan = Path(td); d = plan / "TRELLIS-010_tracker"; d.mkdir(); got = [size_errors(plan)]
+        for name, body in (("a.md", b"x\n" * 300), ("a.md", b"x\n" * 301), ("a.md", b"x" * 80000), ("a.md", b"x" * 80001), ("a.md", b"x\r\n" * 300)):
+            (d / name).write_bytes(body); got.append(size_errors(plan))
+        m = plan / "TRELLIS-010_continuous_tracker.md"
+        for k in (150, 151):
+            m.write_bytes(b"x\n" * k); got.append(size_errors(plan))
+        passed.append(("(o) เพดานไฟล์ติดตามงาน: ขอบพอดีผ่าน เกินหนึ่งไม่ผ่าน", [len(g) for g in got] == [0, 0, 1, 0, 1, 0, 0, 1], [str(got)]))
+
+    def big_tracker(sd, led):
+        led.write_text("", encoding="utf-8"); (led.parent / "TRELLIS-010_continuous_tracker.md").write_bytes(b"x\n" * 151)
+    run_case("(o) validate เรียกตรวจเพดานจริง", big_tracker, "(o) TRELLIS-010_continuous_tracker.md")
 
     print("=== ledger_check self-test ===")
     allok = True

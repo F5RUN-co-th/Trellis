@@ -1,0 +1,85 @@
+07:49:51 HEAD 493848dd11611f3f949ff11126b53b8cc299f142 load 3.2294921875
+07:49:51 cert_shards_self: rc=0 0s
+      [cert_shards] selftest 48/48 OK
+07:49:51 watch_self: rc=0 0s
+      [host19_watch] selftest 41/41 OK
+07:49:51 judge old/new: dirs=11 same=True
+host19_958974d PASS 4 2de4fb19092e1471
+host19_c81b4cf PASS 7 74773a753d8486e1
+host19_d54e50e_a1 PASS 121 63056f2424db9aba
+host19_d54e50e_ra PASS 7 74773a753d8486e1
+host19_smoke/run_smoke2 ToolError 1 72f575958ab2f1a3
+host19_smoke/run_smoke2f ToolError 1 0c9aada9d30c4182
+host19_smoke/run_smoke3 INVALID 40 e392a1bea0b41d2e
+host19_smoke/run_smoke3f ABORT 3 eb70f1634a2c6d39
+host19_smoke_r15/run_smoke4 INVALID 14 2df25e5e8dffadb3
+host19_smoke_r15/run_smoke5 INVALID 4 96b0a995dabe6c05
+host19_smoke_r15/run_smoke6 INVALID 4 ae48fb7de21fc451
+
+07:49:57 accept_self: rc=0 6s
+        OK  dup_seq           → TOOL         (คาด TOOL · seq ซ้ำ)
+        OK  bt_rev            → TOOL         (คาด TOOL · bt ไม่มากกว่า)
+        OK  record_of cause นอก enum → log-tool (front: label=TOOL · 77)
+      [selftest] 237/237 OK
+07:50:45 enum: rc=0 55s
+      [enum] PASS
+07:50:48 cert_plan_self: rc=1 57s
+      [cert_plan] TOOL next ไม่รับ argument '--variant=blk7'
+      [cert_plan] TOOL next ไม่รับ argument '--varient'
+      [cert_plan] TOOL next ไม่รับ argument 'blk7'
+      [cert_plan] TOOL next ไม่รับ argument 'x'
+      [cert_plan] TOOL --variant ซ้ำ
+      [cert_plan] TOOL --variant ต้องมีค่า
+      [cert_plan] TOOL --retry ต้องมีค่า
+      [cert_plan] TOOL check ไม่รับ argument '--variant=blk7'
+      [cert_plan] TOOL check ไม่รับ argument '--varient'
+      [cert_plan] TOOL check ไม่รับ argument 'blk7'
+      [cert_plan] TOOL check ไม่รับ argument 'x'
+      [cert_plan] TOOL --variant ซ้ำ
+      [cert_plan] selftest 65/90 FAIL
+07:51:06 real: rc=0 75s
+      [real] 33/33 PASS
+07:51:51 accept_mut: rc=0 120s
+      [mutation] 24/24 OK
+07:52:05 cert_plan_mut0: rc=2 59s
+        BAD M0 ไม่แก้                                selftest rc=1 · [cert_plan] selftest 65/90 FAIL
+      [mutation] TOOL M0 BAD · id ใน must ที่ไม่มีใน selftest [] · บรรทัดกรณี 90 · ไม่รัน mutant
+      [mutation] TOOL M0 BAD · id ใน must ที่ไม่มีใน selftest [] · บรรทัดกรณี 90 · ไม่รัน mutant
+07:52:50 cert_plan_mut1: rc=2 59s
+        BAD M0 ไม่แก้                                selftest rc=1 · [cert_plan] selftest 65/90 FAIL
+      [mutation] TOOL M0 BAD · id ใน must ที่ไม่มีใน selftest [] · บรรทัดกรณี 90 · ไม่รัน mutant
+      [mutation] TOOL M0 BAD · id ใน must ที่ไม่มีใน selftest [] · บรรทัดกรณี 90 · ไม่รัน mutant
+07:53:14 cert_plan_mut2: rc=2 68s
+        BAD M0 ไม่แก้                                selftest rc=1 · [cert_plan] selftest 65/90 FAIL
+      [mutation] TOOL M0 BAD · id ใน must ที่ไม่มีใน selftest [] · บรรทัดกรณี 90 · ไม่รัน mutant
+      [mutation] TOOL M0 BAD · id ใน must ที่ไม่มีใน selftest [] · บรรทัดกรณี 90 · ไม่รัน mutant
+07:54:25 cert_plan_mut3: rc=2 64s
+        BAD M0 ไม่แก้                                selftest rc=1 · [cert_plan] selftest 65/90 FAIL
+      [mutation] TOOL M0 BAD · id ใน must ที่ไม่มีใน selftest [] · บรรทัดกรณี 90 · ไม่รัน mutant
+      [mutation] TOOL M0 BAD · id ใน must ที่ไม่มีใน selftest [] · บรรทัดกรณี 90 · ไม่รัน mutant
+07:56:27 real_mut0: rc=0 396s
+        OK  S1 CUT ไม่ครอบ main                rc=1 · BAD R1 ป้ายจริง = ตาราง · {'sig0': 'INVALID', 'sig1': 'INVALID', 'wall1': 'INVALID', 'stall1': 'INVALID', 'lea
+        OK  S5 B หลัง main ได้                 rc=1 · BAD R5 B/POST หลัง main ✗ ·
+        OK  S9 rules จาก module ปัจจุบัน       rc=1 · BAD R4 กติกาของ run dir ≠ record → DISCLOSE · ('PASS', ['ตรวจครบ: fingerprint คงที่ · card/SPEC/closure · rece
+        OK  S14 เขียนครั้งเดียว                rc=1 · BAD R5 เขียนทีละส่วนได้ครบ ·
+        OK  S17 b_only ถูกละเลย                rc=1 · BAD R3 ข้าม run dir = oracle · [(('ok',), 'DISCLOSE', 'PASS'), (('done_cut',), 'DISCLOSE', 'PASS'), (('abort1'
+      [real mutation] 0/4: 6/6 OK
+07:56:30 real_mut1: rc=0 393s
+        OK  S2 b_cut นับ main เป็น B           rc=1 · BAD R2 judge = oracle · [(('ok',), 'INVALID', 'PASS'), (('ok',), 'ค้าง'), (('OSError',), 'ค้าง'), (('KeyboardI
+        OK  S6 main ไม่ดูประวัติ               rc=1 · BAD R2 ป้ายจริงทุกตำแหน่ง = ป้ายที่ card ให้ · [(('abort1', 'ValueError', 'noline_ok'), 'noline_ok', 'TERMINAL
+        OK  S10 ไม่จับ RecordError             rc=1 · BAD R2 judge = oracle · [(('phase0',), 'RAISE RecordError', 'INVALID'), (('sig0',), 'RAISE RecordError', 'INVA
+        OK  S15 OK ไม่ต้องมีบรรทัด completion  rc=1 · BAD R1 ป้ายจริง = ตาราง · {'noline_ok': 'OK'}
+      [real mutation] 1/4: 5/5 OK
+07:56:39 real_mut2: rc=0 353s
+        OK  S3 main หลัง pilot ได้             rc=1 · BAD R5 main หลัง pilot ✗ ·
+        OK  S7 judge รับ main + pilot          rc=1 · BAD R4 main + pilot → INVALID · ('PASS', ['ตรวจครบ: fingerprint คงที่ · card/SPEC/closure · receipt หลัง B sta
+        OK  S12 child rc แม้ถูกตัด             rc=1 · BAD R2 judge = oracle · [(('abort1', 'a_segv', 'ok'), 'PASS', 'VOID'), (('abort1', 'a_cut', 'ok'), 'PASS', 'VO
+        OK  S18 หาที่มาด้วยชื่อ directory      rc=1 · BAD R4 เปลี่ยนชื่อ run dir → PASS · ('DISCLOSE', ['main เปิดเผย: attempt 1 ที่คำนวณผล = ไม่พบ', 'main เปิดเผย:
+      [real mutation] 2/4: 5/5 OK
+07:56:58 real_mut3: rc=0 370s
+        OK  S4 POST หลัง main ได้              rc=1 · BAD R5 B/POST หลัง main ✗ ·
+        OK  S8 ไม่ตรวจ B-part ของที่มา         rc=1 · BAD R4 คำนวณจบใน run_a ที่ B ไม่ผ่าน → DISCLOSE · ('PASS', ['ตรวจครบ: fingerprint คงที่ · card/SPEC/closure ·
+        OK  S13 mode ไม่รู้จัก = B             rc=1 · BAD R5 mode ไม่รู้จัก → ToolError ·
+        OK  S16 deadline ไม่รวม escalation     rc=1 · BAD R5 main_deadline = (1800, 42000) · (1800, 12000)
+      [real mutation] 3/4: 5/5 OK
+07:56:58 summary 16 tests, non-zero: 5
