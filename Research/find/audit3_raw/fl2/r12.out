@@ -1,0 +1,108 @@
+EURUSD duplicate labels by hour {'2019-10-27T19': 60, '2020-10-25T19': 60}
+EURUSD 2003 EU only days 5 largest move minute (label) 09:27 · size at 07:30 0.6 08:30 1.5 09:30 0.8  {}
+EURUSD 2003 both days 137 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 2.7 09:30 1.1  {}
+EURUSD 2003 winter days 104 largest move minute (label) 08:30 · size at 07:30 1.0 08:30 2.0 09:30 0.9  {}
+EURUSD 2004 EU only days 5 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 6.5 09:30 0.8  {}
+EURUSD 2004 both days 148 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 4.1 09:30 0.8  {}
+EURUSD 2004 winter days 103 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 3.1 09:30 1.0  {}
+EURUSD 2005 EU only days 5 largest move minute (label) 08:30 · size at 07:30 0.7 08:30 6.2 09:30 0.8  {}
+EURUSD 2005 both days 147 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 2.7 09:30 1.0  {}
+EURUSD 2005 winter days 101 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 2.5 09:30 1.0  {}
+EURUSD 2006 EU only days 5 largest move minute (label) 10:08 · size at 07:30 0.5 08:30 1.1 09:30 4.0  {}
+EURUSD 2006 both days 143 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 4.2 09:30 1.0  {}
+EURUSD 2006 winter days 97 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 2.7 09:30 0.9  {}
+EURUSD 2007 US only days 15 largest move minute (label) 08:30 · size at 07:30 0.7 08:30 2.9 09:30 0.8  {}
+EURUSD 2007 both days 136 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 3.1 09:30 1.0  {}
+EURUSD 2007 winter days 86 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 3.1 09:30 0.7  {}
+EURUSD 2008 US only days 19 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 2.4 09:30 1.4  {}
+EURUSD 2008 both days 150 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 2.5 09:30 1.0  {}
+EURUSD 2008 winter days 90 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 1.9 09:30 1.1  {}
+EURUSD 2009 US only days 20 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 2.1 09:30 1.5  {}
+EURUSD 2009 both days 149 largest move minute (label) 10:00 · size at 07:30 1.0 08:30 1.8 09:30 1.1  {}
+EURUSD 2009 winter days 89 largest move minute (label) 10:00 · size at 07:30 0.8 08:30 1.9 09:30 1.3  {}
+EURUSD 2010 US only days 15 largest move minute (label) 08:30 · size at 07:30 1.0 08:30 2.4 09:30 0.8  {}
+EURUSD 2010 both days 155 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 1.9 09:30 0.9  {}
+EURUSD 2010 winter days 89 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 2.0 09:30 1.1  {}
+EURUSD 2012 US only days 15 largest move minute (label) 08:50 · size at 07:30 1.1 08:30 2.2 09:30 1.0 · HistData read as fixed EST matches FXCM shifted by {-60: 15}
+EURUSD 2012 both days 155 largest move minute (label) 10:00 · size at 07:30 0.9 08:30 1.6 09:30 1.2 · HistData read as fixed EST matches FXCM shifted by {-60: 155}
+EURUSD 2012 winter days 90 largest move minute (label) 08:14 · size at 07:30 1.1 08:30 1.4 09:30 1.3 · HistData read as fixed EST matches FXCM shifted by {0: 90}
+EURUSD 2013 US only days 20 largest move minute (label) 08:30 · size at 07:30 0.7 08:30 2.8 09:30 1.3 · HistData read as fixed EST matches FXCM shifted by {-60: 20}
+EURUSD 2013 both days 150 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 3.5 09:30 1.2 · HistData read as fixed EST matches FXCM shifted by {-60: 150}
+EURUSD 2013 winter days 89 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 1.9 09:30 1.1 · HistData read as fixed EST matches FXCM shifted by {0: 89}
+EURUSD 2014 US only days 20 largest move minute (label) 10:00 · size at 07:30 1.6 08:30 2.6 09:30 1.4 · HistData read as fixed EST matches FXCM shifted by {-60: 20}
+EURUSD 2014 both days 149 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 3.4 09:30 1.1 · HistData read as fixed EST matches FXCM shifted by {-60: 149}
+EURUSD 2014 winter days 89 largest move minute (label) 08:30 · size at 07:30 1.0 08:30 3.2 09:30 1.0 · HistData read as fixed EST matches FXCM shifted by {0: 89}
+EURUSD 2015 US only days 20 largest move minute (label) 08:30 · size at 07:30 0.5 08:30 3.0 09:30 0.9 · HistData read as fixed EST matches FXCM shifted by {-60: 20}
+EURUSD 2015 both days 150 largest move minute (label) 08:30 · size at 07:30 0.7 08:30 4.0 09:30 1.1 · HistData read as fixed EST matches FXCM shifted by {-60: 150}
+EURUSD 2015 winter days 89 largest move minute (label) 08:30 · size at 07:30 1.0 08:30 2.8 09:30 1.0 · HistData read as fixed EST matches FXCM shifted by {0: 88}
+EURUSD 2016 US only days 15 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 3.0 09:30 0.7 · HistData read as fixed EST matches FXCM shifted by {-60: 15}
+EURUSD 2016 both days 155 largest move minute (label) 08:30 · size at 07:30 1.0 08:30 2.9 09:30 1.2 · HistData read as fixed EST matches FXCM shifted by {-60: 155}
+EURUSD 2016 winter days 89 largest move minute (label) 08:30 · size at 07:30 1.0 08:30 2.1 09:30 1.1 · HistData read as fixed EST matches FXCM shifted by {0: 89}
+EURUSD 2017 US only days 15 largest move minute (label) 08:30 · size at 07:30 0.5 08:30 2.5 09:30 1.5 · HistData read as fixed EST matches FXCM shifted by {-60: 15}
+EURUSD 2017 both days 155 largest move minute (label) 08:30 · size at 07:30 1.0 08:30 3.0 09:30 1.0 · HistData read as fixed EST matches FXCM shifted by {-60: 155}
+EURUSD 2017 winter days 89 largest move minute (label) 08:30 · size at 07:30 1.0 08:30 2.4 09:30 1.1 · HistData read as fixed EST matches FXCM shifted by {0: 88}
+EURUSD 2018 US only days 15 largest move minute (label) 08:30 · size at 07:30 0.7 08:30 2.0 09:30 0.8 · HistData read as fixed EST matches FXCM shifted by {-60: 15}
+EURUSD 2018 both days 155 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 2.0 09:30 1.1 · HistData read as fixed EST matches FXCM shifted by {-60: 155}
+EURUSD 2018 winter days 89 largest move minute (label) 08:30 · size at 07:30 1.0 08:30 2.1 09:30 1.0 · HistData read as fixed EST matches FXCM shifted by {0: 89}
+EURUSD 2019 US only days 20 largest move minute (label) 09:00 · size at 07:30 2.7 08:30 0.9 09:30 1.4 · HistData read as fixed EST matches FXCM shifted by {0: 20}
+EURUSD 2019 both days 150 largest move minute (label) 08:30 · size at 07:30 0.7 08:30 2.5 09:30 1.0 · HistData read as fixed EST matches FXCM shifted by {-60: 150}
+EURUSD 2019 winter days 89 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 2.4 09:30 1.1 · HistData read as fixed EST matches FXCM shifted by {0: 89}
+EURUSD 2020 US only days 20 largest move minute (label) 07:55 · size at 07:30 0.7 08:30 0.9 09:30 0.8 · HistData read as fixed EST matches FXCM shifted by {0: 20}
+EURUSD 2020 both days 150 largest move minute (label) 10:00 · size at 07:30 0.8 08:30 1.3 09:30 1.1 · HistData read as fixed EST matches FXCM shifted by {-60: 150}
+EURUSD 2020 winter days 89 largest move minute (label) 10:00 · size at 07:30 0.8 08:30 1.8 09:30 1.2 · HistData read as fixed EST matches FXCM shifted by {0: 89}
+EURUSD first Fridays in weeks when US and EU differ, largest minute: ['2003-04-04 EU only 09:27', '2004-04-02 EU only 08:30', '2005-04-01 EU only 08:30', '2007-11-02 US only 08:30', '2010-11-05 US only 08:30', '2012-11-02 US only 08:30', '2013-11-01 US only 10:00', '2016-11-04 US only 08:30', '2017-11-03 US only 08:30', '2018-11-02 US only 08:31', '2019-11-01 US only 09:00']
+EURUSD days with weak or other-minute match 0 []
+USDJPY duplicate labels by hour {'2019-10-27T19': 60, '2020-10-25T19': 60}
+USDJPY 2003 EU only days 5 largest move minute (label) 08:31 · size at 07:30 0.8 08:30 0.9 09:30 1.1  {}
+USDJPY 2003 both days 140 largest move minute (label) 10:00 · size at 07:30 0.8 08:30 1.6 09:30 1.0  {}
+USDJPY 2003 winter days 107 largest move minute (label) 10:02 · size at 07:30 0.7 08:30 1.5 09:30 1.0  {}
+USDJPY 2004 EU only days 5 largest move minute (label) 08:30 · size at 07:30 1.0 08:30 4.3 09:30 0.3  {}
+USDJPY 2004 both days 148 largest move minute (label) 08:30 · size at 07:30 0.7 08:30 3.0 09:30 0.9  {}
+USDJPY 2004 winter days 99 largest move minute (label) 08:30 · size at 07:30 0.7 08:30 2.2 09:30 0.9  {}
+USDJPY 2005 EU only days 5 largest move minute (label) 08:30 · size at 07:30 0.6 08:30 5.0 09:30 0.7  {}
+USDJPY 2005 both days 145 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 2.3 09:30 0.9  {}
+USDJPY 2005 winter days 100 largest move minute (label) 08:30 · size at 07:30 0.7 08:30 2.2 09:30 0.8  {}
+USDJPY 2006 EU only days 5 largest move minute (label) 09:31 · size at 07:30 0.5 08:30 0.8 09:30 2.0  {}
+USDJPY 2006 both days 143 largest move minute (label) 08:30 · size at 07:30 0.7 08:30 3.3 09:30 1.0  {}
+USDJPY 2006 winter days 98 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 2.2 09:30 0.9  {}
+USDJPY 2007 US only days 15 largest move minute (label) 08:30 · size at 07:30 1.2 08:30 3.4 09:30 1.2  {}
+USDJPY 2007 both days 146 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 2.6 09:30 1.1  {}
+USDJPY 2007 winter days 84 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 2.6 09:30 0.9  {}
+USDJPY 2008 US only days 19 largest move minute (label) 08:30 · size at 07:30 1.2 08:30 3.7 09:30 1.4  {}
+USDJPY 2008 both days 148 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 3.1 09:30 1.1  {}
+USDJPY 2008 winter days 89 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 2.9 09:30 0.9  {}
+USDJPY 2009 US only days 20 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 2.6 09:30 1.0  {}
+USDJPY 2009 both days 147 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 3.0 09:30 1.2  {}
+USDJPY 2009 winter days 85 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 3.0 09:30 1.1  {}
+USDJPY 2010 US only days 15 largest move minute (label) 08:30 · size at 07:30 0.5 08:30 4.1 09:30 0.9  {}
+USDJPY 2010 both days 149 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 3.6 09:30 1.0  {}
+USDJPY 2010 winter days 84 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 4.2 09:30 1.0  {}
+USDJPY 2012 US only days 15 largest move minute (label) 08:30 · size at 07:30 0.6 08:30 3.0 09:30 0.8 · HistData read as fixed EST matches FXCM shifted by {-60: 15}
+USDJPY 2012 both days 155 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 3.7 09:30 1.1 · HistData read as fixed EST matches FXCM shifted by {-60: 155}
+USDJPY 2012 winter days 90 largest move minute (label) 08:30 · size at 07:30 1.1 08:30 2.4 09:30 1.0 · HistData read as fixed EST matches FXCM shifted by {0: 90}
+USDJPY 2013 US only days 20 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 3.0 09:30 1.2 · HistData read as fixed EST matches FXCM shifted by {-60: 20}
+USDJPY 2013 both days 150 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 4.4 09:30 1.3 · HistData read as fixed EST matches FXCM shifted by {-60: 150}
+USDJPY 2013 winter days 89 largest move minute (label) 08:30 · size at 07:30 0.7 08:30 3.2 09:30 1.1 · HistData read as fixed EST matches FXCM shifted by {0: 89}
+USDJPY 2014 US only days 20 largest move minute (label) 08:30 · size at 07:30 1.3 08:30 3.2 09:30 1.7 · HistData read as fixed EST matches FXCM shifted by {-60: 20}
+USDJPY 2014 both days 148 largest move minute (label) 08:30 · size at 07:30 0.7 08:30 4.2 09:30 1.2 · HistData read as fixed EST matches FXCM shifted by {-60: 149}
+USDJPY 2014 winter days 89 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 3.8 09:30 1.3 · HistData read as fixed EST matches FXCM shifted by {0: 89}
+USDJPY 2015 US only days 20 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 3.1 09:30 1.2 · HistData read as fixed EST matches FXCM shifted by {-60: 20}
+USDJPY 2015 both days 150 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 4.5 09:30 1.3 · HistData read as fixed EST matches FXCM shifted by {-60: 150}
+USDJPY 2015 winter days 89 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 3.3 09:30 1.3 · HistData read as fixed EST matches FXCM shifted by {0: 88}
+USDJPY 2016 US only days 15 largest move minute (label) 08:30 · size at 07:30 0.6 08:30 4.3 09:30 0.9 · HistData read as fixed EST matches FXCM shifted by {-60: 15}
+USDJPY 2016 both days 155 largest move minute (label) 08:30 · size at 07:30 0.7 08:30 2.9 09:30 1.5 · HistData read as fixed EST matches FXCM shifted by {-60: 155}
+USDJPY 2016 winter days 89 largest move minute (label) 10:00 · size at 07:30 0.7 08:30 2.3 09:30 1.4 · HistData read as fixed EST matches FXCM shifted by {0: 89}
+USDJPY 2017 US only days 15 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 3.2 09:30 1.4 · HistData read as fixed EST matches FXCM shifted by {-60: 15}
+USDJPY 2017 both days 155 largest move minute (label) 08:30 · size at 07:30 0.7 08:30 3.8 09:30 1.3 · HistData read as fixed EST matches FXCM shifted by {-60: 155}
+USDJPY 2017 winter days 89 largest move minute (label) 08:30 · size at 07:30 0.7 08:30 2.7 09:30 1.4 · HistData read as fixed EST matches FXCM shifted by {0: 88}
+USDJPY 2018 US only days 15 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 3.2 09:30 1.9 · HistData read as fixed EST matches FXCM shifted by {-60: 15}
+USDJPY 2018 both days 155 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 2.1 09:30 1.3 · HistData read as fixed EST matches FXCM shifted by {-60: 155}
+USDJPY 2018 winter days 89 largest move minute (label) 08:30 · size at 07:30 0.9 08:30 2.4 09:30 1.4 · HistData read as fixed EST matches FXCM shifted by {0: 89}
+USDJPY 2019 US only days 20 largest move minute (label) 07:30 · size at 07:30 3.8 08:30 1.5 09:30 1.3 · HistData read as fixed EST matches FXCM shifted by {0: 20}
+USDJPY 2019 both days 150 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 3.1 09:30 1.4 · HistData read as fixed EST matches FXCM shifted by {-60: 150}
+USDJPY 2019 winter days 89 largest move minute (label) 10:00 · size at 07:30 0.7 08:30 3.0 09:30 1.5 · HistData read as fixed EST matches FXCM shifted by {0: 89}
+USDJPY 2020 US only days 20 largest move minute (label) 09:00 · size at 07:30 0.9 08:30 1.7 09:30 0.8 · HistData read as fixed EST matches FXCM shifted by {0: 20}
+USDJPY 2020 both days 150 largest move minute (label) 08:30 · size at 07:30 0.8 08:30 1.8 09:30 1.4 · HistData read as fixed EST matches FXCM shifted by {-60: 150}
+USDJPY 2020 winter days 89 largest move minute (label) 10:00 · size at 07:30 0.9 08:30 1.9 09:30 1.5 · HistData read as fixed EST matches FXCM shifted by {0: 89}
+USDJPY first Fridays in weeks when US and EU differ, largest minute: ['2003-04-04 EU only 08:31', '2004-04-02 EU only 08:30', '2005-04-01 EU only 08:30', '2007-11-02 US only 08:30', '2010-11-05 US only 08:30', '2012-11-02 US only 08:30', '2013-11-01 US only 10:00', '2016-11-04 US only 08:30', '2017-11-03 US only 08:30', '2018-11-02 US only 08:30', '2019-11-01 US only 07:30']
+USDJPY days with weak or other-minute match 0 []

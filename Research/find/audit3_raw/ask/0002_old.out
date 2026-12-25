@@ -1,0 +1,50 @@
+=== Opportunity Unit v4 (estimand-first · fixed) · field=SEARCH · [ทุกเลข L0] ===
+
+[Q1] normalizer natural-vol ≫ account (P3-wall): w120=11.8, daily=16.4 (>account) → calibrate→§1 target · independence=structural(raw-OHLC)
+
+[FOUNDATION] universe = 2,888,052 bars (daily@5.43) · enroll-every-bar (P1 · base-rate computable)
+
+[Q2/BASE-RATE + CI] trigger=both W=60 · day-clustered bootstrap 95%CI (nb=400):
+     τ          BaseRate        P(opp|D)          lift(pp)
+   1.0     59.1% [58.4,59.9]           62.6%      +3.50 [+3.16,+3.85] ✓>0
+   1.5     32.5% [31.8,33.3]           35.3%      +2.77 [+2.45,+3.13] ✓>0
+   2.0     18.7% [18.1,19.4]           20.4%      +1.68 [+1.39,+1.98] ✓>0
+
+[Q3/TRIGGERABILITY · P-A] discoverability = P(trigger ใน [i,i+L] | opp) · แก้ exact-bar:
+     τ      L=0      L=5     L=15     L=30     L=60
+   1.0       4%      22%      45%      67%      90%
+   1.5       4%      23%      46%      68%      90%
+   2.0       4%      23%      46%      68%      91%
+  residual-MFE-from-first-trigger (opp≥1.5R · split-by-dir · n=21828):
+    trigger-dir ถูก: median=1.67R (move เหลือเยอะ = ไม่ late) · ผิด: median=0.18R
+    → **ปัญหา = DIRECTION ไม่ใช่ latency/discovery** (NB-2: pooled artifact แก้แล้ว · ทิศถูก = discovery/magnitude ดีพอ)
+
+[Q5/DIRECTION · NB-3] DirAcc vs COIN(0.5)[signal?] & vs majority-null[beats-guess?] · day-clustered CI:
+     τ  DirAcc    vs-coin 95%CI      signal Edge(vs-maj)        95%CI
+   1.0   50.1% [49.4,50.8]    cross-50       -1.4 [-2.9,-0.2]
+   1.5   51.6% [50.7,52.5] ✓>50 signal       -0.6 [-2.7,+1.2]
+   2.0   52.7% [51.4,53.8] ✓>50 signal       +0.4 [-2.1,+3.2]
+  → signal เล็กแต่ CI-significant ที่ τ≥1.5 (majority-null ซ่อน) = **floor ที่ learned-predictor ต้องชนะ**
+
+[NULL · P-B/NB-4] circular-shift trigger (path คงที่ · destroy within-day trigger-timing):
+  τ=1.5: real lift +2.77pp · shifted +0.72pp (**ไม่→0**) → shift ตัด ~ครึ่ง
+    residual +0.72 = **day-level vol co-cluster** (trigger+opp ขึ้นพร้อมกันวัน vol สูง · within-day shift ตัด cross-day covariance ไม่ได้) · within-day selectivity = real−shift = +2.05pp (NB-4)
+
+[P-D/INVARIANCE] trigger-axis จริง (family × W · แก้ tautology R-unused):
+  cfg           B(1.5)  lift1.5  disc15  Edge1.5   Dfires
+  don/W30          32%   +1.24     62%    -1.3  165,471
+  don/W60          32%   +2.30     43%    -0.9  104,912
+  don/W120         32%   +4.46     29%    -0.1   64,710
+  pd/W30           32%   +7.24      7%    +1.7   14,823
+  both/W30         32%   +1.62     64%    -1.2  177,841
+  both/W60         32%   +2.77     46%    -0.6  117,787
+  both/W120        32%   +4.81     33%    +0.0   77,963
+
+[SCALE-INVARIANCE] normalizer axis (w120@5.43) — base-rate ต่างได้ (scale) แต่ Edge/lift ควรนิ่ง:
+  τ=1.5 w120: base=35% lift=+5.03pp edge=+0.1pp (เทียบ daily: lift +ตาม P-A · edge≈0)
+
+[P-F/P-G · pre-predictor gate] day-box: MFE scan ใน session · v4_exit cross-day · **clock price-match = hard gate ก่อน predictor** (session filter clock-dependent · memory: 2025 sim +207/tester −169 · whole-year shift จะ inflate signal แรก) · FWE caveat: τ2 '✓>50' = single-config ต้อง family-wise correct
+
+[SENSITIVITY GATE] estimand robustness (H×stop) → `python opportunity_unit_v4.py --sens` · verified 2026-07-08: ทุก corner DirAcc>coin · lift>0 · right≫wrong (ChatGPT valid·non-block)
+
+⚠ EVIDENCE LADDER L0→L1 (impl-invariant) · headline ยังไม่ market-property · 'direction' = naive-trigger เท่านั้น (52.6% floor) → learned-predictor ต้องชนะแบบ signed-R net-of-cost (§9)

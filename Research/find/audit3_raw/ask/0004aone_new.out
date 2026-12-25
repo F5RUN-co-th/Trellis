@@ -1,0 +1,60 @@
+[askstop_old] ค่าประมาณ · v4 เดิม +532.8 ใหม่ +477.5 · เปลี่ยน 513 ไม้ (ผลใน facts ถูกแทนในหน่วยความจำ)
+=== opportunity_validation · CLAIM-0004 Q-A (base/realizable/ceiling) + Q-B (magnitude rank) ===
+field=SIM-SEARCH 2012-2020 · days=2313 (v4-missed=826) · R=ATR14 daily-range (probe) · 1 trade/day · lockbox/guard untouched
+pre-registered: (b) PASS = CI-low(Bonferroni m=7) > 0 ∧ ปีบวก ≥6/9 ∧ real>null97.5 · (a)=anchor report-only · (c)=ceiling descriptor
+
+[Q-A · GRID ทั้ง 7 config — จ่าย FWE เต็ม ไม่ cherry-pick]
+
+  ── don/W30 ──
+    (a) anchor  all-missed-fired (outcome-blind): n=761 sum=  -947.3 mean=-1.245 WR=45.5%
+        CI95=[-2.115,-0.405] · CI-Bonf(m=7)=[-2.425,-0.084] · ปีบวก 1/9
+    (c) ceiling missed∧oracle-opp (≥2R · ห้ามเรียก edge): n=32 sum=   -22.5 mean=-0.704 WR=40.6%
+
+  ── don/W60 ──
+    (a) anchor  all-missed-fired (outcome-blind): n=758 sum=  -376.5 mean=-0.497 WR=48.2%
+        CI95=[-1.370,+0.355] · CI-Bonf(m=7)=[-1.624,+0.670] · ปีบวก 3/9
+    (c) ceiling missed∧oracle-opp (≥2R · ห้ามเรียก edge): n=31 sum=   +61.2 mean=+1.976 WR=45.2%
+
+  ── don/W120 ──
+    (a) anchor  all-missed-fired (outcome-blind): n=760 sum=  -243.3 mean=-0.320 WR=48.9%
+        CI95=[-1.243,+0.535] · CI-Bonf(m=7)=[-1.522,+0.887] · ปีบวก 5/9
+    (c) ceiling missed∧oracle-opp (≥2R · ห้ามเรียก edge): n=31 sum=  +117.4 mean=+3.788 WR=51.6%
+
+  ── pd/W30 ──
+    (a) anchor  all-missed-fired (outcome-blind): n=537 sum= -1472.6 mean=-2.742 WR=37.2%
+        CI95=[-3.668,-1.801] · CI-Bonf(m=7)=[-4.014,-1.446] · ปีบวก 1/9
+    (c) ceiling missed∧oracle-opp (≥2R · ห้ามเรียก edge): n=30 sum=   +39.4 mean=+1.312 WR=53.3%
+
+  ── both/W30 ──
+    (a) anchor  all-missed-fired (outcome-blind): n=760 sum= -1274.9 mean=-1.677 WR=43.8%
+        CI95=[-2.526,-0.847] · CI-Bonf(m=7)=[-2.842,-0.586] · ปีบวก 2/9
+    (c) ceiling missed∧oracle-opp (≥2R · ห้ามเรียก edge): n=32 sum=   -32.1 mean=-1.003 WR=40.6%
+
+  ── both/W60 ──
+    (a) anchor  all-missed-fired (outcome-blind): n=759 sum= -1130.9 mean=-1.490 WR=43.5%
+        CI95=[-2.351,-0.626] · CI-Bonf(m=7)=[-2.671,-0.269] · ปีบวก 1/9
+    (c) ceiling missed∧oracle-opp (≥2R · ห้ามเรียก edge): n=31 sum=  +105.8 mean=+3.412 WR=48.4%
+
+  ── both/W120 ──
+    (a) anchor  all-missed-fired (outcome-blind): n=760 sum= -1220.6 mean=-1.606 WR=43.7%
+        CI95=[-2.459,-0.749] · CI-Bonf(m=7)=[-2.830,-0.361] · ปีบวก 2/9
+    (c) ceiling missed∧oracle-opp (≥2R · ห้ามเรียก edge): n=31 sum=    +8.4 mean=+0.272 WR=41.9%
+
+[Q-A · circular-shift NULL — เฉพาะ config ที่ CI95-low>0]
+  don/W30: FAIL (CI95 คร่อม/ลบ)
+  don/W60: FAIL (CI95 คร่อม/ลบ)
+  don/W120: FAIL (CI95 คร่อม/ลบ)
+  pd/W30: FAIL (CI95 คร่อม/ลบ)
+  both/W30: FAIL (CI95 คร่อม/ลบ)
+  both/W60: FAIL (CI95 คร่อม/ลบ)
+  both/W120: FAIL (CI95 คร่อม/ลบ)
+
+[DECOMPOSITION · primary both/W60] base(a)=-1.490 · ceiling(c)=+3.412 · realizable(b) configs PASS = ไม่มี — additive ยังเป็น ceiling-only
+
+[Q-B · magnitude rank บน realizable population (primary both/W60) · GBM straddle expanding-WF (machinery gate_magnitude) · TEST_YEARS]
+  n=512 (join 512/759 trades · TEST_YEARS 2015-20)
+  Spearman(pred, |pnl|) = -0.003 CI[-0.086,+0.081] คร่อม/ลบ
+  top-half − bottom-half (signed pnl) = -0.461 CI[-2.590,+1.426] คร่อม/ลบ
+  Q-B pre-registered verdict: FAIL/negative
+
+[CLAIM OBJECT Q-A] observed=stdout ข้างบน · supported=ใต้ trigger-grid นี้ + R/exit นี้ + SEARCH เท่านั้น · SEARCH-provisional (เพดาน L1/L2 · guard/lockbox ล็อก) · FWE จ่ายแล้ว m=7

@@ -1,0 +1,34 @@
+EURUSD 2003 absent 19h: [] repeated: {}
+EURUSD 2004 absent 19h: [] repeated: {}
+EURUSD 2005 absent 19h: [] repeated: {}
+EURUSD 2006 absent 19h: [] repeated: {}
+EURUSD 2007 absent 19h: [] repeated: {}
+EURUSD 2008 absent 19h: [] repeated: {}
+EURUSD 2009 absent 19h: [] repeated: {}
+EURUSD 2010 absent 19h: [] repeated: {}
+EURUSD 2012 absent 19h: [] repeated: {}
+EURUSD 2013 absent 19h: [] repeated: {}
+EURUSD 2014 absent 19h: [] repeated: {}
+EURUSD 2015 absent 19h: [] repeated: {}
+EURUSD 2016 absent 19h: [] repeated: {}
+EURUSD 2017 absent 19h: [] repeated: {}
+EURUSD 2018 absent 19h: [] repeated: {}
+EURUSD 2019 absent 19h: ['20190331'] repeated: {'20191027 19': 60}
+EURUSD 2020 absent 19h: ['20200329'] repeated: {'20201025 19': 60}
+USDJPY 2003 absent 19h: [] repeated: {}
+USDJPY 2004 absent 19h: [] repeated: {}
+USDJPY 2005 absent 19h: [] repeated: {}
+USDJPY 2006 absent 19h: [] repeated: {}
+USDJPY 2007 absent 19h: [] repeated: {}
+USDJPY 2008 absent 19h: [] repeated: {}
+USDJPY 2009 absent 19h: [] repeated: {}
+USDJPY 2010 absent 19h: [] repeated: {}
+USDJPY 2012 absent 19h: [] repeated: {}
+USDJPY 2013 absent 19h: [] repeated: {}
+USDJPY 2014 absent 19h: [] repeated: {}
+USDJPY 2015 absent 19h: [] repeated: {}
+USDJPY 2016 absent 19h: [] repeated: {}
+USDJPY 2017 absent 19h: [] repeated: {}
+USDJPY 2018 absent 19h: [] repeated: {}
+USDJPY 2019 absent 19h: ['20190331'] repeated: {'20191027 19': 60}
+USDJPY 2020 absent 19h: ['20200329'] repeated: {'20201025 19': 60}

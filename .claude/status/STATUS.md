@@ -1,13 +1,13 @@
 # Trellis — Implementation Status
 
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-25
 
 > **build/stage เท่านั้น · ไม่มี result-metric** (ผลทั้งหมด → `Plan/TRELLIS-010_LEDGER.md` keyed by Claim-ID) · doctrine/mechanism → `Plan/TRELLIS-010_v3_offensive_reframe.md` · narrative ก่อน reframe → `Plan/TRELLIS-010_ARCHIVE_prereframe.md`
 > DoD (CLAUDE.md): commit ที่แตะ experiment → update CLAIM block + FRONTIER · `python Scripts/ledger_check.py` ต้องผ่าน
 
 ## Current Stage — TRELLIS-010 v3 Offensive Reframe (research: DIRECTION edge)
 - **frame:** หา additive DIRECTION edge (root = engine edge ไม่ใช่ capital) · เป้า: $100 รอด + กำไรมาก + เข้าทุกโอกาส
-- **สถานะล่าสุด (12-25):** ใช้งบ 28/40 (card ล่าสุด BD-1) · โหมดต่อเนื่องเปิดอยู่ · การตรวจทั้งหมดครั้งที่ 2 ปิดครบแล้ว · active = ดึงทอง 2003–2007 สำหรับ DE-2, DC-2, EV2N, MS-2 (ยังไม่ freeze) · ลำดับงานและเวลา = `Plan/TRELLIS-010_continuous_tracker.md`
+- **สถานะล่าสุด (12-25):** ใช้งบ 28/40 (card ล่าสุด BD-1) · โหมดต่อเนื่องเปิดอยู่ · การตรวจทั้งหมดครั้งที่ 2 ปิดครบแล้ว · ทองปี 2003–2010 ดึงแล้ว เหลือยืนยันชั่วโมงว่างวันที่สอง (26 ธ.ค.) · active = ด่านข้อมูลของ DE-2, DC-2, EV2N, MS-2 (ยังไม่ freeze) และแก้ตามการตรวจทั้ง session · ลำดับงานและเวลา = `Plan/TRELLIS-010_continuous_tracker.md`
 - **สถานะก่อนหน้า (09-03 · AD-4 จบแล้ว 12-23 ดูแถว pipeline):** **Card AD-4 fine-cadence — certify v1 = KNOWN-DEFECT (Engineer execution-review R1/R2 + Claude-Verify ×2: F1 null-retention 27.8% · F2 calib-world ≠ H0 · F7 main stub) → วินอนุมัติ B′: บันทึก v1 (card §6.1/§7.1) · ไม่ pin · ไม่จอง claim · ไม่ charge → design v4 (C1 circular-shift null + triple H0-cal/redundancy-probe/H1 + §1 non-redundant) → design v5 + Alt-G/Alt-2 · deep review 23 รอบ (09-08/09) — **สถานะสด = แถว pipeline AD-4 + Blockers ด้านล่าง** [E13 รอบ 21 · ~~รอ Engineer R7~~ stale]** — แผน = `Plan/TRELLIS-010_card_AD4_fine_cadence.md` · script `Scripts/ad4_card.py` (~~`FROZEN_CERT` ว่าง~~ [2026-12-23: เติมแล้วที่ freeze-commit]) · **pre-approved (Win 09-03): outcome v2 ทั้ง ESTIMATION (~~7/40~~ 17/40) / FREE-KILL (exempt) · rule R6 ตัวอักษรเดิม** · ก่อนหน้า: AD-3 = STAGE-A KILL instrument-infeasible L1 budget-exempt [CLAIM-0021] · budget ~~คง **6/40**~~ = ดู LEDGER (เลขล่าสุดของ family v3) · **adaptive frontier ปิด 3 แกน (smooth AD-1 · recency AD-2 · detector AD-3) — แกน 4 fine-cadence ~~รอ A/B~~ รันแล้ว 12-23 · ผลดู CLAIM-0034** · residual คง: fold2016 NOT-adjudicated · P≈3.5 underpowered · MONO · aperiodic
 - **หมายเหตุ governance (09-03):** session 07-24/25 จบโดยไม่ต่อท้าย Progress Log/STATUS (ละเมิดกฎปิด session `/trellis-010`) → AD-4 อยู่เป็น untracked file 40 วัน · STATUS นี้เคยค้าง "AD-3" + Blockers ค้าง 07-11 → แก้ 09-03 · **Gate 0 clock-fix = ปิดแล้ว 07-04 (Engineer PASS-conditional · Progress Log)** — ไม่ใช่ blocker ของ tester/demo
 - **frontier + open/eliminated hypotheses:** LEDGER `## CURRENT FRONTIER`

@@ -1,0 +1,6 @@
+no slip, stale 0.3               mean t at entry gap 1/2/3/5 = -0.15 / -0.11 / -0.06 / +0.09
+slip 1, no stale                 mean t at entry gap 1/2/3/5 = -0.35 / -0.24 / -0.10 / +0.15
+slip 1, stale 0.3                mean t at entry gap 1/2/3/5 = -2.72 / -0.26 / -0.04 / +0.18
+slip 1, stale 0.6                mean t at entry gap 1/2/3/5 = -4.99 / -0.22 / +0.09 / +0.14
+slip 1, stale 0.3 up to 3 min    mean t at entry gap 1/2/3/5 = -6.68 / -2.19 / -0.35 / +0.07
+slip 3                           mean t at entry gap 1/2/3/5 = -15.21 / -8.08 / -0.31 / -0.13

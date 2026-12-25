@@ -1,17 +1,33 @@
-"""openrows — พิมพ์แถว CURRENT FRONTIER ที่ open, not-yet-supported ของ CLAIM-0036 ขึ้นไป และแถวใน §ข ของ tracker ที่ยังไม่จบหรือมีส่วนที่ยังไม่ทดสอบ · รันก่อนบอกว่าไม่มีงานเดินต่อได้ แล้วแนบผล"""
+"""openrows — พิมพ์ทุกแถวของ CURRENT FRONTIER, not-yet-supported ของทุก CLAIM และทุกแถวใน §ข ของ tracker · ไม่กรองด้วยคำ เพราะคำว่า "จบ" หรือ "ปิด" ในแถวเคยซ่อนส่วนที่ยังไม่ทดสอบ · รันก่อนบอกว่าไม่มีงานเดินต่อได้ แล้วแนบผล"""
 import os, sys
 sys.stdout.reconfigure(encoding="utf-8")
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Plan", "")
-t = open(R + "TRELLIS-010_LEDGER.md", encoding="utf-8").read().split("\n")
-print("== FRONTIER open")
-for i, l in enumerate(t, 1):
-    if l.startswith("|") and "open" in l and i < 60: print(i, l[:150], "...", l[l.find("open"):][:330])
-print("== not-yet-supported 0036+")
-n = ""
-for l in t:
-    if l.startswith("### CLAIM-"): n = l[4:14]
-    if "not-yet-supported:" in l and n >= "CLAIM-0036": print(n, l[24:1100])
-print("== tracker open")
-T = open(R + "TRELLIS-010_continuous_tracker.md", encoding="utf-8").read().replace("\r\n", "\n"); a = T.index("\n## ข. ") + 1; b = T.index("\n## ", a)
-for i, l in enumerate(T[a:b].split("\n"), T[:a].count("\n") + 1):
-    if l.startswith("|") and ("จบ" not in l or "ยังไม่ทดสอบ" in l or "เปิด ·" in l or "blocker" in l): print(i, l[:480])
+read = lambda f: open(R + f, encoding="utf-8").read().replace("\r\n", "\n")
+
+
+def section(t, head):
+    """→ [(เลขบรรทัด, ข้อความ)] ของหัวข้อเดียว"""
+    a = t.index("\n" + head) + 1; b = t.find("\n## ", a); b = len(t) if b < 0 else b
+    return list(enumerate(t[a:b].split("\n"), t[:a].count("\n") + 1))
+
+
+def main():
+    L = read("TRELLIS-010_LEDGER.md"); n = 0
+    print("== FRONTIER ทุกแถว (ช่องแรก ... ช่องสถานะ)")
+    for i, l in section(L, "## CURRENT FRONTIER"):
+        c = [x.strip() for x in l.strip().strip("|").split(" | ")]
+        if l.startswith("|") and len(c) >= 3 and not l.startswith("|---"): n += 1; print(i, c[0][:160], "...", c[-1][:700])
+    k = 0; name = ""
+    print("== not-yet-supported ทุก CLAIM")
+    for l in L.split("\n"):
+        if l.startswith("### CLAIM-"): name = l[4:14]
+        if l.startswith("- **not-yet-supported:**"): k += 1; print(name, l[24:1100])
+    m = 0
+    print("== §ข ทุกแถว")
+    for i, l in section(read("TRELLIS-010_continuous_tracker.md"), "## ข. "):
+        if l.startswith("|") and not l.startswith("|---"): m += 1; print(i, l[:480])
+    print(f"[openrows] FRONTIER {n} แถว · not-yet-supported {k} ใบ · §ข {m} แถว (นับหัวตารางด้วย)")
+    return 0 if n and k and m else 1
+
+
+if __name__ == "__main__": sys.exit(main())
