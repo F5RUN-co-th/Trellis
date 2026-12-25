@@ -122,6 +122,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `gate_c_wf` :: ASSET(imported 5) :: EXPERIMENT=live→CLAIM-0007
 - `gate_magnitude_oos` :: EXPERIMENT=live→CLAIM-0007
 - `gate_spread_mi` :: EXPERIMENT=live→CLAIM-0008
+- `goal_measure` :: EXPERIMENT=self-test(ตัววัดเป้าหมายสามข้อ รับไฟล์ไม้ · ไม่มีผลวิจัยของตัวเอง · selftest ด้วยไม้สมมติ)
 - `grid_sim` :: ASSET(imported 3)
 - `h0_card1_rv` :: EXPERIMENT=legacy→ARCHIVE
 - `h0_card2_trend` :: EXPERIMENT=legacy→ARCHIVE
