@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """askstop_old — รัน CLAIM เก่าซ้ำด้วย exit ฝั่ง SHORT ที่ตรวจ ask โดยไม่แก้ไฟล์เดิม (แทนฟังก์ชันในหน่วยความจำ · จำนวนจุดที่แทนต้องตรงที่กำหนด มิฉะนั้นหยุด)
-usage: askstop_old.py <repo> <v4|0002|0002s|0004a|0004b|0009|0010|0014> <old|new> [โฟลเดอร์ ask_<ปี>.npz]     ไม่ให้โฟลเดอร์ = ค่าประมาณจาก spread เฉลี่ย"""
+usage: askstop_old.py <repo> <v4|0002|0002s|0004a|0004b|0009|0010|0014|0015|0016|0017|0018> <old|new|quick> [โฟลเดอร์ ask_<ปี>.npz]     ไม่ให้โฟลเดอร์ = ค่าประมาณจาก spread เฉลี่ย
+quick = exit เดิม สลับ 20 ครั้ง (เฉพาะ 0015–0018) ใช้ตรวจว่าค่า observed เท่าที่ลงทะเบียนเท่านั้น p ใช้ไม่ได้ · 0016 พิมพ์ "DISCOVERY" เมื่อค่าใหม่ต่างจากค่าที่จดไว้ ซึ่งเป็นปกติของโหมด new"""
 import importlib, importlib.util, os, sys
 import numpy as np
-repo, card, mode = sys.argv[1:4]; ask = sys.argv[4] if len(sys.argv) > 4 else None; sys.path.insert(0, repo + "/Scripts"); sys.stdout.reconfigure(encoding="utf-8"); JOB = {"v4": None, "0002": ("opportunity_unit_v4", []), "0002s": ("opportunity_unit_v4", ["--sens"]), "0004a": ("opportunity_validation", []), "0004b": ("discovery_probe", []), "0009": ("test_b_direction_decomp", []), "0010": ("direction_at_real_exit", []), "0014": ("magnitude_at_trigger", [])}
-if card not in JOB or mode not in ("old", "new"): sys.exit(__doc__)
+repo, card, mode = sys.argv[1:4]; ask = sys.argv[4] if len(sys.argv) > 4 else None; sys.path.insert(0, repo + "/Scripts"); sys.stdout.reconfigure(encoding="utf-8"); JOB = {"v4": None, "0002": ("opportunity_unit_v4", []), "0002s": ("opportunity_unit_v4", ["--sens"]), "0004a": ("opportunity_validation", []), "0004b": ("discovery_probe", []), "0009": ("test_b_direction_decomp", []), "0010": ("direction_at_real_exit", []), "0014": ("magnitude_at_trigger", []), "0015": ("tp1_card", []), "0016": ("tp2_inference", []), "0017": ("es1_card", []), "0018": ("es2_card", [])}; TICK = ("0015", "0016", "0017", "0018")
+if card not in JOB or mode not in ("old", "new", "quick") or (mode == "quick" and (card not in TICK or ask)): sys.exit(__doc__)
 import brain_v1_run as B
 SRC = {"opportunity_unit_v4": [("bar_mfe(hh, ll, cc, R", "bar_mfe(hh, ll, cc, R, ah=ctx['ah'][gi]", 2), ('residual_mfe(r["hh"], r["ll"], r["cc"], tb, d, r["R"])', 'residual_mfe(r["hh"], r["ll"], r["cc"], tb, d, r["R"], ctx["ah"][r["gi"]])', 1), ('residual_mfe(hh, ll, cc, tb, d, R)', 'residual_mfe(hh, ll, cc, tb, d, R, ctx["ah"][gi])', 1)], "direction_predictor_v1": [("trade_R(hh, ll, cc, i, 1, R, cost)", "trade_R(hh, ll, cc, i, 1, R, cost, ctx['ah'][gi], spd)", 1), ("trade_R(hh, ll, cc, i, -1, R, cost)", "trade_R(hh, ll, cc, i, -1, R, cost, ctx['ah'][gi], spd)", 1)]}
 
@@ -42,6 +43,10 @@ if mode == "new":
         return o_(ctx, iend, q0, d, R) if d == 1 else AX_trig(ctx, iend, q0, d, R)
     O.trig_trade = trig
 if card == "v4": B.load_ctx(); sys.exit(0)
-name, args = JOB[card]; m = importlib.import_module(name); sys.argv = [name] + args
+name, args = JOB[card]; m = importlib.import_module(name)
+if mode == "quick":
+    import tp1_card, tp2_inference
+    tp1_card.B_PERM = tp2_inference.B_PERM = tp2_inference.B_ESC = 20; print("[askstop_old] quick: exit เดิม สลับ 20 ครั้ง · อ่านเฉพาะค่า observed · p และ VERDICT ข้างล่างใช้ไม่ได้", flush=True)
+sys.argv = [name] + args
 if card == "0002s": m.sensitivity_gate(*(lambda c: (c, m.build_normalizers(c)[0]))(B.load_ctx()))
 else: m.main()
