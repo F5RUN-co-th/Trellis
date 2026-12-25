@@ -11,16 +11,19 @@ C=Plan/TRELLIS-010_card_DE2_run.md
 for f in "$M" "$D/boe_fix.csv"; do h=$(sha256sum "$f" | cut -c1-64); [ ${#h} = 64 ] && grep -q "$h" "$C" || stop "sha of $(basename "$f") is not in the DE-2 card"; done
 low() { read -r a b < ${LOAD:-/proc/loadavg}; [ "${a%.*}" -lt 7 ]; }
 r() { n=$1; shift; while ! low; do sleep 20; done; nice -n 19 "$P" -B "$@" > "$O/$n.out" 2>&1; c=$?; say "$n exit=$c"; return $c; }
+gate() { v=$(grep -h -F -- "$2" "$O/$1.out" | head -1); say "$1 result: ${v:-NONE = crashed, not a gate result, read $1.out}"; }                    # บรรทัดคำตัดสินที่ตัวรันพิมพ์ทุกครั้ง ผ่านหรือไม่ผ่าน
 two() { wait "$1"; a=$?; wait "$2"; b=$?; [ $a = 0 ] && [ $b = 0 ]; }
 X=Scripts
+{ git rev-parse HEAD; git status --porcelain; } > "$O/repo.txt" 2>&1
+r dc2_delay $X/dc2_delay.py search Research/find/ev1_d2_delay.out ../m1/XAUUSD_M1_20*.csv                              # card DC-2 §3 ข้อ 5 · ผล 2012-2020 ที่เผยแพร่แล้ว ต้องตรงทุกบรรทัด
 r de2_b0 $X/de2_run.py build "$O/d0.npz" 0 2 "$M" & a1=$!; r de2_b1 $X/de2_run.py build "$O/d1.npz" 1 2 "$M" & a2=$!; two $a1 $a2 || stop "build DE-2"
 r ms2_b0 $X/ms2_run.py build "$O/m0.npz" 0 2 "$M" & a1=$!; r ms2_b1 $X/ms2_run.py build "$O/m1.npz" 1 2 "$M" & a2=$!; two $a1 $a2 || stop "build MS-2"
 r dc2_b $X/dc2_run.py build "$O/dc2.npz" ../raw "$M" & a1=$!; r ev2_b $X/ev2_run.py build "$O/ev2.npz" ../raw "$M" & a2=$!; two $a1 $a2 || stop "build DC-2 or EV-2"
 Z="$O/d0.npz $O/d1.npz"
 r de2_cover $X/de2_run.py cover $Z || stop "cover DE-2"
 r dc2_cover $X/dc2_run.py cover "$O/dc2.npz" $Z; r ev2_cover $X/ev2_run.py cover "$O/ev2.npz" $Z; r ms2_cover $X/ms2_run.py cover "$O/m0.npz" "$O/m1.npz"
-r de2_power $X/de2_run.py power $Z; [ "$(grep -c "^DE2-FREEZE sha256 " "$O/de2_power.out")" = 1 ] || stop "DE-2 power has no freeze line: the whole set stops"
-r dc2_power $X/dc2_run.py power "$O/dc2.npz" $Z & a1=$!; r ev2_power $X/ev2_run.py power "$O/ev2.npz" $Z & a2=$!; wait $a1; wait $a2
-r ms2_gate $X/ms2_run.py gate "$O/m0.npz" "$O/m1.npz"
+r de2_power $X/de2_run.py power $Z; gate de2_power "เงื่อนไข ≥ 0.80"; [ "$(grep -c "^DE2-FREEZE sha256 " "$O/de2_power.out")" = 1 ] || stop "DE-2 power has no freeze line: the whole set stops"
+r dc2_power $X/dc2_run.py power "$O/dc2.npz" $Z & a1=$!; r ev2_power $X/ev2_run.py power "$O/ev2.npz" $Z & a2=$!; wait $a1; wait $a2; gate dc2_power "ระดับ 0.05: "; gate ev2_power "ระดับ 0.05: "
+r ms2_gate $X/ms2_run.py gate "$O/m0.npz" "$O/m1.npz"; gate ms2_gate "[ms2 gate]"
 grep -h -E "^[A-Z0-9]+-(FREEZE|STOP) " "$O"/*_power.out "$O"/ms2_gate.out > "$O/lines.txt"; sha256sum "$O"/*.npz "$M" > "$O/sha.txt"
 say "end lines $(wc -l < "$O/lines.txt")"
