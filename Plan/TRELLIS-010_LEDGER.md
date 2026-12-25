@@ -180,6 +180,10 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 
 ## CLAIMS
 
+> **เลข 0022 ไม่มี CLAIM:** จองไว้ให้ AD-4 แล้วปลดก่อนเปิดผล (Progress Log ขั้น 0 ของ AD-4 v2 · "docstring ปลด CLAIM-0022") · ผลของ AD-4 อยู่ที่ 0034 · ไม่มีผลใดถูกลบ
+>
+> **2026-12-25 — ผลที่มี stop ฝั่ง SHORT:** ตัวจำลองตรวจ stop ฝั่ง SHORT ด้วยราคา bid แทน ask และคิด spread เกินหนึ่งครั้งตอนโดน stop · CLAIM ที่ใช้ผลนี้ยังเป็นเลขเดิม รอวัดใหม่ · รายชื่อ ขนาด และแผน: `Issue/ISSUE_2026-12-25_short_stop_ask.md` · ไม่กระทบ 0030–0032, 0035, 0040–0045
+
 ### CLAIM-0001
 - **observed:** measurement foundation `edge_bar_mc.py` (ruin/edge-bar system-of-record · 3-metric: Orient $1.25 / **Stress ~5.6-7× v4** / Decision=eval_ruin) · `opportunity_unit.py` Oracle set: v4-blind lift **−2.2pp captured 47%**
 - **supported:** ใต้ account-scale risk-unit + $100 ruin-target — **edge ต้องแรง ~7× v4 ให้ $100 รอด**
