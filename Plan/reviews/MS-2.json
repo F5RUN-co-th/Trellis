@@ -3,7 +3,7 @@
  "script": "Scripts/ms2_run.py",
  "card_file": "Plan/TRELLIS-010_card_MS2_vol_momentum.md",
  "note": "แปลงด้วย script จาก tracker ฒ1.26, ฒ1.28, ฒ1.30 (เฉพาะส่วนใบก่อนปี 2011 ซึ่งตรวจสี่ใบพร้อมกัน) · รอบก่อนหน้านี้อยู่ใน tracker §ฏ12 และ §ฏ13 และไม่ได้แปลง เพราะหลายช่อง a–g ในตารางเดิมเป็นขีดว่าง จึงไม่เติมเหตุย้อนหลัง · utc = เวลา claude-verify",
- "gates_reviewed": "ไม่มีด่าน: ยังไม่มีข้อมูลปี 2003–2010 ครบ จึงยังไม่มีผลด่านให้ตรวจ",
+ "gates_reviewed": "ไม่มีด่าน: บนข้อมูลจริงปี 2003–2010 ยังไม่มีผลให้ตรวจ · ด่านโลกจำลอง §4 ข้อ 4 ตรวจแล้วในรอบ 4",
  "rounds": [
   {
    "round": 1,
@@ -264,6 +264,158 @@
      "e": "ต่ำ",
      "f": "sha ของ card เปลี่ยน จดเป็น `changed` ใน reviews",
      "g": "ลองแบบเพิ่มได้ แต่ไม่ทำให้ครอบทุกแบบ"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 4,
+   "engineer": "a3376df8b30a8e62c",
+   "utc": "2026-12-25 09:29",
+   "commit": "be5601d + card ที่ยังไม่ commit (sha ใน files)",
+   "verdict": "PASS",
+   "open": [
+    "ด่าน 1, 2, 5, 6 บนข้อมูลปี 2003–2010 (build, cover, gate) ยังไม่ได้ผ่าน Engineer · ต้องมีรอบใหม่ก่อน FREEZE"
+   ],
+   "files": {
+    "Plan/TRELLIS-010_card_MS2_vol_momentum.md": "7130b9ef0737e62b9990652c1439f71cea11a6e3ffe9efb22f2b09f0870f10df",
+    "Scripts/ms2_run.py": "f90021364c1f5ed2511197c63c34de5163064c547cc25c5f5e0e42f4f8ecbf22",
+    "Scripts/de2_run.py": "beaf663201ad8dee5a53430a99ef2740e8ceaeea39b6b50c52cdcc1f62e1c83e",
+    "Scripts/ms1_states.py": "ea75f50cbdd3ed7bcd0d151c3ed4fa23ff10d388137a38622563e8dc30020a71",
+    "Scripts/ask_exit.py": "2c710c45804616273adafb9cba1d7fbbc54acca6cf4ce0fcf524d25998f75aa9",
+    "Scripts/de1_price_world.py": "400ee4e2a576167c9f25c46c5a1ad06ccaa90622a99aac8e34ae14ee761b7a74",
+    "Scripts/de1_hourly_direction.py": "53e457f953823fcd1fcbd04bcc26322c90a828ca71faf79ce1a89afd05f1a836",
+    "Scripts/pre2011_seq.py": "60d2b782414ac3cf8398a952a80cee582370e3b6b5d6a07073b0fc09cf0d1501",
+    "Scripts/nl1_pairs.py": "763e6a29a6fd26947adf601bd341b248a0368c0306dfc9881ef09b7b93a21f0e",
+    "Scripts/dir_features.py": "5d6fc8b048806f346170ea7a50e56ce3a097760647b9e9f3e3d355d76774f137",
+    "Scripts/opportunity_validation.py": "e3aa5382a955fd0f1ab3c19e7cfa4817b9bf487299a02094150414f11fd57f1c",
+    "Scripts/opportunity_unit_v4.py": "fe8369d3f6bdec5ef57179b88c7cfa524632dbd1f26d9b3cb723b86afb0f25f5",
+    "Scripts/ev1_events.py": "83015f35879429ee41fa529d705378f37dd20953d5334c4c9bc18183f68d1a04",
+    "Scripts/brain_v1_run.py": "808dbfed280cc875731bfc3a99c9afac6da13514e4780f30b5afeb4e41c633fc"
+   },
+   "changed": {
+    "Plan/TRELLIS-010_card_MS2_vol_momentum.md": {
+     "sha": "c79c4bb6eba29fcc5182d0220efb7b2e9c4343a84bc76a48c830aea6863076ad",
+     "why": "ถ้อยคำตาม V1–V5 หลัง verdict: ไม่เปลี่ยนเกณฑ์ ระดับ สูตร หรือคำตัดสินด่าน"
+    }
+   },
+   "stable_plan": "finding ทั้งหมดเป็น class C และ Material N · แก้เฉพาะถ้อยคำใน card · ไม่แตะ code",
+   "findings": [
+    {
+     "id": "V1",
+     "title": "ถูก: ด่าน 6 เห็นเฉพาะแบบที่ใส่เข้าไป",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "จริง · `ms2_run.py:14` KIND และบรรทัด 120–128"
+    },
+    {
+     "id": "V2",
+     "title": "ถูก: 0.042 / 0.016 ที่ 19–21 ช่วงไม่มีผลดิบ",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "จริง · tracker 1318–1322 ได้ 0.041 / 0.016 ที่ 25 ช่วง · เข้า card ที่ `1cff5de`"
+    },
+    {
+     "id": "V3",
+     "title": "ถูก: comment ใน code ยังเขียนเข้มกว่าป้าย",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "จริง · `ms2_run.py:53`"
+    },
+    {
+     "id": "V4",
+     "title": "ถูก: §4 ข้อ 4 ไม่มี 0.0590 คู่กัน",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "จริง · เทียบกติกา ฒ1.43 ข้อ 3"
+    },
+    {
+     "id": "V5",
+     "title": "ถูก: ผลใช้ได้กับ code นี้ที่ระดับ 5%",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "จริง · card แถวระดับยังเปิดทาง 2.5% ซึ่งต้องแก้ LEVEL"
+    },
+    {
+     "id": "V6",
+     "title": "ถูก: gates_reviewed ไม่ตรงสถานะ",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "จริง · บรรทัด 6 ของไฟล์นี้ก่อนแก้"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "V1",
+     "decision": "รับ",
+     "note": "แก้ถ้อยคำ",
+     "a": "อ่านผลด่านถูก",
+     "b": "จริง",
+     "c": "ข้อจำกัดต้องตรงกับที่วัด",
+     "d": "ชัดขึ้น",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี",
+     "g": "ไม่พบทางที่แคบกว่า"
+    },
+    {
+     "id": "V2",
+     "decision": "รับ",
+     "note": "ใช้ค่าที่บันทึกไว้",
+     "a": "เลขต้องตามรอยได้",
+     "b": "จริง",
+     "c": "เลขต้องมาจากผลที่บันทึก",
+     "d": "ตรวจซ้ำได้",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี เพราะไม่ใช้ตัดสิน",
+     "g": "คืนคำว่าราวยังทิ้งเลขที่ไม่มีที่มา จึงแย่กว่า"
+    },
+    {
+     "id": "V3",
+     "decision": "รับ",
+     "note": "จดใน card ไม่แก้ code",
+     "a": "ข้อความเดียวเป็นหลัก",
+     "b": "จริง",
+     "c": "card เหนือ comment",
+     "d": "คนอ่านไม่สับสน",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี",
+     "g": "แก้ code ต้องรันด่านใหม่ทั้งหมดโดยพฤติกรรมไม่เปลี่ยน"
+    },
+    {
+     "id": "V4–V5",
+     "decision": "รับ",
+     "note": "เติมในข้อ 4",
+     "a": "รายงานคู่ตามกติกา",
+     "b": "จริง",
+     "c": "ขอบเขตของผลต้องอยู่ข้างผล",
+     "d": "อ่านจบในที่เดียว",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี",
+     "g": "ไม่พบทางที่แคบกว่า"
+    },
+    {
+     "id": "V6",
+     "decision": "รับ",
+     "note": "คงรูปไม่มีด่านพร้อมเหตุ",
+     "a": "บันทึกตรงจริง",
+     "b": "จริง",
+     "c": "ใช่ บันทึกต้องตรงสถานะ",
+     "d": "ด่านยังล็อก test ไว้",
+     "e": "หนึ่งช่อง",
+     "f": "ใส่เลขรอบจะดูเหมือนตรวจด่านครบ",
+     "g": "ใส่เลข 4 สั้นกว่าแต่ทำให้เข้าใจผิด"
     }
    ],
    "numbers": []
