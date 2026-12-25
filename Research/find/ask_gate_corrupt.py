@@ -18,6 +18,6 @@ def short(q): return R2.outcomes(q, days)[0][2][..., 1]
 B = short(c); n, w = flag(c); bad = ["ไม่ใส่อะไร"] if w else []; print("ไม่ใส่อะไร:", n, "เตือน" if w else "ไม่เตือน")
 for nm, (a, b, d) in FORM.items():
     for x in (.05, .08, .2, .24, .3, .4, .49, .6, 1.):
-        q = dict(c, ao=ao + x * M * span(a, b, d), ah=ah + x * M * span(a, b, d)); n, w = flag(q); y = (short(q) - B) / RR; k = np.isfinite(y); must = x >= .6 or (x >= .2 and (b - a) == 1440); e = abs(y[k].mean()); worst = max(worst, (e, f"{nm} {x}")) if not w else worst; bad += [f"{nm} {x}"] * (not w and (must or e >= .0178))
+        q = dict(c, ao=ao + x * M * span(a, b, d), ah=ah + x * M * span(a, b, d)); n, w = flag(q); y = (short(q) - B) / RR; k = np.isfinite(y); must = x >= .6 or (x >= .2 and (b - a) == 1440); e = abs(y[k].mean()); worst = max(worst, (e, f"{nm} {x}")) if not w else worst; bad += [f"{nm} {x}"] * bool(not w and (must or e >= .0178))
         print(f"{nm} · {x} เท่าของกรอบวัน: {'จับได้' if w else 'หลุด'}{' ✗ ต้องจับได้' if not w and (must or e >= .0178) else ''} {list(n.values())} · SHORT เปลี่ยน {(np.abs(y[k]) > 1e-9).sum()} จาก {k.sum()} ไม้ · เฉลี่ยทุกไม้ {y[k].mean():+.4f} R")
 print(f"แบบที่หลุดและกระทบมากสุด: {worst[1]} {worst[0]:.4f} R"); print(f"[ask_gate_corrupt] {'PASS' if not bad else 'FAIL ' + str(bad)}"); sys.exit(1 if bad else 0)
