@@ -1,5 +1,6 @@
 # TRELLIS-010 continuous tracker — หา edge ด้านทิศทางของ XAUUSD ให้ครบทุกทาง
 
+- **เป้าหมายของวิน (ต้นฉบับ `Plan/TRELLIS-010_v3_offensive_reframe.md` หัวไฟล์ · อ่านก่อนเลือกงานทุกครั้ง):** **เริ่มทุน $100 → (1) อยู่รอด (2) ทำกำไรได้มาก (3) เข้าเทรดได้ทุกเมื่อที่เห็นโอกาส** · แก้ที่ **Root Cause ไม่ใช่ Symptom**
 - **เปิดโหมด:** วินสั่ง 2026-12-22 · **master plan:** `Plan/TRELLIS-010_brain_research_workflow.md` + LEDGER `CURRENT FRONTIER` · **profile เริ่มต้น:** `research-19`
 - **คำสั่งวินล่วงหน้า (2026-12-22 · ตอบคำถามก่อนเริ่ม 4 ข้อ · ถ้อยคำ = ตัวเลือกที่วินเลือก):**
   1. AD-4: "สั่งครบทั้ง 4 ขั้น" = readout ครั้งที่ 2 · freeze-commit (+1 ตามลำดับใน LEDGER) · main บน real 2016–2020 · CLAIM · แต่ละขั้นต้องผ่าน SE + Claude Verify ก่อน ไม่ผ่าน = ไม่ทำขั้นนั้น
