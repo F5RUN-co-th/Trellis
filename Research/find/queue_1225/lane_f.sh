@@ -11,11 +11,11 @@ C=Plan/TRELLIS-010_card_DE2_run.md
 for f in "$M" "$D/boe_fix.csv"; do h=$(sha256sum "$f" | cut -c1-64); [ ${#h} = 64 ] && grep -q "$h" "$C" || stop "sha of $(basename "$f") is not in the DE-2 card"; done
 low() { read -r a b < ${LOAD:-/proc/loadavg}; [ "${a%.*}" -lt 7 ]; }
 r() { n=$1; shift; while ! low; do sleep 20; done; nice -n 19 "$P" -B "$@" > "$O/$n.out" 2>&1; c=$?; say "$n exit=$c"; return $c; }
-gate() { v=$(grep -h -F -- "$2" "$O/$1.out" | head -1); say "$1 result: ${v:-NONE = crashed, not a gate result, read $1.out}"; }                    # บรรทัดคำตัดสินที่ตัวรันพิมพ์ทุกครั้ง ผ่านหรือไม่ผ่าน
+gate() { v=$(grep -h -F -- "$2" "$O/$1.out" | head -1); [ -n "$v" ] || v=$(grep -h -F "] STOP: " "$O/$1.out" | tail -1); say "$1 result: ${v:-NONE = no verdict and no STOP line, crashed, read $1.out}"; }                    # บรรทัดคำตัดสิน ไม่มีก็บรรทัด STOP ของตัวรัน ไม่มีทั้งคู่ = ล้ม
 two() { wait "$1"; a=$?; wait "$2"; b=$?; [ $a = 0 ] && [ $b = 0 ]; }
 X=Scripts
 { git rev-parse HEAD; git status --porcelain; } > "$O/repo.txt" 2>&1
-r dc2_delay $X/dc2_delay.py search Research/find/ev1_d2_delay.out ../m1/XAUUSD_M1_20*.csv                              # card DC-2 §3 ข้อ 5 · ผล 2012-2020 ที่เผยแพร่แล้ว ต้องตรงทุกบรรทัด
+r dc2_delay $X/dc2_delay.py search Research/find/ev1_d2_delay.out ../m1/XAUUSD_M1_201[1-9].csv ../m1/XAUUSD_M1_2020.csv; gate dc2_delay "[dc2_delay]"                              # card DC-2 §3 ข้อ 5 · ผล 2012-2020 ที่เผยแพร่แล้ว ต้องตรงทุกบรรทัด
 r de2_b0 $X/de2_run.py build "$O/d0.npz" 0 2 "$M" & a1=$!; r de2_b1 $X/de2_run.py build "$O/d1.npz" 1 2 "$M" & a2=$!; two $a1 $a2 || stop "build DE-2"
 r ms2_b0 $X/ms2_run.py build "$O/m0.npz" 0 2 "$M" & a1=$!; r ms2_b1 $X/ms2_run.py build "$O/m1.npz" 1 2 "$M" & a2=$!; two $a1 $a2 || stop "build MS-2"
 r dc2_b $X/dc2_run.py build "$O/dc2.npz" ../raw "$M" & a1=$!; r ev2_b $X/ev2_run.py build "$O/ev2.npz" ../raw "$M" & a2=$!; two $a1 $a2 || stop "build DC-2 or EV-2"
