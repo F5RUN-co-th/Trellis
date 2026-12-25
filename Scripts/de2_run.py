@@ -28,8 +28,7 @@ def ctx_of(files, ask):
     A = np.array([[float(v) for v in (p[2], p[3], p[4], p[5], p[8])] for p in L]); day = t // 1440; q = {}
     if ask:
         if any(len(p) != 11 for p in L): raise SystemExit("[de2] STOP: ไฟล์ M1 ไม่มี ask open และ ask high ครบทุกแถว")
-        B = np.array([[float(p[9]), float(p[10])] for p in L]); q = dict(ao=B[:, 0], ah=B[:, 1])
-        if (B[:, 0] < A[:, 0] - 1e-9).any() or (B[:, 1] < np.maximum(A[:, 1], B[:, 0]) - 1e-9).any(): raise SystemExit("[de2] STOP: ask ต่ำกว่า bid หรือ ask high ต่ำกว่า ask open")
+        B = np.array([[float(p[9]), float(p[10])] for p in L]); import ask_exit as AX; q = dict(ao=B[:, 0], ah=B[:, 1]); AX.need(dict(q, o=A[:, 0], h=A[:, 1]))
     return dict(q, t=t.astype("M8[m]"), tmin=t, o=A[:, 0], h=A[:, 1], l=A[:, 2], c=A[:, 3], sp=A[:, 4], hour=(t // 60) % 24, day=day, dow=(day + 4) % 7)
 
 
@@ -164,7 +163,7 @@ def selftest():
             p = os.path.join(q, "a.csv"); open(p, "w", encoding="utf-8").write("".join(base_row.format(i) + e + "\n" for i, e in enumerate(tail)))
             try: c = ctx_of([p], True); return c["ao"].tolist(), c["ah"].tolist()
             except SystemExit: return "หยุด"
-    G = "\t100.30\t101.40"; ok("ask: ครบทุกแถว = ใช้ได้ · ขาดบางแถว ขาดทั้งหมด หรือ ask ต่ำกว่า bid = หยุด", [asks(G, G), asks(G, ""), asks("", ""), asks(G, "\t99.90\t101.40"), asks(G, "\t100.30\t100.90")] == [([100.3, 100.3], [101.4, 101.4])] + ["หยุด"] * 4)
+    G = "\t100.30\t101.40"; ok("ask: ครบทุกแถว = ใช้ได้ · ขาดบางแถว ขาดทั้งหมด ต่ำกว่า bid หรือ NaN = หยุด", [asks(G, G), asks(G, ""), asks("", ""), asks(G, "\t99.90\t101.40"), asks(G, "\t100.30\t100.90"), asks(G, "\tnan\tnan")] == [([100.3, 100.3], [101.4, 101.4])] + ["หยุด"] * 5)
     import ask_exit as AX, opportunity_validation as OV
     toy = D.toy_ctx(np.random.default_rng(4), 110); days = OV.build_days(toy); (_X, _E, P1, _C, _m), t1 = outcomes(AX.approx(toy), days); (_X, _E, P2, _C, _m), t2 = outcomes(toy, days); v = np.isfinite(P1[..., 1]); ch = np.mean(np.abs(P1[..., 1] - P2[..., 1])[v] > 1e-9); ok(f"build: LONG และผลเดิม P0 เท่าเดิมทุกไม้ · SHORT เปลี่ยน {ch:.3f} ของ {v.sum()} ไม้ · ป้าย exit ถูก", v.sum() > 500 and ch > 0 and np.array_equal(P1[..., 0], P2[..., 0], equal_nan=True) and np.array_equal(t1["P0"], P2, equal_nan=True) and (t1["exit"], t2["exit"]) == ("ask", "bid"))
     with tempfile.TemporaryDirectory() as q:

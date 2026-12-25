@@ -12,6 +12,15 @@ def approx(ctx):
     s = np.asarray(ctx["sp"], float) * .01; return dict(ctx, ao=np.asarray(ctx["o"], float) + s, ah=np.asarray(ctx["h"], float) + s)
 
 
+def need(ctx):
+    """ask ต้องครบ เป็นตัวเลข และไม่ต่ำกว่า bid (NaN ทำให้ SHORT ไม่โดน stop แบบเงียบ) · ไม่ผ่าน = หยุด"""
+    if "ao" not in ctx or "ah" not in ctx: raise SystemExit("[ask_exit] STOP: ไม่มี ask open และ ask high")
+    o, h, ao, ah = (np.asarray(ctx[k], float) for k in ("o", "h", "ao", "ah"))
+    if not len(o) == len(h) == len(ao) == len(ah): raise SystemExit("[ask_exit] STOP: ความยาวของ ask ไม่เท่า bid")
+    if not (np.isfinite(ao) & np.isfinite(ah) & (ao >= o - 1e-9) & (ah >= h - 1e-9) & (ah >= ao - 1e-9)).all(): raise SystemExit("[ask_exit] STOP: ask ไม่ใช่ตัวเลข ต่ำกว่า bid หรือ ask high ต่ำกว่า ask open")
+    return ctx
+
+
 def trig(ctx, iend, q0, d, R):
     import opportunity_validation as O
     if d == 1: return O.trig_trade(ctx, iend, q0, d, R)
@@ -26,7 +35,7 @@ def trig(ctx, iend, q0, d, R):
 
 def walk(ctx, s, fin, late, R, px=None, sp=None):
     """ลำดับการตรวจในแท่งเหมือน ev1_events.walk: ครบเวลา → สิ้นวัน (ไม่ใช่วันจบก่อนเวลา) → stop → แท่งสุดท้าย → เลื่อน stop"""
-    import ev1_events as V
+    import ev1_events as V; need(ctx)
     day, two = (x.copy() for x in V.walk(ctx, s, fin, late, R, px, sp)); o, c, S, tm, ao, ah = (ctx[k] for k in ("o", "c", "sp", "tmin", "ao", "ah")); bid = o[s] if px is None else px
     for i, a in enumerate(np.asarray(s).tolist()):
         ent = bid[i] - V.SLIP_IN; stop, best, q, f, two_ = ent + R[i], ent, a, int(fin[i]), np.nan; end = tm[a] + V.HOLD
@@ -53,6 +62,31 @@ def world(P, R, raw):
     return np.stack([P[..., 0], out], -1)
 
 
+def ref(c, a, f, late, R):
+    """ตัวอ้างอิงของ walk ฝั่ง SHORT เขียนแยก (Engineer · se2_exit.py) → ผลถึงสิ้นวัน ผลสองชั่วโมง"""
+    import ev1_events as V
+    e = c["o"][a] - V.SLIP_IN; st = e + R; b = e; two = None; q = a; t1 = c["tmin"][a] + V.HOLD
+    while True:
+        r = None; flat = e - c["c"][q] - c["sp"][q] * V.PT
+        if two is None and c["tmin"][q] >= t1: two = e - c["o"][q] - c["sp"][q] * V.PT
+        if q >= f and not late: r = flat
+        elif c["ah"][q] >= st: r = e - max(st, c["ao"][q]) - V.SLIP_STOP
+        elif q >= f: r = flat
+        if r is not None: return r, r if two is None else two
+        b = min(b, c["c"][q]); st = min(st, b + V.D_TRAIL * R) if e - b >= V.A_ARM * R else st; q += 1
+
+
+MUT = {"2 ชม. ไม่คิด spread": ("two_ = ent - (o[q] + S[q] * V.PT)", "two_ = ent - o[q]"), "2 ชม. ใช้ผลสิ้นวัน": ("two[i, 1] = x if np.isnan(two_) else two_", "two[i, 1] = x"), "ปิดที่ stop เสมอ": ("x = ent - (max(stop, ao[q]) + V.", "x = ent - (stop + V."), "ใช้ค่าประมาณแทน ah": ("elif ah[q] >= stop", "elif ctx['h'][q] + S[q] * V.PT >= stop"), "ใช้ open + spread แทน ao": ("max(stop, ao[q]) + V.", "max(stop, o[q] + S[q] * V.PT) + V.")}
+
+
+def cases():
+    """เหตุการณ์สังเคราะห์ที่ ask ไม่ใช่ spread เฉลี่ย: วันปกติ และวันที่จบก่อนเวลา → (ctx, แท่งเข้า, แท่งจบ, late, R)"""
+    import ev1_events as V
+    def ask(c, g): s = np.asarray(c["sp"], float) * V.PT; o, h = (np.asarray(c[k], float) for k in ("o", "h")); ao = o + s * g.uniform(.5, 2, len(s)); return dict(c, ao=ao, ah=np.maximum(ao, h + s * g.uniform(.8, 3, len(s))))
+    c = V.scene(np.random.default_rng(77), "jump", 120); tab = V.table(c); A = V.assemble(c, tab); g = np.random.default_rng(78); yield ask(c, g), A["q"] + 1, *(np.array([t[u] for t in tab])[A["j"]] for u in ("fin", "late")), A["R"]
+    c = V.D.toy_ctx(np.random.default_rng(9)); c = {k: np.asarray(v) if k in ("o", "h", "l", "c", "sp", "tmin") else v for k, v in c.items()}; L = [t for t in V.table(c) if t["late"]]; q = np.concatenate([t["a"] + np.arange(20, 200, 7) for t in L]); j = np.repeat(np.arange(len(L)), 26); f, late, R = (np.array([t[u] for t in L])[j] for u in ("fin", "late", "R")); m = q < f; yield ask(c, g), q[m], f[m], late[m], R[m]
+
+
 def selftest():
     import opportunity_validation as O, ev1_events as V, de1_price_world as W; bad = []
     def ok(n, v): bad.extend([] if v else [n]); print("  OK " if v else "  BAD", n)
@@ -64,6 +98,16 @@ def selftest():
     x = bars([flat, [100, 105, 100, 101]]); x["hour"][1] = 23; ok("แท่งเวลาปิด: ปิดก่อนตรวจ stop เหมือนเดิม", near(trig(approx(x), 2, 0, -1, 1.), E - 101.3)); y = approx(bars([flat, flat, flat])); y["ah"][1] = 101.5; ok("ใช้ ah จาก tick ไม่ใช่ค่าเฉลี่ย", near(trig(y, 3, 0, -1, 1.), E - S - O.SLIP_STOP))
     try: trig(bars([flat, flat]), 2, 0, -1, 1.); ok("ไม่มี ask = ต้องหยุด", False)
     except KeyError: ok("ไม่มี ask = หยุด", True)
+    def stops(**k):
+        try: need(dict(approx(bars([flat, flat])), **k)); return False
+        except SystemExit: return True
+    N = np.nan; ok("need: ครบ = ผ่าน · NaN ความยาวไม่เท่า ต่ำกว่า bid หรือ high ต่ำกว่า open = หยุด", [stops(), stops(ao=[N, 100.3]), stops(ah=[100.3, N]), stops(ah=[100.3]), stops(ao=[99.9, 100.3]), stops(ah=[99.9, 100.3]), stops(ao=[100.4, 100.3])] == [False] + [True] * 6)
+    K = list(cases()); rf = [np.array([ref(z, int(a), int(b), l, r) for a, b, l, r in zip(q, f_, late, R)]) for z, q, f_, late, R in K]; gap = lambda w, i: max(np.abs(u[:, 1] - rf[i][:, j]).max() for j, u in enumerate(w(*K[i])))
+    ok(f"walk เท่าตัวอ้างอิงทุกไม้ เมื่อ ask ไม่ใช่ค่าเฉลี่ย (วันปกติ {len(rf[0])} ไม้ · จบก่อนเวลา {len(rf[1])} ไม้)", len(rf[0]) > 1000 and len(rf[1]) > 10 and K[1][3].all() and max(gap(walk, i) for i in (0, 1)) < 1e-9)
+    z, q, f_, late, R = K[0]; m = ~late.astype(bool); y = {t: (v.tolist() if isinstance(v, np.ndarray) else v) for t, v in z.items()}; co = V.D.close_out(y, trig); u = np.array([co(int(e) + 1, int(a) - 1, -1, float(r))[0] for a, e, r in zip(q[m], f_[m], R[m])]); x = walk(z, q[m], f_[m], late[m], R[m], np.asarray(z["c"])[q[m] - 1])[0][:, 1]; ok(f"walk เท่า trig เมื่อ ask ไม่ใช่ค่าเฉลี่ย ({m.sum()} ไม้)", np.abs(u - x).max() < 1e-9)
+    src = open(os.path.abspath(__file__), encoding="utf-8").read(); head, body = src.split("def walk(", 1)
+    for nm, (a, b) in MUT.items():
+        fn = "def walk(" + body.split("\ndef world(", 1)[0]; assert fn.count(a) == 1, nm; ns = {"np": np, "need": need}; exec(fn.replace(a, b), ns); ok(f"ใส่ข้อผิด: {nm} = จับได้", gap(ns["walk"], 0) > 1e-6)
     g = np.random.default_rng(5); n = diff = 0; e0 = e1 = 0.
     for _ in range(400):
         c = 1300 + np.cumsum(g.normal(size=300) * .5); o = np.r_[1300, c[:-1]] + g.normal(size=300) * .1; b = bars(np.c_[o, np.maximum(o, c) + np.abs(g.normal(size=300)) * .2, np.minimum(o, c) - np.abs(g.normal(size=300)) * .2, c]); z = approx(dict(b, sp=np.zeros(300))); w = approx(b); R = float(g.uniform(1, 6)); m = 300 if g.random() < .5 else int(g.integers(20, 300))

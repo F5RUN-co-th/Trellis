@@ -19,6 +19,9 @@ def hours(a, b):
     return out
 
 
+ASKGAP = (.1, 354)          # แท่งที่ gap > 10% ของกรอบวัน · เพดานต่อปี = ห้าเท่าของค่าเฉลี่ยต่อปีใน SEARCH 2012–2020 (637 แท่ง ÷ 9 ปี · สูงสุดปีเดียว 197 · กติกาเดียวกับ WILD)
+
+
 def path(d, t): return os.path.join(d, f"{t:%Y}", f"{t:%m%d_%H}")
 
 
@@ -127,9 +130,17 @@ def jump(t, o, h, l, c, k):
     _u, f, inv = np.unique(t // 1440, return_index=True, return_inverse=True); r = np.maximum.reduceat(h, f) - np.minimum.reduceat(l, f); M = np.array([np.median(r[max(0, i - 14):i]) if i else np.nan for i in range(len(f))])[inv]; sh = lambda v, j: np.r_[v[j:], np.full(j, np.nan)]; H, Q = np.max([sh(h, j) for j in range(k)], 0), np.min([sh(l, j) for j in range(k)], 0); a, b = np.r_[np.nan, c[:-1]], sh(o, k); ok = np.r_[False, np.diff(t) <= 5] & np.r_[t[k:] - t[:-k] <= 5 + k, np.zeros(k, bool)]; return np.where(ok, np.fmax(H - np.fmax(a, b), np.fmin(a, b) - Q) / M, 0)
 
 
+def gap(t, h, l, ah):
+    """ส่วนต่าง ask high กับ bid high ที่เกินมัธยฐานของวันนั้น ÷ มัธยฐานกรอบ 14 วันก่อน (ask เสียหรือ spread กว้างผิดปกติ ทำให้ SHORT โดน stop)"""
+    _u, f, inv = np.unique(t // 1440, return_index=True, return_inverse=True); r = np.maximum.reduceat(h, f) - np.minimum.reduceat(l, f); M = np.array([np.median(r[max(0, i - 14):i]) if i else np.nan for i in range(len(f))]); g = ah - h; m = np.array([np.median(v) for v in np.split(g, f[1:])]); return (g - m[inv]) / M[inv]
+
+
 def wild(files):
-    L = [r.split("\t") for f in files for r in open(f, encoding="utf-8").read().splitlines()]; t = np.array([p[0].replace(".", "-") + "T" + p[1][:5] for p in L], "M8[m]").astype(np.int64); o, h, l, c = np.array([[float(v) for v in p[2:6]] for p in L]).T; yr = t.astype("M8[m]").astype("M8[Y]").astype(int) + 1970; N = {k: np.nan_to_num(jump(t, o, h, l, c, k)) > .5 for k in WILD}; over = 0
-    for y in np.unique(yr): n = {k: int(v[yr == y].sum()) for k, v in N.items()}; z = any(n[k] > WILD[k] for k in WILD); over += z; print(f"{y}: " + " · ".join(f"{k} แท่ง {v}" for k, v in n.items()) + (" ✗ เกินเพดาน " + " ".join(str(q.astype("M8[m]")) for q in t[N[1] & (yr == y)][:20]) if z else ""))
+    L = [r.split("\t") for f in files for r in open(f, encoding="utf-8").read().splitlines()]; t = np.array([p[0].replace(".", "-") + "T" + p[1][:5] for p in L], "M8[m]").astype(np.int64); o, h, l, c = np.array([[float(v) for v in p[2:6]] for p in L]).T; yr = t.astype("M8[m]").astype("M8[Y]").astype(int) + 1970; N = {k: np.nan_to_num(jump(t, o, h, l, c, k)) > .5 for k in WILD}; over = 0; w = {len(p) for p in L}
+    if w == {11}: G = np.nan_to_num(gap(t, h, l, np.array([float(p[10]) for p in L]))) > ASKGAP[0]
+    elif w == {9}: G = np.zeros(len(t), bool); print("[wild] ไฟล์ไม่มี ask: ไม่ได้ตรวจ ask")
+    else: raise SystemExit(f"[wild] STOP: จำนวนช่องต่อแถวไม่เท่ากัน {sorted(w)}")
+    for y in np.unique(yr): n = {k: int(v[yr == y].sum()) for k, v in N.items()}; q = int(G[yr == y].sum()); z = any(n[k] > WILD[k] for k in WILD) or q > ASKGAP[1]; over += z; print(f"{y}: " + " · ".join(f"{k} แท่ง {v}" for k, v in n.items()) + f" · ask {q}" + (" ✗ ask เกินเพดาน " + " ".join(str(v.astype("M8[m]")) for v in t[G & (yr == y)][:20]) if q > ASKGAP[1] else "") + (" ✗ เกินเพดาน " + " ".join(str(q.astype("M8[m]")) for q in t[N[1] & (yr == y)][:20]) if z else ""))
     print(f"[wild] {'FAIL' if over else 'PASS'} · รวม {[int(v.sum()) for v in N.values()]}"); return 1 if over else 0
 
 
@@ -177,6 +188,13 @@ def selftest():
     with tempfile.TemporaryDirectory() as d:
         def dead(url): dead.n += 1; raise OSError("ตัด")
         dead.n = 0; ok("ล้มเหลวติดกัน 5 ชั่วโมง = หยุด ไม่ยิงต่อ", fetch(d, "2012-03-23", "2012-03-23", 0., dead, 0.) == 1 and dead.n == 5 * TRIES)
+    n = 1440 * 3; T = np.arange(n) + 1440 * 13000; O = 400 + np.sin(np.arange(n) / 50); W = np.c_[O, O + .1, O - .1, O]
+    def asky(k, cols=11):
+        A = O + .1 + .3; A[1440 * 2 + 5 * np.arange(k)] += 1.
+        with tempfile.TemporaryDirectory() as q:
+            p = os.path.join(q, "a.csv"); s = np.datetime_as_string(T.astype("M8[m]")); open(p, "w", encoding="utf-8").write("".join("\t".join([u[:10].replace("-", "."), u[11:16] + ":00"] + [f"{v:.4f}" for v in w] + ["5", "0", "30", f"{a - .1:.4f}", f"{a:.4f}"][:cols - 6]) + "\n" for u, w, a in zip(s, W, A))); return wild([p])
+    G = gap(T, W[:, 1], W[:, 2], np.r_[O[:-1] + .4, O[-1] + 1.4]); globals()["ASKGAP"], keep = (ASKGAP[0], 100), ASKGAP
+    v = [asky(100), asky(101), asky(101, 9)]; globals()["ASKGAP"] = keep; ok("wild: ask กว้างผิดปกติเท่าเพดาน = ผ่าน เกินเพดานหนึ่งแท่ง = ไม่ผ่าน · ไฟล์ไม่มี ask = ไม่ตรวจ และบอก", v == [0, 1, 0] and abs(G[-1] - 1 / (W[1440:2880, 1].max() - W[1440:2880, 2].min())) < .02)
     print(f"[de2_data] selftest {'ALL PASS' if not bad else 'FAIL ' + str(bad)}"); return 1 if bad else 0
 
 
