@@ -1,8 +1,8 @@
-# รัน 0034 แล้ว 0020: old → ตรวจ → new → ตรวจ (check_d.py) · 1 core · รันจาก repo_d · usage: lane_d.sh
+# รัน 0034 แล้ว 0020: old → ตรวจ → new → ตรวจ (check_d.py) · 1 core · รันจาก repo_s · usage: lane_d.sh
 # เริ่มเมื่อสาย A, B หรือ C ใน n15 จบแล้วอย่างน้อยหนึ่งสาย (รวมไม่เกิน 3 core) · old ไม่ตรง = ไม่รัน new ของใบนั้น · ไม่มีการรันซ้ำอัตโนมัติ
 T=/home/dev-ai/trellis-test; N=../n15; O=../d15; PY="nice -n 19 $T/python/bin/python3.11 -u -B"
 export PYTHONPATH=$T/probe_askstop/pylib_sk1 LD_LIBRARY_PATH=$T/probe_ce1/lib PYTHONUTF8=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LOKY_MAX_CPU_COUNT=1 PYTHONWARNINGS=ignore
-cd $T/probe_askstop/repo_d && mkdir -p $O || exit 2
+cd $T/probe_askstop/repo_s && mkdir -p $O || exit 2
 low() { read -r a b < /proc/loadavg; [ "${a%.*}" -lt 11 ]; }
 say() { echo "$* $(date -u +%T)" >> $O/done.txt; }
 step() { f=$O/$1_$2.out; [ -e $f ] && { say "$1 $2 มีผลอยู่แล้ว = ไม่รัน"; return 1; }; while ! low; do sleep 15; done; s=$(date +%s)
