@@ -1,5 +1,9 @@
 # Trellis EA — Project Instructions for Claude
 
+> **เป้าหมายของวิน (ห้ามแปล ห้ามย่อ):** เริ่มทุน $100 → (1) อยู่รอด (2) ทำกำไรได้มาก (3) เข้าเทรดได้ทุกเมื่อที่เห็นโอกาส · แก้ที่ Root Cause ไม่ใช่ Symptom
+>
+> ก่อนเริ่มงานใด ต้องบอกว่างานนี้พาไปถึงข้อไหน อย่างไร · ตอบไม่ได้ = ไม่เริ่ม · SE ตรวจข้อนี้เป็นข้อแรก ไม่ผ่านข้อนี้ = FAIL แม้วัดถูกต้อง
+
 > **Trellis** = โครงระแนงไม้เลื้อย (ที่มาของชื่อ = grid หลายชั้น · strategy ปัจจุบันไม่ใช่ grid แล้ว)
 > **ประเภท:** research DIRECTION edge บน XAUUSD (Stage: TRELLIS-010) — grid-scalp ถูก falsify → pivot candidate = v4 Dual Asian-Range Breakout (trend continuation) · **stage/ผลสด ดู `.claude/status/STATUS.md`**
 > **โปรเจกต์นี้แยกจาก Gloo โดยสิ้นเชิง** — คนละปรัชญา (Gloo = ICT disciplined / SL ต่อไม้) ห้ามให้ logic ปนกันข้ามโปรเจกต์
