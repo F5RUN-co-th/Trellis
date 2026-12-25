@@ -1,0 +1,5 @@
+# เทียบ facts เดิมกับ facts ที่แก้ stop · รันบน .19 2026-12-25 07:30:06 UTC · นับเซลล์ที่ข้อความต่างกันแถวต่อแถว
+4b146bf9d22e043bc419db69ad437ad61b44723079fbb6434028dcb4c6a41027  Research/h0/h0_day_facts_2012_2020.csv
+5e171bb68104fc81dc9cb204808a758b956ab210c34821a75971c40febec15a8  probe_askstop/p2/facts_0001_k.csv
+rows 2317 2317
+cells different per column: pnl 513 · อีก 27 คอลัมน์ 0 (รวม traded, dir, exit_date)

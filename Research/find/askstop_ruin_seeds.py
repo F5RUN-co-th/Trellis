@@ -1,5 +1,5 @@
 import csv,sys,numpy as np
-# recompute of CONSERV independent of edge_bar_mc: vectorised, winner-scaled IID and mean-shift IID, facts OLD (registered)
+# recompute of CONSERV independent of edge_bar_mc: vectorised, winner-scaled IID only (the binding corner near 2%) · usage: askstop_ruin_seeds.py <day facts csv>
 F=sys.argv[1]
 r=[x for x in csv.DictReader(l for l in open(F,encoding='utf-8') if not l.startswith('#')) if x['traded']=='1']
 p=np.array([float(x['pnl']) for x in r]);R=np.array([float(x['R']) for x in r]);n=len(p);H=int(n/9*5)
