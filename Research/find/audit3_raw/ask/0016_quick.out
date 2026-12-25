@@ -1,0 +1,22 @@
+[askstop_old] quick: exit เดิม สลับ 20 ครั้ง · อ่านเฉพาะค่า observed · p และ VERDICT ข้างล่างใช้ไม่ได้
+[JOIN] rows=1486 kept=1486 nan-dropped={} missing-manifest=0 (A/B ใช้ population เดียวกัน = แฟร์ · M5 report)
+[SETUP] n=1486 folds=['2015', '2016', '2017', '2018', '2019', '2020'] α=0.0167 (m=3) B=20 (escalate→20 ถ้า borderline)
+⚠ SIM-SEARCH · lockbox/guard ไม่แตะ · S2 = CONFIRMATORY-NEGATIVE · selection-contaminated declared
+
+[OBSERVED · script-owned (R3 MAJOR-1)] S1 GBM-median9 = +0.1215 (per-seed ['+0.0069', '+0.1540', '+0.1215', '+0.1601', '+0.0785', '+0.1191', '+0.1916', '+0.1263', '+0.1015'])
+[OBSERVED] S2 forced-median9 = -0.0742 (per-seed ['-0.0742', '-0.1024', '-0.3833', '-0.2261', '-0.5480', '+0.1714', '-0.0506', '-0.0277', '+0.4190'])
+
+[NULL S1 primary = C-a GBM-projection residual-perm]
+    [S1_Ca] 10/20 · 57s
+  p(S1 · C-a) = 0.4762 · null mean +0.0811 · B=20
+[NULL S1 secondary = OLS residual-perm]
+    [S1_OLS] 10/20 · 37s
+  p(S1 · OLS) = 0.4762 · null mean +0.0674 · B=20
+[NULL S2 = OLS residual-perm (linear-matched)]
+    [S2_OLS] 10/20 · 53s
+  p(S2) = 0.1905 · null mean -0.2421 · B=20
+
+[DIAGNOSTIC ถาวร] null-mean elevation: S1-null mean = +0.0811 — mechanical property ของ nested-lift statistic (H0 ก็ให้ point-positive) · point-positivity ≠ signal
+
+[VERDICT · pipeline-owned] KILL — frontier tick-price eliminated · scope: 6 features · linear+GBM · real walk-exit · SEARCH 2012-2020 (ไม่ใช่ tick-price ทั้งแนว · ไม่ใช่ proven-zero · MDE-limited) · CLAIM-0015 → superseded→CLAIM-0016 (inference-completed · facts carried)
+  p: S1(C-a)=0.4762 · S1(OLS x-check)=0.4762 · S2=0.1905 · α=0.0167

@@ -1,0 +1,16 @@
+[askstop_old] quick: exit เดิม สลับ 20 ครั้ง · อ่านเฉพาะค่า observed · p และ VERDICT ข้างล่างใช้ไม่ได้
+[JOIN] rows=1486 kept=1486 nan-dropped={} missing-manifest=0 (A/B ใช้ population เดียวกัน = แฟร์ · M5 report)
+[SETUP] n=1486 folds=['2015', '2016', '2017', '2018', '2019', '2020'] embargo=2d baseline=24 cols (19 FEATS + 4 shadows + log_winsec) tick=6 cols
+⚠ FIELD = SIM-SEARCH 2012-2020 · lockbox/guard ไม่แตะ · in-sample = DIAGNOSTIC เท่านั้น
+
+[LINEAR GATED] agg min -0.7303 max +0.0821 $/ไม้ · CI-lower min -1.2278 max -0.1358 · seeds CI-lower>0 = 0/9
+[LINEAR FORCED-IN] agg min -0.5480 max +0.4190 $/ไม้ · CI-lower min -1.0070 max +0.0280 · seeds CI-lower>0 = 1/9
+[GBM nested · confirmatory] agg min +0.0069 max +0.1916 · CI-lower min -0.4176 · seeds CI-lower>0 = 0/9
+
+[PERM-NULL linear · B=20 · seed 20260708] observed agg = -0.2352 …
+    [perm] 10/20 · 77s elapsed
+  perm-p (one-sided ≥obs) = 0.8571 · null mean -0.1062 p95 +0.0384
+
+[VERDICT · pipeline-owned] INCONCLUSIVE (gate-limited) — forced-in มี seed CI-positive แต่ gated ไม่ผ่าน
+  [DIAG] per-feature train-corr / shadows = DIAGNOSTIC — ไม่ใช้ตัดสิน (กัน gate1-trap)
+  ⚠ SEARCH 2012-2020 · WF≠true-OOS · KILL scope = features ชุดนี้ ไม่ใช่ tick-price ทั้งแนว

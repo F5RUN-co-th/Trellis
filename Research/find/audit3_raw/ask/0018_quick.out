@@ -1,0 +1,30 @@
+[askstop_old] quick: exit เดิม สลับ 20 ครั้ง · อ่านเฉพาะค่า observed · p และ VERDICT ข้างล่างใช้ไม่ได้
+[ES] rows=1486/1486 (rjR-missing dropped=0) · UNDEF==0 ✓ · slice-discipline ✓ 54 (no-lookahead power = smoke NEG-CTRL)
+[P1 · POPULATION AUDIT] ES-1 n=1486 · ES-2 joined n=1486 · Jaccard=1.0000 · dropped=[]
+  overlap 100% — near-controlled comparison ยืน (membership asserted จริง)
+[SETUP] n=1486 folds=['2015', '2016', '2017', '2018', '2019', '2020'] baseline=20 tick-DC=8 α=0.025 (m=2 · gate = S1+S2 เท่านั้น)
+⚠ SIM-SEARCH · lockbox/guard ไม่แตะ · diagnostics = DESCRIPTIVE-ONLY non-gating
+
+[OBSERVED · script-owned] S1 linear-forced-median9 = -0.3888 (per-seed ['-0.4045', '-0.5961', '-0.7284', '-0.3386', '-0.4331', '-0.1298', '-0.3888', '-0.3628', '-0.1451'])
+[OBSERVED] S2 GBM-nested-median9 = +0.0002 (per-seed ['+0.2000', '+0.0002', '-0.0449', '-0.0274', '-0.0906', '-0.1086', '+0.0816', '+0.0979', '+0.1413'])
+
+[DIAG] drop-one-scale (S1' เมื่อตัด al+os ของ scale นั้น · tshare/dur คงอยู่):
+    drop δ=0.1: S1' = -0.4015 (Δ -0.0127)
+    drop δ=0.25: S1' = -0.1631 (Δ +0.2257)
+    drop δ=0.5: S1' = -0.3080 (Δ +0.0808)
+[DIAG] nested over baseline-28 (+M1-DC): S1 = -0.1616 · S2 = -0.0269 (resolution-specific increment · descriptive)
+[DIAG] os@0.1 z-profile: |z|max=5.87sd · |z|>4sd = 5 วัน (report-only · ไม่ recompute)
+[DIAG] GATED-linear lift (seed 20260708) = -0.2817 — non-gating
+
+[NULL S1 = OLS residual-perm · B=20]
+    [ES2_S1] 10/20 · 53s
+  p(S1) = 0.8571 · null mean -0.2453 · null-p95 -0.0694 · B=20
+[NULL S2 = GBM-projection residual-perm · B=20]
+    [ES2_S2] 10/20 · 51s
+  p(S2) = 0.3333 · null mean -0.1012 · null-p95 +0.0988 · B=20
+
+[DIAG ถาวร] null-mean: S1 -0.2453 · S2 -0.1012 — elevation per-feature-set (CLAIM-0016/0017) · point-positivity ≠ signal
+[MDE/sensitivity-floor emit] S1 floor ≈ -0.0694 · S2 floor ≈ +0.0988 $/ไม้
+
+[VERDICT · pipeline-owned] KILL — 8 tick-DC encodings (δ∈{0.1,0.25,0.5}aw · bid-only · classic dissection · tshare/dur wall-time) · linear+GBM · real walk-exit · SEARCH — not-detected ≠ falsified (CLAIM-0013) · ไม่ใช่ event-stream ทั้งแนว · ไม่ใช่ proven-zero
+  p: S1=0.8571 · S2=0.3333 · α=0.025

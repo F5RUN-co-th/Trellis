@@ -1,0 +1,27 @@
+[askstop_old] quick: exit เดิม สลับ 20 ครั้ง · อ่านเฉพาะค่า observed · p และ VERDICT ข้างล่างใช้ไม่ได้
+[ES] rows=1486/1486 (rjR-missing dropped=0) · UNDEF==0 ✓ · slice-discipline ✓ 54 (no-lookahead power = smoke NEG-CTRL)
+[SETUP] n=1486 folds=['2015', '2016', '2017', '2018', '2019', '2020'] baseline=20 (19+rjR) ES=8 α=0.025 (m=2 · gate = S1+S2 เท่านั้น [P3])
+⚠ SIM-SEARCH · lockbox/guard ไม่แตะ · diagnostics ทั้งหมด = DESCRIPTIVE-ONLY non-gating
+
+[OBSERVED · script-owned] S1 linear-forced-median9 = -0.1427 (per-seed ['-0.0520', '-0.1990', '-0.3947', '+0.0093', '-0.2514', '-0.1594', '-0.1427', '+0.0133', '+0.1305'])
+[OBSERVED] S2 GBM-nested-median9 = -0.1269 (per-seed ['+0.0013', '-0.0233', '-0.1182', '-0.2876', '-0.1269', '-0.2184', '-0.2428', '-0.1603', '-0.0896'])
+
+[DIAG · non-gating] drop-one-scale (S1 observed เมื่อตัด features ของ scale นั้น):
+    drop δ=0.1: S1' = -0.1322 (Δ +0.0106)
+    drop δ=0.25: S1' = +0.0199 (Δ +0.1627)
+    drop δ=0.5: S1' = -0.1429 (Δ -0.0001)
+[DIAG] leave-max-out (os@0.1 |z|max=9.46sd · |z|>4sd = 13 วัน): จะรายงานผ่าน per-seed sensitivity ใน review (ตัด population กลาง pipeline เปลี่ยน folds — รายงาน z-профиль แทน)
+[DIAG] GATED-linear lift (seed 20260708) = -0.1796 — DESCRIPTIVE-ONLY นอก Bonferroni · ห้าม argue signal post-hoc
+
+[NULL S1 = OLS residual-perm · B=20]
+    [ES1_S1] 10/20 · 47s
+  p(S1) = 0.5238 · null mean -0.1368 · null-p95 +0.1069 · B=20
+[NULL S2 = GBM-projection residual-perm · B=20]
+    [ES1_S2] 10/20 · 44s
+  p(S2) = 0.4762 · null mean -0.1264 · null-p95 +0.0453 · B=20
+
+[DIAG ถาวร] null-mean: S1 -0.1368 · S2 -0.1264 — nested-lift point-positivity ≠ signal (บทเรียน CLAIM-0016)
+[MDE/sensitivity-floor emit] ต้อง observed ≳ null-p95 จึงจะ detect ที่ α นี้: S1 floor ≈ +0.1069 · S2 floor ≈ +0.0453 $/ไม้ (order-of-magnitude)
+
+[VERDICT · pipeline-owned] KILL — 8 DC encodings (δ∈{0.1,0.25,0.5}aw · M1 closes) · linear+GBM · real walk-exit · SEARCH — not-detected ≠ falsified (CLAIM-0013) · ไม่ใช่ event-stream ทั้งแนว · ไม่ใช่ tick-DC · ไม่ใช่ proven-zero · sensitivity-floor ≈ null-p95 (ดู emit)
+  p: S1=0.5238 · S2=0.4762 · α=0.025
