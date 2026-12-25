@@ -80,7 +80,7 @@ max|t| = 3.35 · p = 0.0417 · พบความสัมพันธ์ (famil
 ทั้งวัน  clv5         corr -0.0005 t -0.10 p_family 1.000 · ปีที่เครื่องหมายตรง 6/9
 17–21    clv          corr +0.0003 t +0.03 p_family 1.000 · ปีที่เครื่องหมายตรง 4/9
 17–21    dist_pdh     corr -0.0002 t -0.01 p_family 1.000 · ปีที่เครื่องหมายตรง 4/9
-make exit=1
+make exit=1   (ครั้งแรกหยุดเพราะโฟลเดอร์ปลายทางมีอยู่ก่อน · ผลข้างบนมาจากการรันครั้งที่สองลงโฟลเดอร์ใหม่ gc/de1a)
 dc2_run exit=0 03:06:17
 de2_data exit=0 03:06:17
 ev2_run exit=0 03:06:29
@@ -105,3 +105,33 @@ ms2 exit=0
 [ev2 check] เหตุการณ์ 5012 · t บน SEARCH +2.247 (CLAIM-0027: +2.25) · ตัด 5 / 20 วันใหญ่สุด [np.float64(1.37), np.float64(0.87)] (CLAIM-0027: 1.37 / 0.87) · ที่ไม่ตรง [] · PASS
 ev2 exit=0
 9d6e488 TRELLIS-010: DRAFT fix the ask-gate check scene, normal spread below the day limit
+
+== ชุดทดสอบที่ 8b6147a บน .19 (25 ธ.ค. 03:19–03:22 UTC) · corrupt ในชุดนี้หยุดเพราะ TypeError ใน script แก้แล้วและรันใหม่ที่ 0553a46 (03:24–03:26 UTC) ได้ผลใน ask_gate_corrupt.out
+ask_exit_v4 exit=0 03:19:25
+corrupt exit=1
+dc2_run exit=0 03:19:50
+de2_data exit=0 03:19:51
+ev2_run exit=0 03:20:02
+ms2_run exit=0 03:20:13
+ask_exit exit=0 03:20:45
+pre2011_seq exit=0 03:20:46
+de2_run exit=0 03:20:51
+[ask_exit] selftest ALL PASS
+[ask_exit_v4] selftest ALL PASS
+[dc2_run] selftest ALL PASS
+[de2_data] selftest ALL PASS
+[de2_run] selftest ALL PASS
+[ev2_run] selftest ALL PASS
+[ms2_run] selftest ALL PASS
+[pre2011_seq] selftest ALL PASS
+shard 0: วัน 2558 · เหตุการณ์ 49200 · ปิดที่แท่งสุดท้าย 2749 · ข้าม {'ศุกร์หลัง 18:00': 1515, 'ไม่มีแท่งหรือประวัติวันนี้ไม่พอ': 401, '02–05 วันก่อนหน้าไม่ครบ': 44}
+[check] วัน 2313 (ก่อน 2012 อีก 245) · วันตรงกัน True · ตารางที่ไม่ตรง [] · PASS
+de2 exit=0
+[dc2 check] เหตุการณ์ 16863 · t บน SEARCH -3.540 (CLAIM-0026: -3.54) · ที่ไม่ตรง [] · PASS
+วันที่ครบ (นาทีที่มีแท่ง ≥ 0.8 ทั้งสองช่วง) ต่อวันทำการ: 2011 0.935 · 2012 0.981 · 2013 0.977 · 2014 0.969 · 2015 0.939 · 2016 0.989 · 2017 0.969 · 2018 0.981 · 2019 0.973 · 2020 0.989
+dc2 exit=0
+shard 0: วัน 2558 · ข้าม {'ศุกร์หลัง 18:00': 1515, 'ไม่มีแท่งหรือประวัติวันนี้ไม่พอ': 401, '02–05 วันก่อนหน้าไม่ครบ': 44}
+[ms2 check] วัน 2313 (ก่อน 2012 อีก 245) · วันตรงกัน True · ที่ไม่ตรง [] · PASS
+ms2 exit=0
+[ev2 check] เหตุการณ์ 5012 · t บน SEARCH +2.247 (CLAIM-0027: +2.25) · ตัด 5 / 20 วันใหญ่สุด [np.float64(1.37), np.float64(0.87)] (CLAIM-0027: 1.37 / 0.87) · ที่ไม่ตรง [] · PASS
+ev2 exit=0
