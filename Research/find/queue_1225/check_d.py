@@ -33,12 +33,15 @@ if card == "0034":
         a, b = line(T, H[0]).split(), line(REF, H[0]).split(); need(a[2] != b[2], "data_hash เปลี่ยน"); need(a[4] == b[4], "closure เท่าเดิม")
         m = re.fullmatch(rf"rows 1486 max abs payoff diff own vs frozen ({NUM}) ({NUM}) embargo 2 2", line(T, H[1])); need(bool(m) and max(map(float, m.groups())) <= 1e-9, "payoff สองทางต่างไม่เกิน 1e-9 · 1486 แถว · embargo 2 2")
         line(T, H[2]); m = re.fullmatch(rf"draws compared with frozen code 5 same shifts True max abs diff ({NUM})", line(T, H[3])); need(bool(m) and float(m[1]) <= 1e-9, "ชุดสลับเท่ากับ code ที่ freeze")
+        need(not re.search(r"\bnan\b", T), "ไม่มี nan")
         need(bool(re.match(r"null >= S1: \d+ of 1000 p ", line(T, H[4]))), "ครบ 1,000 ชุด")
 elif card == "0020":
     if mode == "old":
         for s in ("q05=0.060 → α*_decision=min(q05,0.05)=0.050", "= -0.6395 $/ไม้ (descriptive", "[DIAG K=600 · not-powered] S1 = -0.1611", "null-mean (H0 center) = -0.1559", "null-q95 +0.2560 ", "p = 0.9650 (B=1000)"): need(T.count(s) >= 1, s)
         pf = [float(x) for x in re.findall(r"'20\d\d': (?:np\.float64\()?(-?\d+\.\d+)", line(T, "[per-fold descriptive]"))]; need([round(x, 4) for x in pf] == [0.3057, -0.1325, -0.5036, -0.7278, -2.1271], "ค่ารายปี")
     else:
+        need("ค่าประมาณ · v4 เดิม +532.8 ใหม่ +477.5 · เปลี่ยน 513 ไม้" in T, "exit ใหม่ถูกใช้")          # เลขของ ask ค่าประมาณเท่านั้น
+        need(not re.search(r"\bnan\b", T), "ไม่มี nan")
         for h in ("[SETUP]", "[acf]", "[thr derived==FROZEN"): need(line(T, h) == line(REF, h), h + " เท่ากับ old")
         need(bool(re.search(r"\(B=(1000|5000)\)", line(T, "[S1 inference"))), "จำนวนชุดสลับตามที่ลงทะเบียน")
 else: sys.exit(__doc__)
