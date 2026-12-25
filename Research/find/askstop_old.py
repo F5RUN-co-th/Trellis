@@ -47,7 +47,7 @@ name, args = JOB[card]; m = importlib.import_module(name)
 if mode == "quick":
     import tp1_card, tp2_inference
     tp1_card.B_PERM = tp2_inference.B_PERM = tp2_inference.B_ESC = 20; print("[askstop_old] quick: exit เดิม สลับ 20 ครั้ง · อ่านเฉพาะค่า observed · p และ VERDICT ข้างล่างใช้ไม่ได้", flush=True)
-if mode == "new": print("[askstop_old] new: วัดซ้ำหลังเห็นผลเดิม (post-hoc) · VERDICT, DISCOVERY และ superseded ข้างล่างไม่ใช่คำตัดสินใหม่", flush=True)
+if mode == "new": print("[askstop_old] new: วัดซ้ำหลังเห็นผลเดิม (post-hoc) · VERDICT, OUTCOME, DISCOVERY และ superseded ข้างล่างไม่ใช่คำตัดสินใหม่", flush=True)
 sys.argv = [name] + args
 if card == "0002s": m.sensitivity_gate(*(lambda c: (c, m.build_normalizers(c)[0]))(B.load_ctx()))
 elif card == "0019": m.mode_stage1(m.AD1())
