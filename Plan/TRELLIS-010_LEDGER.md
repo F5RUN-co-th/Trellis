@@ -59,7 +59,6 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 > **machine-generated skeleton** จาก `ledger_check.py --emit-index` (ASSET=import-scan · EXPERIMENT=`__main__`) · disposition = เติมเอง (ดุลพินิจ) · **ห้าม hand-list role** (DEFECT-10)
 > DISP ∈ live→CLAIM-NNNN | superseded→CLAIM-NNNN | legacy→ARCHIVE | reproduce-only(why) | self-test(why)
 
-
 ---
 
 - `ad1_card` :: ASSET(imported 3) :: EXPERIMENT=live→CLAIM-0019
