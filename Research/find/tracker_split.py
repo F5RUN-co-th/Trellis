@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """tracker_split — แบ่ง Plan/TRELLIS-010_continuous_tracker.md เป็นไฟล์หลัก + Plan/TRELLIS-010_tracker/ โดยย้ายข้อความเดิมทุก byte
-usage: tracker_split.py build <base> <main_head.md> | check <base> | refs <base> [branch …] | selftest <base>   (รันที่ราก repo · base = commit ก่อนย้าย)
+usage: tracker_split.py build <base> <main_head.md> | check <base> | refs <base> [branch …] | selftest <base>   (รันที่ราก repo · base = commit ก่อนย้าย) · check และ selftest ใช้ได้เฉพาะที่ commit ที่ย้าย (`7ea2545`) เพราะบันทึกถูกเขียนต่อหลังจากนั้น
 main_head.md = ข้อความใหม่ของไฟล์หลัก (งานที่กำลังทำ · ข้อค้าง) วางระหว่างหัวไฟล์เดิมกับ §ข"""
 import re, subprocess, sys
 from pathlib import Path
