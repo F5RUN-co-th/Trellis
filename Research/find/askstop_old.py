@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """askstop_old — รัน CLAIM เก่าซ้ำด้วย exit ฝั่ง SHORT ที่ตรวจ ask โดยไม่แก้ไฟล์เดิม (แทนฟังก์ชันในหน่วยความจำ · จำนวนจุดที่แทนต้องตรงที่กำหนด มิฉะนั้นหยุด)
-usage: askstop_old.py <repo> <v4|0002|0002s|0004a|0004b|0009|0010|0014|0015|0016|0017|0018|0019> <old|new|quick> [โฟลเดอร์ ask_<ปี>.npz]     ไม่ให้โฟลเดอร์ = ค่าประมาณจาก spread เฉลี่ย
+usage: askstop_old.py <repo> <v4|0002|0002s|0004a|0004b|0009|0010|0014|0015|0016|0017|0018|0019|0034> <old|new|quick> [โฟลเดอร์ ask_<ปี>.npz]     ไม่ให้โฟลเดอร์ = ค่าประมาณจาก spread เฉลี่ย
 quick = exit เดิม สลับ 20 ครั้ง (เฉพาะ 0015–0018) ใช้ตรวจว่าค่า observed เท่าที่ลงทะเบียนเท่านั้น p ใช้ไม่ได้ · 0016 พิมพ์ "DISCOVERY" เมื่อค่าใหม่ต่างจากค่าที่จดไว้ ซึ่งเป็นปกติของโหมด new"""
 import importlib, importlib.util, os, sys
 import numpy as np
-repo, card, mode = sys.argv[1:4]; ask = sys.argv[4] if len(sys.argv) > 4 else None; sys.path.insert(0, repo + "/Scripts"); sys.stdout.reconfigure(encoding="utf-8"); JOB = {"v4": None, "0002": ("opportunity_unit_v4", []), "0002s": ("opportunity_unit_v4", ["--sens"]), "0004a": ("opportunity_validation", []), "0004b": ("discovery_probe", []), "0009": ("test_b_direction_decomp", []), "0010": ("direction_at_real_exit", []), "0014": ("magnitude_at_trigger", []), "0015": ("tp1_card", []), "0016": ("tp2_inference", []), "0017": ("es1_card", []), "0018": ("es2_card", []), "0019": ("ad1_card", ["stage1"])}; TICK = ("0015", "0016", "0017", "0018")
+repo, card, mode = sys.argv[1:4]; ask = sys.argv[4] if len(sys.argv) > 4 else None; sys.path.insert(0, repo + "/Scripts"); sys.stdout.reconfigure(encoding="utf-8"); JOB = {"v4": None, "0002": ("opportunity_unit_v4", []), "0002s": ("opportunity_unit_v4", ["--sens"]), "0004a": ("opportunity_validation", []), "0004b": ("discovery_probe", []), "0009": ("test_b_direction_decomp", []), "0010": ("direction_at_real_exit", []), "0014": ("magnitude_at_trigger", []), "0015": ("tp1_card", []), "0016": ("tp2_inference", []), "0017": ("es1_card", []), "0018": ("es2_card", []), "0019": ("ad1_card", ["stage1"]), "0034": (None, [])}; TICK = ("0015", "0016", "0017", "0018")
 if card not in JOB or mode not in ("old", "new", "quick") or (mode == "quick" and (card not in TICK or ask)): sys.exit(__doc__)
 import brain_v1_run as B
 SRC = {"opportunity_unit_v4": [("bar_mfe(hh, ll, cc, R", "bar_mfe(hh, ll, cc, R, ah=ctx['ah'][gi]", 2), ('residual_mfe(r["hh"], r["ll"], r["cc"], tb, d, r["R"])', 'residual_mfe(r["hh"], r["ll"], r["cc"], tb, d, r["R"], ctx["ah"][r["gi"]])', 1), ('residual_mfe(hh, ll, cc, tb, d, R)', 'residual_mfe(hh, ll, cc, tb, d, R, ctx["ah"][gi])', 1)], "direction_predictor_v1": [("trade_R(hh, ll, cc, i, 1, R, cost)", "trade_R(hh, ll, cc, i, 1, R, cost, ctx['ah'][gi], spd)", 1), ("trade_R(hh, ll, cc, i, -1, R, cost)", "trade_R(hh, ll, cc, i, -1, R, cost, ctx['ah'][gi], spd)", 1)]}
@@ -43,6 +43,13 @@ if mode == "new":
         return o_(ctx, iend, q0, d, R) if d == 1 else AX_trig(ctx, iend, q0, d, R)
     O.trig_trade = trig
 if card == "v4": B.load_ctx(); sys.exit(0)
+if card == "0034":                                                                  # ตัวคำนวณซ้ำของ AD-4 มีทางออกของตัวเอง จึงแก้คู่กับ V4.core แล้วให้มันเทียบ payoff กันเอง
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ad4_main_recompute.py"); s = open(p, encoding="utf-8").read()
+    LEG = [('for k in ("o", "h", "l", "c", "sp", "day", "hour", "dow"))', 'for k in ("o", "h", "l", "c", "sp", "day", "hour", "dow")); ao, ah = ctx["ao"], ctx["ah"]'), ("            gap = o[q] <= stop if d == 1 else o[q] >= stop\n", "            if d == -1 and ao[q] >= stop: return entry - ao[q] - .03, q\n            gap = o[q] <= stop if d == 1 else False\n"), ("        if (l[q] <= stop) if d == 1 else (h[q] >= stop):\n", "        if d == -1 and ah[q] >= stop: return entry - max(stop, ao[q]) - .03, q\n        if d == 1 and l[q] <= stop:\n")]
+    for a, b in LEG if mode == "new" else []:
+        if s.count(a) != 1: raise SystemExit(f"[askstop_old] STOP: ad4_main_recompute พบ {s.count(a)} จุด ต้อง 1: {a}")
+        s = s.replace(a, b)
+    print(f"[askstop_old] 0034 {mode}: วัดซ้ำหลังเห็นผลเดิม (post-hoc) · ไม่ใช่คำตัดสินใหม่", flush=True); sys.argv = [p, os.path.abspath(repo), "1000", "5"]; exec(compile(s, p, "exec"), {"__name__": "__main__", "__file__": p}); sys.exit(0)
 name, args = JOB[card]; m = importlib.import_module(name)
 if mode == "quick":
     import tp1_card, tp2_inference
