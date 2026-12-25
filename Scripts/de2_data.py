@@ -192,7 +192,7 @@ def selftest():
     k = np.zeros(4, REC); k["ms"] = [0, 1000, 2000, 60000]; k["bid"] = [1500000, 1500100, 1499900, 1500000]; k["ask"] = [1500300, 1500900, 1500200, 1500400]; ok("bars: ask open = tick แรก · ask high = สูงสุดของนาที แม้ไม่ใช่ tick แรก", [v.split("\t")[9:] for v in bars(datetime(2012, 1, 3, 10), k)] == [["1500.30", "1500.90"], ["1500.40", "1500.40"]])
     n = 1440 * 3; T = np.arange(n) + 1440 * 13000; O = 400 + np.sin(np.arange(n) / 50); W = np.c_[O, O + .1, O - .1, O]
     def asky(add, cols=11):
-        A = O + .4 + add
+        A = O + .2 + add
         with tempfile.TemporaryDirectory() as q:
             p = os.path.join(q, "a.csv"); s = np.datetime_as_string(T.astype("M8[m]")); open(p, "w", encoding="utf-8").write("".join("\t".join([u[:10].replace("-", "."), u[11:16] + ":00"] + [f"{v:.4f}" for v in w] + ["5", "0", "30", f"{a - .1:.4f}", f"{a:.4f}"][:cols - 6]) + "\n" for u, w, a in zip(s, W, A))); return wild([p])
     def put(k, v, day=2): x = np.zeros(n); x[1440 * day + np.arange(k)] = v; return x
