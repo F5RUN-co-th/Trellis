@@ -1,0 +1,290 @@
+{
+ "card": "EV-3",
+ "script": "Scripts/ev2_run.py",
+ "card_file": "Plan/TRELLIS-010_card_EV2_run.md",
+ "note": "แปลงด้วย script จาก tracker ฒ1.26, ฒ1.28, ฒ1.30 (เฉพาะส่วนใบก่อนปี 2011 ซึ่งตรวจสี่ใบพร้อมกัน) · รอบก่อนหน้านี้อยู่ใน tracker §ฏ14 และไม่ได้แปลง เพราะหลายช่อง a–g ในตารางเดิมเป็นขีดว่าง จึงไม่เติมเหตุย้อนหลัง · utc = เวลา claude-verify",
+ "gates_reviewed": "ไม่มีด่าน: ยังไม่มีข้อมูลปี 2003–2010 ครบ จึงยังไม่มีผลด่านให้ตรวจ",
+ "rounds": [
+  {
+   "round": 1,
+   "engineer": "a3376df8b30a8e62c",
+   "utc": "2026-12-25 03:02",
+   "commit": "f6df3e4",
+   "verdict": "PASS-with-changes",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_EV2_run.md": "1e8853254fac08c01d02eb56df857a9c92e083368c1aef1f0556ecea7b434f03",
+    "Scripts/brain_v1_run.py": "808dbfed280cc875731bfc3a99c9afac6da13514e4780f30b5afeb4e41c633fc",
+    "Scripts/dc2_run.py": "57fbb64847f4b8ae0cc42f7ef18502e031102815d1c84a7c390dc7dd7ca891f4",
+    "Scripts/de1_hourly_direction.py": "53e457f953823fcd1fcbd04bcc26322c90a828ca71faf79ce1a89afd05f1a836",
+    "Scripts/de2_data.py": "b8104a240470085029cbf7f2034a9afddddd198a10b2ce293c37a39a2501b7f6",
+    "Scripts/de2_run.py": "beaf663201ad8dee5a53430a99ef2740e8ceaeea39b6b50c52cdcc1f62e1c83e",
+    "Scripts/dir_features.py": "5d6fc8b048806f346170ea7a50e56ce3a097760647b9e9f3e3d355d76774f137",
+    "Scripts/discovery_probe.py": "321dd1a4c17d1a0dd96f51728639c8b81a639003842e9a46ce2f6a10ca8a0e34",
+    "Scripts/dual_asian_sim.py": "5bb7ffe26514a2672c7251772bf6785927d1f8ceb9b964795a02d2576c41ddda",
+    "Scripts/entry_platform.py": "6ae763e8749d66d66c27697fe641cb93d8093bd9581c945d4e107b5c92689003",
+    "Scripts/ev1_events.py": "83015f35879429ee41fa529d705378f37dd20953d5334c4c9bc18183f68d1a04",
+    "Scripts/ev2_first.py": "47dbc311e64f11c6858313e32e7c87de483c4ff352928f892e2a5509dbff16af",
+    "Scripts/ev2_run.py": "6e8f33717c4a7b6c646097ddb5a4419888fd090462b0009b216feadc1e22547b",
+    "Scripts/nl1_pairs.py": "763e6a29a6fd26947adf601bd341b248a0368c0306dfc9881ef09b7b93a21f0e",
+    "Scripts/pre2011_seq.py": "60d2b782414ac3cf8398a952a80cee582370e3b6b5d6a07073b0fc09cf0d1501",
+    "Scripts/ask_exit.py": "2c710c45804616273adafb9cba1d7fbbc54acca6cf4ce0fcf524d25998f75aa9"
+   },
+   "findings": [
+    {
+     "id": "H1",
+     "title": "ถูก: ask กว้างทั้งวันถูกหักออกหมด และแท่งเสียหนัก 79–237 แท่งต่ำกว่าเพดาน 354 · ตัวเลข SHORT ที่เปลี่ยนเป็นของ Engineer",
+     "tag": "ผลจากการแก้ (G4)",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "จริง · `de2_data.py:135` `(g - m[inv]) / M[inv]` โดย `m` = มัธยฐานของวันเดียวกัน · `se3_gate.py` ใส่ ask เสียห้าแบบ"
+    },
+    {
+     "id": "H2",
+     "title": "ถูกเรื่อง DE-1 และเรื่องไม่มีผลดิบ · ไม่ถูกที่ว่าไม่พบใน tracker เพราะค้นเฉพาะ ฒ1.25",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Partially",
+     "evidence": "จริงครึ่งเดียว · ฒ1.23 จดว่าเทียบ `bars` กับ ask รายนาที 12,538 แท่ง ไม่ตรง 0 · ไม่มีไฟล์ผลดิบใน `Research/find` หรือ `gb/` · การเทียบ DE-1 ยังไม่ได้รัน"
+    },
+    {
+     "id": "H3",
+     "title": "ถูก: ถ้าเขียน ask open ลงทั้งสองช่อง selftest ยังผ่าน · การเทียบ 12,538 แท่งจับได้ แต่ไม่อยู่ใน selftest",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "จริง · `de2_data.py:178` คาด `a1` ทั้งช่อง 10 และ 11"
+    },
+    {
+     "id": "H4",
+     "title": "ถูก: เลขที่ใช้ตั้งเพดานต้องรันซ้ำได้",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "จริง · ค้น `637` และ `ask_minutes` ใน `Research/find`: ไม่มีไฟล์ที่นับ · Claude นับด้วย script ที่ไม่ได้เก็บ"
+    },
+    {
+     "id": "H5",
+     "title": "ถูก: ข้อความชวนเข้าใจผิด ผล exit ถูก",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "จริง · `de2_data.py:143` `z = any(...) or q > ASKGAP[1]` แล้วพิมพ์ข้อความด่าน bid เมื่อ `z`"
+    },
+    {
+     "id": "H6",
+     "title": "ถูก: วันแรกไม่มีกรอบก่อนหน้า ค่าเป็น NaN จึงไม่ถูกนับ",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "จริง · `de2_first14.py:7-8` ใช้เฉพาะ `jump` กับ `WILD`"
+    },
+    {
+     "id": "H7",
+     "title": "ถูก: ถ้อยคำแผนผิด code ไม่ผิด",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "จริง · `ask_exit.py:38` เรียก `need` ใน `walk` ทุกครั้ง และ `de2_run.py:31` ตอนโหลด"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "H1",
+     "decision": "รับ",
+     "note": "รับ และเพิ่มชุดใส่ ask เสียเป็นตัวตัดสินด่าน",
+     "a": "ใช่ ผลของ SHORT ขึ้นกับ ask",
+     "b": "จริง ทดสอบแล้วห้าแบบ",
+     "c": "ใช่ ตรวจข้อมูลก่อนใช้",
+     "d": "เชื่อถือได้ขึ้น อาจหยุดให้คนตรวจบ่อยขึ้น",
+     "e": "สองตัวนับและชุดทดสอบ",
+     "f": "ด่าน bid และแท่งไม่เปลี่ยน",
+     "g": "ใช้ฐานจาก 14 วันก่อนได้ตัวนับเดียว แต่ปรับตาม ask ที่เสียนาน จึงแย่กว่า"
+    },
+    {
+     "id": "H2",
+     "decision": "รับ",
+     "note": "รับ: เก็บผลดิบทั้งสองข้อ",
+     "a": "ใช่",
+     "b": "จริง เงื่อนไขที่เขียนไว้ยังไม่แสดงครบ",
+     "c": "ใช่ ทำซ้ำได้",
+     "d": "ตรวจซ้ำได้",
+     "e": "ต่ำ",
+     "f": "ไม่มี",
+     "g": "ไม่มีทางที่ดีกว่า"
+    },
+    {
+     "id": "H3",
+     "decision": "รับ",
+     "note": "รับ: เพิ่มนาทีที่ ask สูงสุดไม่ใช่ tick แรก",
+     "a": "ใช่",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "กันช่องสลับ",
+     "e": "ต่ำ",
+     "f": "ไม่มี",
+     "g": "การเทียบกับข้อมูลจริงอย่างเดียวต้องมีไฟล์บนเครื่องวิน"
+    },
+    {
+     "id": "Rec",
+     "decision": "รับ",
+     "note": "รับ: จดคำตัดสิน tick ดิบใน card ก่อน `build`",
+     "a": "ใช่",
+     "b": "จริง ถ้าไม่จดจะเลือกหลังเห็นผลได้",
+     "c": "ใช่",
+     "d": "ตรวจย้อนได้",
+     "e": "ต่ำ",
+     "f": "ไม่มี",
+     "g": "ไม่มีทางที่ดีกว่า"
+    },
+    {
+     "id": "H4–H7",
+     "decision": "รับ",
+     "note": "รับทั้งสี่ข้อในรอบนี้",
+     "a": "ใช่",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "อ่านผลง่ายขึ้น",
+     "e": "ต่ำ",
+     "f": "ไม่กระทบผล",
+     "g": "เลื่อนไปทำทีหลังไม่ประหยัด เพราะแก้ไฟล์เดียวกัน"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 2,
+   "engineer": "a3376df8b30a8e62c",
+   "utc": "2026-12-25 03:16",
+   "commit": "2f0db34",
+   "verdict": "PASS-with-changes",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_EV2_run.md": "1e8853254fac08c01d02eb56df857a9c92e083368c1aef1f0556ecea7b434f03",
+    "Scripts/brain_v1_run.py": "808dbfed280cc875731bfc3a99c9afac6da13514e4780f30b5afeb4e41c633fc",
+    "Scripts/dc2_run.py": "57fbb64847f4b8ae0cc42f7ef18502e031102815d1c84a7c390dc7dd7ca891f4",
+    "Scripts/de1_hourly_direction.py": "53e457f953823fcd1fcbd04bcc26322c90a828ca71faf79ce1a89afd05f1a836",
+    "Scripts/de2_data.py": "e3254349df2f785a55b3e6b29bf1b8ade7a63d36b0c65bb0ab68d8e93796d589",
+    "Scripts/de2_run.py": "beaf663201ad8dee5a53430a99ef2740e8ceaeea39b6b50c52cdcc1f62e1c83e",
+    "Scripts/dir_features.py": "5d6fc8b048806f346170ea7a50e56ce3a097760647b9e9f3e3d355d76774f137",
+    "Scripts/discovery_probe.py": "321dd1a4c17d1a0dd96f51728639c8b81a639003842e9a46ce2f6a10ca8a0e34",
+    "Scripts/dual_asian_sim.py": "5bb7ffe26514a2672c7251772bf6785927d1f8ceb9b964795a02d2576c41ddda",
+    "Scripts/entry_platform.py": "6ae763e8749d66d66c27697fe641cb93d8093bd9581c945d4e107b5c92689003",
+    "Scripts/ev1_events.py": "83015f35879429ee41fa529d705378f37dd20953d5334c4c9bc18183f68d1a04",
+    "Scripts/ev2_first.py": "47dbc311e64f11c6858313e32e7c87de483c4ff352928f892e2a5509dbff16af",
+    "Scripts/ev2_run.py": "6e8f33717c4a7b6c646097ddb5a4419888fd090462b0009b216feadc1e22547b",
+    "Scripts/nl1_pairs.py": "763e6a29a6fd26947adf601bd341b248a0368c0306dfc9881ef09b7b93a21f0e",
+    "Scripts/pre2011_seq.py": "60d2b782414ac3cf8398a952a80cee582370e3b6b5d6a07073b0fc09cf0d1501",
+    "Scripts/ask_exit.py": "2c710c45804616273adafb9cba1d7fbbc54acca6cf4ce0fcf524d25998f75aa9"
+   },
+   "findings": [
+    {
+     "id": "J1",
+     "title": "ถูก: แท่ง 0.49 เท่า 79–237 แท่งอยู่ใต้ทั้งสองเส้น · ข้อความ ฒ1.27 ว่าหลุดไม่เกิน 14 ไม้จริงเฉพาะแบบที่ลอง · ตัวเลข R เป็นของ Engineer",
+     "tag": "ผลจากการแก้ (H1)",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "จริง · `se4_gate.py` ใส่ 0.3–0.49 เท่า · `ask_gate_corrupt.py` ลองเฉพาะ 0.05, 0.2, 0.6, 1.0 · ด่านมีเส้นที่ 10% (เพดาน 354) และ 50%"
+    },
+    {
+     "id": "J6",
+     "title": "ถูก: ครั้งแรกหยุดเพราะ Claude สร้างโฟลเดอร์ผลไว้ก่อน",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "จริง · `ask_exit_accept.out:83` `make exit=1`"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "J1",
+     "decision": "รับ",
+     "note": "รับ: เพิ่มเส้น 25% และแบบ 0.3 ถึง 0.49 เท่า · แบบที่หลุดต้องเปลี่ยนผลเฉลี่ยน้อยกว่า 0.0178 R",
+     "a": "ใช่",
+     "b": "จริงบนข้อมูลจำลอง",
+     "c": "ใช่ ตัดสินจากผลกระทบ",
+     "d": "เชื่อถือได้ขึ้น อาจตรวจ tick ดิบเพิ่ม",
+     "e": "หนึ่งตัวนับ",
+     "f": "ไม่กระทบแท่งและด่านเดิม",
+     "g": "ลดเพดาน 10% แทนจะเตือนในปีปกติ เพราะ SEARCH สูงสุด 197"
+    },
+    {
+     "id": "J4–J6",
+     "decision": "รับ",
+     "note": "รับ: J4 ประกาศเป็นข้อจำกัดและแก้ข้อความ · J5 ใส่ป้าย exit · J6 อธิบายในไฟล์ผล",
+     "a": "ใช่",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ตรวจย้อนได้",
+     "e": "ต่ำ",
+     "f": "ไม่มี",
+     "g": "J4 ใช้ ask open แม่นกว่าแต่ต่างจากนิยามของใบเดิม"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 3,
+   "engineer": "a3376df8b30a8e62c",
+   "utc": "2026-12-25 03:42",
+   "commit": "1a9f5c9",
+   "verdict": "PASS",
+   "open": [
+    "ข้อมูลปี 2003–2010, build, cover, power หรือ gate ยังไม่ได้ผ่าน Engineer · ต้องมีรอบใหม่ก่อน FREEZE"
+   ],
+   "files": {
+    "Plan/TRELLIS-010_card_EV2_run.md": "1e8853254fac08c01d02eb56df857a9c92e083368c1aef1f0556ecea7b434f03",
+    "Scripts/brain_v1_run.py": "808dbfed280cc875731bfc3a99c9afac6da13514e4780f30b5afeb4e41c633fc",
+    "Scripts/dc2_run.py": "57fbb64847f4b8ae0cc42f7ef18502e031102815d1c84a7c390dc7dd7ca891f4",
+    "Scripts/de1_hourly_direction.py": "53e457f953823fcd1fcbd04bcc26322c90a828ca71faf79ce1a89afd05f1a836",
+    "Scripts/de2_data.py": "19bbe46f44f50364a8b21e26cac899f4fd7555aa33a3afa0e07d4383c140df1b",
+    "Scripts/de2_run.py": "beaf663201ad8dee5a53430a99ef2740e8ceaeea39b6b50c52cdcc1f62e1c83e",
+    "Scripts/dir_features.py": "5d6fc8b048806f346170ea7a50e56ce3a097760647b9e9f3e3d355d76774f137",
+    "Scripts/discovery_probe.py": "321dd1a4c17d1a0dd96f51728639c8b81a639003842e9a46ce2f6a10ca8a0e34",
+    "Scripts/dual_asian_sim.py": "5bb7ffe26514a2672c7251772bf6785927d1f8ceb9b964795a02d2576c41ddda",
+    "Scripts/entry_platform.py": "6ae763e8749d66d66c27697fe641cb93d8093bd9581c945d4e107b5c92689003",
+    "Scripts/ev1_events.py": "83015f35879429ee41fa529d705378f37dd20953d5334c4c9bc18183f68d1a04",
+    "Scripts/ev2_first.py": "47dbc311e64f11c6858313e32e7c87de483c4ff352928f892e2a5509dbff16af",
+    "Scripts/ev2_run.py": "6e8f33717c4a7b6c646097ddb5a4419888fd090462b0009b216feadc1e22547b",
+    "Scripts/nl1_pairs.py": "763e6a29a6fd26947adf601bd341b248a0368c0306dfc9881ef09b7b93a21f0e",
+    "Scripts/pre2011_seq.py": "60d2b782414ac3cf8398a952a80cee582370e3b6b5d6a07073b0fc09cf0d1501",
+    "Scripts/ask_exit.py": "2c710c45804616273adafb9cba1d7fbbc54acca6cf4ce0fcf524d25998f75aa9"
+   },
+   "findings": [
+    {
+     "id": "K2",
+     "title": "ถูก: ลองเพียง 90 แบบ ถ้อยคำกว้างเกินหลักฐาน",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "จริง · `TRELLIS-010_card_DE2_run.md:54` \"ทุกแบบที่หลุด\""
+    }
+   ],
+   "proposals": [
+    {
+     "id": "K2 แก้ถ้อยคำ",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "ใช่",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "อ่านถูกขึ้น",
+     "e": "ต่ำ",
+     "f": "sha ของ card เปลี่ยน จดเป็น `changed` ใน reviews",
+     "g": "ลองแบบเพิ่มได้ แต่ไม่ทำให้ครอบทุกแบบ"
+    }
+   ],
+   "numbers": []
+  }
+ ]
+}
