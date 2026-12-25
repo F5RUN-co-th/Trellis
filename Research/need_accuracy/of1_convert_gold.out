@@ -1,0 +1,8 @@
+robust/OLS se ratio, univariate gold 6.388954058613564
+(1, 1) c -0.0039 corner [-0.0171  0.0094] g_all 0.0031 g10 0.0078 close: OLS 0.055 robust-inflated 0.087
+(1, 5) c -0.0063 corner [-0.0255  0.0126] g_all 0.0050 g10 0.0128 close: OLS 0.087 robust-inflated 0.158
+(5, 5) c -0.0054 corner [-0.0218  0.011 ] g_all 0.0043 g10 0.0109 close: OLS 0.076 robust-inflated 0.148
+(1, 15) c -0.0037 corner [-0.0151  0.0074] g_all 0.0030 g10 0.0075 close: OLS 0.067 robust-inflated 0.190
+(15, 15) c -0.0017 corner [-0.0072  0.0036] g_all 0.0014 g10 0.0035 close: OLS 0.044 robust-inflated 0.167
+(30, 30) c -0.0009 corner [-0.0036  0.0018] g_all 0.0007 g10 0.0018 close: OLS 0.043 robust-inflated 0.218
+(60, 60) c -0.0004 corner [-0.0018  0.0009] g_all 0.0003 g10 0.0009 close: OLS 0.051 robust-inflated 0.298
