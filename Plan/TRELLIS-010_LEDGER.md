@@ -145,6 +145,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `host19_run` :: ASSET(imported 1) :: EXPERIMENT=self-test(supervisor ทางเข้าเดียวของ preflight/regress/RG14 บน .19 · แทน `host19_run.sh` a47b192c (superseded · ไม่อยู่ใน manifest) · smoke2 บน .19 = gate · Progress Log 2026-10-21)
 - `host19_state` :: ASSET(imported 10)
 - `host19_watch` :: EXPERIMENT=self-test(ตีความ status check อ่านอย่างเดียวของ certify v2 A-1 บน .19 (stdin = output ssh + `ssh_rc=`) → OK/ALERT · spec host19_supervisor §14 A1-9 · `--selftest` case ต่อเกณฑ์ + ขอบ + negative control + main() + บรรทัด flip · `--mutation` ทุก mutant ใน MUTANTS ต้องถูก selftest จับ (CRASHED ไม่นับ) + control · จำนวน case/mutant = ผลสดของสองคำสั่งนี้ (ไม่คัดลอก · #11 F8) · คำสั่งเต็ม `python -I -B -X utf8 Scripts/host19_watch.py --selftest` (ไม่มี `-X utf8` บน console cp874 = UnicodeEncodeError exit 1 · #13 G3) · `A1_TOTAL` โหลดจาก cert_plan ตาม path (`spec_from_file_location` · rule g/k ของ ledger_check นับเฉพาะ import → dependency นี้ไม่ถูกนับเป็น imported ของ cert_plan · class เดียวกับ cert_plan → host19_state) · ไม่แตะ .19 · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-10-28)
+- `in1_path` :: EXPERIMENT=live
 - `ks_oc` :: EXPERIMENT=reproduce-only(SUPERSEDED READING · KS⁺ threshold table float-convention 4.86% · authority = eng16_ks (integer-lattice + OC) · F-A8 รอบ 22)
 - `layer0_meanrev_pregate` :: EXPERIMENT=legacy→ARCHIVE
 - `layer1_null_test` :: EXPERIMENT=legacy→ARCHIVE
