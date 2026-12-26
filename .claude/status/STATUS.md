@@ -60,6 +60,7 @@
 | SD-1 ผลตอบแทน 1 และ 5 วันล่าสุด (card 27/40) | ✅ | CLAIM-0044 |
 | BD-1 หลังวันที่ตลาดเคลื่อนแรง (card 28/40) | ✅ | CLAIM-0045 |
 | DB-1 เข้าสวนหลังทองวิ่งแรงทางเดียว (card 31/40) | ✅ พักระบบ | CLAIM-0046 |
+| IN-1 อินดิเคเตอร์มาตรฐานและรูปแท่ง (card 32/40) | ✅ พัก | CLAIM-0047 |
 
 ## Tooling / Governance
 - **Research Traceability System** [CLAIM-0011] — `Scripts/ledger_check.py` (validate + `--emit-index` + `--self-test`)

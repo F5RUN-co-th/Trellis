@@ -268,3 +268,6 @@ Engineer: PASS-with-changes · Claude Verify: PASS · Gate: PASS (รับ N1 �
 | Z2 ข้อความตรงตัว | (2) ไม่อ่าน p ว่าเป็นกำไร | จริง | ใช่ | ตรวจซ้ำง่าย | ครึ่งบรรทัด | ไม่มี | ไม่แก้ก็ได้ แต่ถูกมาก | น่าจะเกิด | รับ |
 
 Engineer: PASS-with-changes · Claude Verify เห็นตรงกัน · รอ: วาง Z1 และ Z2 แล้ว Engineer ยืนยันบนดิสก์ เพราะบันทึก review ต้องมี verdict PASS จริงเมื่อมีข้อ Material = Y
+
+### ฑ6.111 Engineer ยืนยัน CLAIM-0047 (26 ธ.ค. 2026 22:33 · Engineer: PASS ไม่มี finding)
+Z1 และ Z2 ปิด · Claude Verify: sha256 ของ LEDGER ตรงกับที่ Engineer อ่าน = ตรวจใน call ที่ commit · Gate PASS → commit และ push สอง branch
