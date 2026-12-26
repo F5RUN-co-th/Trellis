@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""r11_cells — แผน r11 ร่าง 5: ราคาวิ่งมาแล้วในสภาพหนึ่ง ผลหลังจากนั้นไปต่อหรือกลับ · กติกาตรง 96 ช่อง + ต้นไม้รวมทุกสภาพ 4 ช่อง
-usage: r11_cells.py --selftest [base | world | tree] | blind <M1>     ไม่มีคำสั่งเปิดทิศจริงในไฟล์นี้ (เขียนตอนเปิดใบ)
+"""r11_cells — แผน r11 ร่าง 6: ราคาวิ่งมาแล้วในสภาพหนึ่ง ผลหลังจากนั้นไปต่อหรือกลับ · กติกาตรง 96 ช่อง + ต้นไม้รวมทุกสภาพ 4 ช่อง
+usage: r11_cells.py --selftest [base | world | tree | flow] | blind <M1> | test <M1> <โฟลเดอร์ผลใหม่> | layer2 <M1> <โฟลเดอร์ผลของ test>
+test และ layer2 ต้องมีใบ Plan/TRELLIS-010_card_PM1_path.md ที่ขึ้น FREEZE มี sha256 ของ code และโฟลเดอร์ผล (ด่าน บันทึกชั้น 1 และชั้น 2 ใช้ของ in2_combo.py) · คำสั่งอื่นหยุด
 ตัดสินใจทุก M15 ปิด · หน้าต่าง w = 15 60 240 แท่ง M1 ที่ปิดแล้วและครอบเวลาไม่เกิน 1.2w นาที · เกินนั้น = ข้อมูลไม่ต่อเนื่อง ไม่ตัดสินใจ
 v = ความผันผวนต่อนาทีของ 1,440 แท่งก่อนหน้าต่าง · ระยะ = close ท้าย ÷ close ก่อนหน้าต่าง
 สภาพ (ขนาด · ทิศ): A tick = log(tick ÷ ปกติของนาทีเดียวกัน) · ทิศของระยะ | B ผันผวน = log(ความผันผวนในหน้าต่าง ÷ v) · ทิศของระยะ | C เรียบ = |ระยะ| ÷ ผลรวม |ก้าว| · ทิศของระยะ
@@ -8,11 +9,13 @@ v = ความผันผวนต่อนาทีของ 1,440 แท่
                  F ลำดับ = ระยะของหนึ่งในสามท้าย ÷ ผลรวม |ก้าว| นับตามทิศของระยะ (มาก = เร่งตอนท้าย · น้อย = ท้ายสวน) · ทิศของระยะ
 A B C F นับเฉพาะเมื่อ |ระยะ| ÷ (v√w) เกินค่ากลางของ 60 วันก่อน (ต้องวิ่งมาแล้วจริง)
 กลุ่ม: มาก 20% · มาก 2% · น้อย 20% (ไม่มีใน D E) เทียบ 60 วันก่อนหน้า ไม่รวมวันนี้ → 16 กลุ่ม × 3 หน้าต่าง × ถือ 15 และ 60 นาที = 96 ช่อง · ดูทั้งไปต่อ (g บวก) และกลับ (g ลบ)
-ต้นไม้: ค่าจริงของทุกสภาพสามหน้าต่างพร้อมกัน (21 ตัว) หันตามทิศของระยะ 15 นาที จึงสมมาตรขึ้นลง · LightGBM ค่าเดียวกับ IN-2 เรียนปีก่อนหน้า · แรงสุด 5% และ 1% × ถือ 15 และ 60 = 4 ช่อง"""
-import os, sys
+ต้นไม้: ค่าจริงของทุกสภาพสามหน้าต่างพร้อมกัน (21 ตัว) หันตามทิศของระยะ 15 นาที จึงสมมาตรขึ้นลง · LightGBM ค่าเดียวกับ IN-2 เรียนปีก่อนหน้า · บังคับครบเฉพาะหน้าต่าง 15 นาที หน้าต่าง 60 และ 240 ที่ข้ามเวลาพักเป็นค่าว่าง (จึงบอกเวลาของวันทางอ้อม) · แรงสุด 5% และ 1% × ถือ 15 และ 60 = 4 ช่อง"""
+import hashlib, json, os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Scripts"))
 import in1_path as Q, in2_combo as C
+CARD = os.path.join(Q.ROOT, "Plan", "TRELLIS-010_card_PM1_path.md"); SELF = os.path.abspath(__file__)
+code_sha = lambda: hashlib.sha256(b"".join(open(f, "rb").read().replace(b"\r\n", b"\n") for f in [SELF] + [os.path.join(Q.HERE, x) for x in C.FILES])).hexdigest()
 WS, HOLDS, DAY, BACK, SPAN, SEED = (15, 60, 240), (15, 60), 1440, 60, 1.2, 20261228
 PRED, LOW = "ค A tick มาก 20% หน้าต่าง 15 ถือ 15", "ค A tick น้อย 20% หน้าต่าง 15 ถือ 15"          # คำทำนายที่ตรึง: PRED กลับ และกลับมากกว่า LOW
 
@@ -59,18 +62,18 @@ def signals(t, P):
 
 
 def cells(t, P, G, flip=None, plant=None, got=None, tree=True):
-    """→ ชื่อช่อง, (วัน × ช่อง), จำนวนไม้, ความแกว่ง · flip = เครื่องหมายต่อวันของผลหลังเข้าเท่านั้น · plant = (ฝั่งต่อแถวตัดสินใจ, g)"""
-    dec, sig, (X, way, vol) = G; days = np.unique(t // DAY); names, D, N, S = [], [], [], []
+    """→ ชื่อช่อง, (วัน × ช่อง), จำนวนไม้, ความแกว่ง · flip = เครื่องหมายต่อวันของผลหลังเข้าเท่านั้น · plant = (ฝั่ง × น้ำหนักต่อแถวตัดสินใจ, g) · got เก็บ far = ระยะที่วิ่งมาใน 15 นาทีของแต่ละไม้ด้วย"""
+    dec, sig, (X, way, vol) = G; days = np.unique(t // DAY); names, D, N, S = [], [], [], []; far = np.abs(X[:, 6]) * vol * 15 ** .5
     for hold in HOLDS:
         a, z, r = Q.fills(t, P[0], dec, hold); ok = np.isfinite(r); dd = np.searchsorted(days, a // DAY).clip(0, len(days) - 1); y = r if flip is None else r * flip[dd]; yr = days[dd].astype("datetime64[D]").astype("datetime64[Y]").astype(int) + 1970
         if plant: k = ok & (plant[0] != 0); y = y + plant[1] * plant[0] * np.sqrt((y[k] ** 2).mean())
 
         def one(m, s):
-            want = ok & (s != 0); k = Q.take(a, z, want); g = s[k] * y[k]; names.append(m); D.append(np.bincount(dd[k], g, len(days))); N.append(int(k.sum())); S.append(float(np.sqrt((y[k] ** 2).mean())) if k.any() else np.nan)
-            if got is not None: got[m] = dict(sig=(a[want], z[want], s[want].astype(int), hold), a=a[k], z=z[k], s=s[k], g=g, yr=yr[k])
+            want = ok & (s != 0); k = Q.take(a, z, want); assert (a[k] >= dec[k]).all() and (z[k] > a[k]).all(); g = s[k] * y[k]; names.append(m); D.append(np.bincount(dd[k], g, len(days))); N.append(int(k.sum())); S.append(float(np.sqrt((y[k] ** 2).mean())) if k.any() else np.nan)
+            if got is not None: got[m] = dict(sig=(a[want], z[want], s[want].astype(int), hold), a=a[k], z=z[k], s=s[k], g=g, yr=yr[k], far=far[k])
         for n, s in sig.items(): one(f"{n} ถือ {hold}", s)
         if not tree: continue
-        I = np.flatnonzero(ok & np.isfinite(X).all(1) & (way != 0) & (vol > 0)); x, e, q = X[I], dd[I], yr[I]; u = np.clip(y[I] * way[I] / (vol[I] * hold ** .5), -5, 5).astype(np.float32); W = {p: np.zeros(len(dec)) for p in C.TOPS}
+        I = np.flatnonzero(ok & np.isfinite(X[:, :7]).all(1) & (way != 0) & (vol > 0)); x, e, q = X[I], dd[I], yr[I]; u = np.clip(y[I] * way[I] / (vol[I] * hold ** .5), -5, 5).astype(np.float32); W = {p: np.zeros(len(dec)) for p in C.TOPS}
         for Y in np.unique(q)[1:]:                                                                     # เรียนปีก่อนหน้าเท่านั้น แบบเดียวกับ in2_combo.cells
             first = e[q == Y][0]; te = np.flatnonzero((q == Y) | ((q < Y) & (e >= first - BACK))); v = C.tree(x, u, np.flatnonzero(q < Y), te)
             for p in C.TOPS: k = C.strong(v, e[te], first, p); W[p][I[te[k]]] = np.sign(v[k]) * way[I[te[k]]]
@@ -78,26 +81,64 @@ def cells(t, P, G, flip=None, plant=None, got=None, tree=True):
     return names, np.array(D).T, np.array(N), np.array(S)
 
 
-def claim(names, D, N, S):
-    """คำทำนาย: tick มากแล้วกลับ และกลับมากกว่า tick น้อย · ขอบ 95% ทางเดียวแบบรายวันทั้งสองข้อ"""
-    i, j = names.index(PRED), names.index(LOW); a, b = D[:, i] / N[i] / S[i], D[:, j] / N[j] / S[j]; q = [(x.sum(), 1.645 * np.sqrt((x ** 2).sum())) for x in (a, a - b)]
+def claim(got):
+    """คำทำนาย: tick มากแล้วกลับ และกลับมากกว่า tick น้อย · หน่วย = ผลหลังเข้ารวม ÷ ระยะที่วิ่งมารวม (กลับกี่ส่วน) เทียบสองกลุ่มที่แกว่งไม่เท่ากันได้ · ขอบ 95% ทางเดียวแบบรายวัน"""
+    lo = min(got[n]["a"].min() for n in (PRED, LOW)) // DAY; hi = max(got[n]["a"].max() for n in (PRED, LOW)) // DAY - lo + 1; R = []
+    for n in (PRED, LOW): x = got[n]; y, f = (np.bincount(x["a"] // DAY - lo, x[k], hi) for k in ("g", "far")); r = y.sum() / f.sum(); R.append((r, (y - r * f) / f.sum()))
+    (r1, e1), (r2, e2) = R; q = [(m, 1.645 * np.sqrt((e ** 2).sum())) for m, e in ((r1, e1), (r1 - r2, e1 - e2))]
     return ("รอด" if all(m + h < 0 for m, h in q) else "หักล้าง" if any(m - h > 0 for m, h in q) else "ยังบอกไม่ได้"), q
 
 
 def judge(t, names, D, N, S, rng):
+    assert (N > 0).all(), [n for n, k in zip(names, N) if k == 0]                                      # ช่องไม่มีไม้ทำให้ค่าวิกฤตเป็นค่าว่างและ p ผิดทุกช่อง
     g, se, crit, p = Q.judge(D, N, S, rng); yrs = (t[-1] - t[0]) / DAY / 365.25 - np.array([BACK / 252 if n[0] == "ค" else 1. for n in names]); need, year = C.live(N, S, yrs)
     return g, se, crit, p, need, year, [Q.verdict(*x) for x in zip(names, g, crit * se, need, p)]
 
 
 def wide(t, half, got):
-    """spread ตอนเข้าของแต่ละช่อง ÷ ค่าเฉลี่ยของปีและชั่วโมงเดียวกัน · ชั้น 2 ต้องคูณต้นทุนด้วยค่านี้ · ไม่ใช้ทิศ"""
+    """spread ตอนเข้าของแต่ละช่อง ÷ ค่าเฉลี่ยของปีและชั่วโมงเดียวกัน · ชั้น 2 คูณ spread ด้วยค่านี้ · ไม่ใช้ทิศ"""
     h = (t // DAY).astype("datetime64[D]").astype("datetime64[Y]").astype(int) * 24 + t // 60 % 24; h -= h.min(); m = np.bincount(h, half) / np.bincount(h).clip(1); r = half / m[h]; return {n: r[np.searchsorted(t, x["a"])].mean() for n, x in got.items()}
 
 
 def blind(folder):
     t, B = Q.load(folder); P = C.mid(folder, t, B); G = signals(t, P); rng = np.random.default_rng(SEED); nd = len(np.unique(t // DAY)); got = {}; names, D, N, S = cells(t, P, G, flip=rng.integers(0, 2, nd) * 2 - 1, got=got); assert len(names) == 100 and (N > 0).all(), N
-    g, se, crit, p, need, year, V = judge(t, names, D, N, S, rng); mde = (crit + Q.Z80) * se; W = wide(t, P[0] - B[0], got); print(f"[SIM-SEARCH 2012–2020] blind · วัน {nd} · ช่อง {len(names)} · ค่าวิกฤต {crit:.2f} · จับได้ไม่เกินเส้นรอด {(mde <= need).sum()} ช่อง")
-    for i, n in enumerate(names): print(f"{n} · {N[i]} ไม้ ใน {len(np.unique(got[n]['a'] // DAY))} วัน · แกว่ง {S[i] * 1e4:.1f} bp · เส้นรอด {need[i]:.3f} เส้นกำไรต่อปี {year[i]:.3f} · จับได้ {mde[i]:.3f} · spread ตอนเข้า {W[n]:.2f} เท่าของปกติ")
+    g, se, crit, p, need, year, V = judge(t, names, D, N, S, rng); mde = (crit + Q.Z80) * se; W = wide(t, P[0] - B[0], got); yrs = (t[-1] - t[0]) / DAY / 365.25; full = [C.need_n(S[i] * C.PRICE, N[i] / yrs * 5, C.COST * W[n]) for i, n in enumerate(names)]; print(f"[SIM-SEARCH 2012–2020] blind · วัน {nd} · ช่อง {len(names)} · ค่าวิกฤต {crit:.2f} · จับได้ไม่เกินเส้นรอด {(mde <= need).sum()} ช่อง")
+    for i, n in enumerate(names): print(f"{n} · {N[i]} ไม้ ใน {len(np.unique(got[n]['a'] // DAY))} วัน · แกว่ง {S[i] * 1e4:.1f} bp · เส้นรอด {need[i]:.3f} เส้นกำไรต่อปี {year[i]:.3f} · จับได้ {mde[i]:.3f} · spread ตอนเข้า {W[n]:.2f} เท่าของปกติ เส้นรอดที่ต้นทุนนี้ {full[i]:.3f}")
+
+
+def late(t, P, x, d):
+    """g เมื่อเข้าช้า d นาที ออกเวลาเดิม"""
+    u = np.minimum(np.searchsorted(t, x["a"] + d), len(t) - 1); return (x["s"] * (P[0][np.searchsorted(t, x["z"])] / P[0][u] - 1)).mean() / np.sqrt((x["g"] ** 2).mean())
+
+
+def second(t, P, out):
+    """ชั้น 2 ของ in2_combo โดยคูณ spread ด้วยอัตราตอนเข้าของช่องที่เลือก"""
+    import in1_system as Y; L = np.load(os.path.join(out, "layer1.npz")); W = json.load(open(os.path.join(out, "wide.json"), encoding="utf-8")); old = Y.spread; k = W[str(L["names"][int(L["pick"])])] if int(L["pick"]) >= 0 else 1.
+    Y.spread = lambda *x: old(*x) * k; print(f"spread ในชั้น 2 คูณ {k:.2f}")
+    try: C.layer2(t, P, out)
+    finally: Y.spread = old
+
+
+def test(t, B, P, out, plant=None):
+    """ชั้น 1 → บันทึก → พิมพ์ → ชั้น 2 → รายงานเพิ่ม · ช่องกติกาที่ g ลบถูกกลับเป็นไม้สวนก่อนบันทึก · plant ใช้ใน selftest เท่านั้น"""
+    G = signals(t, P); got = {}; names, D, N, S = cells(t, P, G, plant=plant, got=got); g, se, crit, p, need, year, V = judge(t, names, D, N, S, np.random.default_rng(SEED)); said = claim(got); W = wide(t, P[0] - B[0], got); raw = g.copy()
+    for i, n in enumerate(names):
+        x = got[n]; s = V[i][1]; x.update(sig=(*x["sig"][:2], x["sig"][2] * s, x["sig"][3]), s=x["s"] * s, g=x["g"] * s); g[i] *= s; l1 = late(t, P, x, 1)
+        if V[i][0].startswith("ผ่าน") and not plant and l1 < need[i]: V[i] = (f"ยังบอกไม่ได้ (เข้าช้า 1 นาที g {l1:+.3f} ต่ำกว่าเส้นรอด)", s)
+    json.dump(W, open(os.path.join(out, "wide.json"), "w", encoding="utf-8"), ensure_ascii=False); C.store(os.path.join(out, "layer1.npz"), got, (names, g, se, crit, p, need, V, S)); print(f"ช่อง {len(names)} · ค่าวิกฤต {crit:.2f} · คำทำนาย tick: {said[0]} · " + " · ".join(f"{m:+.4f} ± {h:.4f}" for m, h in said[1]))
+    for i in np.argsort(p): n = names[i]; print(f"{n} · {N[i]} ไม้ · แกว่ง {S[i] * 1e4:.1f} bp · เส้นรอด {need[i]:.3f} เส้นกำไรต่อปี {year[i]:.3f} · จับได้ {(crit + Q.Z80) * se[i]:.3f} · g {raw[i]:+.3f} [{raw[i] - crit * se[i]:+.3f}, {raw[i] + crit * se[i]:+.3f}] p {p[i]:.4f} · spread {W[n]:.2f} เท่า · {V[i][0]}", flush=True)
+    second(t, P, out); C.extra(t, P, got)
+
+
+def main(a):
+    C.CARD, C.code_sha = CARD, code_sha                                                                # ด่านและตัวบันทึกของ in2_combo ใช้ใบและ sha ของงานนี้
+    if len(a) == 2 and a[0] == "blind": return blind(a[1])
+    if a[:1] not in (["test"], ["layer2"]) or len(a) != 3 or not os.path.exists(CARD): raise SystemExit(__doc__)
+    C.gate(a, open(CARD, encoding="utf-8").read())
+    if a[0] == "test": os.makedirs(a[2])
+    t, B = Q.load(a[1]); P = C.mid(a[1], t, B); print(f"[SIM-SEARCH 2012–2020] {a[0]} · code {code_sha()}", flush=True)
+    if a[0] == "test": return test(t, B, P, a[2])
+    second(t, P, a[2]); L = np.load(os.path.join(a[2], "layer1.npz")); C.extra(t, P, {str(n): {k: L[f"{i}_t_{k}"] for k in ("a", "z", "s", "g", "yr")} for i, n in enumerate(L["names"])})
 
 
 def world(rng, days=260):
@@ -112,7 +153,7 @@ def direct(t, P, x, e, w):
     """คิดสภาพทุกตัวของเวลาตัดสินใจ e ทีละแถวจากนิยามที่หัวไฟล์ ไม่ใช้ code ส่วนอื่น → {ตัวอักษร: (ขนาด, ทิศ)}"""
     k = np.flatnonzero(t < e)[-w - 1:]; c = np.log(P[3][k]); r = np.diff(c); q = k[1:]; b = np.log(P[3][np.arange(k[0] - DAY, k[0] + 1)]); v = np.sqrt((np.diff(b) ** 2).mean()); net, tot = c[-1] - c[0], np.abs(r).sum(); s = np.sign(np.round(net, 12)); B = r[np.abs(r).argmax()]
     T = [(P[4][i], x[i]) for i in q if np.isfinite(x[i])]; o, z, hi, lo = np.log(P[0][q[0]]), c[-1], np.log(P[1][q].max()), np.log(P[2][q].min()); K = (min(o, z) - lo) - (hi - max(o, z))
-    return dict(A=(np.log(sum(i for i, _ in T) / sum(j for _, j in T)), s), B=(np.log(np.sqrt((r ** 2).mean()) / v), s), C=(abs(net) / tot, s), D=(abs(B) / tot, np.sign(B)), E=(abs(K) / v / w ** .5, np.sign(np.round(K, 12))), F=(s * (c[-1] - c[-1 - w // 3]) / tot, s)), abs(net) / v / w ** .5
+    return dict(A=(np.log(sum(i for i, _ in T) / sum(j for _, j in T)) if T else np.nan, s), B=(np.log(np.sqrt((r ** 2).mean()) / v), s), C=(abs(net) / tot, s), D=(abs(B) / tot, np.sign(B)), E=(abs(K) / v / w ** .5, np.sign(np.round(K, 12))), F=(s * (c[-1] - c[-1 - w // 3]) / tot, s)), abs(net) / v / w ** .5
 
 
 def base():
@@ -120,7 +161,7 @@ def base():
     for i in rng.choice(np.flatnonzero(np.isfinite(u)), 100): j = np.flatnonzero(t[:i] % DAY == t[i] % DAY)[-20:]; assert t[i] - t[j[0]] <= 40 * DAY and np.isclose(u[i], x[j].mean())
     seen = set()
     for w in WS:
-        S, dist, _ = states(t, P, dec, w); ok = np.flatnonzero(np.isfinite(dist)); assert len(ok) > 1000; far = dist >= [np.nanmedian(dist[(d < q) & (d >= np.unique(d)[max(0, np.searchsorted(np.unique(d), q) - BACK)])]) if (d < q).any() else np.nan for q in d]
+        S, dist, _ = states(t, P, dec, w); ok = np.flatnonzero(np.isfinite(dist)); assert len(ok) > 1000; far = dist >= [np.nanmedian(dist[(d < q) & (d >= np.unique(d)[max(0, np.searchsorted(np.unique(d), q) - BACK)])]) if np.searchsorted(np.unique(d), q) >= BACK else np.nan for q in d]
         for i in rng.choice(ok, 60):                                                                   # ค่าและทิศของทุกสภาพตรงกับคิดตรง หน้าต่างไม่ครอบช่วงที่หาย
             k = np.flatnonzero(t < dec[i])[-w - 1:]; assert t[k[-1]] - t[k[0]] <= SPAN * w; R, z = direct(t, P, u, dec[i], w); assert np.isclose(z, dist[i])
             for n, (v, s) in S.items(): assert np.isnan(v[i]) or (np.isclose(v[i], R[n[0]][0]) and s[i] == R[n[0]][1]), (n, w, v[i], s[i], R[n[0]])
@@ -138,8 +179,9 @@ def base():
     flat = P.copy(); flat[:4, 60000:60400] = flat[3, 60000]; signals(t, flat)
     nd = len(np.unique(t // DAY)); a = cells(t, P, G, tree=False); b = cells(t, P, G, flip=-np.ones(nd), tree=False); assert np.allclose(a[1], -b[1]) and (a[2] == b[2]).all() and np.allclose(a[3], b[3])   # กลับเครื่องหมายเฉพาะผล
     hi, lo = sig[PRED[:-7]], sig[LOW[:-7]]; assert PRED[:-7] + " ถือ 15" == PRED
-    for w, g, want, word in ((hi, .6, 1, "หักล้าง"), (hi, -.6, -1, "รอด"), (hi + lo, -.6, -1, "ยังบอกไม่ได้")):   # ฝังในกลุ่ม tick มาก · กลับเท่ากันทั้งสองกลุ่มต้องไม่เรียกว่ารอด
-        n, D, N, S = cells(t, P, G, plant=(w, g), tree=False); r = judge(t, n, D, N, S, np.random.default_rng(1)); i = n.index(PRED); c = claim(n, D, N, S); assert r[3][i] <= .05 and r[6][i][1] == want and r[6][i][0].startswith("ผ่าน") and c[0] == word, (r[0][i], r[6][i], c)
+    far = np.nan_to_num(np.abs(X[:, 6]) * G[2][2]); far = far / far[(hi + lo) != 0].mean()              # กลับ "ส่วนเท่ากันของที่วิ่งมา" ทั้งสองกลุ่ม แม้กลุ่ม tick มากแกว่งกว่า
+    for w, g, word in ((hi * far, .6, "หักล้าง"), (hi * far, -.6, "รอด"), ((hi + lo) * far, -.6, "ยังบอกไม่ได้")):
+        got = {}; n, D, N, S = cells(t, P, G, plant=(w, g), got=got, tree=False); r = judge(t, n, D, N, S, np.random.default_rng(1)); i = n.index(PRED); c = claim(got); print("ฝัง", g, c); assert r[3][i] <= .05 and r[6][i][1] == np.sign(g) and c[0] == word, (r[0][i], r[6][i], c)
     got = {}; cells(t, P, G, got=got, tree=False); h = np.ones(len(t)); assert all(np.isclose(v, 1) for v in wide(t, h, got).values()); h[np.searchsorted(t, got[PRED]["a"])] = 3; assert wide(t, h, got)[PRED] > 2
     print("base PASS · ช่องกติกา", len(a[0]), "· ไม้ต่ำสุด", a[2].min())
 
@@ -147,12 +189,12 @@ def base():
 def fresh():
     hit = live = 0
     for k in range(60):                                                                                # ราคาสุ่มใหม่ทุกโลก ไม่กลับเครื่องหมาย
-        t, P = world(np.random.default_rng([9, k]), 160); n, D, N, S = cells(t, P, signals(t, P), tree=False); hit += (Q.judge(D, N, S, np.random.default_rng(k))[3] <= .05).any(); live += claim(n, D, N, S)[0] == "รอด"
+        t, P = world(np.random.default_rng([9, k]), 160); got = {}; n, D, N, S = cells(t, P, signals(t, P), got=got, tree=False); q = N > 0; hit += (Q.judge(D[:, q], N[q], S[q], np.random.default_rng(k))[3] <= .05).any(); live += claim(got)[0] == "รอด"
     print("world: สัญญาณปลอม", hit, "จาก 60 · คำทำนายรอดทั้งที่ไม่มีผล", live); assert hit <= 8 and live <= 8
 
 
 def trees():
-    t, P = world(np.random.default_rng(3), 900); G = signals(t, P); X, way = G[2][0], G[2][1]; both = np.where((X[:, 0] > np.nanquantile(X[:, 0], .6)) & (X[:, 4] < 0) & (way != 0), -way, 0); print("ฝังเฉพาะเมื่อสองสภาพเกิดพร้อมกัน", f"{(both != 0).mean():.1%} ของแถว")   # tick มากและไส้ต้านทิศวิ่ง → กลับ
+    t, P = world(np.random.default_rng(3), 900); G = signals(t, P); X, way = G[2][0], G[2][1]; use = np.isfinite(X[:, :7]).all(1); hr = G[0] // 60 % 24; assert use[(hr >= 2) & (hr <= 4)].mean() > .5; both = np.where((X[:, 0] > np.nanquantile(X[:, 0], .6)) & (X[:, 4] < 0) & (way != 0), -way, 0); print("ฝังเฉพาะเมื่อสองสภาพเกิดพร้อมกัน", f"{(both != 0).mean():.1%} ของแถว")   # tick มากและไส้ต้านทิศวิ่ง → กลับ
     for g in (0, .2, .4):
         n, D, N, S = cells(t, P, G, plant=(both, g) if g else None); r = judge(t, n, D, N, S, np.random.default_rng(1)); i = [k for k, x in enumerate(n) if x[0] == "ต"]; j = [k for k, x in enumerate(n) if x[0] == "ค"]; print(f"ฝัง {g}: ต้นไม้ g " + " ".join(f"{r[0][k]:+.3f}(p {r[3][k]:.3f})" for k in i) + f" · กติกาเดี่ยวดีสุด |g| {np.abs(r[0][j]).max():.3f}")
         if g == .4: assert r[3][i].min() <= .05 and r[0][i].max() > .1
@@ -160,8 +202,32 @@ def trees():
     print("tree PASS")
 
 
+def flow():
+    """คำสั่ง test และ layer2 ตั้งแต่ด่านถึงรายงาน บนราคาสุ่ม"""
+    global CARD
+    import contextlib, io, shutil, tempfile
+    t, P = world(np.random.default_rng(3), 700); G = signals(t, P); way = -G[1][PRED[:-7]]; keep = Q.load, C.mid, CARD, C.CARD, C.code_sha
+    with tempfile.TemporaryDirectory() as d:
+        a, b = os.path.join(d, "a"), os.path.join(d, "b"); CARD = os.path.join(d, "card.md"); Q.load = lambda p: (t, P - np.array([[.1]] * 4 + [[0]])); C.mid = lambda p, t, B: P; txt = "**สถานะ:** FREEZE\n" + code_sha() + "".join(f"\n**โฟลเดอร์ผล:** `{x}`" for x in (a, b))
+        for q, k in ((["test", "x", a], None), (["test", "x", a], txt.replace("FREEZE", "DRAFT")), (["test", "x", a], txt.replace(code_sha(), "")), (["test", "x", a + "2"], txt), (["layer2", "x", a], txt), (["tset", "x", a], txt), (["test", "x"], txt)):
+            if k: open(CARD, "w", encoding="utf-8").write(k)
+            try: main(q)
+            except SystemExit: continue
+            raise AssertionError(q)
+        C.CARD, C.code_sha = CARD, code_sha; os.makedirs(a); h = io.StringIO()
+        with contextlib.redirect_stdout(h): test(t, P - np.array([[.1]] * 4 + [[0]]), P, a, plant=(way, .8))
+        o = h.getvalue(); L = np.load(os.path.join(a, "layer1.npz")); n = str(L["names"][int(L["pick"])]); i = int(L["pick"]); assert int(L["passed"]) > 0 and L["g"][i] > 0 and "spread ในชั้น 2 คูณ 1.00" in o and "(1) อยู่รอด" in o and o.count("รายปี g") == 100, o[-3000:]
+        j = [str(x) for x in L["names"]].index(PRED); x = L[f"{j}_side"]; q = np.searchsorted(G[0], L[f"{j}_a"], "right") - 1; assert (x == -np.sign(G[1][PRED[:-7]][q])).all()   # ฝังให้กลับ → บันทึกเป็นไม้สวน
+        os.makedirs(b); [shutil.copy(os.path.join(a, f), b) for f in ("layer1.npz", "wide.json")]
+        with contextlib.redirect_stdout(io.StringIO()) as h: main(["layer2", "x", b])
+        assert open(os.path.join(a, "sys", "trades.csv")).read() == open(os.path.join(b, "sys", "trades.csv")).read() and o.endswith(h.getvalue()[h.getvalue().index("ต้นทุนที่ใช้ตัดสิน"):])
+        try: main(["test", "x", a])
+        except SystemExit: pass
+        else: raise AssertionError("เปิดผลซ้ำได้")
+    Q.load, C.mid, CARD, C.CARD, C.code_sha = keep; print("flow PASS · ช่องที่เลือก", n)
+
+
 if __name__ == "__main__":
-    a = sys.argv[1:]; T = dict(base=base, world=fresh, tree=trees)
+    a = sys.argv[1:]; T = dict(base=base, world=fresh, tree=trees, flow=flow)
     if a[:1] == ["--selftest"] and len(a) <= 2 and set(a[1:]) <= set(T): [f() for n, f in T.items() if a[1:] in ([], [n])]; print("SELFTEST PASS", *(a[1:] or T))
-    elif len(a) == 2 and a[0] == "blind": blind(a[1])
-    else: raise SystemExit(__doc__)
+    else: main(a)
