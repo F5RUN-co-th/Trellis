@@ -174,7 +174,7 @@
 | CNN-BiLSTM ทายราคาปิดทองรายวัน | ผู้เขียนไม่ได้จด 2024 (PLOS One) https://pmc.ncbi.nlm.nih.gov/articles/PMC10919698 | ผลค้น: ทายราคาปิดรายวัน ไม่ใช่ระหว่างวัน | ไม่แน่ใจ | ไม่พบ | ยังไม่ได้อ่าน · ผลค้น [E4] | ไม่ได้ ไม่มีหลักฐานกำไร |
 | ML บน futures รายวันหลายตลาดคุ้มทุนที่เท่าไร | ผู้เขียนตามผลค้น Waldow และคณะ 2020 หรือ 2021 ไม่แน่ใจ (JRFM 14(3) 119) https://mdpi.com/1911-8074/14/3/119 | ผลค้น: จุดคุ้มทุน 6.3 bp นอกช่วง | ไม่แน่ใจ | รายงานจุดคุ้มทุน | ยังไม่ได้อ่าน · ผลค้น [E4] | ไม่ได้ ต้องถือหลายตลาด เกินทุน $100 |
 | deep learning บน Eurodollar ความถี่สูง | ผู้เขียนไม่ได้จด 2020 Investment sizing with deep learning prediction uncertainties for high-frequency Eurodollar futures trading https://arxiv.org/pdf/2007.15982 | ผลค้น: เรื่อง spread ทิ้งไว้เป็นงานต่อ | ไม่แน่ใจ · พิมพ์ 2020 จึงไม่แตะ | ไม่เต็มรูปแบบ | ยังไม่ได้อ่าน · ผลค้น [E4] | ไม่ได้ คนละตลาดและต้นทุนไม่ครบ |
-| EA ทองแบบ ML ของผู้ขายได้ผลแค่ไหน | บล็อกผู้ขาย ผู้เขียนและปีไม่ได้จด https://www.mql5.com/en/blogs/post/782897 และ https://www.mql5.com/en/blogs/post/767489 | ผลค้น: profit factor 1.50 ในช่วงออกแบบ เหลือ 1.06 แบบเดินหน้า (ไม่แน่ใจว่าเป็นของลิงก์ใด) | ไม่แน่ใจ อาจแตะ 2021+ | ไม่รู้ | ยังไม่ได้อ่าน · ผลค้น [E4] | ไม่ได้ เป็นหน้าขายสินค้า |
+| EA ทองแบบ LightGBM ที่เลือกเฉพาะคะแนนสูงและใช้บริบท H4 ได้ผลแค่ไหน (selective trading, หลายกรอบเวลา) | Abdullah Uygar Tuna 2026 (ผู้ขาย EA) https://www.mql5.com/en/blogs/post/782897 · อีกลิงก์ยังไม่ได้อ่าน https://www.mql5.com/en/blogs/post/767489 | 2017–2023 (ช่วงที่ใช้เลือกค่า) +0.07R [−0.02, +0.16] 728 ไม้ PF 1.13 · 2024–พ.ย. 2026 (กันไว้) +0.20R [−0.02, +0.41] 136 ไม้ PF 1.66 · PF 1.50 เทียบ 1.06 = ในช่วงเลือกเทียบเดินหน้าของรุ่นก่อน · ต้นทุน 2 เท่า 2017–2023 ก็ได้ 1.06 · ปิดตามเวลาหลัง 8 แท่ง H1 | 2017–พ.ย. 2026 · ⚠ แตะปี 2021+ | ใช่ spread slippage swap ไม่ให้เลขดอลลาร์ | อ่านบางส่วน · อ่านโพสต์ผ่านตัวสรุป [R9] | ไม่ได้ ช่วงความเชื่อมั่นคลุมศูนย์ทั้งสองช่วง · หน้าขายสินค้า |
 | หลังวันทองวิ่งแรง วันถัดไปไปต่อไหม (บล็อก) | ผู้เขียนไม่ได้จด After a Big Gold Day: We Measured 34 Sessions https://www.mql5.com/en/blogs/post/785321 | ผลค้น: 34 วัน มักหยุดหรือกลับ | ช่วงปีไม่ได้ตรวจ น่าจะแตะ 2021+ | ผลค้นว่าไม่มี | ยังไม่ได้อ่าน · ผลค้น (ไม่ได้เปิด) [E4] | ไม่ได้ ตัวอย่างน้อย · ถือว่าแตะ 2021+ จนกว่าจะตรวจ |
 | อะไรทายการกระโดดของทองระหว่างวัน | Sobti 2025 (ชื่อเรื่องไม่ได้จด) https://ideas.repec.org/a/eee/finana/v105y2025ics1057521925004673.html | ผลค้น: การกระโดดเกิดน้อย และ futures มีมากกว่า ETF | ไม่แน่ใจ อาจแตะ 2021+ | ไม่ใช่งานวัดกำไร | ยังไม่ได้อ่าน · ผลค้น [E4] | ยังไม่รู้ ไม่บอกว่าเทรดได้ |
 | สลับสภาพตลาดช่วยลดขาดทุนไหม | ผู้เขียนไม่ได้จด 2024 Downside Risk Reduction Using Regime-Switching Signals https://arxiv.org/html/2402.05272v2 | ผลค้น: ถือหรือไม่ถือดัชนีหุ้น ได้ผลนอกช่วงหลังต้นทุน | ไม่แน่ใจ อาจแตะ 2021+ | คิด (ตามผลค้น) | ยังไม่ได้อ่าน · ผลค้น [E4] | ไม่ได้โดยตรง เป็นหุ้นรายวันและลดเวลาถือ ไม่ได้เพิ่มโอกาสเข้า |
@@ -476,7 +476,17 @@
 | เส้นเฉลี่ย 5 นาทีทายทองและเงินได้ไหม (ฉบับตีพิมพ์ของร่างในแถว 32 และ 52) | Batten, Lucey, McGroarty, Peat, Urquhart 2018 https://ideas.repec.org/a/eee/intfin/v52y2018icp102-113.html | ค่ามาตรฐานทายไม่ได้ บางค่าในชุดกว้างทายทองได้ | ร่างใช้ 2008–ก.ย. 2014 | ไม่พบ | บทคัดย่อ [IN1] | ใกล้ใบ IN-1 ที่สุด · ไม่บอกว่าคุ้มต้นทุนไหม |
 | แท่งเทียนกลับตัวบนทองได้กำไรไหม (candlestick) | Bindlish 2016 https://esource.dbs.ie/items/330ad0df-372c-40b8-8334-5811570aad39 | ไม่ทราบ | ไม่ทราบ (พิมพ์ 2016) | ไม่ทราบ | เปิดไม่ได้ (403) · เห็นเฉพาะผลค้น [IN1] | ไม่รู้ |
 | กติกาเทคนิคบนส่วนต่างราคาสินค้าได้กำไรไหม | https://research-portal.st-andrews.ac.uk/en/publications/technical-analysis-spread-trading-and-data-snooping-control/ | ผลค้น: 18,412 กติกา ดีสุด 17.6% ต่อปี | 1990–2016 | ไม่ทราบ | เปิดไม่ได้ (403) · เห็นเฉพาะผลค้น [IN1] | ไม่ใช่ทองเดี่ยว |
-| บล็อกทดสอบ Stochastic, CCI และกลยุทธ์จำนวนมากบนทองรายชั่วโมง | https://www.mql5.com/en/blogs/post/785683 · https://www.mql5.com/en/blogs/post/786235 · https://www.mql5.com/en/blogs/post/782288 | ไม่เปิดอ่าน | ปีล่าสุด ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน [IN1] | ห้ามใช้เลือก |
+| บล็อกทดสอบ Stochastic, CCIบนทองรายชั่วโมง | https://www.mql5.com/en/blogs/post/785683 · https://www.mql5.com/en/blogs/post/786235 | ไม่เปิดอ่าน | ปีล่าสุด ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน [IN1] | ห้ามใช้เลือก |
+| ขายช่วงแรกซื้อช่วงหลังของวันบนทองได้กำไรหลังต้นทุนไหม (intraday bias, time of day, สวน high low เมื่อวาน) | Unger Academy ราวปี 2023 https://ungeracademy.com/?p=6867 · https://ungeracademy.com/?p=6851 · https://ungeracademy.com/?p=6582 | bias: เฉลี่ย $127 ต่อไม้ที่ 1 สัญญา (อีกหน้า $120) = $1.27 ที่ 0.01 lot · 2,369 ไม้ ราว 173–182 ต่อปี · ขาดทุนราว $1,300 ในปี 2018 และ 2020 · ลดลึกสุดราว $10,000 = $100 ที่ 0.01 lot · แบบสวน: $192 430 ไม้ (อีกหน้า $120 600 ไม้) · ไม่บอก stop · ไม่แยกกำไรต่อไม้หลังปี 2017 | 2010–2023 นอกช่วงเลือกตั้งแต่ 2017 · ⚠ แตะปี 2021+ | $30 ต่อไม้ (หน้าหนึ่งบอกกับแบบสวน) | อ่านบางส่วน · บทถอดความผ่านตัวสรุป · หน้า 6582 ผู้ค้นอ่านเท่านั้น [R9] | ไม่ได้ ลดลึกสุดเท่าทุนทั้งก้อน และไม่มีผลแยกช่วงนอกการเลือก |
+| neural network หรือ LightGBM บนทอง H1 เดินหน้าทีละปีได้กำไรไหม | Yuhara 2026 https://www.mql5.com/en/blogs/post/780646 | NN +0.047R [−0.014, +0.110] 2,010 ไม้ · LightGBM −0.029R [−0.074, +0.017] 3,753 ไม้ · ซื้อทุกแท่ง +0.020R · ผู้เขียน: ไม่มีตัวใดผ่าน | ทดสอบ 2014–2025 · ⚠ แตะปี 2021+ | $0.17 ต่อไม้ | อ่านบางส่วน · อ่านโพสต์ผ่านตัวสรุป [R9] | ไม่ได้ คลุมศูนย์ |
+| ทะลุกรอบ Donchian M15 บนทองได้กำไรไหม | Nakayama 2026 https://www.mql5.com/en/blogs/post/774899 | ทั้งช่วง +0.3181R 36,409 ไม้ · ครึ่งหลังตั้งแต่ ก.พ. 2018 +0.1935R · ปี 2018 −0.0074, 2019 +0.0332, 2020 +0.0054R · demo 15 ไม้ −0.0531R · ผู้เขียนบอกว่าไม่ใช่การทดสอบนอกช่วงจริง | 2010–2026 · ⚠ แตะปี 2021+ | $0.247 + 0.0653 × ATR | อ่านบางส่วน · อ่านโพสต์ผ่านตัวสรุป [R9] | ไม่ได้ ปี 2018–2020 ใกล้ศูนย์ |
+| กลยุทธ์ดังกว่า 400 แบบบนทองรอดไหม | Nambala 2026 https://www.mql5.com/en/blogs/post/777404 | Unger hourly breakout H1 4,340 ไม้ 0.000R แพ้การเข้าสุ่มชั่วโมงเดียวกัน · Asian box M5 +0.035R เล็กเกินเทรด | 2016–2026 · ⚠ แตะปี 2021+ | spread จริง + $0.07 ต่อออนซ์ + slippage ที่ stop | อ่านบางส่วน · อ่านโพสต์ผ่านตัวสรุป [R9] | หักล้าง |
+| กลยุทธ์ 1,321 แบบบนทอง M1 รอดกี่แบบ | Jacopo Monti 2026 (ผู้ขาย EA) https://www.mql5.com/en/blogs/post/782288 | 1,089 แบบที่เทรดอย่างน้อย 3 ครั้งต่อสัปดาห์: กำไร 150 แบบ (14%) · เกิน +0.05R 2 แบบ · ค่ากลาง −0.057R (ไม่บอกว่าของกลุ่มไหน) | 2021–พ.ย. 2026 · ⚠ แตะปี 2021+ ทั้งหมด | spread รายนาที | อ่านบางส่วน · อ่านโพสต์ผ่านตัวสรุป [R9] | ห้ามใช้เลือก |
+| ทะลุขึ้น GC 15 นาทีกำไรไหม | algotr https://algotr.substack.com/p/from-the-lab-a-simple-robust-gold | $147.35 ต่อไม้ที่ 1 สัญญา · 877 ไม้ ราว 39 ต่อปี | ตั้งแต่ 2002 ราว 22 ปี · ⚠ แตะปี 2021+ | ไม่บอก | อ่านบางส่วน · ผู้ค้นอ่านเท่านั้น มีส่วนเสียเงิน [R9] | ไม่ได้ ไม้น้อยและไม่รู้ต้นทุน |
+| DNN ทาย futures 43 ตัวระหว่างวันได้ไหม | Dixon, Klabjan, Bang 2016 https://arxiv.org/pdf/1603.08604 | ห้าอันดับแรกไม่มีทอง ไม่มีเลขของทอง | 1991–2014 | ไม่คิด | อ่านบางส่วน · ผู้ค้นอ่านเท่านั้น [R9] | ไม่ได้ |
+| momentum และ reversal บน futures จีน 31 ตัวคุ้มต้นทุนไหม | Yang, Göncü, Pantelous 2018 https://econpapers.repec.org/RePEc:eee:finana:v:60:y:2018:i:c:p:177-196 | แบบระหว่างวันไม่พอค่าต้นทุน · แบบถือนานได้กำไรส่วนเกินแต่ลดลึกกว่า | หน้าไม่บอก | ใช่ | บทคัดย่อ [R9] | หักล้างแบบระหว่างวัน · ไม่บอกว่ามีทอง |
+| รวมสัญญาณเทคนิคหลายตัวได้กำไรสม่ำเสมอไหม (composite signal, combining) | Banga, Brorsen 2019 https://ideas.repec.org/a/wly/isacfm/v26y2019i1p32-45.html | ทั้ง neural network และวิธีสถิติไม่ได้กำไรสม่ำเสมอ | หน้าไม่บอก | หน้าไม่บอก | บทคัดย่อ [R9] | หักล้าง · futures สี่ตัว ไม่ระบุทอง |
+| Sharpe หลังต้นทุนของการซื้อขายตามช่วงเวลาของวัน (เพิ่มจากแถว Donati ข้างบน) | Donati, Jung 2019 https://research-api.cbs.dk/ws/portalfiles/portal/59803241/651553_Thesis_Contract_13383.pdf | หลังต้นทุน 2013–2018: ขาย 0.12 ซื้อ −0.10 รวม 0.15 = g ราว 0.009 | 2013–2018 | spread เต็ม | อ่านบางส่วน · ผู้ค้นอ่านเท่านั้น [R9] | ไม่ได้ ต่ำกว่าเส้นมาก |
 
 ## คำค้นที่ใช้แล้ว (2026-12-25)
 
@@ -953,3 +963,28 @@
 - Dichtl "Forecasting excess returns of the gold market" Can we learn from stock market predictions technical indicators abstract
 - Batten Lucey McGroarty Peat Urquhart 2018 "Does intraday technical trading have predictive power in precious metal markets" transaction costs break-even
 - moving average trading rules gold spot daily London fix profitability transaction costs 2000-2015 study "gold" technical trading rules MA MACD RSI journal results
+- [R9] intraday technical trading rules gold futures out-of-sample profitability after transaction costs 5-minute data
+- [R9] multiple timeframe confirmation trading strategy gold futures out-of-sample after transaction costs study
+- [R9] combining technical trading rules voting forecast combination intraday gold spot XAUUSD net of transaction costs paper
+- [R9] intraday momentum reversal gold commodity futures half-hour returns trading strategy transaction costs out-of-sample
+- [R9] high-frequency gold machine learning hourly gold futures net profit per trade out-of-sample transaction costs 2010-2019
+- [R9] intraday trading rules commodity futures data snooping gold silver copper crude 30-minute transaction costs no profitability
+- [R9] strongest signals only threshold filter intraday futures gold confidence selective trading net of costs
+- [R9] volatility breakout intraday gold futures opening range breakout COMEX average profit per trade study
+- [R9] genetic programming intraday trading system gold futures transaction costs out-of-sample average profit
+- [R9] multiple time frames multi-resolution technical indicators intraday futures commodities profitability after costs
+- [R9] gold overreaction intraday abnormal returns Caporale Plastun hourly profit per trade
+- [R9] deep learning futures intraday gold COMEX Dixon Klabjan 43 commodity FX futures
+- [R9] Lundström day trading volatility states opening range breakout crude gold S&P futures
+- [R9] intraday time-series momentum futures metals gold breakeven cost PhD thesis
+- [R9] Shanghai gold futures intraday strategy net of costs out-of-sample 2010-2019
+- [R9] intraday seasonality gold futures net of costs hour of day overnight day session
+- [R9] reinforcement learning intraday XAUUSD hourly 15-minute backtest out-of-sample spread 2018-2020
+- [R9] Marshall Cahan Cahan commodity futures gold 5-minute data snooping bootstrap
+- [R9] verified live track record gold futures day trading system Futures Truth average trade
+- [R9] Unger gold futures intraday bias strategy average trade out-of-sample slippage
+- [R9] Psaradellis Laws Pantelous Sermpinis commodity futures intraday gold false discovery rate
+- [R9] Dunis Sermpinis Karathanasopoulos gold neural networks 15-minute 30-minute transaction costs
+- [R9] gold futures GC time-of-day bias short morning long after 10:00 backtest since 2010 independent replication
+- [R9] intraday gold walk-forward XAUUSD 2012-2020 M15 H1 confidence interval R multiple honest negative result
+- [R9] เปิดไม่ได้: Benzinga 2 หน้า, Springer s11408-023-00433-2, Southampton 452387, Brunel 33856, core.ac.uk 157632406, traders.com 5755
