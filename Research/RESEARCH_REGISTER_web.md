@@ -452,6 +452,8 @@
 | เงิน ETF ทองนำราคาหรือตามราคา (เปิดไม่ได้) | Tickmill https://www.tickmill.com/blog/institutional-insights-deutsche-bank-who-drives-gold-prices · ETFStream https://www.etfstream.com/feature/11082_etf-panic-attack/ · SEC 34-79518, 34-78075 · https://alphaarchitect.com/how-etf-trading-works-a-deep-dive-into-etf-market-making/ | ไม่ทราบ | ไม่ทราบ | ไม่ทราบ | เปิดไม่ได้ (403, 404) [R7] | ไม่รู้ |
 | ETF ทองเป็นของฟรีไหม | Baur, A Free Lunch? อ้างใน https://www.advisorperspectives.com/articles/2013/09/03/the-hidden-risk-in-gold | ไม่เห็นเลข | ตั้งแต่ 2002 | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [R7] | ไม่รู้ |
 | เอกสารที่โหลดในรอบ 7 แต่ไม่ได้ใช้ (margin, ETF ทอง, รายงานทางการ) | BCBS d526, d537 Review of margining practices https://www.bis.org/bcbs/publ/d526.htm · CME Clearing Margining Practices ธ.ค. 2023 (เก็บที่ CFTC) · CME CST610 · Da, Shive 10.1111/eufm.12137 · Nguyen และคณะ 2019 The risk premium of gold 10.1016/j.jimonfin.2019.02.011 · NYSE Arca 34-63267 · NBER w24122 (ไฟล์เสีย) · Qing Yu HEC Montréal (ทองและแพลทินัมทำนายเศรษฐกิจ) | ไม่ทราบ | หลายช่วง บางฉบับ ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน · เห็นแค่หน้าแรก [R7] | ไม่รู้ |
+| ประมูลทองลอนดอนจบเมื่อไร และส่วนต่างใครรับ | ICE LBMA Gold Price Methodology https://www.ice.com/publicdocs/LBMA_Gold_Price_and_LBMA_Silver_Price_Calculation_Methodology.pdf · Specification https://www.ice.com/publicdocs/futures/IBA_Gold_Auction_Specification.pdf | รอบละ 30 วินาที · จบเมื่อซื้อกับขายต่างกันไม่เกิน 10,000 oz · ส่วนต่างแบ่งเท่ากันในผู้ร่วมโดยตรงทุกราย | ฉบับปัจจุบัน ⚠ แตะปี 2021+ ใช้เป็นกติกาเท่านั้น · เกณฑ์ปี 2015–2020 ยังไม่ยืนยัน | ไม่เกี่ยว | อ่านบางส่วน · Claude เปิดข้อ 6–9 [R8] | แรงที่เหลือหลังรอบสุดท้ายไม่เกิน 100 สัญญา |
+| ผู้ปรับ hedge option ดึงราคาเข้าหรือดันออกจาก strike (หุ้น) | Ni, Pearson, Poteshman 2005 https://ideas.repec.org/a/eee/jfinec/v78y2005i1p49-87.html · Pearson, Poteshman, White https://ou.edu/dam/price/Finance/CFS/paper/pdf/pearsonPoteshmanWhite.pdf | ผลค้นให้ทิศขัดกันเอง ฉบับหลังเปิดแล้วอ่านข้อความไม่ได้ | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้นของ Engineer [R8] | ไม่รู้ |
 
 ## คำค้นที่ใช้แล้ว (2026-12-25)
 
@@ -839,3 +841,8 @@
 - gold intraday return after stock market crash hours margin calls liquidation continuation gold falls with equities then rebounds hourly evidence 2008 2020 study
 - Fleming Liu intraday pricing and liquidity effects of U.S. Treasury auctions price decline hours before auction recovery after basis points
 - gold ETF GLD authorized participant creation in-kind gold delivery timing T+1 bullion holdings published after hedge at time of trade flows contemporaneous return
+
+**[R8-Engineer] (26 ธ.ค. 2026)**
+
+- stock price clustering option expiration dates strike delta hedging net purchased vs net written option positions push toward or away from strike Ni Pearson Poteshman
+- LBMA Gold Price auction methodology imbalance threshold 10,000 oz rounds "imbalance" shared equally direct participants final round ICE Benchmark Administration
