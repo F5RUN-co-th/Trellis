@@ -120,7 +120,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `gate_c_wf` :: ASSET(imported 5) :: EXPERIMENT=live→CLAIM-0007
 - `gate_magnitude_oos` :: EXPERIMENT=live→CLAIM-0007
 - `gate_spread_mi` :: EXPERIMENT=live→CLAIM-0008
-- `goal_measure` :: EXPERIMENT=self-test(ตัววัดเป้าหมายสามข้อ รับไฟล์ไม้ · ไม่มีผลวิจัยของตัวเอง · selftest ด้วยไม้สมมติ)
+- `goal_measure` :: ASSET(imported 1) :: EXPERIMENT=self-test(ตัววัดเป้าหมายสามข้อ รับไฟล์ไม้ · ไม่มีผลวิจัยของตัวเอง · selftest ด้วยไม้สมมติ)
 - `grid_sim` :: ASSET(imported 3)
 - `h0_card1_rv` :: EXPERIMENT=legacy→ARCHIVE
 - `h0_card2_trend` :: EXPERIMENT=legacy→ARCHIVE
@@ -170,9 +170,11 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `stage0_join` :: ASSET(imported 2) :: EXPERIMENT=reproduce-only(stage0-join · carried h0)
 - `stage0_verify_import` :: EXPERIMENT=legacy→ARCHIVE
 - `stageb_pipeline` :: EXPERIMENT=legacy→ARCHIVE
+- `step5_sim` :: EXPERIMENT=self-test(โอกาสผ่านขั้น 5 ของระบบที่ผ่านขั้น 4 · รับไฟล์ไม้ · ไม่มีผลวิจัยของตัวเอง)
 - `td1_daily_trend` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0030(card TD-1 · แนวโน้ม 1–12 เดือนทายทิศวันถัดไป · ถือข้ามวัน · fixing รายวัน 1979–2017 · 2026-12-23)
 - `tm1_turn_of_month` :: EXPERIMENT=live→CLAIM-0043(card TM-1 · ช่วงเปลี่ยนเดือน → ทองรายวัน · 2026-12-24)
 - `test_b_direction_decomp` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0009
+- `thin_bars` :: EXPERIMENT=self-test(ตัดแท่ง M1 ให้บางเท่าช่วงขั้น 5 · ใช้เฉพาะเวลา ไม่อ่านราคา · ไม่มีผลวิจัยของตัวเอง)
 - `tk1_tokyo` :: EXPERIMENT=live→CLAIM-0042(card TK-1 · ช่วงโตเกียว ค่าเงินและเงิน → ทอง 60/240 นาที · 12 ช่อง · 2026-12-24)
 - `tp1_card` :: ASSET(imported 7) :: EXPERIMENT=superseded→CLAIM-0015
 - `tp1_tick_features` :: ASSET(imported 1) :: EXPERIMENT=superseded→CLAIM-0015

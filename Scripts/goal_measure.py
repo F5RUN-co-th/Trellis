@@ -99,7 +99,7 @@ def v2(m): return NO if m["net_hi"] <= 0 else YES if m["weeks"] >= MINWEEK and m
 def capture(tr, op, a0, b0):
     """ไม้ของโอกาส = ไม้ที่ถืออยู่แล้วตอนเริ่ม ถ้าไม่มีใช้ไม้แรกที่เข้าในช่วง (ถือหรือเข้าสองทิศพร้อมกัน = ผิดทิศ)
     กำไร: ทุกไม้ของโอกาส ไม่ใช่เฉพาะไม้ที่ถูก · ทิศ (รายงาน): เทียบกับการเลื่อนลำดับทิศทั้งชุดทุกระยะ"""
-    ent = [t["entry"] for t in tr]; side, want, used, unsaid, why = [], [], set(), 0, {}
+    ent = [t["entry"] for t in tr]; side, want, used, unsaid, why, at = [], [], set(), 0, {}, []
     held, nxt = [], 0
     for a, b, d, w in sorted(op, key=lambda o: o[0]):
         while nxt < len(tr) and ent[nxt] <= a: held.append(nxt); nxt += 1
@@ -107,12 +107,12 @@ def capture(tr, op, a0, b0):
         if not k:
             i = bisect.bisect_right(ent, a); k = [x for x in range(i, bisect.bisect_right(ent, ent[i]))] if i < len(tr) and ent[i] < b else []
         if not k: why[w or "ไม่บอกเหตุ"] = why.get(w or "ไม่บอกเหตุ", 0) + 1; unsaid += not w; continue
-        z = {tr[i]["side"] for i in k}; side.append(z.pop() if len(z) == 1 else 0); want.append(d); used.update(k)
+        z = {tr[i]["side"] for i in k}; side.append(z.pop() if len(z) == 1 else 0); want.append(d); used.update(k); at.append(a)
     pnl = weeks([tr[i] for i in sorted(used)], a0, b0)[0]; lo, hi = bound(pnl, np.random.default_rng(SEED))
     side, want = np.array(side), np.array(want); m = len(side)
     rnd = [float((np.roll(side, k) == want).mean()) for k in range(1, m)] if m > 1 else [float("nan")]
     return dict(n=len(op), entered=m, right=float((side == want).mean()) if m else float("nan"), rnd=float(np.mean(rnd)), rnd95=float(np.quantile(rnd, .95)),
-                weeks=len(pnl), net=float(pnl.mean()), lo=lo, hi=hi, unsaid=unsaid, why=why, outside=len(tr) - len(used))
+                weeks=len(pnl), net=float(pnl.mean()), lo=lo, hi=hi, unsaid=unsaid, why=why, outside=len(tr) - len(used), used=sorted(used), at=at)
 def v3(c):
     if c is None: return UNK
     if c["unsaid"] or (c["entered"] and c["hi"] <= 0): return NO
