@@ -24,29 +24,29 @@ def vol(P):
 
 
 def trades(t, P, a, z, side, hold, K, price, cost):
-    """→ แถวไม้ (เข้า, ออก, ฝั่ง, pnl, worst, cost, stop, ราคาเข้า) เป็นดอลลาร์ที่ราคาเข้า ต่อ 1 ออนซ์"""
-    v = vol(P); i, j = np.searchsorted(t, a), np.searchsorted(t, z); out = []
+    """ทีละไม้จากทุกสัญญาณ: ไม้ก่อนปิดแล้ว (ครบเวลาหรือชน stop) จึงรับสัญญาณถัดไป → แถวไม้ (เข้า, ออก, ฝั่ง, pnl, worst, cost, stop, ราคาเข้า) เป็นดอลลาร์ที่ราคาเข้า ต่อ 1 ออนซ์"""
+    v = vol(P); i, j = np.searchsorted(t, a), np.searchsorted(t, z); out = []; free = -1
     for i, j, s in zip(i.tolist(), j.tolist(), side.tolist()):
-        if not v[i] > 0: continue
+        if t[i] < free or not v[i] > 0: continue
         e = P[0][i]; c = cost[t[i] // 60 % 24]; half = c / 2 * e / price; dist = min(K * v[i] * hold ** .5, CAP / price) * e
         bad = e - P[2][i:j] if s > 0 else P[1][i:j] - e; h = np.flatnonzero(bad >= dist - half); x = j; mv = s * (P[0][j] - e)
         if len(h): x = i + int(h[0]); mv = min(-(dist - half), s * (P[0][x] - e)); adv = max(-mv, 0.)
         else: adv = max(float(bad.max()), -mv, 0.)
-        out.append((t[i], t[x] + (1 if len(h) else 0), int(s), mv - c, adv + c, c, dist, e))
+        free = t[x] + (1 if len(h) else 0); out.append((t[i], free, int(s), mv - c, adv + c, c, dist, e))
     return out
 
 
-def chances(t, P, tr):
-    """โอกาส = แท่ง 5 นาทีที่ขยับ ≥ 3 เท่าของค่ากลางชั่วโมงเดียวกันใน 20 วันก่อน · ยาว 60 นาที ไม่ซ้อนกัน · ฝั่ง = ทิศที่เกิดจริงใน 60 นาทีถัดมา"""
-    end, bo, _, _, bc, _ = Q.bars(t, P, 5); mv = np.abs(bc / bo - 1); day, hr = (end - 5) // 1440, (end - 5) // 60 % 24; a, z, r = Q.fills(t, P[0], end, OPP_HOLD); free = -1; hist = {h: [] for h in range(24)}; out = []
+def chances(t, P, tr, hold=OPP_HOLD, start=0):
+    """โอกาส = แท่ง 5 นาทีที่ขยับ ≥ 3 เท่าของค่ากลางชั่วโมงเดียวกันใน 20 วันก่อน · ยาว 60 นาที ไม่ซ้อนกัน · ฝั่ง = ทิศที่เกิดจริงใน 60 นาทีถัดมา · นับตั้งแต่นาที start (ข้อมูลก่อนนั้นใช้หาค่ากลางเท่านั้น)"""
+    end, bo, _, _, bc, _ = Q.bars(t, P, 5); mv = np.abs(bc / bo - 1); day, hr = (end - 5) // 1440, (end - 5) // 60 % 24; a, z, r = Q.fills(t, P[0], end, OPP_HOLD); late = ~np.isfinite(Q.fills(t, P[0], end, hold)[2]); free = -1; hist = {h: [] for h in range(24)}; out = []
     T0 = np.array([x[0] for x in tr]); T1 = np.array([x[1] for x in tr]); f = np.flatnonzero(np.r_[True, (np.diff(day) != 0) | (np.diff(hr) != 0)]); g = np.r_[f[1:], len(day)]
     for u, w in zip(f.tolist(), g.tolist()):
         q = hist[hr[u]]
         if len(q) >= OPP_DAYS:
             m = np.median(np.concatenate(q[-OPP_DAYS:]))
             for k in (np.flatnonzero(mv[u:w] >= OPP_K * m) + u).tolist() if m > 0 else ():
-                if not np.isfinite(r[k]) or a[k] < free: continue
-                free = z[k]; b = np.searchsorted(T0, a[k], "right") - 1; held = b >= 0 and T1[b] > a[k]; out.append((a[k], z[k], 1 if r[k] >= 0 else -1, "" if held or ((T0 >= a[k]) & (T0 < z[k])).any() else "กติกาไม่มีสัญญาณในช่วงนี้"))
+                if not np.isfinite(r[k]) or a[k] < max(free, start): continue
+                free = z[k]; b = np.searchsorted(T0, a[k], "right") - 1; held = b >= 0 and T1[b] > a[k]; out.append((a[k], z[k], 1 if r[k] >= 0 else -1, "" if held or ((T0 >= a[k]) & (T0 < z[k])).any() else "เวลาถือเลยเวลาตลาดปิด" if late[k] else "กติกาไม่มีสัญญาณในช่วงนี้"))
         q.append(mv[u:w]); hist[hr[u]] = q[-OPP_DAYS:]
     return out
 
@@ -72,8 +72,10 @@ def selftest():
     W = P.copy(); W[1:3, i:i + 61] = W[0, i]; W[0, i:i + 61] = W[0, i]; W[3, i:i + 61] = W[0, i]; e = W[0, i]; x = trades(t, W, a, z, np.array([1]), 60, 3., price, cost)[0]; assert abs(x[3] + .4) < 1e-9 and x[1] == z[0] and abs(x[4] - .4) < 1e-9, "ราคานิ่ง = เสียต้นทุนพอดี"
     d = x[6]; assert abs(d - min(3 * v * 60 ** .5, .01) * e) < 1e-9; half = .2 * e / price; Y = W.copy(); Y[2, i + 7] = e - d + half - 1e-6; x = trades(t, Y, a, z, np.array([1]), 60, 3., price, cost)[0]; assert abs(x[3] + d - half + .4) < 1e-9 and x[1] == t[i + 7] + 1, "ชน stop ฝั่งซื้อ"
     Y = W.copy(); Y[2, i + 7] = e - d + half + 1e-6; assert trades(t, Y, a, z, np.array([1]), 60, 3., price, cost)[0][1] == z[0], "ห่างนิดเดียวไม่ชน"; Y = W.copy(); Y[:4, i + 9] = e + 2 * d; x = trades(t, Y, a, z, np.array([-1]), 60, 3., price, cost)[0]; assert abs(x[3] + 2 * d + .4) < 1e-9, "กระโดดข้าม stop ฝั่งขาย ปิดที่ราคาเปิด"
+    Y = W.copy(); Y[2, i + 7] = e - 2 * d; m = np.array([0, 5, 8, 30]); x = trades(t, Y, t[i] + m, t[i] + m + 60, np.array([1, 1, -1, 1]), 60, 3., price, cost); assert [int(r[0] - t[i]) for r in x] == [0, 8], "หลังชน stop รับสัญญาณแรกที่มาถัดไป และข้ามระหว่างถือ"
     x = trades(t, W, a, z, np.array([1]), 60, 99., 4000., cost)[0]; assert abs(x[6] - CAP / 4000 * e) < 1e-9, "เพดาน $15"
     end, *_ = Q.bars(t, P, 60); a, z, r = Q.fills(t, P[0], end, 60); k = np.isfinite(r) & (end > t[3000]); tr = trades(t, P, a[k][::3], z[k][::3], np.where(np.arange(k.sum())[::3] % 2, 1, -1), 60, 3., 4132., cost); op = chances(t, P, tr); assert len(tr) > 100 and len(op) > 5 and all(op[n][1] <= op[n + 1][0] for n in range(len(op) - 1))
+    late = chances(t, P, tr, 60, int(t[40000])); assert late and min(x[0] for x in late) >= t[40000] and len(late) < len(op), "กรองวันเริ่ม"
     cut = chances(t[:60000], P[:, :60000], tr); last = t[60000 - 1] - 1440; assert [x for x in cut if x[0] < last] == [x for x in op if x[0] < last], "โอกาสต้องไม่ขึ้นกับข้อมูลหลังจากนั้น"
     f = os.path.join(tempfile.mkdtemp(), "o"); write(f, tr, op); sys.path.insert(0, Q.HERE); import goal_measure as G; rows = G.read(os.path.join(f, "trades.csv"), G.COLS); assert len(rows) == len(tr) and len(G.read(os.path.join(f, "opps.csv"), ("start", "end", "side", "why"))) == len(op); print("ไม้", len(tr), "โอกาส", len(op)); print("SELFTEST PASS")
 

@@ -77,7 +77,7 @@ def special_k(C):
 
 
 def day_levels(H, L, C, day):
-    """(H, L, C) ของวัน server ก่อนหน้า ต่อแท่ง · แท่งแรกของวันเห็นวันก่อนครบแล้ว"""
+    """(H, L, C) ของช่วงก่อนหน้า (วัน server หรือสัปดาห์เริ่มวันจันทร์) ต่อแท่ง · Pivot: แท่ง ≤ 15 นาทีใช้วันก่อน เกินนั้นใช้สัปดาห์ก่อน ตามแหล่ง"""
     f = np.flatnonzero(np.r_[True, day[1:] != day[:-1]]); k = np.cumsum(np.r_[True, day[1:] != day[:-1]]) - 1
     e = np.r_[f[1:], len(day)] - 1; return [np.r_[np.nan, x[:-1]][k] for x in (np.maximum.reduceat(H, f), np.minimum.reduceat(L, f), C[e])]
 
@@ -88,7 +88,7 @@ def day_vwap(H, L, C, V, day):
 
 
 def signals(O, H, L, C, V, end):
-    out = {}; day = (end - 1) // 1440; HL = (H + L) / 2; S = lambda x, n: ta.SMA(x, n)
+    out = {}; day = (end - 1) // 1440; pday = (day + 3) // 7 if np.median(np.diff(end)) > 15 else day; HL = (H + L) / 2; S = lambda x, n: ta.SMA(x, n)
 
     def put(n, x):
         x = np.nan_to_num(np.asarray(x, float)); assert len(x) == len(C) and n not in out, n; out[n] = x.astype(np.int8)
@@ -129,7 +129,7 @@ def signals(O, H, L, C, V, end):
         u, _, w = ta.BBANDS(C, 20, 2., 2., 0); ku, _, kw = ta.KC(H, L, C, 20, 20, 1.5); q = (u < ku) & (w > kw); rel = np.r_[False, q[:-1]] & ~q; x = ta.SQZMOM(H, L, C)[0]; ev("V07 Squeeze", rel & (x > 0) & (x > prev(x)), rel & (x < 0) & (x < prev(x))); st("V13 Rel Volatility", ta.RVI(C, 14, 10) - 50)
         x = ta.OBV(C, V); st("Q01 OBV", x - S(x, 20)); x = ta.AD(H, L, C, V); st("Q02 A/D", x - S(x, 20)); st("Q03 Chaikin Osc", ta.ADOSC(H, L, C, V, 3, 10)); st("Q04 CMF", ta.CMF(H, L, C, V, 20)); x = ta.MFI(H, L, C, V, 14); ev("Q05 MFI", x < 20, x > 80)
         st("Q06 Force", ta.EFI(C, V, 13)); st("Q07 EMV", ta.EMV(H, L, V, 14)); a, b = ta.KVO(H, L, C, V, 34, 55, 13); st("Q08 Klinger", a - b); x = ta.NVI(C, V); st("Q10 NVI", x - ta.EMA(x, 255)); st("Q11 VWMA30", C - ta.VWMA(C, V, 30)); st("Q12 VWAP วัน", C - day_vwap(H, L, C, V, day))
-        ev("S01 Donchian20", C > prev(ta.MAX(H, 20)), C < prev(ta.MIN(L, 20))); h, l, c = day_levels(H, L, C, day); P = (h + l + c) / 3; st("S02 Pivot", C - P); st("S02 Pivot R1/S1", updn(C > 2 * P - l, C < 2 * P - h))
+        ev("S01 Donchian20", C > prev(ta.MAX(H, 20)), C < prev(ta.MIN(L, 20))); h, l, c = day_levels(H, L, C, pday); P = (h + l + c) / 3; st("S02 Pivot", C - P); st("S02 Pivot R1/S1", updn(C > 2 * P - l, C < 2 * P - h))
         top = lambda x: (prev(x, 2) > prev(x, 3)) & (prev(x, 2) > prev(x, 4)) & (prev(x, 2) > prev(x)) & (prev(x, 2) > x)   # ยอดอยู่สองแท่งก่อน จึงรู้ตอนนี้
 
         def last(e, x): i = np.maximum.accumulate(np.where(e, np.arange(len(e)), -1)); return np.where(i >= 0, x[i], np.nan)
