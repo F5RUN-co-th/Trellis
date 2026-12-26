@@ -213,8 +213,13 @@ def chances(o, ev, why, tr, on, hold=0):
         out.append((aa, bb, s, y)); note.append(f"|T| สูงสุด {t:.2f}" + (" · " + r[0] if r else ""))
     return out, tie, note
 
-def save(folder, tr, op, note, pick, cut):
-    os.makedirs(folder); rows = [{**t, "entry": t["entry"].isoformat(), "exit": t["exit"].isoformat()} for t in tr]
+def save(folder, tr=None, op=(), note=(), pick=None, cut=None, report=None):
+    """เขียนรายงานก่อน แล้วไฟล์ไม้และโอกาสเมื่อมีช่องที่เลือก (tr ว่าง = ไม่มีช่องที่เลือก)"""
+    os.makedirs(folder)
+    if report is not None:
+        with open(os.path.join(folder, "report.txt"), "w", encoding="utf-8") as h: h.write(report)
+    if tr is None: return
+    rows = [{**t, "entry": t["entry"].isoformat(), "exit": t["exit"].isoformat()} for t in tr]
     for fn, cols, R in (("trades.csv", G.COLS, rows), ("opps.csv", ("start", "end", "side", "why", "note"), [dict(start=p.isoformat(), end=q.isoformat(), side=s, why=y, note=z) for (p, q, s, y), z in zip(op, note)])):
         with open(os.path.join(folder, fn), "w", encoding="utf-8", newline="") as h: w = csv.DictWriter(h, cols); w.writeheader(); w.writerows(R)
     with open(os.path.join(folder, "pick.json"), "w", encoding="utf-8") as h: json.dump(dict(hold=pick[0], names=pick[1], cut=cut), h, ensure_ascii=False)
@@ -247,8 +252,8 @@ def judge(o, price, cost, folder=None, years=9, B=4000, a=A0, b=B0, full=True):
             print("สัญญาณทั้งหมดแยกเหตุ", cnt)
         if full: extra(o, C, price)
         print(f"ผลของใบ DB-1: {final}")
+    if folder: save(folder, *(keepit or ()), report=buf.getvalue())          # ทุกคำตัดสินมีไฟล์ก่อนแสดงผล เขียนไม่ได้ = ไม่เห็นผล
     print(buf.getvalue(), end="", flush=True)
-    if folder and keepit: save(folder, *keepit)
     return final, C, pick
 
 def extra(o, C, price):
@@ -315,6 +320,16 @@ def selftest():
     with tempfile.TemporaryDirectory() as td:
         with contextlib.redirect_stdout(io.StringIO()): _, _, pa = judge(oa, 3500., cost, os.path.join(td, "r"), B=1000, full=False); replay(oa, 3500., cost, os.path.join(td, "t"), pa)
         ok("มีผลเฉพาะทองวิ่งคนเดียว: เลือกช่องนั้นช่องเดียว และ replay ตรงกับ judge", pa[1] == [ALONE] and all(open(os.path.join(td, "r", f), encoding="utf-8").read() == open(os.path.join(td, "t", f), encoding="utf-8").read() for f in ("trades.csv", "opps.csv")), pa)
+    e3 = fake(np.random.default_rng(21), (0, 0)); e3 = e3[e3[:, 0] < ms(2020, 12, 30)]; o3 = dict(o, ev=e3, lag=np.zeros((len(e3), 12)))
+    with tempfile.TemporaryDirectory() as td:
+        r, out, blk = os.path.join(td, "r"), io.StringIO(), io.StringIO(); again = shut = False; open(os.path.join(td, "f"), "w").close()
+        with contextlib.redirect_stdout(out): _, _, p3 = judge(o3, 3500., cost, r, B=400, full=False)
+        try: judge(o3, 3500., cost, r, B=400, full=False)
+        except SystemExit: again = True
+        try:
+            with contextlib.redirect_stdout(blk): judge(o3, 3500., cost, os.path.join(td, "f", "r"), B=400, full=False)
+        except OSError: shut = True
+        ok("ไม่มีช่องผ่าน: มี report.txt ตรงกับจอ ห้ามรันซ้ำ · เขียนไม่ได้ = ไม่แสดงผล", p3 is None and os.listdir(r) == ["report.txt"] and open(os.path.join(r, "report.txt"), encoding="utf-8").read() == out.getvalue() != "" and again and shut and not blk.getvalue())
     P2 = np.full((60, 288), 1400.) + np.where(np.arange(288) % 2, .1, 0); P2[40, 150:] += 5; day0 = (D.datetime(2013, 5, 1) - EPOCH).days; A = (day0 + 40) * 86_400_000 + 151 * 300_000; e2 = np.zeros((1, BASE + PER * 3)); e2[0, 0] = A - 60_000
     o2 = dict(days=day0 + np.arange(60), P=P2, TM=np.full((60, 288), 3.), WARM=np.ones((60, 288), bool)); w2 = ["ทุนไม่พอรับ stop ($18)"]; at = [[(y, z) for (a, _, _, y), z in zip(*[chances(o2, e2, w2, [], (True, True), h)[i] for i in (0, 2)]) if a == when(A)] for h in (0, 60)]
     ok("สัญญาณที่ถูกข้ามก่อนโอกาสเริ่ม ได้เหตุตรง และเขียนค่า stop กับ |T|", at[0][0][0] == "|T| ไม่ถึง 4.0" and at[1][0] == ("ทุนไม่พอรับ stop", "|T| สูงสุด 3.00 · ทุนไม่พอรับ stop ($18)"), at)

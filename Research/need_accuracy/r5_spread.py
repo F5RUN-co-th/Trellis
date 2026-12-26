@@ -5,7 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import r3_drift_blind as B
-m = B.m; WIDE, BACK, MOVE, WAIT, DAYS, NEAR = 3.0, 1.5, 2.0, 360, 5, 120
+m = B.m; WIDE, BACK, MOVE, WAIT, DAYS, NEAR, NEED = 3.0, 1.5, 2.0, 360, 5, 120, 53.0
 
 def usual(k, s):
     """ค่ากลาง spread ของชั่วโมงเดียวกันใน DAYS วันก่อนหน้าที่มีข้อมูล · ไม่ใช้วันปัจจุบัน"""
@@ -28,8 +28,12 @@ def events(x, sp, live, u):
         if b - a <= WAIT and v[a - 1] > 0 and abs(x[b] - x[a - 1]) >= MOVE * v[a - 1] * math.sqrt(b - a + 1): out.append(b)
         i = b + 1
 
+def near(db, b):
+    """(สัญญาณ DB-1 ที่รู้แล้วไม่เกิน NEAR ช่องก่อนหรือพร้อม b, สัญญาณที่เกิดทีหลังภายใน NEAR ช่อง = รายงานเท่านั้น)"""
+    return float(((db <= b) & (db >= b - NEAR)).any()), float(((db > b) & (db <= b + NEAR)).any())
+
 def core(k, p, s):
-    """ต่อเหตุการณ์: ชั่วโมง, ซ้ำ DB-1, spread ตอนเข้า, ระยะขยับกำลังสอง 5/15/30 นาที, ต้นทุนไปกลับ 5/15/30 นาที"""
+    """ต่อเหตุการณ์: ชั่วโมง, ซ้ำ DB-1, spread ตอนเข้า, ระยะขยับกำลังสอง 5/15/30 นาที, ต้นทุนไปกลับ 5/15/30 นาที, DB-1 ตามมาทีหลัง"""
     U = usual(k, s); cut = np.flatnonzero(np.diff(k) > B.GAP) + 1; rows = []
     for k0, p0, s0 in zip(np.split(k, cut), np.split(p, cut), np.split(s, cut)):
         if len(k0) < 2 or k0[-1] - k0[0] <= m.V: continue
@@ -38,24 +42,23 @@ def core(k, p, s):
         for b in events(x, sp, live, u):
             e = b + 1
             if e >= len(x): continue
-            rows.append([(g[e] * 5 // 3600) % 24, float(len(db) > 0 and np.abs(db - b).min() <= NEAR)] + B.row(x, sp, e, 0, np.zeros(1))[1:2] + B.row(x, sp, e, 0, np.zeros(1))[3:])
-    return np.array(rows, float).reshape(-1, 9)
+            dup, late = near(db, b); w = B.row(x, sp, e, 0, np.zeros(1)); rows.append([(g[e] * 5 // 3600) % 24, dup, w[1]] + w[3:] + [late])
+    return np.array(rows, float).reshape(-1, 10)
 
 def year(path): return core(*B.grid(path))
 
 def report(R, years):
-    n = len(R); dup = R[:, 1].mean() if n else 0.; E = R[R[:, 1] == 0]; print(f"ทั้งหมด {n} ครั้ง (ปีละ {n / years:.0f}) · ซ้ำ DB-1 {dup:.0%} · ไม่ซ้ำ {len(E)} ครั้ง (ปีละ {len(E) / years:.0f})")
+    n = len(R); dup = R[:, 1].mean() if n else 0.; E = R[R[:, 1] == 0]; print(f"ทั้งหมด {n} ครั้ง (ปีละ {n / years:.0f}) · ซ้ำ DB-1 {dup:.0%} · ไม่ซ้ำ {len(E)} ครั้ง (ปีละ {len(E) / years:.0f}) · ในนั้น DB-1 ตามมาภายใน 10 นาที {E[:, 9].mean() if len(E) else 0:.0%}")
     for name, lo, hi in B.BANDS: print(f"   {name}: ไม่ซ้ำ {int(((E[:, 0] >= lo) & (E[:, 0] < hi)).sum())}")
-    if n and dup >= .7: res = "ซ้ำ DB-1 ไม่เปิดแยก"
-    elif len(E) < 30: res = "ปิด น้อยเกินไป"
+    if len(E) < 30: res = "ปิด น้อยเกินไป"
     else:
         over = []; print(f"   spread ตอนเข้า กลาง ${np.median(E[:, 2]):.2f} 90% ${np.quantile(E[:, 2], .9):.2f}")
         for i, h in enumerate(m.HOLD):
             v = E[~np.isnan(E[:, 3 + i])]
             if len(v) < 30: over.append(True); print(f"   ถือ {h * 5 // 60} นาที: ใช้ได้ {len(v)} น้อยเกินไป"); continue
-            sig, co = math.sqrt(v[:, 3 + i].mean()), v[:, 6 + i].mean(); L = {(a, c): B.line(sig * a, len(v) / years, c) for a in (1, 2.5) for c in (co, .39, .25)}; best = min(L.values()); over.append(best > B.CEIL[i])
-            print(f"   ถือ {h * 5 // 60} นาที: ใช้ได้ {len(v)} · แกว่ง ${sig:.2f} · ต้นทุนไปกลับ ${co:.2f} · เส้น " + " · ".join(f"x{a} ${c:.2f} {z:.3f}" for (a, c), z in L.items()) + f" · ต่ำสุด {best:.3f} เพดาน {B.CEIL[i]}")
-        res = "ปิด เส้นสูงเกินเพดานทุกระยะ" if all(over) else "ยังไม่ปิด (ไม่ใช่หลักฐานว่ามีกำไร)"
+            sig, co = math.sqrt(v[:, 3 + i].mean()), v[:, 6 + i].mean(); L = {(a, c): B.line(sig * a, len(v) / years, c) for a in (1, 2.5) for c in (co, .39, .25)}; best = min(L.values()); top = len(v) / years * (B.CEIL[i] * 2.5 * sig - .25); over.append(best > B.CEIL[i] or top < NEED)
+            print(f"   ถือ {h * 5 // 60} นาที: ใช้ได้ {len(v)} · แกว่ง ${sig:.2f} · ต้นทุนไปกลับ ${co:.2f} · เส้น " + " · ".join(f"x{a} ${c:.2f} {z:.3f}" for (a, c), z in L.items()) + f" · ต่ำสุด {best:.3f} เพดาน {B.CEIL[i]} · ถ้าคืนเต็มเพดานได้ปีละ ${top:.0f}")
+        res = "ปิด ทุกระยะเส้นสูงเกินเพดานหรือกำไรที่เพดานไม่พอ" if all(over) else "ยังไม่ปิด (ไม่ใช่หลักฐานว่ามีกำไร)"
     print("ผล:", res); return res
 
 def main(folder):
@@ -80,8 +83,10 @@ def selftest():
     s2 = s.copy(); j = 8 * 6000; s2[j:] *= 3; U, W = usual(k, s), usual(k, s2); h = int(k[j] * 5 // 3600); ok("ค่าปกติไม่ใช้วันปัจจุบัน", U[h] == W[h] and U[h + 24] <= W[h + 24])
     x = 1500 + np.cumsum(.05 * np.random.default_rng(1).normal(size=3000)); sp = np.full(3000, .3); x[1000:] += 3; sp[995:1005] = 1.5; live = np.ones(3000, bool); u = np.full(3000, .3); e = events(x, sp, live, u); y, z = x.copy(), sp.copy(); y[e[0] + 1:] = 0; z[e[0] + 1:] = 9
     ok("จุดกลับมาแคบถูกช่อง", e[0] == 1005, e); ok("ไม่ใช้อนาคต", events(y, z, live, u)[0] == e[0])
-    f = lambda n, dup, sig, co: np.tile([15, dup, co] + [(sig * a) ** 2 for a in (1, 3 ** .5, 6 ** .5)] + [co] * 3, (n, 1)); V = [report(np.concatenate([f(200, 0, 1.8, .35), f(800, 1, 1.8, .35)]), 9), report(f(20, 0, 1.8, .35), 9), report(f(1800, 0, 1.8, .35), 9), report(f(36, 0, .5, .35), 9)]
-    ok("เกณฑ์สี่ทาง", [v[:5] for v in V] == ["ซ้ำ D", "ปิด น", "ยังไม", "ปิด เ"], V); print("SELFTEST", "FAIL " + str(bad) if bad else "PASS"); return 1 if bad else 0
+    f = lambda n, dup, sig, co: np.tile([15, dup, co] + [(sig * a) ** 2 for a in (1, 3 ** .5, 6 ** .5)] + [co] * 3 + [0], (n, 1)); V = [report(np.concatenate([f(a, 0, z, .35), f(c, 1, z, .35)]), 9)[:5] for a, c, z in ((20, 0, 1.8), (1, 4, 1.8), (36, 0, .5), (60, 0, 1.8), (1800, 0, 1.8), (2700, 6300, 1.8))]
+    ok("เกณฑ์: ความแกว่งเดียวกันปิดได้และไม่ปิดได้ · สัดส่วนที่ซ้ำไม่ตัดสิน", V == ["ปิด น"] * 2 + ["ปิด ท"] * 2 + ["ยังไม"] * 2, V)
+    ok("ซ้ำ = เฉพาะ DB-1 ที่รู้แล้ว", [near(np.array(q, int), 500) for q in ([], [500], [380], [379], [501], [620], [621])] == [(0, 0), (1, 0), (1, 0), (0, 0), (0, 1), (0, 1), (0, 0)])
+    c = int(np.flatnonzero(np.diff(k) > B.GAP)[DAYS]) + 1; z = core(k, p, s); q = [core(k[:c + a], p[:c + a], s[:c + a]) for a in (1520, 3520)]; ok("ตัดข้อมูลหลังเข้าแล้ว ชั่วโมง ซ้ำ และ spread เท่าเดิม", all(len(y) and np.allclose(y[:, :3], z[:len(y), :3]) for y in q), [len(y) for y in q]); print("SELFTEST", "FAIL " + str(bad) if bad else "PASS"); return 1 if bad else 0
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8"); raise SystemExit(selftest() if sys.argv[1:] == ["--selftest"] else main(sys.argv[1]) if len(sys.argv) == 2 else print(__doc__) or 2)
