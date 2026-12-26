@@ -85,21 +85,27 @@ def money(fx):
     if not hashlib.sha256(b).hexdigest().startswith(N.SHA): raise SystemExit("STOP fx.npz ไม่ใช่ไฟล์ที่ผ่านด่านนาฬิกา")
     return dict(np.load(io.BytesIO(b)))
 
+def after(path):
+    """tick แรกของไฟล์ปีถัดไป (ms, ราคากลาง) สำหรับไม้ที่ค้างตอนสิ้นไฟล์ · ไม่อ่านปี 2021"""
+    y = int(path[-8:-4]) + 1; q = f"{path[:-8]}{y}.csv"
+    if y == B0.year or not os.path.exists(q) or not os.path.getsize(q): return None
+    with open(q) as h: t, b, a = h.readline().split("\t"); return int(t), (float(b) + float(a)) / 2
+
 def year(a):
-    path, cost, price, F, thin = (*a, None, None)[:5]; F = money(F) if isinstance(F, str) else F; k, p, _ = d.grid(path); w = masked(k, thin); k = k[w]; bend, slot = warp(k, thin), k; p = p[w] * bend; cut = np.flatnonzero(np.diff(k) > d.GAP) + 1; seg = list(zip(np.split(k, cut), np.split(p, cut))); ev = []
+    path, cost, price, F, thin = (*a, None, None)[:5]; F = money(F) if isinstance(F, str) else F; k, p, _ = d.grid(path); w = masked(k, thin); k = k[w]; bend, slot = warp(k, thin), k; p = p[w] * bend; cut = np.flatnonzero(np.diff(k) > d.GAP) + 1; seg = list(zip(np.split(k, cut), np.split(p, cut))); ev = []; nx = after(path)
     b = k // 60; days = np.unique(b // 288); row = lambda q: np.searchsorted(days, q // 288); P = np.full((len(days), 288), np.nan); TM = np.zeros((len(days), 288)); WARM = np.zeros((len(days), 288), bool); last = np.append(b[1:] != b[:-1], True); P[row(b[last]), b[last] % 288] = p[last]
     for n, (k0, p0) in enumerate(seg):
         if len(k0) < 2 or k0[-1] - k0[0] <= m.V: continue
         g = np.arange(k0[0], k0[-1] + 1); q = np.searchsorted(k0, g, side="right") - 1; x = p0[q]; live = k0[q] == g; r = np.diff(x)
         T = np.concatenate([[0], d.tstat(r)]); vol = np.concatenate([[0], np.sqrt(m.ew(r * r, m.V) / m.ew(np.ones(len(r)), m.V))])
         gb = g // 60; w = np.arange(len(g)) > m.V; ri, ci = row(gb), gb % 288; np.maximum.at(TM, (ri[live], ci[live]), np.abs(T[live])); WARM[ri[w], ci[w]] = True
-        back = int(seg[n + 1][0][0]) if n + 1 < len(seg) else None
+        back = int(seg[n + 1][0][0]) if n + 1 < len(seg) else nx[0] // 5000 if nx else None
         for j, top in S.enter(T, live):
             i = j + 1; E = int(g[j] + 2) * 5000; sd = -int(np.sign(T[j]))
             if i >= len(x): ev.append((E, sd, math.nan, top, vol[j], None, None, None)); continue
             ev.append((E, sd, x[i], top, vol[j], x[i:i + HOLD[-1] + 1], back, [x[i + z // 5 - 1:i + z // 5 + HOLD[-1]] for z in DELAY]))
     W = [(e[0], e[0] + HOLD[-1] * 5000) for e in ev if e[5] is not None] + [(e[6] * 5000, e[6] * 5000 + 4999) for e in ev if e[5] is not None and e[6] is not None and len(e[5]) <= HOLD[-1]]
-    t, v = ticks_in(path, W); w = masked(t // 5000, thin); t, v = t[w], v[w]; v = v * bend[np.searchsorted(slot, t // 5000)]; out, lag = [], []; z = np.full(len(ev), math.nan)
+    t, v = ticks_in(path, W); w = masked(t // 5000, thin); t, v = t[w], v[w]; v = v * bend[np.searchsorted(slot, t // 5000)]; t, v = (np.append(t, nx[0]), np.append(v, nx[1])) if nx else (t, v); out, lag = [], []; z = np.full(len(ev), math.nan)
     if F is not None and ev: q = np.array([e[0] // 5000 - 1 for e in ev]) // 12; lo, hi = q[0] - 60 * 1440, q[-1] + 60; z = N.zmax({n: F[n][slice(*np.searchsorted(F[n[:-1] + "t"], [lo, hi]))] for c in N.FXS for n in (c + "_t", c + "_p")}, q)          # นาทีที่จบแล้ว ณ เวลาสัญญาณ
     for (E, sd, m0, top, vo, x, back, late), zz in zip(ev, z):
         h0 = when(E - 1).hour; o = [E, h0, sd, m0, top, vo, close_after(E), float(x is not None), float(zz)]; dl = []
@@ -220,6 +226,10 @@ def nine_cut(C, pick):
 def replay(o, price, cost, folder, pick):
     why, tr, on = system(o["ev"], *pick, price, cost); op, _, note = chances(o, o["ev"], why, tr, on, HOLD[pick[0]]); save(folder, tr, op, note, pick, None); print(f"ไม้ {len(tr)} · โอกาส {len(op)}")
 
+def verdict(tr, op, price, a, b):
+    """คำตัดสินสามข้อที่ขั้น 4 และขั้น 5 ใช้ร่วมกัน → (รวม, รายข้อ, ไม้)"""
+    tr = G.trades([{**t, "entry": t["entry"].isoformat(), "exit": t["exit"].isoformat()} for t in tr], a, b); rs = G.rescale(tr, price); v = (G.v1(q := G.measure(*G.weeks(rs, a, b), full=False)), G.v2(q), G.v3(G.capture(rs, op, a, b))); return G.overall(v), v, tr
+
 def judge(o, price, cost, folder=None, years=9, B=4000, a=A0, b=B0, full=True):
     if folder and os.path.exists(folder): raise SystemExit("STOP มีโฟลเดอร์ผลแล้ว ใบนี้รันได้ครั้งเดียว")
     ev = o["ev"]; keepit = None; buf = io.StringIO(); C = cells(ev, price, cost)
@@ -229,7 +239,7 @@ def judge(o, price, cost, folder=None, years=9, B=4000, a=A0, b=B0, full=True):
         pick = choose(C); final = G.NO if all(z["say"] == "ปิด" for z in C) else G.UNK
         if pick:
             c, names = pick; why, tr, on = system(ev, c, names, price, cost); op, tie, note = chances(o, ev, why, tr, on, HOLD[c]); cut = nine_cut(C, pick); print(f"ชั้น 2 ระบบ: ถือ {HOLD[c] * 5 // 60} นาที ช่วง {' + '.join(names)} · โอกาสที่ราคาจบเท่าเดิม {tie} (นับเป็นฝั่งซื้อ · ใช้ในรายงานเท่านั้น) · หักก่อนขั้น 5 อย่างน้อยไม้ละ ${cut:.3f}")
-            keepit = (tr, op, note, pick, cut); rows = [{**t, "entry": t["entry"].isoformat(), "exit": t["exit"].isoformat()} for t in tr]; tr = G.trades(rows, a, b); rs = G.rescale(tr, price); mm = G.measure(*G.weeks(rs, a, b), full=False); v = (G.v1(mm), G.v2(mm), G.v3(G.capture(rs, op, a, b))); final = G.overall(v)
+            keepit = (tr, op, note, pick, cut); final, v, tr = verdict(tr, op, price, a, b)
             if full: G.report(tr, a, b, price, op)
             else: print(v)
             cnt = {}
@@ -276,6 +286,7 @@ def selftest():
         y = x.copy(); y[i + 361:] += 30; F = year((file(td, t, y), cost, 1400.))[0]; ok("ไม่ใช้ราคาหลังเวลาถือ", np.allclose(F[2], E[2], equal_nan=True))
         w = np.ones(n, bool); w[i + 100:i + 300] = False; F = year((file(td, t[w], x[w]), cost, 1400.))[0]
         ok("ข้อมูลขาด: ไม้ยังอยู่ ออกที่ tick แรกหลังกลับมา", F[2, col(2, 1)] == t[i + 300] and abs(F[2, col(2, 0)] - s * (x[i + 300] - x[i])) < 1e-3 and abs(F[2, col(0, 0)] - E[2, col(0, 0)]) < 1e-9)
+        file(td, t[:i + 100], x[:i + 100]); c1 = os.path.join(td, "XAUUSD_ticks_eet_2013.csv"); F = year((c1, cost, 1400.))[0]; nf = file(td, t[i + 300:i + 400], x[i + 300:i + 400], "XAUUSD_ticks_eet_2014.csv"); F2 = year((c1, cost, 1400.))[0]; os.remove(nf); ok("ไม้ค้างตอนสิ้นไฟล์ออกที่ tick แรกของปีถัดไป", np.isnan(F[2, col(2, 0)]) and F2[2, col(2, 1)] == t[i + 300] and abs(F2[2, col(2, 0)] - s * (x[i + 300] - x[i])) < 1e-3 and after(os.path.join(td, "XAUUSD_ticks_eet_2020.csv")) is None)
         q = np.arange(D.date(2008, 1, 1).toordinal(), D.date(2008, 12, 31).toordinal()); b = np.zeros((len(q), 17280), bool); b[:, ::2] = True; np.savez(os.path.join(td, "p.npz"), d2008=q, b2008=np.packbits(b, axis=1)); zt = (os.path.join(td, "p.npz"), 1); kk = t // 5000; keep8 = Q.DONOR[2008]; Q.DONOR[2008] = (0, 0, .5, 1)
         h = kk % 2 == 0; a1, a2 = year((file(td, t, x), cost, 1400., None, zt)), year((file(td, t[h], x[h]), cost, 1400.)); ok("ชุดบางตามรูปแบบ = ตัด tick ออกจริง", all(np.allclose(u, v, equal_nan=True) for u, v in zip(a1, a2)), len(a1[0]))
         Q.DONOR[2008] = (.006, .33, .139, 1); e8 = warp(kk[h], zt); a1, a2 = year((file(td, t, x), cost, 1400., None, zt)), year((file(td, t[h], x[h] * e8), cost, 1400.)); ok("ความเพี้ยน = คูณ tick ทุกตัวในช่องจริง และต่างรอบได้ชุดใหม่", (e8 != 1).sum() > 10 and len(a1[0]) > 2 and all(u.shape == v.shape and np.allclose(u, v, atol=2e-3, equal_nan=True) for u, v in zip(a1, a2)) and not np.array_equal(e8, warp(kk[h], (zt[0], 2))), (int((e8 != 1).sum()), len(a1[0]))); Q.DONOR[2008] = keep8

@@ -4,14 +4,15 @@ usage: ticks <โฟลเดอร์ raw bi5> <โฟลเดอร์ผล>
        agree <fx.npz ของ FXCM> <โฟลเดอร์ HistData>      สองแหล่งบอก "ทองวิ่งคนเดียว" ตรงกันไหม ปี 2012–2018 (ค่าเงินอย่างเดียว)
        run <โฟลเดอร์ tick> <cost.csv> <PRICE> <fx5.npz> <pick.json> <out.npz ของขั้น 4> <โฟลเดอร์ผล>   เปิดขั้น 5 ครั้งเดียว · ต้องมีคำสั่งวินใน tracker
        --selftest
-เกณฑ์ของ agree (เขียนก่อนรัน 26 ธ.ค. 2026 · ดุลพินิจ): ทุก 5 นาที 09–23 ของครั้งที่ FXCM ว่า "ค่าเงินนิ่ง" HistData ต้องว่าเหมือนกัน ≥ 90% และของครั้งที่ FXCM ว่า "ขยับ" ≥ 90% · ไม่ถึง = ช่อง (ข) ในขั้น 5 เป็นคนละนิยาม ต้องตัดสินใหม่ก่อน FREEZE"""
-import csv, datetime as D, hashlib, json, lzma, os, sys, tempfile
+เกณฑ์ของ agree (เขียนก่อนรัน 26 ธ.ค. 2026 · ดุลพินิจ): ทุก 5 นาที 09–23 ของครั้งที่ FXCM ว่า "ค่าเงินนิ่ง" HistData ต้องว่าเหมือนกัน ≥ 90% และของครั้งที่ FXCM ว่า "ขยับ" ≥ 90% · ไม่ถึง = ช่อง (ข) ในขั้น 5 เป็นคนละนิยาม ต้องตัดสินใหม่ก่อน FREEZE · ไม่ใช้ปี 2019–2020 เพราะป้าย HistData สองปีนั้นปรับตามวันของยุโรป
+ตัวล็อก: อยู่ที่ LOCK ที่เดียว ไม่ขึ้นกับโฟลเดอร์ที่ส่งเข้ามา · ไม่มี = เริ่มได้ · "เริ่ม" และทุกค่าตรงเดิม = ทำต่อได้ นับเป็นครั้งเดียวกัน · "เสร็จ" หรือค่าใดต่าง = หยุด"""
+import contextlib, csv, datetime as D, hashlib, io, itertools, json, lzma, os, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import db1_drift_fade as F, n1_fxcover as X
 G, N = F.G, F.N; A5, B5, YEARS = D.datetime(2003, 8, 1), D.datetime(2011, 1, 1), range(2003, 2011); HOLE = (D.date(2006, 3, 26), D.date(2006, 3, 31))          # นาฬิกาค่าเงินไม่ชัด = วัดไม่ได้
-RAW = np.dtype([("ms", ">u4"), ("ask", ">u4"), ("bid", ">u4"), ("va", ">f4"), ("vb", ">f4")]); TRACK = os.path.join(F.ROOT, "Plan", "TRELLIS-010_continuous_tracker.md"); ORDER = "- **คำสั่งวินเปิดขั้น 5"
+RAW = np.dtype([("ms", ">u4"), ("ask", ">u4"), ("bid", ">u4"), ("va", ">f4"), ("vb", ">f4")]); TRACK = os.path.join(F.ROOT, "Plan", "TRELLIS-010_continuous_tracker.md"); ORDER = "- **คำสั่งวินเปิดขั้น 5"; LOCK = "/home/dev-ai/trellis-test/step5_data/OPENED"
 SHA = dict(ticks="39025493bceb11b933121d9aa4ce67b8e4b82f69a84b743af697e2ecf0b6a270", fx="f022903dff4c7bf058d81e504ffff6a77c61f52bb12ae17aa3591600fec3c713")          # ตรึงหลังแปลงข้อมูล ก่อน FREEZE
 name = lambda y: f"XAUUSD_ticks_eet_{y}.csv"
 sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
@@ -53,16 +54,49 @@ def agree(A, B, lo, hi):
     """(ส่วนที่ B ว่านิ่งเมื่อ A ว่านิ่ง, ส่วนที่ B ว่าขยับเมื่อ A ว่าขยับ, จำนวนทั้งสอง, ส่วนที่ B วัดไม่ได้)"""
     q = np.arange(lo, hi, 5); q = q[(q // 60 % 24 >= 9)]; a, b = N.zmax(A, q), N.zmax(B, q); k = np.isfinite(a); un = np.isnan(b[k]).mean(); k &= np.isfinite(b); s, v = k & (a < N.ZC), k & (a >= N.ZC); return (b[s] < N.ZC).mean(), (b[v] >= N.ZC).mean(), int(s.sum()), int(v.sum()), un
 
-def run(tick, cost, price, fx, pick, step4, out, years=YEARS, card=F.CARD, track=TRACK, pin=SHA, a=A5, b=B5):
-    if not any(x.startswith(ORDER) for x in open(track, encoding="utf-8")): raise SystemExit("STOP ไม่มีคำสั่งวินที่ระบุขั้น 5 ใน tracker")
-    mark = os.path.join(tick, "OPENED")
-    if os.path.exists(mark) or os.path.exists(out): raise SystemExit("STOP ขั้น 5 เปิดแล้ว เปิดได้ครั้งเดียวทั้ง project")
+def may(lock, key):
+    """None = ยังไม่เคยเปิด · "เริ่ม" = ทำต่อได้ · นอกนั้นหยุด (ทั้งตอนเริ่มและตอนบันทึกใช้ตัวนี้ตัวเดียว)"""
+    if not os.path.isdir(os.path.dirname(lock)): raise SystemExit("STOP เครื่องนี้ไม่มีที่เก็บตัวล็อกของขั้น 5")
+    if not os.path.exists(lock): return None
+    s = json.load(open(lock, encoding="utf-8"))
+    if s["state"] != "เริ่ม": raise SystemExit("STOP ขั้น 5 เปิดเสร็จแล้ว เปิดได้ครั้งเดียวทั้ง project")
+    if s["key"] != key: raise SystemExit("STOP ขั้น 5 เริ่มไปแล้วด้วยข้อมูล กติกา หรือ code อีกชุด · รายงานวิน")
+    return s["state"]
+
+def once(lock, key, work):
+    """จด "เริ่ม" → work (บันทึกและพิมพ์ผล) → จด "เสร็จ" · เขียนไฟล์ชั่วคราวก่อนเสมอ ตัวล็อกจึงไม่ค้างครึ่งไฟล์"""
+    def put(state):
+        with open(lock + ".tmp", "w", encoding="utf-8") as h: json.dump(dict(state=state, key=key, at=D.datetime.now().isoformat()), h, ensure_ascii=False); h.flush(); os.fsync(h.fileno())
+    if may(lock, key) is None:
+        put("เริ่ม")
+        try: os.link(lock + ".tmp", lock)          # มีคนเริ่มก่อนในจังหวะเดียวกัน = ล้ม
+        except FileExistsError: may(lock, key)
+    work(); put("เสร็จ"); os.replace(lock + ".tmp", lock)
+
+def code_sha():
+    """sha256 รวมของทุกไฟล์ใน repo ที่โหลดอยู่"""
+    return hashlib.sha256("".join(sha(f) for f in sorted({os.path.abspath(m.__file__) for m in list(sys.modules.values()) if getattr(m, "__file__", None) and os.path.abspath(m.__file__).startswith(F.ROOT + os.sep)})).encode()).hexdigest()
+
+def run(tick, cost, price, fx, pick, step4, out, years=YEARS, card=F.CARD, track=TRACK, pin=SHA, lock=LOCK, a=A5, b=B5):
+    o5 = [x for x in open(track, encoding="utf-8") if x.startswith(ORDER)]
+    if not o5: raise SystemExit("STOP ไม่มีคำสั่งวินที่ระบุขั้น 5 ใน tracker")
+    if not any(sha(pick) in x for x in o5): raise SystemExit("STOP pick.json ไม่ใช่ไฟล์ที่จดไว้กับคำสั่งวิน")
+    if os.path.exists(out): raise SystemExit("STOP มีโฟลเดอร์ผลแล้ว ใช้ชื่อใหม่")
+    key = dict(ticks=pin["ticks"], fx=pin["fx"], pick=sha(pick), step4=sha(step4), cost=sha(cost), price=price, code=code_sha()); may(lock, key)
     if not pin["fx"] or sha(fx) != pin["fx"] or bundle(tick) != pin["ticks"]: raise SystemExit("STOP ข้อมูลขั้น 5 ไม่ตรงกับ sha256 ที่ตรึง")
     z = np.load(step4); c = F.costs(cost); j = json.load(open(pick, encoding="utf-8"))
     if float(z["price"]) != price or not np.array_equal(z["cost"], c): raise SystemExit("STOP PRICE หรือต้นทุนไม่ตรงกับขั้น 4")
     with tempfile.TemporaryDirectory() as td: o = F.extract(tick, c, price, os.path.join(td, "e.npz"), years, card, fx=dict(np.load(fx)))
-    F.B0 = b; ev = o["ev"]; why, tr, on = F.system(ev, j["hold"], j["names"], price, c); op, _, note = F.chances(o, ev, why, tr, on, F.HOLD[j["hold"]]); open(mark, "w").write(f"{D.datetime.now().isoformat()} {out}\n"); F.save(out, tr, op, note, (j["hold"], j["names"]), None)
-    print(f"ขั้น 5 · {', '.join(j['names'])} ถือ {F.HOLD[j['hold']] * 5 // 60} นาที · {a:%Y-%m-%d} ถึง {b:%Y-%m-%d}"); G.main([os.path.join(out, "trades.csv"), a.isoformat(), b.isoformat(), str(price), os.path.join(out, "opps.csv")]); return o, tr, op
+    F.B0 = b; ev = o["ev"]; why, tr, on = F.system(ev, j["hold"], j["names"], price, c); op, _, note = F.chances(o, ev, why, tr, on, F.HOLD[j["hold"]]); buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):          # คำนวณให้เสร็จก่อนล็อก หลังล็อกเหลือแค่เขียนไฟล์กับพิมพ์
+        print(f"ขั้น 5 · {', '.join(j['names'])} ถือ {F.HOLD[j['hold']] * 5 // 60} นาที · {a:%Y-%m-%d} ถึง {b:%Y-%m-%d}"); final = G.UNK
+        if tr: final, v, t5 = F.verdict(tr, op, price, a, b); G.report(t5, a, b, price, op); print("ตัดสินด้วยฟังก์ชันเดียวกับขั้น 4:", v)
+        print(f"ผลขั้น 5: {final}")
+    def publish():
+        F.save(out, tr, op, note, (j["hold"], j["names"]), None)
+        with open(os.path.join(out, "report.txt"), "w", encoding="utf-8") as h: h.write(buf.getvalue())
+        print(buf.getvalue(), end="", flush=True)
+    once(lock, key, publish); return o, tr, op
 
 def selftest():
     bad = []
@@ -84,12 +118,38 @@ def selftest():
             for y, S in ((2006, L6), (2007, L)): open(os.path.join(hist, f"DAT_ASCII_{c}_M1_{y}.csv"), "w").write("".join(f"{a};1;1;1;{b:.6f};0\n" for a, b in zip(S, np.exp(np.cumsum(g.normal(size=len(S)) * 1e-4)))))
         fx = fx_load(hist, (2006, 2007)); dd = {str(D.date.fromordinal(int(z) + F.EPOCH.toordinal())) for z in np.unique(fx["EURUSD_t"] // 1440)}; ok("26–31 มี.ค. 2006 ไม่มีค่าเงิน วันข้างเคียงมี", not dd & {f"2006-03-{q}" for q in range(26, 32)} and {"2006-03-25", "2006-04-01"} <= dd)
         lo, hi = int(fx["EURUSD_t"][-1]) - 20 * 1440, int(fx["EURUSD_t"][-1]); s = agree(fx, fx, lo, hi); f2 = {k: (g.permutation(v) if k.endswith("_p") else v) for k, v in fx.items()}; s2 = agree(fx, f2, lo, hi); ok("แหล่งเดียวกัน = ตรง 100% · แหล่งที่ไม่เกี่ยวกัน = ไม่ถึงเกณฑ์", s[:2] == (1, 1) and min(s2[:2]) < .9 and s[3] > 50, (s, [round(float(z), 2) for z in s2[:2]]))
-        fp = os.path.join(td, "fx5.npz"); np.savez(fp, **fx); cp = os.path.join(td, "cost.csv"); open(cp, "w").write("hour,spread\n" + "".join(f"{i},0.3\n" for i in range(24))); s4 = os.path.join(td, "s4.npz"); np.savez(s4, price=1400., cost=F.costs(cp)); pk = os.path.join(td, "pick.json"); json.dump(dict(hold=1, names=[F.ALONE]), open(pk, "w", encoding="utf-8")); card, tr0, tr1 = (os.path.join(td, q) for q in ("card.md", "t0.md", "t1.md")); open(card, "w", encoding="utf-8").write("**สถานะ:** FREEZE x\n"); open(tr0, "w", encoding="utf-8").write("ไม่มี\n"); open(tr1, "w", encoding="utf-8").write(ORDER + " (สมมติ)\n"); out = os.path.join(td, "out")
+        fp = os.path.join(td, "fx5.npz"); np.savez(fp, **fx); cp = os.path.join(td, "cost.csv"); open(cp, "w").write("hour,spread\n" + "".join(f"{i},0.3\n" for i in range(24))); s4 = os.path.join(td, "s4.npz"); np.savez(s4, price=1400., cost=F.costs(cp)); pk = os.path.join(td, "pick.json"); json.dump(dict(hold=1, names=[F.ALONE]), open(pk, "w", encoding="utf-8")); card, tr0, tr1 = (os.path.join(td, q) for q in ("card.md", "t0.md", "t1.md")); open(card, "w", encoding="utf-8").write("**สถานะ:** FREEZE x\n"); open(tr0, "w", encoding="utf-8").write("ไม่มี\n"); open(tr1, "w", encoding="utf-8").write(ORDER + f" (สมมติ) {sha(pk)}\n"); out = os.path.join(td, "out")
         for y in YEARS: open(os.path.join(tick, name(y)), "a").close()
-        pin = dict(fx=sha(fp), ticks=bundle(tick)); go = lambda tr=tr1, pin=pin, price=1400., years=(2007,): run(tick, cp, price, fp, pk, s4, out, years, card, tr, pin)
-        ok("ไม่มีคำสั่งวิน · sha ไม่ตรง · PRICE ไม่ตรงขั้น 4 = หยุด และยังไม่นับว่าเปิด", "คำสั่งวิน" in stops(lambda: go(tr0)) and "sha256" in stops(lambda: go(pin=dict(pin, fx="0"))) and "sha256" in stops(lambda: go(pin=SHA)) and "PRICE" in stops(lambda: go(price=1500.)) and not os.path.exists(os.path.join(tick, "OPENED")))
+        pin = dict(fx=sha(fp), ticks=bundle(tick)); lk = os.path.join(td, "lock", "OPENED"); os.mkdir(os.path.dirname(lk)); go = lambda tr=tr1, pin=pin, price=1400., years=(2007,), tick=tick, out=out, lock=lk, pk=pk: run(tick, cp, price, fp, pk, s4, out, years, card, tr, pin, lock)
+        ok("ไม่มีคำสั่งวิน · sha ไม่ตรง · PRICE ไม่ตรงขั้น 4 = หยุด และยังไม่นับว่าเปิด", "คำสั่งวิน" in stops(lambda: go(tr0)) and "sha256" in stops(lambda: go(pin=dict(pin, fx="0"))) and "sha256" in stops(lambda: go(pin=SHA)) and "PRICE" in stops(lambda: go(price=1500.)) and "ตัวล็อก" in stops(lambda: go(lock=os.path.join(td, "ไม่มี", "OPENED"))) and not os.path.exists(lk))
+        p2 = os.path.join(td, "p2.json"); json.dump(dict(hold=0, names=[F.ALONE]), open(p2, "w", encoding="utf-8")); tr2 = os.path.join(td, "t2.md"); open(tr2, "w", encoding="utf-8").write(ORDER + f" {sha(p2)}\n"); real = F.save
+        def full(*z): raise OSError("ดิสก์เต็ม")
+        F.save = full
+        try: go(out=out + "0"); died = False
+        except OSError: died = True
+        finally: F.save = real
+        ok("pick.json ที่วินไม่ได้สั่ง = หยุด · ล้มตอนบันทึก = เริ่มแล้ว เปลี่ยนช่องหรือราคาไม่ได้", "จดไว้กับคำสั่งวิน" in stops(lambda: go(pk=p2)) and died and json.load(open(lk, encoding="utf-8"))["state"] == "เริ่ม" and "อีกชุด" in stops(lambda: go(tr=tr2, pk=p2)) and "อีกชุด" in stops(lambda: go(price=1500.)))
         o, tr, op = go(); E = F.year((ref, F.costs(cp), 1400., fx))[0]; al = E[(E[:, 1] >= 9) & (E[:, 8] < N.ZC)]; ok("ผลขั้น 5 = กติกาเดียวกับขั้น 4 บน tick ชุดเดียวกัน และเข้าเฉพาะทองวิ่งคนเดียว", len(tr) > 5 and np.allclose(o["ev"], E, equal_nan=True) and {F.when(e) for e in al[:, 0]} >= {z["entry"] for z in tr} and len(op) > 0 and len(al) < len(E), (len(E), len(al), len(tr), len(op)))
-        rows = list(csv.DictReader(open(os.path.join(out, "trades.csv"), encoding="utf-8"))); ok("เปิดซ้ำไม่ได้ แม้เปลี่ยนโฟลเดอร์ผล", len(rows) == len(tr) and "ครั้งเดียว" in stops(lambda: run(tick, cp, 1400., fp, pk, s4, out + "2", (2007,), card, tr1, pin)))
+        import shutil; cpy = os.path.join(td, "copy"); shutil.copytree(tick, cpy); rows = list(csv.DictReader(open(os.path.join(out, "trades.csv"), encoding="utf-8"))); ok("เปิดซ้ำไม่ได้ แม้เปลี่ยนโฟลเดอร์ผลหรือคัดลอกโฟลเดอร์ tick", len(rows) == len(tr) and "ครั้งเดียว" in stops(lambda: go(out=out + "2")) and "ครั้งเดียว" in stops(lambda: go(out=out + "3", tick=cpy)) and "ผลขั้น 5" in open(os.path.join(out, "report.txt"), encoding="utf-8").read())
+    with tempfile.TemporaryDirectory() as td:          # ไล่ทุกลำดับของตัวล็อก
+        n = 0; wrong = []; EV = [(k, w) for k in "AB" for w in ("สำเร็จ", "ล้มก่อนเผยแพร่", "ล้มหลังเผยแพร่")]
+        for size in range(1, 5):
+            for seq in itertools.product(EV, repeat=size):
+                n += 1; lk = os.path.join(td, f"{n}"); seen, done, first = [], False, None
+                for k, w in seq:
+                    def work():
+                        if w == "ล้มก่อนเผยแพร่": raise OSError
+                        seen.append(k)
+                        if w == "ล้มหลังเผยแพร่": raise OSError
+                    allow = not done and first in (None, k); m = len(seen)
+                    try: once(lk, dict(k=k), work); got = "สำเร็จ"
+                    except OSError: got = "ล้ม"
+                    except SystemExit: got = "หยุด"
+                    if got != ("หยุด" if not allow else "สำเร็จ" if w == "สำเร็จ" else "ล้ม") or (not allow and len(seen) != m): wrong.append(seq)
+                    if allow: first = k; done = w == "สำเร็จ"
+                if len(set(seen)) > 1: wrong.append(seq)
+                if first and not done: once(lk, dict(k=first), lambda: None)          # ไม่มีทางค้าง: ชุดเดิมต้องจบได้เสมอ
+        ok("ตัวล็อก: ทุกลำดับยาวไม่เกิน 4 ไม่เปิดสองชุด ไม่เปิดหลังเสร็จ ไม่ค้าง", not wrong and n == sum(6 ** i for i in range(1, 5)), (n, wrong[:2]))
     print("SELFTEST", "FAIL" if bad else "PASS"); return int(bool(bad))
 
 def main(v):
