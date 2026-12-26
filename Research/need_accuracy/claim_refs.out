@@ -1,0 +1,91 @@
+claim ที่แก้ 25 0001 0002 0003 0004 0007 0008 0009 0010 0012 0013 0016 0017 0018 0020 0021 0025 0027 0029 0033 0036 0039 0040 0041 0042 0047
+LEDGER ส่วนสรุป:13 [0027 0033 0036 0040 0041 0042] > คำว่า "ปิดเฉพาะ …" และ "ตัดออก …" ในตารางนี้ และ "ตัดออก" ใน CLAIM-0027, 0032, 0033, 0035 = ไม่พบ ณ ขนาดที่การทดสอบจับได้อย่างน้อยราว 80% (พลาดได้ถึงราวหนึ่งในห้า) · **
+LEDGER ส่วนสรุป:15 [0004 0010 0013 0027] > **ผลดิบของค่าที่รันใหม่ใต้ ask ประมาณ (หมายเหตุ 2026-12-25 ในแต่ละ CLAIM):** `Research/find/audit3_raw/ask/` และ `sv1/` · `_old` = ก่อนแก้ `_new` = หลังแก้ · 0010 = `00
+LEDGER ส่วนสรุป:17 [0012] > **ข้อสรุปรวม (2026-12-26):** ยังไม่มี edge ที่ยืนยัน · 30 ใบของ family v3 ไม่มีใบใดผ่าน BH ของ family v3 ที่ 5% (q ต่ำสุด 0.068 เมื่อนับ family 40 ใบตามที่ลงทะเบียน · 0
+LEDGER ส่วนสรุป:21 [0007 0009 0010] | Representation: **linear-univariate OHLCV** | v0 OOS +0.006R fit-fail [CLAIM-0005→0010] · marginal-MI ~0 [CLAIM-0007→0009] · ทั้งคู่วัดด้วย label 1R/1.5R | **ไม่พบใต้ e
+LEDGER ส่วนสรุป:22 [0010] | Representation: **19-feat OHLC (linear+GBM) ที่ real exit** | aggregate<0 ทุก 9 seed · ไม่มี CI-positive [CLAIM-0010] (หลังแก้ stop ฝั่ง SHORT ด้วย ask ประมาณ 2026-12-2
+LEDGER ส่วนสรุป:23 [0007 0009] | Label: intraday `trade_R` 1R/1.5R | gates วัดผิด exit → re-measured [CLAIM-0007→0009] | **eliminated as measurement** |
+LEDGER ส่วนสรุป:24 [0010 0012] | Direction มี skill ที่ **real EA exit** | v4-breakout-dir base−floor +0.582 CI-backed [CLAIM-0010] (หลังแก้ stop ด้วย ask ประมาณ: +0.548 ขอบล่างต่ำสุดจาก 9 seed +0.109)
+LEDGER ส่วนสรุป:67 [0020] - `ad2_card` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0020
+LEDGER ส่วนสรุป:68 [0021] - `ad3_card` :: EXPERIMENT=live→CLAIM-0021
+LEDGER ส่วนสรุป:100 [0010] - `direction_at_real_exit` :: ASSET(imported 10) :: EXPERIMENT=live→CLAIM-0010
+LEDGER ส่วนสรุป:103 [0004] - `discovery_probe` :: ASSET(imported 3) :: EXPERIMENT=live→CLAIM-0004
+LEDGER ส่วนสรุป:105 [0001] - `edge_bar_mc` :: EXPERIMENT=live→CLAIM-0001
+LEDGER ส่วนสรุป:113 [0017] - `es1_card` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0017
+LEDGER ส่วนสรุป:114 [0018] - `es2_card` :: EXPERIMENT=live→CLAIM-0018
+LEDGER ส่วนสรุป:115 [0018] - `es2_tick_dc_features` :: EXPERIMENT=live→CLAIM-0018
+LEDGER ส่วนสรุป:118 [0027] - `ev2_first` :: EXPERIMENT=live→CLAIM-0027(card EV-2 · ข้ามเลขกลมครั้งแรกของวันแล้วไปต่อไหม · 2 ช่อง · 2026-12-23)
+LEDGER ส่วนสรุป:119 [0003] - `exhaustion_fade` :: EXPERIMENT=live→CLAIM-0003
+LEDGER ส่วนสรุป:120 [0003] - `fade_dataset` :: EXPERIMENT=live→CLAIM-0003
+LEDGER ส่วนสรุป:122 [0007] - `gate1_mi_ceiling` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0007
+LEDGER ส่วนสรุป:123 [0007] - `gate2_population` :: EXPERIMENT=live→CLAIM-0007
+LEDGER ส่วนสรุป:124 [0007] - `gate_c_wf` :: ASSET(imported 5) :: EXPERIMENT=live→CLAIM-0007
+LEDGER ส่วนสรุป:125 [0007] - `gate_magnitude_oos` :: EXPERIMENT=live→CLAIM-0007
+LEDGER ส่วนสรุป:126 [0008] - `gate_spread_mi` :: EXPERIMENT=live→CLAIM-0008
+LEDGER ส่วนสรุป:149 [0047] - `in1_ind` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0047(card IN-1 · อินดิเคเตอร์ค่าเริ่มต้น · 2026-12-26)
+LEDGER ส่วนสรุป:150 [0047] - `in1_path` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0047(card IN-1 · อินดิเคเตอร์ค่าเริ่มต้น · 2026-12-26)
+LEDGER ส่วนสรุป:151 [0047] - `in1_system` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0047(card IN-1 · อินดิเคเตอร์ค่าเริ่มต้น · 2026-12-26)
+LEDGER ส่วนสรุป:162 [0036] - `ms1_states` :: EXPERIMENT=live→CLAIM-0036(card MS-1 · ตัวแปรรายชั่วโมง × สภาพตลาดหลายวัน · 204 ช่อง · 2026-12-23)
+LEDGER ส่วนสรุป:167 [0025] - `nl1_pairs` :: ASSET(imported 4) :: EXPERIMENT=live→CLAIM-0025(card NL-1 · ทุกคู่ของตัวแปร DE-1 ทายทิศถึงสิ้นวันไหม · 2026-12-22)
+LEDGER ส่วนสรุป:168 [0029] - `nl2_windows` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0029(card NL-2 · คู่ของตัวแปรเฉพาะช่วงของวัน · 459 ช่อง · 2026-12-23)
+LEDGER ส่วนสรุป:169 [0001] - `opportunity_unit` :: EXPERIMENT=live→CLAIM-0001
+LEDGER ส่วนสรุป:170 [0002] - `opportunity_unit_v2` :: EXPERIMENT=superseded→CLAIM-0002
+LEDGER ส่วนสรุป:171 [0002] - `opportunity_unit_v3` :: ASSET(imported 2) :: EXPERIMENT=superseded→CLAIM-0002
+LEDGER ส่วนสรุป:172 [0002] - `opportunity_unit_v4` :: ASSET(imported 9) :: EXPERIMENT=live→CLAIM-0002
+LEDGER ส่วนสรุป:173 [0013] - `opportunity_validation` :: ASSET(imported 5) :: EXPERIMENT=live→CLAIM-0013
+LEDGER ส่วนสรุป:184 [0009] - `test_b_direction_decomp` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0009
+LEDGER ส่วนสรุป:186 [0042] - `tk1_tokyo` :: EXPERIMENT=live→CLAIM-0042(card TK-1 · ช่วงโตเกียว ค่าเงินและเงิน → ทอง 60/240 นาที · 12 ช่อง · 2026-12-24)
+LEDGER ส่วนสรุป:189 [0016] - `tp2_inference` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0016
+LEDGER ส่วนสรุป:191 [0033] - `xa1_fx` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0033(card XA-1 · ค่าเงินระหว่างวัน → ทิศทองถึงสิ้นวัน)
+LEDGER ส่วนสรุป:192 [0039] - `sv1_silver` :: EXPERIMENT=live→CLAIM-0039(card SV-1 · โลหะเงินระหว่างวัน → ทิศทองถึงสิ้นวัน · 2026-12-24)
+LEDGER ส่วนสรุป:193 [0040] - `lg1_lead` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0040(card LG-1 · เงินนำทองระดับไม่กี่นาที · 18 ช่อง · 2026-12-24)
+LEDGER ส่วนสรุป:194 [0041] - `fl1_fx_lead` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0041(card FL-1 · ค่าเงินนำทองระดับไม่กี่นาที · 36 ช่อง · 2026-12-24)
+LEDGER ส่วนสรุป:200 [0001 0002 0003 0004 0008 0009 0010 0012 0013 0016 0018 0020 0021 0029 0033 0036 0039 0040] > **2026-12-25 — ผลที่มี stop ฝั่ง SHORT:** ตัวจำลองตรวจ stop ฝั่ง SHORT ด้วยราคา bid แทน ask และคิด spread เกินหนึ่งครั้งตอนโดน stop · CLAIM ที่ใช้ผลนี้ยังเป็นเลขเดิม รอ
+Research/RESEARCH_REGISTER.md:14 [0012] | ราคาทะลุกรอบเช้าเอเชียแล้วไปต่อไหม (v4, Asian range breakout, ทะลุกรอบ, trend continuation) | พบแต่ยังไม่ยืนยัน | sim 2011–2026 รวม walk-forward และ holdout · เข้าเมื่อ
+Research/RESEARCH_REGISTER.md:15 [0009 0010] | ทิศที่ v4 เลือกดีกว่าทิศพื้นฐานไหม เมื่อออกตามกติกาจริงของ EA (direction skill, real exit) | พบแต่ยังไม่ยืนยัน | 2012–2020 · ไม้ v4 · ออกแบบ trail และสิ้นวันของ v4 | CL
+Research/RESEARCH_REGISTER.md:16 [0002] | ทะลุ high/low เดิมแล้วไปต่อไหม วัดทุกแท่ง (Donchian, prior day high low, breakout, ทิศถูกกี่เปอร์เซ็นต์) | พบแต่ยังไม่ยืนยัน (ทิศดีกว่าเหรียญเล็กน้อย แต่ไม่ชัดว่าชนะการ
+Research/RESEARCH_REGISTER.md:17 [0004] | วันที่ v4 ไม่มีไม้ เข้าตามการทะลุได้กำไรไหม (missed day, โอกาสที่พลาด, trigger grid) | ไม่พบ | 2012–2020 · วันที่ v4 ไม่มีไม้ · การทะลุครั้งแรกของวัน 7 แบบ · stop เท่า 
+Research/RESEARCH_REGISTER.md:33 [0007 0009 0010] | ใช้ตัวแปรราคา OHLC ทำนายทิศหลังการทะลุได้ไหม แบบเส้นตรง (direction predictor, linear, stop 1R เป้า 1.5R) | ไม่พบ | เรียน 2012–2017 ทดสอบ 2018–2020 · เข้าที่เหตุการณ์ทะล
+Research/RESEARCH_REGISTER.md:34 [0007 0010] | เลือกเฉพาะตัวแปรที่เครื่องหมายคงที่แล้วทำนายทิศได้ไหม (direction predictor v1, sign stability) | ไม่แน่ใจ (ผลใช้ไม่ได้ เพราะเลือกตัวแปรจากข้อมูลที่ใช้ทดสอบ) | ข้อมูล 20
+Research/RESEARCH_REGISTER.md:35 [0007 0009] | จำนวน tick บอกทิศทองไหม (tick volume, tickvol) | ไม่พบ | 2012–2020 · เหตุการณ์ทะลุ · ออก 1R/1.5R | CLAIM-0007 | เฉพาะจุดออกนี้ และเป็นจำนวน tick ไม่ใช่ปริมาณจริง · CLAI
+Research/RESEARCH_REGISTER.md:36 [0008] | spread กว้างหรือแคบบอกทิศทองไหม (spread, ส่วนต่างราคา) | ไม่พบ | 2012–2020 · เหตุการณ์ทะลุ · ออก 1R/1.5R | CLAIM-0008 | ไม่เคยวัดกับจุดออกจริงของ EA · LEDGER สั่งห้ามรั
+Research/RESEARCH_REGISTER.md:37 [0010] | ใช้ตัวแปร OHLC 19 ตัวทำนายทิศบนไม้ v4 ได้ไหม (machine learning, GBM, LightGBM) | ไม่แน่ใจ (ยังบอกไม่ได้ · เดิมเขียน "ไม่พบ") | 2012–2020 · ไม้ v4 · ออกตาม v4 · แบบเส้นต
+Research/RESEARCH_REGISTER.md:43 [0021] | ตรวจจับจังหวะที่ตลาดเปลี่ยนนิสัยได้ทันไหม (regime detector, regime change, CUSUM, changepoint) | ยังไม่ทดสอบ (เครื่องมือตรวจไม่ไวพอ จึงหยุดก่อนใช้ผลจริง) | โลกสังเคราะห
+Research/RESEARCH_REGISTER.md:56 [0036] | ตอนผันผวนสูง โมเมนตัมระหว่างวันอ่อนลงไหม (MS-2, volatility momentum) | ยังไม่ทดสอบ (มีเบาะแสหลังเห็นผลเท่านั้น) | แบบเดิมจะใช้ทอง 2003–2010 ทุกชั่วโมง 06–21 · เคยเปิดผล
+Research/RESEARCH_REGISTER.md:110 [0009 0010] | ทิศของ v4 ดีกว่าการเดาทิศไหม (breakout direction, base floor) | พบแต่ยังไม่ยืนยัน | sim 2012–2020 · exit จริงของ EA · รันใหม่ด้วย ask ประมาณ | CLAIM-0009 · CLAIM-0010 ·
+Research/RESEARCH_REGISTER.md:116 [0004] | เข้าตามราคาทะลุ high low ของเมื่อวานทุกวัน กำไรไหม (previous day breakout, PDH PDL) | ติดลบ | sim 2012–2020 · รันใหม่ด้วย ask ประมาณ | Research/find/audit3_raw/ask/0004
+Research/RESEARCH_REGISTER.md:117 [0004] | วันที่ v4 ไม่เทรด มีกติกาเข้าอื่นที่กำไรไหม (missed days, trigger, opening range, don pd both) | ไม่พบ | sim 2012–2020 · 7 แบบ คุมการลองหลายครั้ง · รันใหม่ด้วย ask ประม
+Research/RESEARCH_REGISTER.md:119 [0002] | ทองวิ่งไกลพอให้เทรดบ่อยแค่ไหน และทะลุแล้วไปถูกทิศไหม (opportunity, MFE, direction accuracy) | พบแต่ยังไม่ยืนยัน | sim 2012–2020 · รันใหม่ด้วย ask ประมาณ | CLAIM-0002 · 
+Research/RESEARCH_REGISTER.md:138 [0010] | ตั้งเป้า 1.5R stop 1R ในวัน ทำให้การทะลุกรอบสั้นกำไรไหม (fixed TP SL, RR, stop สั้น) | ติดลบ | sim · ฝึก 2012–2017 วัด 2018–2020 | CLAIM-0005 | ฝั่ง SHORT มีข้อผิดสองทา
+Research/RESEARCH_REGISTER.md:142 [0001] | ทุน $100 เทรด v4 ที่ 0.01 lot จะรอดไหม (ruin, ล้างพอร์ต, โอกาสหมดบัญชี) | ติดลบ | sim 2012–2020 · สุ่มเรียงไม้ใหม่ 5 ปี · รันใหม่ด้วย ask ประมาณ | CLAIM-0001 · Plan/TRE
+Research/RESEARCH_REGISTER.md:143 [0001] | ต้องได้กำไรต่อไม้เท่าไร ทุน $100 จึงรอด (edge bar, required edge, กี่เท่าของ v4) | พบแต่ยังไม่ยืนยัน | sim 2012–2020 สำหรับรูปไม้ v4 · ไม้สมมติสำหรับรูปอื่น | CLAIM-000
+Research/RESEARCH_REGISTER.md:151 [0021] | ตรวจจับได้ไหมว่าตลาดเปลี่ยนนิสัยแล้ว (regime change, changepoint, CUSUM, AD-3) | ยังไม่ทดสอบ | สัญญาณสังเคราะห์บนตัวแปรจริง 2012–2020 · เครื่องมือจับไม่ได้ จึงไม่ใช้ผลจ
+Research/RESEARCH_REGISTER.md:164 [0016 0017] | เพิ่มตัวแปรแล้วโมเดลดีขึ้นทุก seed แปลว่ามีสัญญาณไหม (nested lift, null, GBM) | ไม่พบ | sim 2012–2020 · เทียบโลกที่ไม่มีสัญญาณ | CLAIM-0015 · CLAIM-0016 · CLAIM-0017 | 
+Research/RESEARCH_REGISTER.md:165 [0010] | โมเดลทำนายทิศรุ่น v1 ใช้ผลได้ไหม (data leak, ข้อมูลรั่ว, direction predictor v1) | ไม่แน่ใจ (ผลใช้ไม่ได้ เพราะเลือกตัวแปรจากข้อมูลที่ใช้ทดสอบ) | sim 2012–2020 · เลือกตั
+Research/RESEARCH_REGISTER.md:238 [0047] | คณิตศาสตร์ของการเกิดแท่งเทียนบอกทิศแท่งถัดไปได้ไหม (candle mathematics, ลำดับแท่ง, รูปทางเดินราคา, OHLC, ไส้เทียน, สมมติฐานคณิตศาสตร์) | ไม่แน่ใจ · ลำดับขึ้นลง 1–6 แท่ง
+Plan/TRELLIS-010_goal_system.md:52 [0002 0004] | A ราคาวิ่งเกินปกติของเวลานั้น แล้วไปต่อ (รวม: กรอบสั้น, วันวิ่งแรง, ปลายกรอบวัน, ทะลุกรอบปกติของเวลา) | (3) ยังไม่ได้นับจำนวนโอกาส · (2) ถ้าไปต่อไกล · (1) ถ้า stop เล็ก
+Plan/TRELLIS-010_goal_system.md:61 [0010] | J Machine learning | ไม่มีหลักฐานทั้งสามข้อ | GBM ไม่พบบนไม้ v4 แต่ไวไม่พอกับผลขนาดเท่า v4 [0010, 0023] · งานที่พบวัดแค่ความคลาดเคลื่อน [E] | ต้องมีเหตุก่อน | ปรับเข้าก
+Plan/TRELLIS-010_goal_system.md:63 [0010] | L ทิศของ v4 + รอย่อก่อนเข้า (เดิมตกเหตุผล) | (1) ถ้าความแกว่งต่อไม้ลดลงครึ่งหนึ่งโดยกำไรไม่หาย · ไม่ถึง (2): ราว $53 ต่อปี [E] · ไม่ถึง (3): ไม่เกิน 165 ไม้ต่อปี [E] | 
+Plan/TRELLIS-010_goal_system.md:69 [0004] - **ผลลบที่ห้ามใช้ปิดทางกว้างเกินที่ทดสอบ:** "สวนราคาบน M1 ตายทุกระยะ" (TRELLIS-009:16) วัดปี 2023–2024 ถือไม่เกิน 120 นาที (`edge_screen.py:3,19`) · 0004 เฉพาะวันที่ v4 
+Plan/TRELLIS-010_continuous_tracker.md:29 [0047] | ใบ IN-1 อินดิเคเตอร์มาตรฐานกับทอง (วินชี้ 26 ธ.ค. 21:05) | – | จบ 26 ธ.ค. | ผล = CLAIM-0047 · พัก · เหตุนี้เหลือเปิดได้อีกหนึ่งครั้ง ต้องมีเหตุใหม่ · ใบถัดไปต้องแจกแจงต
+Plan/TRELLIS-010_continuous_tracker.md:47 [0018] | ทำซ้ำผลเดิมของ 0015–0018 (`quick`) | .19 `probe_askstop/q15/` (1 core) | 25 ธ.ค. 22:36 (พร้อมโลกจำลอง) | จบแล้ว · ทั้งสี่ใบตรงเลขเทียบ | ฑ6.21, ฑ6.35 |
+Plan/TRELLIS-010_continuous_tracker.md:48 [0016 0017 0018] | วัด 0016, 0017, 0018 ใหม่ด้วย stop ฝั่ง SHORT ที่แก้แล้ว | .19 `probe_askstop/n15/` (3 สาย) | 26 ธ.ค. 01:20 ไทย | จบแล้ว · คำตัดสินเดิมไม่เปลี่ยนใต้ stop ที่ประมาณ · หม
+Plan/TRELLIS-010_continuous_tracker.md:49 [0020] | **ยกเลิกแล้ว:** วัดใหม่ 0015, 0019, 0020, 0034 และ 0023 | .19 `n15/`, `d15/`, `c23/` | วางไฟล์ 25 ธ.ค. 23:26 | ไม่พาไปถึงเป้าหมายของวิน · วินให้ Engineer ตัดสิน = PASS 
+Plan/TRELLIS-010_continuous_tracker.md:53 [0012 0016 0018 0020 0027 0033 0036 0039] - **ผลที่ยังคำนวณด้วย stop ฝั่ง SHORT แบบเดิม:** 0016–0018 วัดใหม่แล้ว (ฑ6.51) · 0015, 0019, 0020, 0034, 0023 ยกเลิกการวัดใหม่ (ฑ6.39) **ห้ามใช้ 0020 หรือ 0023 เป็นเหตุปิ
+Plan/TRELLIS-010_continuous_tracker.md:66 [0036] | adaptive ส่วนที่ยังไม่เทส (aperiodic · P<1 · P≥9 · ρ<0.10 · MONO · representation อื่น) | แถว adaptive | การกลับทิศที่ไม่เป็นคาบบนทุกชั่วโมง = AL-1 จบ CLAIM-0028 (ขอบเข
+Plan/TRELLIS-010_continuous_tracker.md:68 [0025 0027] | representation: event-functional นอก in-hand · richer nonlinear | แถว nonlinear | richer nonlinear: NL-1 DRAFT 2 `b7d25cd` (branch `nl1` · ทุกคู่ของตัวแปร หักตัวแปรเดี่
+Plan/TRELLIS-010_continuous_tracker.md:70 [0033 0039 0040 0041 0042] | ค่าเงินและเงินนำทองช่วงตลาดโตเกียว (02–05 เวลา server) | CLAIM-0033, 0039, 0040, 0041 not-yet-supported และแถว FRONTIER ของ LG-1, FL-1 | **TK-1** · ปิดแล้ว 24 ธ.ค. = CL
+Plan/TRELLIS-010_continuous_tracker.md:76 [0033 0039] | ค่าเงินและเงินตั้งแต่ 01:00 → ทิศทองถึงสิ้นวัน ช่วง 06–16 | CLAIM-0033, 0039 not-yet-supported | เปิด · จับขนาดคุ้มทุนได้เพียง 0.17–0.41 (ที่ขอบล่าง 0.07–0.27) · USDJPY
+Plan/TRELLIS-010_continuous_tracker.md:80 [0025] | คู่ของตัวแปร OHLC ช่วง 02–05 | CLAIM-0025 not-yet-supported | เปิด · 66 คู่ยังไม่ตอบ · **blocker:** ความไวที่ corr 0.05 ไม่ถึงบน SEARCH ต้องมีข้อมูลเพิ่ม |
+Plan/TRELLIS-010_continuous_tracker.md:81 [0041] | ยืนยัน FL-1 (USDJPY → ทองใน 15 นาที) บนข้อมูลที่ไม่เคยเห็น | CLAIM-0041 | เปิด · FL-2 หยุดที่ด่าน `same` 25 ธ.ค. · **blocker:** ใบใหม่ต้องให้วินสั่ง (ฒ1.13–ฒ1.14) · นิย
+Plan/TRELLIS-010_continuous_tracker.md:82 [0040 0041] | ถือต่ำกว่า 15 นาที และผลเฉพาะ 1% แรงสุด (ค่าเงินและเงิน → ทอง) | CLAIM-0040, CLAIM-0041 not-yet-supported | ไม่เปิด card · ต่ำกว่า 15 นาที: ต้องใช้ corr ≥ 0.10 แม้เลือก
+Plan/TRELLIS-010_continuous_tracker.md:84 [0039] | แนวโน้มเงินรายวัน → ทองวันถัดไป | CLAIM-0032 และ CLAIM-0039 not-yet-supported | เปิด · **blocker: ข้อมูล** · เงินราว 9 ปีที่มีในมือสั้นเกินไป (แบบเดียวกันบน 37 ปีของ MX
+Plan/TRELLIS-010_continuous_tracker.md:85 [0036] | โมเมนตัมระหว่างวันอ่อนลงเมื่อความผันผวน 20 วันสูง (06–21) | CLAIM-0036 | **MS-2** · พัก · **blocker:** ข้อมูลรายนาที 2003–2010 ครบแล้วแต่สงวนให้ขั้น 5 (`goal_system.md`
+Plan/TRELLIS-010_continuous_tracker.md:87 [0012] | v4 Dual-Asian demo/forward | CLAIM-0012 | เลื่อนไปหลังงานวิจัยทั้งหมด (วินตัดสิน 2026-10-28) |
+Plan/TRELLIS-010_continuous_tracker.md:97 [0010 0013] | `pre2011_2.md` | ใบก่อนปี 2011 (2) · ฒ1.42 มีแถวของ 0013/0010 ด้วย | ฒ1.38–ฒ1.39, ฒ1.41–ฒ1.51 |
+Plan/TRELLIS-010_card_IN2_combo.md:8 [0040 0047] **เหตุของการเปิดครั้งที่ 2:** ใบ IN-1 §4 ตรึงไว้ก่อนเห็นผลว่า ถ้ามีตัวที่มีสัญญาณจริงแต่ไม่ถึงเส้น การผสมเป็นคำถามของครั้งที่ 2 · ผลออกมาตรงเงื่อนไข (TEMA14 M5 p 0.0040 ต
+Plan/TRELLIS-010_card_IN2_combo.md:19 [0036] - "รวมสัญญาณราคาอ่อนๆ หลายตัวแล้วบอกทิศได้ไหม" (CLAIM-0037), "ใช้สามเงื่อนไขพร้อมกัน หรือดูการวิ่งแรงผิดปกติ บอกทิศได้ไหม" (CLAIM-0038), "ทิศขึ้นกับสภาพตลาดไหม เช่น ผันผว
+Plan/TRELLIS-010_card_IN2_combo.md:20 [0010] - "ใช้ตัวแปร OHLC 19 ตัวทำนายทิศบนไม้ v4 ได้ไหม" (CLAIM-0010): เฉพาะไม้ของ v4 จำนวนไม้น้อย
+Research/need_accuracy/r11_plan.md:28 [0047] | IN-1 (0047) | OBV, Force, NVI, VWMA, CMF ใช้ tick แล้ว ไม่ถึงเส้น เช่น Force M5 ถือ 60 ขอบบน 0.009 | ใช้ขนาด ไม่ใช่สถานะบวกลบ และเทียบ tick กับปกติของนาทีเดียวกัน |
+ที่อ้างแต่ยังไม่มีหมายเหตุ 88
+อ่านครบทุกบรรทัดข้างบนแล้ว (Claude 27 ธ.ค. 2026): ที่เหลือเป็นดัชนี script, บันทึกงานที่จบ, หรือประโยคที่ยังถูกภายใต้หมายเหตุใน CLAIM จึงไม่แก้
