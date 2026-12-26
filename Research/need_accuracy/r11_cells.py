@@ -102,7 +102,7 @@ def wide(t, half, got):
 
 def blind(folder):
     t, B = Q.load(folder); P = C.mid(folder, t, B); G = signals(t, P); rng = np.random.default_rng(SEED); nd = len(np.unique(t // DAY)); got = {}; names, D, N, S = cells(t, P, G, flip=rng.integers(0, 2, nd) * 2 - 1, got=got); assert len(names) == 100 and (N > 0).all(), N
-    g, se, crit, p, need, year, V = judge(t, names, D, N, S, rng); mde = (crit + Q.Z80) * se; W = wide(t, P[0] - B[0], got); yrs = (t[-1] - t[0]) / DAY / 365.25; full = [C.need_n(S[i] * C.PRICE, N[i] / yrs * 5, C.COST * W[n]) for i, n in enumerate(names)]; print(f"[SIM-SEARCH 2012–2020] blind · วัน {nd} · ช่อง {len(names)} · ค่าวิกฤต {crit:.2f} · จับได้ไม่เกินเส้นรอด {(mde <= need).sum()} ช่อง")
+    g, se, crit, p, need, year, V = judge(t, names, D, N, S, rng); mde = (crit + Q.Z80) * se; W = wide(t, P[0] - B[0], got); claim(got); yrs = (t[-1] - t[0]) / DAY / 365.25; full = [C.need_n(S[i] * C.PRICE, N[i] / (yrs - (BACK / 252 if n[0] == "ค" else 1.)) * 5, C.COST * W[n]) for i, n in enumerate(names)]; print(f"[SIM-SEARCH 2012–2020] blind · วัน {nd} · ช่อง {len(names)} · ค่าวิกฤต {crit:.2f} · จับได้ไม่เกินเส้นรอด {(mde <= need).sum()} ช่อง")
     for i, n in enumerate(names): print(f"{n} · {N[i]} ไม้ ใน {len(np.unique(got[n]['a'] // DAY))} วัน · แกว่ง {S[i] * 1e4:.1f} bp · เส้นรอด {need[i]:.3f} เส้นกำไรต่อปี {year[i]:.3f} · จับได้ {mde[i]:.3f} · spread ตอนเข้า {W[n]:.2f} เท่าของปกติ เส้นรอดที่ต้นทุนนี้ {full[i]:.3f}")
 
 
@@ -121,6 +121,7 @@ def second(t, P, out):
 
 
 def extra(t, P, got):
+    print("รายงานเพิ่มข้างล่างใช้ spread ปกติ ไม่คูณอัตรา spread ของช่อง เลขสุทธิและทุนของช่องที่ spread กว้างจึงดีเกินจริง · ชั้น 2 คูณให้แล้ว")
     for rule in (True, False): C.extra(t, P, {n: x for n, x in got.items() if (n[0] == "ค") == rule}, BACK / 252 if rule else 1.)
 
 
@@ -130,7 +131,7 @@ def test(t, B, P, out, plant=None):
     for i, n in enumerate(names):
         x = got[n]; s = V[i][1]; x.update(sig=(*x["sig"][:2], x["sig"][2] * s, x["sig"][3]), s=x["s"] * s, g=x["g"] * s); g[i] *= s; l1 = late(t, P, x, 1)
         if V[i][0].startswith("ผ่าน") and not plant and l1 < need[i]: V[i] = (f"ยังบอกไม่ได้ (เข้าช้า 1 นาที g {l1:+.3f} ต่ำกว่าเส้นรอด)", s)
-    json.dump(W, open(os.path.join(out, "wide.json"), "w", encoding="utf-8"), ensure_ascii=False); C.store(os.path.join(out, "layer1.npz"), got, (names, g, se, crit, p, need, V, S)); print(f"ช่อง {len(names)} · ค่าวิกฤต {crit:.2f} · คำทำนาย tick: {said[0]} · " + " · ".join(f"{m:+.4f} ± {h:.4f}" for m, h in said[1]))
+    json.dump(W, open(os.path.join(out, "wide.json"), "w", encoding="utf-8"), ensure_ascii=False); json.dump(dict(answer=said[0], value=[[float(m), float(h)] for m, h in said[1]]), open(os.path.join(out, "claim.json"), "w", encoding="utf-8"), ensure_ascii=False); C.store(os.path.join(out, "layer1.npz"), got, (names, g, se, crit, p, need, V, S)); print(f"ช่อง {len(names)} · ค่าวิกฤต {crit:.2f} · คำทำนาย tick: {said[0]} · " + " · ".join(f"{m:+.4f} ± {h:.4f}" for m, h in said[1]))
     for i in np.argsort(p): n = names[i]; print(f"{n} · {N[i]} ไม้ · แกว่ง {S[i] * 1e4:.1f} bp · เส้นรอด {need[i]:.3f} เส้นกำไรต่อปี {year[i]:.3f} · จับได้ {(crit + Q.Z80) * se[i]:.3f} · g {raw[i]:+.3f} [{raw[i] - crit * se[i]:+.3f}, {raw[i] + crit * se[i]:+.3f}] p {p[i]:.4f} · spread {W[n]:.2f} เท่า · {V[i][0]}", flush=True)
     second(t, P, out); extra(t, P, got)
 
@@ -213,7 +214,7 @@ def flow():
     import contextlib, io, shutil, tempfile
     t, P = world(np.random.default_rng(3), 700); G = signals(t, P); way = -G[1][PRED[:-7]]; keep = Q.load, C.mid, CARD, C.CARD, C.code_sha
     with tempfile.TemporaryDirectory() as d:
-        a, b = os.path.join(d, "a"), os.path.join(d, "b"); CARD = os.path.join(d, "card.md"); Q.load = lambda p: (t, P - np.array([[.1]] * 4 + [[0]])); C.mid = lambda p, t, B: P; txt = "**สถานะ:** FREEZE\n" + code_sha() + "".join(f"\n**โฟลเดอร์ผล:** `{x}`" for x in (a, b))
+        a, b, c = (os.path.join(d, x) for x in "abc"); CARD = os.path.join(d, "card.md"); Q.load = lambda p: (t, P - np.array([[.1]] * 4 + [[0]])); C.mid = lambda p, t, B: P; txt = "**สถานะ:** FREEZE\n" + code_sha() + "".join(f"\n**โฟลเดอร์ผล:** `{x}`" for x in (a, b, c))
         for q, k in ((["test", "x", a], None), (["test", "x", a], txt.replace("FREEZE", "DRAFT")), (["test", "x", a], txt.replace(code_sha(), "")), (["test", "x", a + "2"], txt), (["layer2", "x", a], txt), (["tset", "x", a], txt), (["test", "x"], txt)):
             if k: open(CARD, "w", encoding="utf-8").write(k)
             try: main(q)
@@ -227,9 +228,16 @@ def flow():
         os.makedirs(b); [shutil.copy(os.path.join(a, f), b) for f in ("layer1.npz", "wide.json")]
         with contextlib.redirect_stdout(io.StringIO()) as h: main(["layer2", "x", b])
         assert open(os.path.join(a, "sys", "trades.csv")).read() == open(os.path.join(b, "sys", "trades.csv")).read() and o.endswith(h.getvalue()[h.getvalue().index("ต้นทุนที่ใช้ตัดสิน"):])
-        try: main(["test", "x", a])
-        except SystemExit: pass
-        else: raise AssertionError("เปิดผลซ้ำได้")
+        for q in (a, c):
+            if q == c:                                                                              # ผลอยู่ในราคาของนาทีที่เข้านาทีเดียว: ช่องคำทำนายถึงเส้น แต่เข้าช้า 1 นาทีแล้วหาย จึงต้องไม่ผ่าน และชั้น 2 ต้องจบแบบไม่มีช่อง
+                P2 = P.copy(); s = G[1][PRED[:-7]]; e, _, r = Q.fills(t, P[0], G[0], 15); k = np.isfinite(r) & (s != 0); P2[0][np.searchsorted(t, e[k])] *= 1 - .0015 * s[k]; C.mid = lambda p, t, B: P2; h = io.StringIO()
+                with contextlib.redirect_stdout(h): main(["test", "x", c])
+                o = h.getvalue(); L = np.load(os.path.join(c, "layer1.npz")); i = [str(x) for x in L["names"]].index(PRED); assert int(L["pick"]) == -1 and L["g"][i] > L["need"][i] and "เข้าช้า 1 นาที g" in str(L["verdict"][i]) and "ไม่มีช่องผ่านชั้น 1" in o and os.path.exists(os.path.join(c, "claim.json")), (str(L["verdict"][i]), o[-1500:])
+                with contextlib.redirect_stdout(io.StringIO()) as h: main(["layer2", "x", c])
+                assert o.endswith(h.getvalue()[h.getvalue().index("รายงานเพิ่มข้างล่าง"):])
+            try: main(["test", "x", q])
+            except SystemExit: continue
+            raise AssertionError("เปิดผลซ้ำได้")
     Q.load, C.mid, CARD, C.CARD, C.code_sha = keep; print("flow PASS · ช่องที่เลือก", n)
 
 
