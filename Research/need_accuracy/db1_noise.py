@@ -8,11 +8,17 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import db1_shape as s
 d, m = s.d, s.m; LEVEL = (("ไม่ใส่", 0, 0), ("แบบปี 2010", .00093, .24), ("แบบปี 2009", .0031, .35), ("แบบปี 2008", .0065, .33), ("แบบปี 2007", .021, .12), ("แบบปี 2003–2005", .063, .20)); NEAR = 12
+# ปีต้นแบบ: อัตราช่องที่เพี้ยนเกิน 0.05%, โอกาสค้างทางเดิม, สัดส่วนของพวกนั้นที่เกิน 0.10% (db1_spike.out), น้ำหนัก
+DONOR = {2003: (.05764, .20, .608 / 5.764, 5 / 12), 2004: (.06338, .20, .730 / 6.338, 1), 2005: (.06345, .20, .493 / 6.345, 1), 2006: (.03424, .14, .089 / 3.424, 1), 2007: (.02116, .12, .098 / 2.116, 1), 2008: (.00647, .33, .090 / .647, 1), 2009: (.00314, .35, .022 / .314, 1), 2010: (.00093, .24, .003 / .093, 1)}
 
 def noise(g, n, rate, stay, tail=2.3e-4):
     """ตัวคูณราคาต่อช่อง: เพี้ยนใหม่ด้วยโอกาสที่ทำให้อัตรารวม = rate · ค้าง = ใช้ค่าเดิมต่อ"""
     if not rate: return np.ones(n)
     new, keep = g.random(n) < rate * (1 - stay), g.random(n) < stay; v = g.choice([-1., 1.], n) * (5e-4 + g.exponential(tail, n)); i = np.arange(n); last = np.maximum.accumulate(np.where(new, i, -1)); brk = np.maximum.accumulate(np.where(~keep & ~new, i, -1)); return 1 + np.where((last >= 0) & (last > brk), v[np.maximum(last, 0)], 0)
+
+def donor(g, n, y):
+    """ตัวคูณราคาต่อช่องของปีต้นแบบ y"""
+    rate, stay, big, _ = DONOR[y]; return noise(g, n, rate, stay, 5e-4 / -math.log(big))
 
 def run(k0, p0, x=None):
     """(ช่องเข้า, ผลเข้าสวน/ราคา ×3 จากราคาที่เห็น, เดียวกันแต่ออกและเข้าที่ราคาจริง x)"""
