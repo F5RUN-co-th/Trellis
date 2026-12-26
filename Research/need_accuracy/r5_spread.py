@@ -5,7 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import r3_drift_blind as B
-m = B.m; WIDE, BACK, MOVE, WAIT, DAYS, NEAR, NEED = 3.0, 1.5, 2.0, 360, 5, 120, 53.0
+m = B.m; WIDE, BACK, MOVE, WAIT, DAYS, NEAR, NEED = 3.0, 1.5, 2.0, 360, 5, 120, 53.0 * 2.5          # แถว L ของ goal_system $53 ต่อปีที่ราคาเดิม → ราคา 2.5 เท่า ก่อนต้นทุน
 
 def usual(k, s):
     """ค่ากลาง spread ของชั่วโมงเดียวกันใน DAYS วันก่อนหน้าที่มีข้อมูล · ไม่ใช้วันปัจจุบัน"""
@@ -56,8 +56,8 @@ def report(R, years):
         for i, h in enumerate(m.HOLD):
             v = E[~np.isnan(E[:, 3 + i])]
             if len(v) < 30: over.append(True); print(f"   ถือ {h * 5 // 60} นาที: ใช้ได้ {len(v)} น้อยเกินไป"); continue
-            sig, co = math.sqrt(v[:, 3 + i].mean()), v[:, 6 + i].mean(); L = {(a, c): B.line(sig * a, len(v) / years, c) for a in (1, 2.5) for c in (co, .39, .25)}; best = min(L.values()); top = len(v) / years * (B.CEIL[i] * 2.5 * sig - .25); over.append(best > B.CEIL[i] or top < NEED)
-            print(f"   ถือ {h * 5 // 60} นาที: ใช้ได้ {len(v)} · แกว่ง ${sig:.2f} · ต้นทุนไปกลับ ${co:.2f} · เส้น " + " · ".join(f"x{a} ${c:.2f} {z:.3f}" for (a, c), z in L.items()) + f" · ต่ำสุด {best:.3f} เพดาน {B.CEIL[i]} · ถ้าคืนเต็มเพดานได้ปีละ ${top:.0f}")
+            sig, co = math.sqrt(v[:, 3 + i].mean()), v[:, 6 + i].mean(); L = {(a, c): B.line(sig * a, len(v) / years, c) for a in (1, 2.5) for c in (co, .39, .25)}; best = min(L.values()); top = len(v) / years * B.CEIL[i] * 2.5 * sig; over.append(best > B.CEIL[i] or top < NEED)
+            print(f"   ถือ {h * 5 // 60} นาที: ใช้ได้ {len(v)} · แกว่ง ${sig:.2f} · ต้นทุนไปกลับ ${co:.2f} · เส้น " + " · ".join(f"x{a} ${c:.2f} {z:.3f}" for (a, c), z in L.items()) + f" · ต่ำสุด {best:.3f} เพดาน {B.CEIL[i]} · ถ้าคืนเต็มเพดาน ก่อนต้นทุนที่ราคา 2.5 เท่าได้ปีละ ${top:.0f} (เส้น ${NEED:.1f})")
         res = "ปิด ทุกระยะเส้นสูงเกินเพดานหรือกำไรที่เพดานไม่พอ" if all(over) else "ยังไม่ปิด (ไม่ใช่หลักฐานว่ามีกำไร)"
     print("ผล:", res); return res
 
@@ -83,8 +83,8 @@ def selftest():
     s2 = s.copy(); j = 8 * 6000; s2[j:] *= 3; U, W = usual(k, s), usual(k, s2); h = int(k[j] * 5 // 3600); ok("ค่าปกติไม่ใช้วันปัจจุบัน", U[h] == W[h] and U[h + 24] <= W[h + 24])
     x = 1500 + np.cumsum(.05 * np.random.default_rng(1).normal(size=3000)); sp = np.full(3000, .3); x[1000:] += 3; sp[995:1005] = 1.5; live = np.ones(3000, bool); u = np.full(3000, .3); e = events(x, sp, live, u); y, z = x.copy(), sp.copy(); y[e[0] + 1:] = 0; z[e[0] + 1:] = 9
     ok("จุดกลับมาแคบถูกช่อง", e[0] == 1005, e); ok("ไม่ใช้อนาคต", events(y, z, live, u)[0] == e[0])
-    f = lambda n, dup, sig, co: np.tile([15, dup, co] + [(sig * a) ** 2 for a in (1, 3 ** .5, 6 ** .5)] + [co] * 3 + [0], (n, 1)); V = [report(np.concatenate([f(a, 0, z, .35), f(c, 1, z, .35)]), 9)[:5] for a, c, z in ((20, 0, 1.8), (1, 4, 1.8), (36, 0, .5), (60, 0, 1.8), (1800, 0, 1.8), (2700, 6300, 1.8))]
-    ok("เกณฑ์: ความแกว่งเดียวกันปิดได้และไม่ปิดได้ · สัดส่วนที่ซ้ำไม่ตัดสิน", V == ["ปิด น"] * 2 + ["ปิด ท"] * 2 + ["ยังไม"] * 2, V)
+    f = lambda n, dup, sig, co: np.tile([15, dup, co] + [(sig * a) ** 2 for a in (1, 3 ** .5, 6 ** .5)] + [co] * 3 + [0], (n, 1)); V = [report(np.concatenate([f(a, 0, z, .35), f(c, 1, z, .35)]), 9)[:5] for a, c, z in ((20, 0, 1.8), (1, 4, 1.8), (36, 0, .5), (60, 0, 1.8), (190, 0, 1.8), (200, 0, 1.8), (1800, 0, 1.8), (2700, 6300, 1.8))]
+    ok("เกณฑ์: ความแกว่งเดียวกันปิดได้และไม่ปิดได้ · สัดส่วนที่ซ้ำไม่ตัดสิน", V == ["ปิด น"] * 2 + ["ปิด ท"] * 3 + ["ยังไม"] * 3, V)
     ok("ซ้ำ = เฉพาะ DB-1 ที่รู้แล้ว", [near(np.array(q, int), 500) for q in ([], [500], [380], [379], [501], [620], [621])] == [(0, 0), (1, 0), (1, 0), (0, 0), (0, 1), (0, 1), (0, 0)])
     c = int(np.flatnonzero(np.diff(k) > B.GAP)[DAYS]) + 1; z = core(k, p, s); q = [core(k[:c + a], p[:c + a], s[:c + a]) for a in (1520, 3520)]; ok("ตัดข้อมูลหลังเข้าแล้ว ชั่วโมง ซ้ำ และ spread เท่าเดิม", all(len(y) and np.allclose(y[:, :3], z[:len(y), :3]) for y in q), [len(y) for y in q]); print("SELFTEST", "FAIL " + str(bad) if bad else "PASS"); return 1 if bad else 0
 
