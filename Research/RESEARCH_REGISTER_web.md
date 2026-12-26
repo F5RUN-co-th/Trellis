@@ -233,6 +233,7 @@
 | เพิ่มไม้ตอนกำไรช่วยไหม | Barchart Optimizing the Futures Trading Guide https://www.barchart.com/media/education/pdf/Optimizing%20the%20Futures%20Trading%20Guide%20for%20Better%20Trades.pdf | อธิบายวิธีเพิ่มไม้ ไม่มีผลบนทอง | ไม่เกี่ยว | ไม่ | ยังไม่ได้อ่าน · ผลค้น [E6] | ไม่ใช้เป็นหลักฐาน: ไม่สร้างทิศ |
 | แรงซื้อขายใน order book บอกทิศไหม | arXiv 2602.00776 2026 (คริปโต) https://arxiv.org/pdf/2602.00776 | ความไม่สมดุลมีผลระยะสั้น · spread กว้างทำนายได้แย่ลง | ไม่แน่ใจ · อาจแตะ 2021+ | มีการทดสอบแบบจ่าย spread (ผลไม่ได้อ่าน) | ยังไม่ได้อ่าน · ผลค้น [E6] | ไม่ใช่ทอง และต้องใช้ order book ซึ่ง tick ฟรีไม่มี |
 | order book ทองทำนาย 5–15 นาทีได้ไหม | Markaicode Predict Gold Prices Using Market Microstructure Data https://www.markaicode.com/gold-price-prediction-market-microstructure/ | อ้างถูกราว 68% | ไม่แน่ใจ | ไม่ | ยังไม่ได้อ่าน · ผลค้น [E6] | ไม่ใช้: ตรวจไม่ได้ และใช้ข้อมูลเสียเงิน |
+| spread ในแท่ง M1 ของ MT5 คือค่าต่ำสุดหรือสูงสุดของนาที (MqlRates spread, CopySpread) | ค้นเว็บ 26 ธ.ค. 2026 · กระทู้ MQL5 https://www.mql5.com/en/forum/362960/page2 · https://mql5.com/en/forum/266519 | ผลค้น: ผู้ใช้ส่วนใหญ่ว่าเป็นค่าต่ำสุด บางกระทู้ว่าสูงสุด ไม่มีเอกสารทางการ | ไม่เกี่ยวกับช่วงข้อมูล | เป็นเรื่องต้นทุนเอง | ยังไม่ได้อ่าน · ผลค้น | ใช้เตือนว่าต้นทุนจากแท่งอาจต่ำเกินจริง |
 
 ## เปิดไม่ได้ · ถ้าพบฉบับอื่นเปิดอ่านต่อได้ · ห้ามใช้เป็นหลักฐาน
 
@@ -615,3 +616,4 @@
 - รอบ 5: retail positioning SSI contrarian gold CFD · IG client sentiment gold backtest · SSI, SWFX, OANDA, myfxbook historical data gold
 - รอบ 5: CME velocity logic reversal after halt · exchange outage natural experiment · bid-ask spread spike return reversal gold · velocity logic events per year gold
 - รอบ 5: same half-hour previous day futures gold currency · commodity futures same time of day continuation · time-series intraday seasonality index futures
+- ต้นทุน DB-1: MT5 MqlRates spread field M1 bar minimum or last spread

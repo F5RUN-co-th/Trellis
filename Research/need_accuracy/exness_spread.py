@@ -1,10 +1,11 @@
 """exness_spread.py — spread ทองรายชั่วโมงและราคาล่าสุดหนึ่งค่าจากไฟล์ history ของ MT5 (Exness XAUUSDm ปี 2026) สำหรับใบ DB-1
 วินอนุญาต 26 ธ.ค. 2026: อ่านเฉพาะ spread กับราคาล่าสุด · ไม่พิมพ์และไม่เก็บการเคลื่อนของราคา ทิศ หรือความผันผวน
 usage: exness_spread.py <2026.hcc> <cost.csv ใหม่> | --selftest
-กติกา (เขียนก่อนเปิดไฟล์): record 60 byte = เวลา, เปิด, สูง, ต่ำ, ปิด, จำนวน tick, spread (point), ปริมาณ · point = 0.001
+กติกา: record 60 byte = เวลา, เปิด, สูง, ต่ำ, ปิด, จำนวน tick, spread (point), ปริมาณ · point = 0.001
   นาฬิกาของไฟล์ต้องเป็น UTC: แท่งแรกหลังตลาดพักรายวันต้องตรง 18:00 นิวยอร์ก (± 5 นาที) อย่างน้อย 95% ของวัน ไม่ถึง = หยุด
-  ชั่วโมง server = UTC + eet() ของ db1_drift_fade · ค่ารายชั่วโมง = ค่าเฉลี่ยทุกแท่ง · ใช้ค่าที่สูงกว่าระหว่างทั้งไฟล์กับ 30 วันล่าสุด · ชั่วโมงใดไม่ถึง 100 แท่งใน 30 วัน ใช้ทั้งไฟล์
-  PRICE = ราคาปิดของแท่งสุดท้าย"""
+  ชั่วโมง server = UTC + eet() ของ db1_drift_fade · ค่ารายชั่วโมง = ระดับ 90% ของทุกแท่ง · ใช้ค่าที่สูงกว่าระหว่างทั้งไฟล์กับ 30 วันล่าสุด · ชั่วโมงใดไม่ถึง 100 แท่งใน 30 วัน ใช้ทั้งไฟล์
+  PRICE = ราคาปิดของแท่งสุดท้าย
+  ฉบับแรก (a713019) ใช้ค่าเฉลี่ย เปลี่ยนเป็นระดับ 90% หลังเห็น spread แต่ก่อนเห็นทิศหรือกำไร: spread ในแท่งน่าจะเป็นค่าต่ำสุดของนาที และ DB-1 เข้าตอนตลาดแรง ค่าเฉลี่ยจึงต่ำเกินจริง"""
 import csv, datetime as D, os, struct, sys, tempfile
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "Scripts"))
@@ -25,7 +26,7 @@ def table(t, s):
     u = [U0 + D.timedelta(seconds=int(x)) for x in np.unique(t // 3600) * 3600]; off = {int((x - U0).total_seconds()) // 3600: (F.eet(x), F.ny_off(x)) for x in u}
     h = np.array([(x + off[int(x)][0]) % 24 for x in t // 3600]); w = t >= t[-1] - 30 * 86400; j = np.flatnonzero(np.diff(t) >= 40 * 60) + 1; j = j[np.diff(t)[j - 1] <= 3 * 3600]          # พักรายวัน 1 ชั่วโมง ไม่นับสุดสัปดาห์
     ny = np.array([(t[i] + off[int(t[i] // 3600)][1] * 3600) % 86400 for i in j]); good = float((abs(ny - 18 * 3600) <= 300).mean()) if len(j) else 0.
-    A = np.array([[s[h == q].mean() if (h == q).any() else np.nan, s[(h == q) & w].mean() if ((h == q) & w).sum() >= 100 else np.nan, (h == q).sum(), ((h == q) & w).sum()] for q in range(24)]); return A, np.fmax(A[:, 0], A[:, 1]), good, len(j)
+    A = np.array([[np.quantile(s[h == q], .9) if (h == q).any() else np.nan, np.quantile(s[(h == q) & w], .9) if ((h == q) & w).sum() >= 100 else np.nan, (h == q).sum(), ((h == q) & w).sum()] for q in range(24)]); return A, np.fmax(A[:, 0], A[:, 1]), good, len(j)
 
 def run(path, out, year=2026):
     if os.path.exists(out): raise SystemExit("STOP มี cost.csv แล้ว")
