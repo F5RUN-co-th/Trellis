@@ -63,15 +63,58 @@ def may(lock, key):
     if s["key"] != key: raise SystemExit("STOP ขั้น 5 เริ่มไปแล้วด้วยข้อมูล กติกา หรือ code อีกชุด · รายงานวิน")
     return s["state"]
 
-def once(lock, key, work):
-    """จด "เริ่ม" → work (บันทึกและพิมพ์ผล) → จด "เสร็จ" · เขียนไฟล์ชั่วคราวก่อนเสมอ ตัวล็อกจึงไม่ค้างครึ่งไฟล์"""
-    def put(state):
-        with open(lock + ".tmp", "w", encoding="utf-8") as h: json.dump(dict(state=state, key=key, at=D.datetime.now().isoformat()), h, ensure_ascii=False); h.flush(); os.fsync(h.fileno())
-    if may(lock, key) is None:
-        put("เริ่ม")
-        try: os.link(lock + ".tmp", lock)          # มีคนเริ่มก่อนในจังหวะเดียวกัน = ล้ม
-        except FileExistsError: may(lock, key)
-    work(); put("เสร็จ"); os.replace(lock + ".tmp", lock)
+def once(lock, key, work, at=lambda p: None):
+    """จด "เริ่ม" → work (บันทึกและพิมพ์ผล) → จด "เสร็จ" · ทุกครั้งเขียนไฟล์ชั่วคราวชื่อไม่ซ้ำแล้วจึงย้ายเข้าที่ ไม่มีการเขียนใดแตะตัวล็อกโดยตรง · at = จุดที่ selftest แทรกเหตุการณ์"""
+    def put(state, place):
+        fd, q = tempfile.mkstemp(prefix="OPENED.", dir=os.path.dirname(lock))
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as h: at("เปิดไฟล์ " + state); json.dump(dict(state=state, key=key, at=D.datetime.now().isoformat()), h, ensure_ascii=False); h.flush(); os.fsync(h.fileno())
+            at("เขียน " + state); place(q, lock); at("เข้าที่ " + state)
+        finally:
+            if os.path.exists(q): os.unlink(q)
+    first = may(lock, key) is None; at("ตรวจแล้ว")
+    if first:
+        try: put("เริ่ม", os.link)
+        except FileExistsError: may(lock, key)          # มีคนเริ่มก่อนในจังหวะเดียวกัน
+    at("ก่อนเผยแพร่"); work(); at("หลังเผยแพร่"); put("เสร็จ", os.replace)
+
+POINTS = ("ตรวจแล้ว", "เปิดไฟล์ เริ่ม", "เขียน เริ่ม", "เข้าที่ เริ่ม", "ก่อนเผยแพร่", "หลังเผยแพร่", "เปิดไฟล์ เสร็จ", "เขียน เสร็จ", "เข้าที่ เสร็จ")
+
+def lockcheck(td, size=3):
+    """ไล่ทุกลำดับยาวไม่เกิน size ที่ล้มได้ทุกจุด และทุกการแทรกของอีก process ณ ทุกจุด → (จำนวน, ลำดับที่ผิด)
+    กติกา: เผยแพร่ได้ชุดเดียว · เสร็จแล้วไม่เผยแพร่อีก · ตัวล็อกอ่านได้เสมอ · ชุดที่เริ่มไว้จบได้เสมอ · ไม่มีไฟล์ชั่วคราวค้าง"""
+    n = 0; wrong = []
+    def go(lk, k, seen, die=None, cut=None):
+        """k = ชุดข้อมูล · die = จุดที่ล้ม · cut = (จุด, สิ่งที่อีก process ทำ ณ จุดนั้น)"""
+        def at(p):
+            if cut and p == cut[0]: cut[1]()
+            if p == die: raise OSError(p)
+        try: once(lk, dict(k=k), lambda: seen.append(k), at); return "จบ"
+        except OSError: return "ล้ม"
+        except SystemExit: return "หยุด"
+        except ValueError: seen.append("อ่านตัวล็อกไม่ได้"); return "พัง"          # ไม่ตรงกับชุดใด bad() จึงนับว่าผิดเสมอ
+    def bad(lk, seen):
+        d = os.path.dirname(lk)
+        if len(set(seen)) > 1 or set(os.listdir(d)) - {"OPENED"}: return True
+        if not os.path.exists(lk): return bool(seen)
+        try: s = json.load(open(lk, encoding="utf-8"))
+        except ValueError: return True
+        if seen and s["key"]["k"] != seen[0]: return True
+        if s["state"] == "เริ่ม" and go(lk, s["key"]["k"], seen) != "จบ": return True
+        m = len(seen); return any(go(lk, k, seen) != "หยุด" for k in "AB") or len(seen) != m
+    def new():
+        nonlocal n
+        n += 1; d = os.path.join(td, f"{n}"); os.mkdir(d); return os.path.join(d, "OPENED")
+    EV = [(k, p) for k in "AB" for p in (None,) + POINTS]
+    for r in range(1, size + 1):
+        for seq in itertools.product(EV, repeat=r):
+            lk, seen = new(), []
+            for k, p in seq: go(lk, k, seen, p)
+            if bad(lk, seen): wrong.append(seq)
+    for (k, die), (k2, die2), p in itertools.product(EV, EV, POINTS):          # k2 ทำทั้งรอบขณะที่ k อยู่ ณ จุด p
+        lk, seen = new(), []; go(lk, k, seen, die, (p, lambda: go(lk, k2, seen, die2)))
+        if bad(lk, seen): wrong.append(((k, die), p, (k2, die2)))
+    return n, wrong
 
 def code_sha():
     """sha256 รวมของทุกไฟล์ใน repo ที่โหลดอยู่"""
@@ -131,25 +174,16 @@ def selftest():
         ok("pick.json ที่วินไม่ได้สั่ง = หยุด · ล้มตอนบันทึก = เริ่มแล้ว เปลี่ยนช่องหรือราคาไม่ได้", "จดไว้กับคำสั่งวิน" in stops(lambda: go(pk=p2)) and died and json.load(open(lk, encoding="utf-8"))["state"] == "เริ่ม" and "อีกชุด" in stops(lambda: go(tr=tr2, pk=p2)) and "อีกชุด" in stops(lambda: go(price=1500.)))
         o, tr, op = go(); E = F.year((ref, F.costs(cp), 1400., fx))[0]; al = E[(E[:, 1] >= 9) & (E[:, 8] < N.ZC)]; ok("ผลขั้น 5 = กติกาเดียวกับขั้น 4 บน tick ชุดเดียวกัน และเข้าเฉพาะทองวิ่งคนเดียว", len(tr) > 5 and np.allclose(o["ev"], E, equal_nan=True) and {F.when(e) for e in al[:, 0]} >= {z["entry"] for z in tr} and len(op) > 0 and len(al) < len(E), (len(E), len(al), len(tr), len(op)))
         import shutil; cpy = os.path.join(td, "copy"); shutil.copytree(tick, cpy); rows = list(csv.DictReader(open(os.path.join(out, "trades.csv"), encoding="utf-8"))); ok("เปิดซ้ำไม่ได้ แม้เปลี่ยนโฟลเดอร์ผลหรือคัดลอกโฟลเดอร์ tick", len(rows) == len(tr) and "ครั้งเดียว" in stops(lambda: go(out=out + "2")) and "ครั้งเดียว" in stops(lambda: go(out=out + "3", tick=cpy)) and "ผลขั้น 5" in open(os.path.join(out, "report.txt"), encoding="utf-8").read())
-    with tempfile.TemporaryDirectory() as td:          # ไล่ทุกลำดับของตัวล็อก
-        n = 0; wrong = []; EV = [(k, w) for k in "AB" for w in ("สำเร็จ", "ล้มก่อนเผยแพร่", "ล้มหลังเผยแพร่")]
-        for size in range(1, 5):
-            for seq in itertools.product(EV, repeat=size):
-                n += 1; lk = os.path.join(td, f"{n}"); seen, done, first = [], False, None
-                for k, w in seq:
-                    def work():
-                        if w == "ล้มก่อนเผยแพร่": raise OSError
-                        seen.append(k)
-                        if w == "ล้มหลังเผยแพร่": raise OSError
-                    allow = not done and first in (None, k); m = len(seen)
-                    try: once(lk, dict(k=k), work); got = "สำเร็จ"
-                    except OSError: got = "ล้ม"
-                    except SystemExit: got = "หยุด"
-                    if got != ("หยุด" if not allow else "สำเร็จ" if w == "สำเร็จ" else "ล้ม") or (not allow and len(seen) != m): wrong.append(seq)
-                    if allow: first = k; done = w == "สำเร็จ"
-                if len(set(seen)) > 1: wrong.append(seq)
-                if first and not done: once(lk, dict(k=first), lambda: None)          # ไม่มีทางค้าง: ชุดเดิมต้องจบได้เสมอ
-        ok("ตัวล็อก: ทุกลำดับยาวไม่เกิน 4 ไม่เปิดสองชุด ไม่เปิดหลังเสร็จ ไม่ค้าง", not wrong and n == sum(6 ** i for i in range(1, 5)), (n, wrong[:2]))
+    sync, mk, rm = os.fsync, tempfile.mkstemp, os.unlink; os.fsync = lambda f: None          # ตรวจลำดับ ไม่ได้ตรวจไฟดับ
+    try:
+        with tempfile.TemporaryDirectory() as td: n, wrong = lockcheck(td); ok("ตัวล็อก: ล้มทุกจุดและแทรกทุกจุด ไม่เปิดสองชุด ไม่เปิดหลังเสร็จ ไม่ค้าง", not wrong and n == sum(20 ** i for i in (1, 2, 3)) + 20 * 20 * 9, (n, wrong[:2]))
+        with tempfile.TemporaryDirectory() as td:          # ตัวล็อกแบบเดิม (ไฟล์ชั่วคราวชื่อร่วม ไม่ลบ) ต้องถูกจับได้
+            def shared(prefix, dir): q = os.path.join(dir, "OPENED.tmp"); return os.open(q, os.O_CREAT | os.O_TRUNC | os.O_RDWR), q
+            real = os.listdir; tempfile.mkstemp, os.unlink, os.listdir = shared, lambda q: None, lambda d: [x for x in real(d) if x != "OPENED.tmp"]
+            try: _, old = lockcheck(td, 1)
+            finally: tempfile.mkstemp, os.unlink, os.listdir = mk, rm, real
+            ok("ตัวตรวจจับแบบเดิมได้ ทั้งล้มตอนเขียน เสร็จ และสอง process", any(len(z) == 1 and z[0][1] == "เปิดไฟล์ เสร็จ" for z in old) and any(len(z) == 3 and z[0][1] is None and z[2][1] is None and z[0][0] != z[2][0] for z in old), (len(old), old[:2]))
+    finally: os.fsync = sync
     print("SELFTEST", "FAIL" if bad else "PASS"); return int(bool(bad))
 
 def main(v):
