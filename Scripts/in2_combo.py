@@ -5,7 +5,7 @@
 แบบ: ต้นไม้ (LightGBM ค่าคงที่ชุดเดียว) และเส้นตรง (ridge) · เรียนจากปีก่อนหน้าเท่านั้น วัดปีถัดไป · ถือ 15 60 300 นาที · เข้าเฉพาะ 5% และ 1% ที่คะแนนแรงสุดเทียบ 60 วันก่อน = 12 ช่อง
 usage: in2_combo.py --selftest | blind <M1> | fa <M1> <จำนวนโลก> <seed> | power <M1> <จำนวนโลก> <seed> <ขนาด> | test <M1> <โฟลเดอร์ผลใหม่>
 blind fa power = สุ่มเครื่องหมายผลทั้งวันก่อนเรียน จึงไม่เห็นทิศจริง · power ฝังผลที่ขึ้นกับสภาพตลาดบนตัวแปรจริง · test ทำได้เมื่อใบขึ้น FREEZE และมี sha256 ของ code"""
-import hashlib, json, os, subprocess, sys, time
+import contextlib, csv, hashlib, io, json, os, subprocess, sys, tempfile, time
 import in1_path as Q
 import numpy as np
 CARD = os.path.join(Q.ROOT, "Plan", "TRELLIS-010_card_IN2_combo.md"); FILES = ("in2_combo.py", "in1_path.py", "in1_ind.py", "in1_system.py")
@@ -13,6 +13,25 @@ HOLDS, TOPS, BACK, RIDGE, SEED = (15, 60, 300), (.05, .01), 60, .05, 20261227
 LGB = dict(objective="regression", learning_rate=.03, num_leaves=15, min_data_in_leaf=1000, feature_fraction=.2, bagging_fraction=.5, bagging_freq=1, lambda_l2=10., max_bin=63, seed=1, deterministic=True, force_row_wise=True, num_threads=int(os.environ.get("IN2_THREADS", "1")), verbose=-1)
 ROUNDS = 200
 code_sha = lambda: hashlib.sha256(b"".join(open(os.path.join(Q.HERE, f), "rb").read().replace(b"\r\n", b"\n") for f in FILES)).hexdigest()
+
+
+def mid(folder, t, P, years=range(2012, 2021)):
+    """ราคา bid ในไฟล์ → ราคากลาง = bid + ครึ่ง spread ของนาทีนั้น (ช่อง 9 = spread เฉลี่ยของนาที หน่วย $0.01 · Gloo ticks_to_m1.py) · กัน spread ที่กว้างชั่วคราวปลอมเป็นการเคลื่อนของราคา"""
+    h = []
+    for y in years:
+        with open(os.path.join(folder, f"XAUUSD_M1_{y}.csv"), newline="") as f: h += [float(r[8]) for r in csv.reader(f, delimiter="\t") if r and r[0][:4].isdigit()]
+    h = np.array(h) * .005; assert len(h) == len(t) and (h >= 0).all() and (h > 0).mean() > .99, (len(h), len(t)); return np.vstack([P[:4] + h, P[4:]])
+
+
+def live(N, S, years):
+    """เส้นรอดอย่างเดียวของทุน $100 → (เส้นรอด, เส้นกำไรต่อปี) หน่วย g · แยกกันเพื่อไม่เรียกช่องที่รอดว่าปิดเพราะกำไรต่อปี"""
+    d = os.path.join(Q.ROOT, "Research", "need_accuracy"); sys.path.insert(0, d); cwd = os.getcwd(); os.chdir(d)
+    try:
+        with contextlib.redirect_stdout(io.StringIO()):
+            from paper_bcp import need_n
+            from r7_lines import COST, PRICE, YEAR
+    finally: os.chdir(cwd)
+    s, n = S * PRICE, N / years; return np.array([need_n(a, b * 5, COST) for a, b in zip(s, n)]), YEAR / (n * s)
 
 
 def rv(P, n):
@@ -83,8 +102,8 @@ def cells(t, P, F, flip=None, plant=None, got=None, keep=False):
 
 
 def report(t, P, F, rng, show=True, **k):
-    names, D, N, S = cells(t, P, F, **k); assert (N > 0).all(), N; g, se, crit, p = Q.judge(D, N, S, rng); need = Q.lines(N, S, (t[-1] - t[0]) / 1440 / 365.25 - 1); V = [Q.verdict(*x) for x in zip(names, g, crit * se, need, p)]
-    for i, n in enumerate(names) if show else (): print(f"{n} · {N[i]} ไม้ · แกว่ง {S[i] * 1e4:.1f} bp · เส้น {need[i]:.3f} · จับได้ {(crit + Q.Z80) * se[i]:.3f}" + (f" · g {g[i]:+.3f} [{g[i] - crit * se[i]:+.3f}, {g[i] + crit * se[i]:+.3f}] p {p[i]:.4f} · {V[i][0]}" if show == "ทิศ" else ""), flush=True)
+    names, D, N, S = cells(t, P, F, **k); assert (N > 0).all(), N; g, se, crit, p = Q.judge(D, N, S, rng); yrs = (t[-1] - t[0]) / 1440 / 365.25 - 1; need, year = live(N, S, yrs); V = [Q.verdict(*x) for x in zip(names, g, crit * se, need, p)]
+    for i, n in enumerate(names) if show else (): print(f"{n} · {N[i]} ไม้ · แกว่ง {S[i] * 1e4:.1f} bp · เส้นรอด {need[i]:.3f} เส้นกำไรต่อปี {year[i]:.3f} · จับได้ {(crit + Q.Z80) * se[i]:.3f}" + (f" · g {g[i]:+.3f} [{g[i] - crit * se[i]:+.3f}, {g[i] + crit * se[i]:+.3f}] p {p[i]:.4f} · รอด: {V[i][0]} · กำไรต่อปี: {'ถึง' if g[i] >= year[i] else 'ยังบอกไม่ได้' if g[i] + crit * se[i] >= year[i] else 'ไม่ถึง'}" if show == "ทิศ" else ""), flush=True)
     return names, g, se, crit, p, need, V, S
 
 
@@ -121,7 +140,7 @@ def main(a):
         card = open(CARD, encoding="utf-8").read(); st = next(q for q in card.splitlines() if q.startswith("**สถานะ:**"))
         if not st.startswith("**สถานะ:** FREEZE") or code_sha() not in card: raise SystemExit("ยังไม่ FREEZE หรือ sha256 ของ code ไม่อยู่ในใบ · ไม่คำนวณทิศ")
         os.makedirs(a[2])                                                                            # กันเปิดซ้ำ แม้ล้มกลางทาง
-    t0 = time.time(); t, P = Q.load(a[1]); F = feats(t, P); nd = len(np.unique(t // 1440)); print(f"[SIM-SEARCH 2012–2020] {mode} · code {code_sha()} · วัน {nd} · แถว {len(F[0])} · ตัวแปร {len(F[2])} · {time.time() - t0:.0f} วินาที", flush=True)
+    t0 = time.time(); t, P = Q.load(a[1]); P = mid(a[1], t, P); F = feats(t, P); nd = len(np.unique(t // 1440)); print(f"[SIM-SEARCH 2012–2020] {mode} · code {code_sha()} · วัน {nd} · แถว {len(F[0])} · ตัวแปร {len(F[2])} · {time.time() - t0:.0f} วินาที", flush=True)
     if mode == "blind": rng = np.random.default_rng(SEED); report(t, P, F, rng, flip=rng.integers(0, 2, nd) * 2 - 1)
     elif mode in ("fa", "power"):
         plant = (planted(F), float(a[4])) if mode == "power" else None; hit = okay = 0
@@ -136,6 +155,10 @@ def main(a):
 
 
 def selftest():
+    with tempfile.TemporaryDirectory() as d:                                                          # spread กว้างชั่วคราวทำให้ bid ตก แต่ราคากลางต้องนิ่ง
+        open(os.path.join(d, "XAUUSD_M1_2012.csv"), "w").write("".join(f"2012.01.03\t01:0{i}:00\t{b}\t{b}\t{b}\t{b}\t9\t0\t{q}\n" for i, (b, q) in enumerate(((1599.8, 40), (1599., 200), (1599.8, 40)))))
+        b = np.array([1599.8, 1599., 1599.8]); m = mid(d, np.arange(3), np.stack([b, b, b, b, b * 0 + 9]), [2012]); assert np.allclose(m[:4], 1600) and (m[4] == 9).all(), m
+    N, S = np.array([1000, 20000]), np.array([.0011, .0011]); a, b = live(N, S, 8.); assert np.allclose(np.maximum(a, b), Q.lines(N, S, 8.))   # แยกสองเส้นแล้วค่าสูงสุดต้องเท่าเส้นเดิม
     rng = np.random.default_rng(5); t, P = Q.world(rng, 900); F = feats(t, P); dec, X, n, _ = F; assert len(set(n)) == len(n) and X.shape == (len(dec), len(n))
     for cut in (400000, 700001, 1000013):                                                             # ไม่ใช้อนาคต: ตัดท้ายแล้วแถวเดิมไม่เปลี่ยน
         G = feats(t[:cut], P[:, :cut]); k = G[0] <= t[cut - 1] + 1; q = k.sum() - 1; assert np.allclose(G[1][:q], X[:q], equal_nan=True, atol=1e-4), cut
