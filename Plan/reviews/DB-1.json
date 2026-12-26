@@ -1,0 +1,372 @@
+{
+ "card": "DB-1",
+ "script": "Scripts/db1_drift_fade.py",
+ "card_file": "Plan/TRELLIS-010_card_DB1_drift_fade.md",
+ "note": "แปลงด้วย script จากตารางใน audit_3_8.md ฑ6.88, ฑ6.91, ฑ6.92 · รอบก่อน DRAFT 11 อยู่ใน ฑ6.68–ฑ6.87 ไม่ได้แปลง · utc รอบ 1 และ 2 = เวลา claude-verify",
+ "gates_reviewed": "ไม่มีด่าน: ใบนี้ไม่มีคำสั่ง world, leak หรือ power แยก · อัตราเรียกผิดและความไวตรวจใน ฑ6.68–ฑ6.88 ก่อน FREEZE",
+ "rounds": [
+  {
+   "round": 1,
+   "engineer": "a70a11bfebc870011",
+   "utc": "2026-12-26 12:41",
+   "commit": "f36c492",
+   "verdict": "PASS-with-changes",
+   "verdict_note": "ก่อน FREEZE · Engineer รับรองข้อความแก้ตรงตัวไว้ล่วงหน้า",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_DB1_drift_fade.md": "5267153450442549a1471ccd72e46b19545b5cc5c7905e98a8570fe0ad65fb9f",
+    "Scripts/db1_drift_fade.py": "62c0fa426b573eb9e7c3ad84be9cbdf7152ee6221adda9143c54b1150183fbce"
+   },
+   "findings": [
+    {
+     "id": "Q1",
+     "title": "ถูก",
+     "tag": "ผลจากการแก้",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · ใบบรรทัด 52 ไม่บอกวิธีคิด spread · ไฟล์เดียวกันให้ $0.25–$0.29 (เฉลี่ย) กับ $0.28–$0.36 (ระดับ 90%) ในชั่วโมง 01–23"
+    },
+    {
+     "id": "Q2",
+     "title": "ถูก",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · `db1_drift_fade.py:17` `YEARS = range(2012, 2021)`"
+    },
+    {
+     "id": "Q3",
+     "title": "ถูก · ไม่ได้รันเอง",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified โดยอ่าน code · `goal_measure.py:25` หยุดด้วย \"ไม่มีแถว\""
+    },
+    {
+     "id": "Q4",
+     "title": "ถูก",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified โดยอ่าน code · `extract()` ต้องพบบรรทัดที่ขึ้นต้น `**สถานะ:** FREEZE`"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "Q1 รวม Q2, Q3: ข้อความตรงตัว",
+     "decision": "รับ",
+     "note": "รับตรงตัว",
+     "a": "(1) ต้นทุนและ stop ก่อนใช้เงินคิดด้วยวิธีที่ตรึงแล้ว",
+     "b": "จริง",
+     "c": "ใช่ ประกาศก่อนเห็นผล",
+     "d": "ไม่เหลือสิ่งที่เลือกได้หลังเห็นผล",
+     "e": "หนึ่งบรรทัด",
+     "f": "ต้องขออนุญาตวินอ่านไฟล์อีกครั้ง · ต้นปีค่าอาจแกว่ง",
+     "g": "ไม่แก้ = เลือกค่าเฉลี่ยที่ถูกกว่าได้",
+     "h": "แน่นอนเมื่อถึงขั้น 6"
+    },
+    {
+     "id": "Q4 คงคำว่า FREEZE",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2) ชุดบางและการตรวจซ้ำรันได้",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "หยุดเสียงดังอยู่แล้ว",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี",
+     "g": "แก้ code = ต้องตรวจใหม่ทั้งชุด",
+     "h": "ปานกลาง"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "sha256 ของ tick เก้าปี",
+     "checked": "engineer",
+     "how": "คิดซ้ำครบเก้าไฟล์"
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "engineer": "a70a11bfebc870011",
+   "utc": "2026-12-26 12:57",
+   "commit": "7b5a97c",
+   "verdict": "PASS-with-changes",
+   "verdict_note": "ผลขั้น 4 ถูก ให้แก้ร่าง CLAIM",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_DB1_drift_fade.md": "b474b4dfde313ad0608e3d4a9b06a7437ea990c86f1180ce6983d5471b781c52",
+    "Scripts/db1_drift_fade.py": "62c0fa426b573eb9e7c3ad84be9cbdf7152ee6221adda9143c54b1150183fbce"
+   },
+   "findings": [
+    {
+     "id": "R1",
+     "title": "ถูก · ต่างกันจากการปัดเศษ",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · สูตรจำนวนไม้ของ Claude ให้โอกาส 50% ที่ 1,066 และ 80% ที่ 1,828 ไม้ · code ของ Engineer 1,073 และ 1,834"
+    },
+    {
+     "id": "R2",
+     "title": "ถูก",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · ร่าง \"โดยไม่นับเป็นครั้งที่ 2\" เทียบ goal_system §1 แถวขั้น 4 \"พักระบบ ไม่เรียกว่าแพ้ ไม่แก้กติกา\""
+    },
+    {
+     "id": "R3",
+     "title": "ถูก",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · `ledger_check.py:55-57` ต้องมี 12 ช่อง ร่างขาดสี่"
+    },
+    {
+     "id": "R4",
+     "title": "ถูก",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · 0.0797 × 5.46 − 0.334 = 0.101"
+    },
+    {
+     "id": "R5",
+     "title": "ถูก",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified เรื่อง 69% · code ที่รันซ้ำพิมพ์ cap 1461 จาก 2107 · จำนวนไม้ปี 2020 ไม่ได้นับเอง"
+    },
+    {
+     "id": "R6",
+     "title": "ถูก",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · ฑ6.90 เขียน \"Win override\" ทั้งที่วินมอบให้ Claude ตัดสิน"
+    },
+    {
+     "id": "R7",
+     "title": "ถูก · จำนวน 34 เป็นของ Engineer",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified โดยอ่าน code · `r3_drift_blind.py` บังคับ tick ใหม่เฉพาะตอนข้าม 4.0 ไม่บังคับตอนถอย"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "R1 ข้อความใหม่พร้อมโอกาส 50% และ 80%",
+     "decision": "รับ",
+     "note": "รับตรงตัว",
+     "a": "(1) วินเห็นเลขที่ใช้ตัดสินได้จริง",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "อ่านได้ทางเดียว",
+     "e": "หนึ่งประโยค",
+     "f": "ต้องแก้ที่รายงานวินด้วย",
+     "g": "ไม่แก้ = เลข 16 ปีดูเหมือนพอแน่",
+     "h": "เกิดแล้วในรายงานวิน 19:53"
+    },
+    {
+     "id": "R2 พัก ห้ามทดสอบช่องนี้ใหม่บนข้อมูลเดิม",
+     "decision": "รับ",
+     "note": "รับตรงตัว",
+     "a": "(1) กันเลือกช่องดีที่สุดจากเก้าช่อง",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "กันผลปลอม",
+     "e": "หนึ่งประโยค",
+     "f": "เสียโอกาสตามต่อด้วยข้อมูลเดิม",
+     "g": "ไม่แก้ = เปิดทางวนซ้ำ",
+     "h": "ปานกลาง"
+    },
+    {
+     "id": "R3, R4, R5 เติมช่องและเลข",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2) บันทึกใช้ต่อได้",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ครบตาม schema",
+     "e": "น้อย",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ = `ledger_check` ตก",
+     "h": "แน่นอน"
+    },
+    {
+     "id": "R6 เปลี่ยนป้ายใน ฑ6.90",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2) บันทึกตรงกับที่เกิด",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "รู้ว่าใครตัดสิน",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ = อ้างวินเกินจริง",
+     "h": "เกิดแล้ว"
+    },
+    {
+     "id": "R7 จดไว้ ไม่แก้ code",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2) ไม่แก้หลังเห็นผล",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ผลยังตรงใบ",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี",
+     "g": "แก้ = เปลี่ยนกติกาหลังเห็นผล",
+     "h": "34 จาก 5,535"
+    },
+    {
+     "id": "สมุดแถว 182 และ 188",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2) ไม่ค้นซ้ำ",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ค้นเจอคำตอบ",
+     "e": "สองแถว",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ = สมุดเก่า",
+     "h": "เกิดแล้ว"
+    }
+   ],
+   "numbers": [
+    {
+     "value": "จำนวนไม้ ค่ากลาง เส้น และคำตัดสินเก้าช่อง",
+     "checked": "claude",
+     "how": "รัน Research/find/db1_recompute.py ซ้ำ"
+    },
+    {
+     "value": "สร้างเหตุการณ์ใหม่จาก tick ดิบ 5,535 ตรงครบ",
+     "checked": "engineer",
+     "how": "code แยก db_b2.py"
+    },
+    {
+     "value": "ปี 2020 มี 33 ไม้",
+     "checked": "engineer",
+     "how": "นับจาก out.npz"
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "engineer": "a70a11bfebc870011",
+   "utc": "2026-12-26 12:59",
+   "commit": "43453ec",
+   "verdict": "PASS-with-changes",
+   "verdict_note": "ข้อความ CLAIM บนดิสก์",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_DB1_drift_fade.md": "dd8ea13279f78ea4dc44ee9dd3b81f3972b564f55f376bb13a31b80519a912bc",
+    "Scripts/db1_drift_fade.py": "62c0fa426b573eb9e7c3ad84be9cbdf7152ee6221adda9143c54b1150183fbce",
+    "Research/find/db1_recompute.py": "b64c4c38c577e01a01016b1c0da854683af0dddc94399d5dcf8d8edb3af4f2b3"
+   },
+   "findings": [
+    {
+     "id": "T1",
+     "title": "ถูก · Claude เอาวิธีของขั้นความไวมาคู่กับเลขของขั้นตัดสิน",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · `db1_drift_fade.py:166-169` สุ่มวันซ้ำ · `db1_shape.py:60` สลับเครื่องหมาย · `db1_judge.out:1` ค่าวิกฤต 2.72"
+    },
+    {
+     "id": "T2",
+     "title": "ถูก",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · สมุดแถว 184 และ 185 ยังรอผลใบ DB-1"
+    },
+    {
+     "id": "T3",
+     "title": "ถูก",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · ช่อง budget ไม่มีเลขครั้ง · `goal_system.md:15` ให้รายงานคู่กับผล"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "T1 ข้อความตรงตัว และไม่รันการทดสอบเพิ่ม",
+     "decision": "รับ",
+     "note": "รับตรงตัว",
+     "a": "(1) บันทึกไม่อ้างการทดสอบที่ไม่ได้ทำ",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ความน่าเชื่อถือของ LEDGER",
+     "e": "หนึ่งช่อง",
+     "f": "ไม่มี",
+     "g": "รันสลับเครื่องหมายเพิ่ม = การทดสอบที่ไม่ได้ลงทะเบียน",
+     "h": "เกิดแล้ว"
+    },
+    {
+     "id": "T2 แก้สองแถวสมุด",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(1) ไม่ใช้คำตอบเก่า",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ค้นเจอคำตอบ",
+     "e": "สองแถว",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ = สมุดขัดกันเอง",
+     "h": "เกิดแล้ว"
+    },
+    {
+     "id": "T3 เติมเลขครั้ง",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(1) รู้ว่าเหลือเปิดได้อีกกี่ครั้ง",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ครบตามแผน",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ = ต้องเปิดใบดู",
+     "h": "แน่นอน"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 4,
+   "engineer": "a70a11bfebc870011",
+   "utc": "2026-12-26 13:00",
+   "commit": "43453ec",
+   "verdict": "PASS",
+   "verdict_note": "ยืนยัน T1–T3 บนดิสก์",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_DB1_drift_fade.md": "dd8ea13279f78ea4dc44ee9dd3b81f3972b564f55f376bb13a31b80519a912bc",
+    "Scripts/db1_drift_fade.py": "62c0fa426b573eb9e7c3ad84be9cbdf7152ee6221adda9143c54b1150183fbce",
+    "Research/find/db1_recompute.py": "b64c4c38c577e01a01016b1c0da854683af0dddc94399d5dcf8d8edb3af4f2b3"
+   },
+   "findings": [],
+   "proposals": [],
+   "numbers": []
+  }
+ ]
+}

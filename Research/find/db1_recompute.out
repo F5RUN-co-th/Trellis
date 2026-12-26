@@ -1,0 +1,21 @@
+price 4132.477 events 5535 cost [0.5  0.36 0.36 0.36]
+critical 2.737 | 10 seeds of 4000: [2.74, 2.74, 2.69, 2.72, 2.76, 2.72, 2.72, 2.74, 2.72, 2.72]
+all day 5: n 3244 of 3701 | g +0.022 (-0.027 to +0.071) se 0.0179 (1/sqrt n 0.0176) | line 0.161 swing 4.17 cost 0.330 | CLOSED | skipped close 7 cap 445 busy 5 | exits after planned time 1, share of sum +0.00, longest 0.4 h
+all day 15: n 2006 of 3701 | g +0.017 (-0.044 to +0.078) se 0.0223 (1/sqrt n 0.0223) | line 0.164 swing 5.09 cost 0.329 | CLOSED | skipped close 31 cap 1639 busy 25 | exits after planned time 2, share of sum +0.04, longest 1.2 h
+all day 30: n 1014 of 3701 | g +0.008 (-0.078 to +0.094) se 0.0314 (1/sqrt n 0.0314) | line 0.168 swing 5.54 cost 0.331 | CLOSED | skipped close 53 cap 2616 busy 18 | exits after planned time 1, share of sum +0.15, longest 1.2 h
+alone 5: n 1907 of 2107 | g +0.035 (-0.028 to +0.098) se 0.0230 (1/sqrt n 0.0229) | line 0.161 swing 4.30 cost 0.332 | CLOSED | skipped close 6 cap 193 busy 1 | exits after planned time 1, share of sum +0.00, longest 0.4 h
+alone 15: n 1215 of 2107 | g +0.020 (-0.059 to +0.100) se 0.0290 (1/sqrt n 0.0287) | line 0.166 swing 5.35 cost 0.332 | CLOSED | skipped close 14 cap 868 busy 10 | exits after planned time 2, share of sum +0.06, longest 1.2 h
+alone 30: n 613 of 2107 | g +0.080 (-0.033 to +0.193) se 0.0414 (1/sqrt n 0.0404) | line 0.165 swing 5.46 cost 0.334 | UNKNOWN | skipped close 26 cap 1461 busy 7 | exits after planned time 1, share of sum +0.02, longest 1.2 h
+night 5: n 1758 of 1828 | g +0.008 (-0.061 to +0.077) se 0.0251 (1/sqrt n 0.0239) | line 0.165 swing 3.73 cost 0.344 | CLOSED | skipped close 0 cap 67 busy 3 | exits after planned time 0, share of sum +0.00, longest 0.0 h
+night 15: n 1492 of 1828 | g +0.012 (-0.066 to +0.090) se 0.0285 (1/sqrt n 0.0259) | line 0.165 swing 4.79 cost 0.344 | CLOSED | skipped close 0 cap 308 busy 28 | exits after planned time 2, share of sum +0.37, longest 24.2 h
+night 30: n 1182 of 1828 | g +0.012 (-0.072 to +0.096) se 0.0307 (1/sqrt n 0.0291) | line 0.167 swing 5.07 cost 0.344 | CLOSED | skipped close 0 cap 607 busy 39 | exits after planned time 0, share of sum +0.00, longest 0.0 h
+
+open cell: net at centre 0.102 a year 6.9 | net at top 0.72 a year 49.0 | net at zero-cost line 0.061
+true 0.000: side close: total trades for 50% 288 (4 y), for 80% 492 (7 y)
+true 0.080: side close: total trades for 50% 1073 (16 y), for 80% 1834 (27 y)
+true 0.120: side close: total trades for 50% 3832 (56 y), for 80% 6551 (96 y)
+true 0.200: side pass: total trades for 50% 6513 (96 y), for 80% 11134 (163 y)
+true 0.250: side pass: total trades for 50% 1094 (16 y), for 80% 1870 (27 y)
+true 0.193: side pass: total trades for 50% 10292 (151 y), for 80% 17596 (258 y)
+events with no price after signal 0 unmeasured fx 57 | nan results among events with price 0 | buys 2901 sells 2634 | hour 0 6
+chance under zero effect that one cell of nine has t as large as the open cell: 0.196 its t 1.93
