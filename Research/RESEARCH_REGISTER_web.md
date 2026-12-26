@@ -470,6 +470,13 @@
 | option หมดอายุดึงราคาเข้าหา strike ไหม (หุ้นและดัชนี) | Golez, Jackwerth 2012 https://ideas.repec.org/a/eee/jfinec/v106y2012i3p566-585.html · Avellaneda, Lipkin https://math.nyu.edu/inmemoriam/avellaneda/PinningSlides.pdf · Zhang, Chen, Cai 2015 https://wpunj.edu/Weekly%20Options%20on%20Stock%20Pinning%20upto%20page%208.pdf | ดึงเข้าใน S&P futures และหุ้น · ฝั่งขายสุทธิไม่พบการดันออก · รายสัปดาห์ไม่มีนัยสำคัญ | 1992–2009 และอื่น | ไม่คิด | อ่านบางส่วน · Golez บทคัดย่อ [R8] | ไม่ใช่ทอง |
 | SPY ยังถูกดึงเข้า strike ไหม | Elms 2026 ผ่าน https://harbourfrontquant.substack.com/p/from-pinning-to-amplification-evidence | ไม่พบการดึงเข้า | 2016–2025 ⚠ แตะปี 2021+ | ไม่คิด | อ่านบางส่วน · หน้าสรุป [R8] | ห้ามใช้เลือก |
 | เอกสารรอบ 8 ที่เปิดไม่ได้หรือไม่ได้อ่าน | Neuberger/WGC https://gold.org/goldhub/research/gold-derivatives-market-impact · https://www.aimspress.com/article/id/676a38d5ba35de0ad141c3c3 · https://bearworks.missouristate.edu/cgi/viewcontent.cgi?article=1565&context=articles-cob · CME, SEC, OCC (403) | ไม่ทราบ | ไม่ทราบ | ไม่ทราบ | เปิดไม่ได้ [R8] | ไม่รู้ |
+| รายการอินดิเคเตอร์มาตรฐานมีอะไร และกติกาตามตำราคืออะไร | MT5 https://www.mql5.com/en/docs/indicators · TA-Lib 38e2d86 https://ta-lib.org/functions/ · StockCharts https://chartschool.stockcharts.com/table-of-contents/technical-indicators-and-overlays · TradingView https://www.tradingview.com/support/folders/43000587405-built-in-indicators/ | 210 แถว ใช้ทดสอบทิศได้ 147 (ชุดหลัก 72 เสริม 23 รูปแท่ง 52) · แหล่งขัดกันที่ CCI และ Ultimate Oscillator | ไม่ใช้ราคา | ไม่เกี่ยว | อ่านบางส่วน [IN1] | รายการของใบ IN-1 |
+| กติกาจับจังหวะบนทองชนะการถือยาวไหม (moving average, momentum) | Baur, Dichtl, Drobetz, Wendt 2020 https://ideas.repec.org/a/eee/finana/v71y2020ics1057521918306227.html · สรุป https://quantpedia.com/an-extensive-test-of-market-timing-strategies-in-the-gold-market/ | กว่า 4,000 กติกา บางกติกาดีกว่าถือยาว แต่ไม่ทนเมื่อคุมการเลือกจากหลายกติกา | 1990–2015 รายเดือน | หน้าที่อ่านไม่พูดถึง | บทคัดย่อ [IN1] | คำเตือนเรื่องลองหลายแบบ · คนละกรอบเวลา |
+| อินดิเคเตอร์เทคนิคทายผลตอบแทนทองได้ดีขึ้นไหม | Dichtl 2020 https://ideas.repec.org/a/eee/jocoma/v19y2020ics2405851319300716.html | ไม่มีวิธีใดทายได้ดีขึ้น | หน้าที่อ่านไม่บอก | หน้าที่อ่านไม่บอก | บทคัดย่อ [IN1] | คำเตือน |
+| เส้นเฉลี่ย 5 นาทีทายทองและเงินได้ไหม (ฉบับตีพิมพ์ของร่างในแถว 32 และ 52) | Batten, Lucey, McGroarty, Peat, Urquhart 2018 https://ideas.repec.org/a/eee/intfin/v52y2018icp102-113.html | ค่ามาตรฐานทายไม่ได้ บางค่าในชุดกว้างทายทองได้ | ร่างใช้ 2008–ก.ย. 2014 | ไม่พบ | บทคัดย่อ [IN1] | ใกล้ใบ IN-1 ที่สุด · ไม่บอกว่าคุ้มต้นทุนไหม |
+| แท่งเทียนกลับตัวบนทองได้กำไรไหม (candlestick) | Bindlish 2016 https://esource.dbs.ie/items/330ad0df-372c-40b8-8334-5811570aad39 | ไม่ทราบ | ไม่ทราบ (พิมพ์ 2016) | ไม่ทราบ | เปิดไม่ได้ (403) · เห็นเฉพาะผลค้น [IN1] | ไม่รู้ |
+| กติกาเทคนิคบนส่วนต่างราคาสินค้าได้กำไรไหม | https://research-portal.st-andrews.ac.uk/en/publications/technical-analysis-spread-trading-and-data-snooping-control/ | ผลค้น: 18,412 กติกา ดีสุด 17.6% ต่อปี | 1990–2016 | ไม่ทราบ | เปิดไม่ได้ (403) · เห็นเฉพาะผลค้น [IN1] | ไม่ใช่ทองเดี่ยว |
+| บล็อกทดสอบ Stochastic, CCI และกลยุทธ์จำนวนมากบนทองรายชั่วโมง | https://www.mql5.com/en/blogs/post/785683 · https://www.mql5.com/en/blogs/post/786235 · https://www.mql5.com/en/blogs/post/782288 | ไม่เปิดอ่าน | ปีล่าสุด ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน [IN1] | ห้ามใช้เลือก |
 
 ## คำค้นที่ใช้แล้ว (2026-12-25)
 
@@ -934,3 +941,15 @@
 **[R8-Claude] (26 ธ.ค. 2026)**
 
 - Caminschi Heaney "Fixing a leaky fixing" London PM gold fixing first minutes trades predict fixing direction returns basis points four minutes GC GLD informed traders
+
+**[IN1-อินดิเคเตอร์] (26 ธ.ค. 2026)**
+
+- technical indicators gold XAUUSD intraday profitability test MACD RSI Bollinger moving average transaction costs study
+- technical trading rules gold futures daily data snooping reality check moving average RSI stochastic out-of-sample transaction costs journal
+- forecasting gold returns technical indicators principal component out-of-sample R2 moving average momentum volume journal gold price predictability
+- candlestick patterns profitability gold futures OR precious metals test technical analysis paper
+- technical trading rules commodity futures gold large universe rules false discovery rate oscillators channel breakout support resistance filter rules transaction costs persistence
+- gold price intraday hourly RSI MACD stochastic Williams %R CCI trading strategies tested empirical results profit after spread academic paper forex and gold
+- Dichtl "Forecasting excess returns of the gold market" Can we learn from stock market predictions technical indicators abstract
+- Batten Lucey McGroarty Peat Urquhart 2018 "Does intraday technical trading have predictive power in precious metal markets" transaction costs break-even
+- moving average trading rules gold spot daily London fix profitability transaction costs 2000-2015 study "gold" technical trading rules MA MACD RSI journal results
