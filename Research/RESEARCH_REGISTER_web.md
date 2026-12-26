@@ -454,6 +454,22 @@
 | เอกสารที่โหลดในรอบ 7 แต่ไม่ได้ใช้ (margin, ETF ทอง, รายงานทางการ) | BCBS d526, d537 Review of margining practices https://www.bis.org/bcbs/publ/d526.htm · CME Clearing Margining Practices ธ.ค. 2023 (เก็บที่ CFTC) · CME CST610 · Da, Shive 10.1111/eufm.12137 · Nguyen และคณะ 2019 The risk premium of gold 10.1016/j.jimonfin.2019.02.011 · NYSE Arca 34-63267 · NBER w24122 (ไฟล์เสีย) · Qing Yu HEC Montréal (ทองและแพลทินัมทำนายเศรษฐกิจ) | ไม่ทราบ | หลายช่วง บางฉบับ ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน · เห็นแค่หน้าแรก [R7] | ไม่รู้ |
 | ประมูลทองลอนดอนจบเมื่อไร และส่วนต่างใครรับ | ICE LBMA Gold Price Methodology https://www.ice.com/publicdocs/LBMA_Gold_Price_and_LBMA_Silver_Price_Calculation_Methodology.pdf · Specification https://www.ice.com/publicdocs/futures/IBA_Gold_Auction_Specification.pdf | รอบละ 30 วินาที · จบเมื่อซื้อกับขายต่างกันไม่เกิน 10,000 oz · ส่วนต่างแบ่งเท่ากันในผู้ร่วมโดยตรงทุกราย | ฉบับปัจจุบัน ⚠ แตะปี 2021+ ใช้เป็นกติกาเท่านั้น · เกณฑ์ปี 2015–2020 ยังไม่ยืนยัน | ไม่เกี่ยว | อ่านบางส่วน · Claude เปิดข้อ 6–9 [R8] | แรงที่เหลือหลังรอบสุดท้ายไม่เกิน 100 สัญญา |
 | ผู้ปรับ hedge option ดึงราคาเข้าหรือดันออกจาก strike (หุ้น) | Ni, Pearson, Poteshman 2005 https://ideas.repec.org/a/eee/jfinec/v78y2005i1p49-87.html · Pearson, Poteshman, White https://ou.edu/dam/price/Finance/CFS/paper/pdf/pearsonPoteshmanWhite.pdf | ผลค้นให้ทิศขัดกันเอง ฉบับหลังเปิดแล้วอ่านข้อความไม่ได้ | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้นของ Engineer [R8] | ไม่รู้ |
+| ทองขยับอย่างไรรอบประมูลลอนดอนระบบเก่าและใหม่ | Aspris, Foley, Gratton, O'Neill 2017 https://efmaefm.org/0EFMAMEETINGS/EFMA%20ANNUAL%20MEETINGS/2017-Athens/papers/EFMA2017_0580_fullpaper.pdf | ตามทิศสุดท้าย 9.08 และ 6.70 bp ถึงตอนจบ หลังจบราว 0 · ต้องรู้ทิศล่วงหน้า | ก.พ. 2012–เม.ย. 2015 | ไม่คิด | อ่านบางส่วน · ตาราง 1–2, ข้อ 4.2.1, 5.1 Claude เปิดเอง [R8] | ค้านการเข้าหลังจบ |
+| ปริมาณในประมูลดันราคาเงินไหม | Pirrone (FCA) 2018 https://www.fca.org.uk/publication/research/research-note-on-the-representativeness-of-the-lbma-silver-auction.pdf | ราคาระยะยาวต่อ 1 SD: ฝั่งซื้อ −$0.002 ฝั่งขาย −$0.011 | มี.ค.–ก.ย. 2017 | ไม่คิด | อ่านบางส่วน · ตาราง 5 Claude เปิดเอง [R8] | เงิน ไม่ใช่ทอง |
+| ประมูลลอนดอนปี 2015 รอบละกี่วินาที ประกาศเมื่อไร | IBA https://web.archive.org/web/20150908090831/https://www.theice.com/iba/lbma-gold-price · Alchemist 78 https://www.ice.com/publicdocs/Alch78Hutcheson.pdf · รายงานย้อนหลัง https://www.ice.com/report-center/category/iba | 45 วินาที 20,000 oz · ส่งสดให้ผู้กระจายข้อมูล · เว็บหลังจบ | 2015 | ไม่เกี่ยว | อ่านบางส่วน · ยังไม่ได้ลองโหลดประวัติ [R8] | เวลาและข้อมูล |
+| ฝั่งที่เกินสัมพันธ์กับราคาในประมูลไหม (ตลาดธัญพืชโตเกียว) | Eaves, Melvin, Mohapatra 2008 https://ideas.repec.org/a/eee/empfin/v15y2008i3p533-548.html | สัมพันธ์บวกจนจบประมูล | ไม่ทราบ | ไม่ทราบ | บทคัดย่อ · ผ่านผลค้น [R8] | ไม่ใช่ทอง ไม่ใช่หลังจบ |
+| มูลค่าสัญญาค้างทำนายผลตอบแทนสินค้าไหม | Hong, Yogo NBER 16712 https://www.nber.org/system/files/working_papers/w16712/w16712.pdf | +0.73% ต่อเดือนต่อ 1 SD (t 2.50) | 1965–2008 รายเดือน | ไม่คิด | อ่านบางส่วน · ตาราง 6 Claude เปิดเอง [R8] | พอร์ตสินค้ารวม ไม่ใช่ทองรายวัน |
+| สัญญาค้างกับการกลับทางรายสัปดาห์ | Wang, Yu 2004 https://ideas.repec.org/a/eee/jbfina/v28y2004i6p1337-1361.html ผ่าน https://quantpedia.com/strategies/short-term-reversal-with-futures | กลับทาง · กลุ่มปริมาณสูงสัญญาค้างต่ำ 0.50% ต่อสัปดาห์ (t 3.45) | ไม่ทราบ | ก่อนต้นทุน | อ่านบางส่วน · หน้าสรุปเท่านั้น [R8] | ค้านการตามทาง |
+| สัญญาค้างหรือสถานะผู้เล่นนำราคาไหม | Yang, Bessler, Fung 2004 https://ideas.repec.org/a/taf/apeclt/v11y2004i9p569-573.html · Kang, Rouwenhorst, Tang 2020 https://ideas.repec.org/a/bla/jfinan/v75y2020i1p377-417.html · Pradkhan 2016 https://ideas.repec.org/a/wly/jfutmk/v36y2016i5p421-456.html · Schmich 2018 https://www.storre.stir.ac.uk/bitstream/1893/28339/1/Three%20Essays%20on%20the%20Dynamics%20of%20Commodity%20Markets.pdf | Yang: ไม่นำราคา · Kang: กลับ 16 bp ในสัปดาห์ถัดไป · Pradkhan: มีผลเมื่อแยกช่วงตลาด · Schmich: ผลตอบแทนนำสถานะ | ต่างกัน | ไม่ทราบ | บทคัดย่อ · ผ่านผลค้น · Schmich อ่านบางส่วน [R8] | ส่วนใหญ่ค้าน |
+| สัญญาค้างทองทำนายราคาไหม (จีน) | Huang และคณะ 2025 https://www.atlantis-press.com/article/126011583.pdf | R² 0.55 กับระดับราคาเวลาเดียวกัน | 2021–2023 ⚠ แตะปี 2021+ | บางส่วน | อ่านบางส่วน [R8] | ห้ามใช้เลือก |
+| CME ประกาศสัญญาค้างกี่โมง ย้อนหลังฟรีไหม | CME https://web.archive.org/web/20161225080426/http://www.cmegroup.com/market-data/daily-bulletin.html · https://web.archive.org/web/20160404153833/http://www.cmegroup.com/trading/about-settlements.html · Q2010-06 https://www.cmegroup.com/tools-information/lookups/advisories/market-data/Q2010-06.html | เบื้องต้น 21:00 จริง 10:00 ชิคาโก · FTP ย้อนหลังเลิกแล้ว | 2010–2020 | ไม่เกี่ยว | อ่านบางส่วน [R8] | เวลาและข้อมูล |
+| กองทุนทองทวีคูณปรับกี่โมง เงินเท่าไร | ProShares Trust II 10-K 2012 https://stocklight.com/stocks/us/nysearca-vixy/proshares-vix-short-term-futures-etf/annual-reports/nysearca-vixy-2013-10K-13658251.pdf · etfdb.com ใน web.archive.org | ราว 10:00 นิวยอร์ก · UGL $335.1 ล้าน GLL $92.4 ล้าน สิ้นปี 2012 | 2008–2020 | ไม่เกี่ยว | อ่านบางส่วน [R8] | แรงและเวลา |
+| ซื้อขายทอง $1 ล้านดันราคาเท่าไร (เพิ่มจากแถว 291) | Ready, Ready 2019 https://www.ou.edu/content/dam/price/Finance/energyfinanceconference/2019/ready-ready.pdf · Tóth และคณะ 2011 https://arxiv.org/pdf/1105.1694 | 0.22 bp ทุกนาที · 0.13 bp ที่นาที settlement · กฎรากที่สอง | 2007–2014 · 2007–2010 | ไม่คิด | อ่านบางส่วน [R8] | คิดเพดานของแรงซื้อขายได้ |
+| กองทุนทวีคูณดันราคาในตลาดอื่นไหม | Tuzun 2013 https://www.federalreserve.gov/pubs/feds/2013/201348/201348pap.pdf · Todorov 2021 https://www.bis.org/publications/working-paper-952-passive-funds-affect-prices-evidence-most-etf-dominated-asset-classes.pdf · Barbon และคณะ https://www.alexandria.unisg.ch/server/api/core/bitstreams/5a99db31-0d37-4f86-9502-8cb0f3bff4fe/content | S&P ขึ้น 1% ดัน 6.9 bp · การถดถอยของ Todorov ไม่มีทอง | ถึง 2020 | ไม่แน่ใจ | อ่านบางส่วน [R8] | คนละตลาด |
+| ธนาคารซื้อหรือขาย option ทองสุทธิ หาย้อนหลังที่ไหน | CFTC Bank Participation Report https://www.cftc.gov/MarketReports/BankParticipationReports/index.htm และ web.archive.org | ขายสุทธิ 13 จาก 17 เดือน · ไม่ปรับ delta | 2012–2020 (17 เดือน) | ไม่เกี่ยว | อ่านบางส่วน · subagent รวมเลขเอง [R8] | ฝั่งบางส่วน |
+| option หมดอายุดึงราคาเข้าหา strike ไหม (หุ้นและดัชนี) | Golez, Jackwerth 2012 https://ideas.repec.org/a/eee/jfinec/v106y2012i3p566-585.html · Avellaneda, Lipkin https://math.nyu.edu/inmemoriam/avellaneda/PinningSlides.pdf · Zhang, Chen, Cai 2015 https://wpunj.edu/Weekly%20Options%20on%20Stock%20Pinning%20upto%20page%208.pdf | ดึงเข้าใน S&P futures และหุ้น · ฝั่งขายสุทธิไม่พบการดันออก · รายสัปดาห์ไม่มีนัยสำคัญ | 1992–2009 และอื่น | ไม่คิด | อ่านบางส่วน · Golez บทคัดย่อ [R8] | ไม่ใช่ทอง |
+| SPY ยังถูกดึงเข้า strike ไหม | Elms 2026 ผ่าน https://harbourfrontquant.substack.com/p/from-pinning-to-amplification-evidence | ไม่พบการดึงเข้า | 2016–2025 ⚠ แตะปี 2021+ | ไม่คิด | อ่านบางส่วน · หน้าสรุป [R8] | ห้ามใช้เลือก |
+| เอกสารรอบ 8 ที่เปิดไม่ได้หรือไม่ได้อ่าน | Neuberger/WGC https://gold.org/goldhub/research/gold-derivatives-market-impact · https://www.aimspress.com/article/id/676a38d5ba35de0ad141c3c3 · https://bearworks.missouristate.edu/cgi/viewcontent.cgi?article=1565&context=articles-cob · CME, SEC, OCC (403) | ไม่ทราบ | ไม่ทราบ | ไม่ทราบ | เปิดไม่ได้ [R8] | ไม่รู้ |
 
 ## คำค้นที่ใช้แล้ว (2026-12-25)
 
@@ -846,3 +862,75 @@
 
 - stock price clustering option expiration dates strike delta hedging net purchased vs net written option positions push toward or away from strike Ni Pearson Poteshman
 - LBMA Gold Price auction methodology imbalance threshold 10,000 oz rounds "imbalance" shared equally direct participants final round ICE Benchmark Administration
+
+**[R8-จ1 และ จ2] (26 ธ.ค. 2026)**
+
+- LBMA Gold Price auction order imbalance buy sell volume predicts gold returns after auction intraday
+- gold futures open interest change predicts next day return COMEX price volume open interest
+- ICE Benchmark Administration LBMA Gold Price auction "bid volume" "ask volume" "imbalance" historical auction transparency report each round published timing
+- CME Group daily volume and open interest preliminary final report time published "open interest" preliminary 7:00 a.m. final 10:00 a.m. Central metals daily bulletin
+- Wang Yu "Trading activity and price reversals in futures markets" change in open interest volume weekly return reversal gold futures
+- Hong Yogo "What does futures market interest tell us about the macroeconomy and asset prices" open interest growth predicts commodity returns metals
+- price change and open interest change interaction momentum futures daily return continuation versus short covering empirical test gold silver commodity futures paper
+- LBMA Gold Price auction electronic 2015 microstructure order imbalance rounds futures price impact during auction post-auction return paper "LBMA Gold Price" "imbalance" study
+- LBMA Precious Metals Transparency Reports ICE auction report page 178 gold historical rounds bid volume offer volume download delayed
+- Caminschi "LBMA Gold Price" OR "London gold fixing" electronic auction futures returns after fixing price reversal order imbalance thesis University of Western Australia
+- lagged open interest volume futures returns predictability daily "open interest" gold silver futures Granger causality returns trading volume COMEX nonlinear
+- COMEX gold futures historical daily open interest free data since 2003 Quandl CHRIS CME_GC1 "Previous Day Open Interest"
+- CME Group clearing advisory notice preliminary open interest publication time daily bulletin COMEX NYMEX "open interest" 2013 OR 2014 OR 2015 OR 2016 preliminary final report next business day a.m.
+- Stirling thesis "Three Essays on the Dynamics of Commodity Markets" open interest announcement futures returns respond publication CME preliminary open interest
+- Pradkhan "Information content of trading activity in precious metals futures markets" open interest predict gold returns Markov switching daily
+- Tokyo Grain Exchange Walrasian auction Eaves Williams order imbalance first round predicts price futures return after auction
+- CME daily bulletin historical archive ftp free download gold futures open interest by day 2005 2010 "daily bulletin" archive ftp.cmegroup.com
+- open interest confirms price trend futures technical rule tested daily returns "rising open interest" "falling open interest" momentum commodity futures out-of-sample academic China gold futures
+- daily change in open interest and next-day futures returns liquidity provision reversal "open interest" commodity futures 24 markets daily short-term reversal volume open interest evidence gold t-statistic
+- Wang Yu 2004 "Trading activity and price reversals in futures markets" pdf full text contrarian profits high volume low open interest table 24 futures gold silver copper
+- gold auction LBMA 2015-2020 first round imbalance bids offers excess demand gold price direction rest of day analysis IBA transparency report data
+- CME_GC1 Quandl continuous gold futures columns "Prev. Day Open Interest" 1974 python dataset gold open interest daily csv github
+- "open interest" "gold futures" next day return regression "change in open interest" daily 2000-2015 hedge fund price pressure predict GLD returns SSRN
+- stock index futures or currency futures daily "open interest" change predicts next day return sign price-open interest rule new longs short covering empirical evidence insignificant
+- "open interest" does not Granger cause returns 11 futures markets daily volume open interest futures returns causality gold crude study
+- Eaves Melvin Mohapatra excess demand and price formation during a Walrasian auction Tokyo Grain Exchange excess demand subsequent price change after auction full text
+- Yang Bessler Fung "The informational role of open interest in futures markets" 2004 Applied Economics Letters storable nonstorable open interest does not drive prices gold
+- Kang Rouwenhorst Tang "A Tale of Two Premiums" speculators position change price reversal following week gold commodity futures total open interest
+
+**[R8-จ3 และ จ4] (26 ธ.ค. 2026)**
+
+- leveraged ETF rebalancing gold futures end-of-day price impact commodity leveraged ETFs study
+- option expiration pinning strike clustering gold GLD ETF options COMEX gold futures options evidence study
+- ProShares Ultra Gold UGL UltraShort Gold GLL net assets December 31 2012 10-K ProShares Trust II gold futures rebalance
+- stock price pinning option expiration ETFs evidence clustering at strike "ETF" options expiration Ni Pearson Poteshman gold ETF
+- Golez Jackwerth "Pinning in the S&P 500 futures" anti-cross-pinning basis points expiration working paper pdf
+- gold futures options expiration effect COMEX price pinning max pain academic volatility returns option expiration day gold silver "expiration" empirical
+- DGP DZZ DB Gold Double Long ETN outstanding market value million VelocityShares UGLD 3x Long Gold ETN assets 2012 2013 2016 2019
+- Todorov "Passive funds affect prices" ETF futures gap leverage rebalancing gold silver natural gas crude oil table commodity ETFs
+- weekly options expiration effect on commodity ETF GLD SLV USO pinning price volatility weeklys "GLD" study delta hedging
+- leveraged inverse gold exchange-traded products daily rebalancing gold futures volatility intraday last hour evidence UGL GLL DGP DZZ rebalancing demand volume share
+- CFTC working paper leveraged ETF commodity futures rebalancing "gold" end-of-day trading futures impact swap dealers index traders
+- COMEX gold futures GC average daily volume contracts 2012 2013 2016 2019 2020 annual volume CME Group metals monthly volume report
+- DB Gold Double Long ETN DGP assets under management million 2012 OR 2013 OR 2015 OR 2016 etf.com OR etfdb gold leveraged funds DZZ UGLD DGLD assets
+- square-root law market impact futures Y prefactor daily volatility participation "square root" impact Toth Bouchaud anomalous price impact futures
+- FIA annual volume survey 2012 2013 top metals futures "Gold Futures, Comex" contracts total annual volume
+- market makers net long or net short gold options dealers net gamma commodity options hedging pressure gold futures options positions swap dealers producers calls puts CFTC net position gold options
+- GLD ETF options customer net demand market maker net gamma exposure open/close data ETF options signed volume gold trust study
+- option dealers gamma commodity futures "gold" intraday momentum OR reversal net gamma exposure options on futures open interest expiration paper
+- CFTC Bank Participation Report options COMEX gold banks long calls short calls puts historical "options" gold bank participation
+- SPDR Gold GLD weekly options launch date 2010 "weeklys" CBOE Available Weeklys GLD started trading exercise PM settled 4:00 expiration Friday
+- COMEX gold options OG expiration time four business days before end of month 4:30 p.m. New York trading terminates CME rulebook chapter 115 reference price 1:30
+- free historical option open interest by strike GLD 2012 2020 download OCC series open interest history OptionMetrics alternative dolthub options
+- VelocityShares 3x Long Gold ETN UGLD S&P GSCI Gold Index ER settlement price daily rebalancing closing indicative value 1:30 p.m. pricing supplement
+- leveraged ETF rebalancing price reversal next day after close overnight evidence 2006-2015 leveraged ETFs last half hour return reversal basis points
+- Commitments of Traders gold options delta hedging dealers short options gold producers collars central bank "gold" option writers bullion banks net long gamma lease 1990s hedging price effects
+- Neuberger "Gold Derivatives: The Market Impact" World Gold Council dealers options gamma net short delta hedging gold producers sell calls
+- Ni Pearson Poteshman White "Does option trading have a pervasive impact on underlying stock prices" market maker net gamma ETFs options sign
+- CFTC Bank Participation Report options 2012 2013 2015 "CMX GOLD" long calls short calls long puts short puts NON U.S. banks options market
+- gold options market makers dealers "short gamma" OR "long gamma" gold 2013 OR 2015 OR 2016 OR 2018 strike expiry GLD options open interest pinned barrier analysts
+- ProShares Ultra Gold UltraShort Gold benchmark change LBMA gold price PM to Bloomberg Gold Subindex effective date NAV calculation time 1:30 p.m.
+- ProShares Trust II 10-K 2018 OR 2019 OR 2020 Ultra Gold total shareholders equity "NAV Calculation Time" gold annual report pdf stocklight
+- NUGT DUST leveraged gold miners ETF rebalancing effect GDX gold price end of day 2016 2017 rebalance flow hedge swaps
+- options on commodity futures expiration day pinning crude oil OR corn OR gold futures settlement near strike delta hedging empirical paper "commodity" pinning
+- CBOE weeklys GLD added June 2010 weekly options list equity ETF "GLD" weekly options pilot expansion history
+
+**[R8-Claude] (26 ธ.ค. 2026)**
+
+- Caminschi Heaney "Fixing a leaky fixing" London PM gold fixing first minutes trades predict fixing direction returns basis points four minutes GC GLD informed traders
