@@ -52,6 +52,7 @@ def report(R, years, B=4000):
         z = R[:, 5 + c] / (R[:, 4] * math.sqrt(h)); z = z[np.isfinite(z)]; s = [(z >= k).mean() for k in KS]; k = next((a for a, b in zip(KS, s) if b <= HIT), None); ks.append(k)
         D = None if k is None else k * R[:, 4] * math.sqrt(h) * 1e4
         print(f"ถือ {h * 5 // 60} นาที: ราคาไปถึงระยะนี้ฝั่งใดฝั่งหนึ่ง " + " · ".join(f"{a}: {b:.3f}" for a, b in zip(KS, s)) + (f" → stop {k} เท่า = กลาง {np.median(D):.1f} bp 90% {np.quantile(D, .9):.1f} bp" if k else " → ไม่มีค่าที่ถูกชนไม่เกิน 10%"))
+        w = R[:, 5 + c]; w = w[np.isfinite(w)] * 1e4; print(f"   ข้อมูลหมดก่อนครบเวลา {len(R) - len(w)} ครั้ง · ระยะสองฝั่งไกลสุด กลาง {np.median(w):.1f} bp 99% {np.quantile(w, .99):.1f} bp สูงสุด {w.max():.1f} bp" + (f" · stop 99% {np.quantile(D, .99):.1f} bp สูงสุด {D.max():.1f} bp" if k else ""))
     X = []; names = []
     for name, w in cells(R, star):
         for c, h in enumerate(m.HOLD):
