@@ -114,9 +114,9 @@ def planted(F):
     X, n = F[1], F[2]; b, v = (X[:, n.index(q)] for q in ("T01 SMA20 สถานะ M60", "ผันผวน 1ชม./24ชม.")); return np.where(v >= np.nanquantile(v, .9), b, -b / 9)
 
 
-def extra(t, P, got):
+def extra(t, P, got, skip=1.):
     """รายงานอย่างเดียว ไม่ใช้เลือก: รายปี เข้าช้า 1 และ 2 นาที (ออกเวลาเดิม) ต้นทุนแยก และทุนที่โอกาสล้างใน 5 ปีไม่เกิน 2% ที่ค่ากลาง"""
-    import math; from statistics import NormalDist; import in1_system as Y; cdf, sp, yrs = NormalDist().cdf, Y.spread(), (t[-1] - t[0]) / 1440 / 365.25 - 1
+    import math; from statistics import NormalDist; import in1_system as Y; cdf, sp, yrs = NormalDist().cdf, Y.spread(), (t[-1] - t[0]) / 1440 / 365.25 - skip                            # skip = ปีแรกที่ยังไม่เทรด
     ruin = lambda m, s, n, C: cdf((-C - m * n) / (s * n ** .5)) + math.exp(max(-700., -2 * C * m / s ** 2)) * cdf((-C + m * n) / (s * n ** .5))
     print(f"ต้นทุนที่ใช้ตัดสิน ${COST} ต่อไม้: ครึ่ง spread ตอนเข้าและครึ่งตอนออก · commission และ slippage ตอนเข้า = ไม่ได้ใส่ · slippage ตอนชน stop ใส่ในชั้น 2")
     for i, (n, x) in enumerate(got.items()):
@@ -134,13 +134,13 @@ def store(f, got, R):
     with open(f, "xb") as h: np.savez(h, names=np.array(names), g=g, se=se, crit=crit, p=p, need=need, S=S, verdict=np.array([v[0] for v in V]), hold=np.array([x["sig"][3] for x in got.values()]), pick=i, passed=int(ok.sum()), cut=float((crit * se * S)[i]) * PRICE, code=code_sha(), **d)
 
 
-def layer2(t, P, out):
-    """ชั้น 2 จาก layer1.npz เท่านั้น · รอบที่ล้มเก็บไว้ รอบใหม่ใช้โฟลเดอร์ถัดไป"""
+def layer2(t, P, out, start="2013-01-01"):
+    """ชั้น 2 จาก layer1.npz เท่านั้น · start = วันแรกที่ชั้น 1 ของช่องนั้นเทรดได้ · รอบที่ล้มเก็บไว้ รอบใหม่ใช้โฟลเดอร์ถัดไป"""
     import in1_system as Y; f = lambda *x: os.path.join(out, *x); L = np.load(f("layer1.npz")); i = int(L["pick"]); k = [n for n in ("sys", "sys_2", "sys_3") if os.path.exists(f(n))]
     if any(os.path.exists(f(n, "report.txt")) for n in k) or len(k) == 3: raise SystemExit("มีรายงานชั้น 2 แล้ว หรือรันครบสามรอบ")
     if i < 0: print("ชั้น 2: ไม่มีช่องผ่านชั้น 1"); return
-    q = ("sys", "sys_2", "sys_3")[len(k)]; hold = int(L["hold"][i]); tr = Y.trades(t, P, L[f"{i}_a"], L[f"{i}_z"], L[f"{i}_side"], hold, Y.K, PRICE, Y.spread(), Y.slip()); op = Y.chances(t, P, tr, hold, int(np.datetime64("2013-01-01", "D").astype(int)) * 1440); Y.write(f(q), tr, op)
-    json.dump(dict(cell=str(L["names"][i]), cut=round(float(L["cut"]), 4), passed=int(L["passed"]), code1=str(L["code"]), code2=code_sha()), open(f(q, "pick.json"), "w", encoding="utf-8"), ensure_ascii=False); r = subprocess.run([sys.executable, "-B", os.path.join(Q.HERE, "goal_measure.py"), f(q, "trades.csv"), "2013-01-01", "2021-01-01", str(PRICE), f(q, "opps.csv")], capture_output=True, text=True, encoding="utf-8")
+    q = ("sys", "sys_2", "sys_3")[len(k)]; hold = int(L["hold"][i]); tr = Y.trades(t, P, L[f"{i}_a"], L[f"{i}_z"], L[f"{i}_side"], hold, Y.K, PRICE, Y.spread(), Y.slip()); op = Y.chances(t, P, tr, hold, int(np.datetime64(start, "D").astype(int)) * 1440); Y.write(f(q), tr, op)
+    json.dump(dict(cell=str(L["names"][i]), cut=round(float(L["cut"]), 4), passed=int(L["passed"]), code1=str(L["code"]), code2=code_sha()), open(f(q, "pick.json"), "w", encoding="utf-8"), ensure_ascii=False); r = subprocess.run([sys.executable, "-B", os.path.join(Q.HERE, "goal_measure.py"), f(q, "trades.csv"), start, "2021-01-01", str(PRICE), f(q, "opps.csv")], capture_output=True, text=True, encoding="utf-8")
     open(f(q, "report.txt" if r.returncode == 0 else "error.txt"), "w", encoding="utf-8").write(r.stdout + r.stderr); print(L["names"][i], len(tr), "ไม้\n" + r.stdout + r.stderr); assert r.returncode == 0, "goal_measure หยุด"
 
 

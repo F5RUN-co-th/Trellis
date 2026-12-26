@@ -114,9 +114,14 @@ def late(t, P, x, d):
 def second(t, P, out):
     """ชั้น 2 ของ in2_combo โดยคูณ spread ด้วยอัตราตอนเข้าของช่องที่เลือก"""
     import in1_system as Y; L = np.load(os.path.join(out, "layer1.npz")); W = json.load(open(os.path.join(out, "wide.json"), encoding="utf-8")); old = Y.spread; k = W[str(L["names"][int(L["pick"])])] if int(L["pick"]) >= 0 else 1.
-    Y.spread = lambda *x: old(*x) * k; print(f"spread ในชั้น 2 คูณ {k:.2f}")
-    try: C.layer2(t, P, out)
+    start = str(np.datetime64(int(np.unique(t // DAY)[BACK]), "D")) if int(L["pick"]) >= 0 and str(L["names"][int(L["pick"])])[0] == "ค" else "2013-01-01"   # กติกาเทรดได้หลัง 60 วันแรก ต้นไม้หลังปีแรก ตรงกับ judge
+    Y.spread = lambda *x: old(*x) * k; print(f"spread ในชั้น 2 คูณ {k:.2f} · ชั้น 2 เริ่ม {start}")
+    try: C.layer2(t, P, out, start)
     finally: Y.spread = old
+
+
+def extra(t, P, got):
+    for rule in (True, False): C.extra(t, P, {n: x for n, x in got.items() if (n[0] == "ค") == rule}, BACK / 252 if rule else 1.)
 
 
 def test(t, B, P, out, plant=None):
@@ -127,7 +132,7 @@ def test(t, B, P, out, plant=None):
         if V[i][0].startswith("ผ่าน") and not plant and l1 < need[i]: V[i] = (f"ยังบอกไม่ได้ (เข้าช้า 1 นาที g {l1:+.3f} ต่ำกว่าเส้นรอด)", s)
     json.dump(W, open(os.path.join(out, "wide.json"), "w", encoding="utf-8"), ensure_ascii=False); C.store(os.path.join(out, "layer1.npz"), got, (names, g, se, crit, p, need, V, S)); print(f"ช่อง {len(names)} · ค่าวิกฤต {crit:.2f} · คำทำนาย tick: {said[0]} · " + " · ".join(f"{m:+.4f} ± {h:.4f}" for m, h in said[1]))
     for i in np.argsort(p): n = names[i]; print(f"{n} · {N[i]} ไม้ · แกว่ง {S[i] * 1e4:.1f} bp · เส้นรอด {need[i]:.3f} เส้นกำไรต่อปี {year[i]:.3f} · จับได้ {(crit + Q.Z80) * se[i]:.3f} · g {raw[i]:+.3f} [{raw[i] - crit * se[i]:+.3f}, {raw[i] + crit * se[i]:+.3f}] p {p[i]:.4f} · spread {W[n]:.2f} เท่า · {V[i][0]}", flush=True)
-    second(t, P, out); C.extra(t, P, got)
+    second(t, P, out); extra(t, P, got)
 
 
 def main(a):
@@ -138,7 +143,7 @@ def main(a):
     if a[0] == "test": os.makedirs(a[2])
     t, B = Q.load(a[1]); P = C.mid(a[1], t, B); print(f"[SIM-SEARCH 2012–2020] {a[0]} · code {code_sha()}", flush=True)
     if a[0] == "test": return test(t, B, P, a[2])
-    second(t, P, a[2]); L = np.load(os.path.join(a[2], "layer1.npz")); C.extra(t, P, {str(n): {k: L[f"{i}_t_{k}"] for k in ("a", "z", "s", "g", "yr")} for i, n in enumerate(L["names"])})
+    second(t, P, a[2]); L = np.load(os.path.join(a[2], "layer1.npz")); extra(t, P, {str(n): {k: L[f"{i}_t_{k}"] for k in ("a", "z", "s", "g", "yr")} for i, n in enumerate(L["names"])})
 
 
 def world(rng, days=260):
@@ -218,6 +223,7 @@ def flow():
         with contextlib.redirect_stdout(h): test(t, P - np.array([[.1]] * 4 + [[0]]), P, a, plant=(way, .8))
         o = h.getvalue(); L = np.load(os.path.join(a, "layer1.npz")); n = str(L["names"][int(L["pick"])]); i = int(L["pick"]); assert int(L["passed"]) > 0 and L["g"][i] > 0 and "spread ในชั้น 2 คูณ 1.00" in o and "(1) อยู่รอด" in o and o.count("รายปี g") == 100, o[-3000:]
         j = [str(x) for x in L["names"]].index(PRED); x = L[f"{j}_side"]; q = np.searchsorted(G[0], L[f"{j}_a"], "right") - 1; assert (x == -np.sign(G[1][PRED[:-7]][q])).all()   # ฝังให้กลับ → บันทึกเป็นไม้สวน
+        assert "\n2012-" in open(os.path.join(a, "sys", "trades.csv")).read() and "ชั้น 2 เริ่ม 2012-03" in o, o[:400]   # ไม้ปีแรกของกติกาต้องถูกนับในชั้น 2
         os.makedirs(b); [shutil.copy(os.path.join(a, f), b) for f in ("layer1.npz", "wide.json")]
         with contextlib.redirect_stdout(io.StringIO()) as h: main(["layer2", "x", b])
         assert open(os.path.join(a, "sys", "trades.csv")).read() == open(os.path.join(b, "sys", "trades.csv")).read() and o.endswith(h.getvalue()[h.getvalue().index("ต้นทุนที่ใช้ตัดสิน"):])
