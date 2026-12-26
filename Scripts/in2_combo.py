@@ -34,13 +34,23 @@ def feats(t, P):
     return dec, np.stack(X, 1), names, d
 
 
-def tree(X, y, tr, te):
-    import lightgbm as lgb
-    return lgb.train(LGB, lgb.Dataset(X[tr], y[tr], params=dict(max_bin=63, verbose=-1)), ROUNDS).predict(X[te], num_threads=LGB["num_threads"])
+KEEP = {}                                                                                           # ใช้ใน fa และ power: ส่วนที่ไม่ขึ้นกับผล (การแบ่งช่วงตัวแปร และ AᵀA) คิดครั้งเดียวต่อเวลาถือและปี
 
 
-def line(X, y, tr, te):
-    m, s = X[tr].mean(0), X[tr].std(0) + 1e-6; A = (X[tr] - m) / s; M = (A.T @ A).astype(float); b = np.linalg.solve(M + RIDGE * len(A) * np.eye(len(M)), (A.T @ y[tr]).astype(float)); return ((X[te] - m) / s) @ b
+def tree(X, y, tr, te, key=None):
+    import lightgbm as lgb; d = KEEP.get(("t", key)) if key else None
+    if d is None: d = lgb.Dataset(X[tr], y[tr], params=dict(max_bin=63, verbose=-1))
+    else: d.set_label(y[tr])
+    b = lgb.train(LGB, d, ROUNDS)
+    if key: KEEP["t", key] = d
+    return b.predict(X[te], num_threads=LGB["num_threads"])
+
+
+def line(X, y, tr, te, key=None):
+    m, s = X[tr].mean(0), X[tr].std(0) + 1e-6; A = (X[tr] - m) / s; M = KEEP.get(("l", key)) if key else None
+    if M is None: M = (A.T @ A).astype(float)
+    if key: KEEP["l", key] = M
+    b = np.linalg.solve(M + RIDGE * len(A) * np.eye(len(M)), (A.T @ y[tr]).astype(float)); return ((X[te] - m) / s) @ b
 
 
 def strong(s, d, first, top):
@@ -51,7 +61,7 @@ def strong(s, d, first, top):
     return w & (s != 0)
 
 
-def cells(t, P, F, flip=None, plant=None, got=None):
+def cells(t, P, F, flip=None, plant=None, got=None, keep=False):
     """→ ชื่อช่อง, (วัน × ช่อง), จำนวนไม้, ความแกว่ง · plant = (ฝั่งต่อแถว, ขนาดเป็นเท่าของความแกว่ง) ฝังลงในผลที่สุ่มเครื่องหมายแล้ว"""
     dec, X, _, vol = F; days = np.unique(t // 1440); names, D, N, S = [], [], [], []
     for hold in HOLDS:
@@ -63,7 +73,7 @@ def cells(t, P, F, flip=None, plant=None, got=None):
         for nm, fit in (("ต้นไม้", tree), ("เส้นตรง", line)):
             s = np.zeros(len(y)); W = {q: np.zeros(len(y), bool) for q in TOPS}
             for Y in np.unique(yr)[1:]:
-                first = dd[yr == Y][0]; te = np.flatnonzero((yr == Y) | ((yr < Y) & (dd >= first - BACK))); v = fit(x, w, np.flatnonzero(yr < Y), te); q = yr[te] == Y; s[te[q]] = v[q]
+                first = dd[yr == Y][0]; te = np.flatnonzero((yr == Y) | ((yr < Y) & (dd >= first - BACK))); v = fit(x, w, np.flatnonzero(yr < Y), te, (hold, int(Y)) if keep else None); q = yr[te] == Y; s[te[q]] = v[q]
                 for p in TOPS: W[p][te] |= strong(v, dd[te], first, p)
             for p in TOPS:
                 n = f"{nm} ถือ {hold} แรงสุด {p:.0%}"; k = Q.take(A, Z, W[p]); g = np.sign(s[k]) * y[k]
@@ -79,8 +89,8 @@ def report(t, P, F, rng, show=True, **k):
 
 
 def planted(F):
-    """ฝั่งที่ฝัง: ราคาเทียบ SMA20 ของ M15 · กลับฝั่งเมื่อ H1 ไม่เห็นด้วย · เฉพาะ 10% ที่ความผันผวน 1 ชม. สูงสุด → ค่าเฉลี่ยของ SMA20 เดี่ยวหักล้างกันบางส่วน"""
-    X, n = F[1], F[2]; a, b, v = (X[:, n.index(q)] for q in ("T01 SMA20 สถานะ M15", "T01 SMA20 สถานะ M60", "ผันผวน 1ชม./24ชม.")); return np.where(v >= np.nanquantile(v, .9), a * np.where(a == b, 1, -1), 0.)
+    """ฝั่งที่ฝัง: ตาม SMA20 ของ H1 ใน 10% ที่ความผันผวน 1 ชม. สูงสุด · กลับฝั่งและเบาลง 9 เท่าในอีก 90% → ค่าเฉลี่ยของ SMA20 เดี่ยวหักล้างกันพอดี"""
+    X, n = F[1], F[2]; b, v = (X[:, n.index(q)] for q in ("T01 SMA20 สถานะ M60", "ผันผวน 1ชม./24ชม.")); return np.where(v >= np.nanquantile(v, .9), b, -b / 9)
 
 
 def extra(t, P, got, R):
@@ -97,7 +107,7 @@ def extra(t, P, got, R):
 
 
 def layer2(t, P, got, R, out):
-    import in1_system as Y; names, g, se, crit, _, need, V, S = R; ok = np.array([v[0].startswith("ผ่าน") for v in V]); os.makedirs(out)
+    import in1_system as Y; names, g, se, crit, _, need, V, S = R; ok = np.array([v[0].startswith("ผ่าน") for v in V]); os.makedirs(out, exist_ok=True)
     if not ok.any(): print("ชั้น 2: ไม่มีช่องผ่านชั้น 1"); return
     from r7_lines import PRICE; i = int(np.argmax(np.where(ok, g - crit * se - need, -np.inf))); a, z, s, hold = got[names[i]]["sig"]; tr = Y.trades(t, P, a, z, s, hold, Y.K, PRICE, Y.spread(), Y.slip()); op = Y.chances(t, P, tr, hold, int(np.datetime64("2013-01-01", "D").astype(int)) * 1440); q = os.path.join(out, "sys"); Y.write(q, tr, op); f = lambda x: os.path.join(q, x)
     json.dump(dict(cell=names[i], cut=round(float((crit * se * S)[i]) * PRICE, 4), passed=int(ok.sum()), code=code_sha()), open(f("pick.json"), "w", encoding="utf-8"), ensure_ascii=False); r = subprocess.run([sys.executable, "-B", os.path.join(Q.HERE, "goal_measure.py"), f("trades.csv"), "2013-01-01", "2021-01-01", str(PRICE), f("opps.csv")], capture_output=True, text=True, encoding="utf-8")
@@ -110,12 +120,13 @@ def main(a):
         if os.path.exists(a[2]): raise SystemExit("มีโฟลเดอร์ผลแล้ว ใบนี้เปิดผลได้ครั้งเดียว")
         card = open(CARD, encoding="utf-8").read(); st = next(q for q in card.splitlines() if q.startswith("**สถานะ:**"))
         if not st.startswith("**สถานะ:** FREEZE") or code_sha() not in card: raise SystemExit("ยังไม่ FREEZE หรือ sha256 ของ code ไม่อยู่ในใบ · ไม่คำนวณทิศ")
+        os.makedirs(a[2])                                                                            # กันเปิดซ้ำ แม้ล้มกลางทาง
     t0 = time.time(); t, P = Q.load(a[1]); F = feats(t, P); nd = len(np.unique(t // 1440)); print(f"[SIM-SEARCH 2012–2020] {mode} · code {code_sha()} · วัน {nd} · แถว {len(F[0])} · ตัวแปร {len(F[2])} · {time.time() - t0:.0f} วินาที", flush=True)
     if mode == "blind": rng = np.random.default_rng(SEED); report(t, P, F, rng, flip=rng.integers(0, 2, nd) * 2 - 1)
     elif mode in ("fa", "power"):
         plant = (planted(F), float(a[4])) if mode == "power" else None; hit = okay = 0
         for w in range(int(a[2])):
-            rng = np.random.default_rng([int(a[3]), w]); names, g, se, crit, p, need, V, _ = report(t, P, F, rng, False, flip=rng.integers(0, 2, nd) * 2 - 1, plant=plant); s = [bool(q <= Q.ALPHA and x > 0) for q, x in zip(p, g)]; hit += any(s); okay += any(v[0].startswith("ผ่าน") for v in V)
+            rng = np.random.default_rng([int(a[3]), w]); names, g, se, crit, p, need, V, _ = report(t, P, F, rng, False, flip=rng.integers(0, 2, nd) * 2 - 1, plant=plant, keep=True); s = [bool(q <= Q.ALPHA and x > 0) for q, x in zip(p, g)]; hit += any(s); okay += any(v[0].startswith("ผ่าน") for v in V)
             print(f"โลก {w}: มีสัญญาณ {sum(s)} ผ่าน {sum(v[0].startswith('ผ่าน') for v in V)} · g " + " ".join(f"{x:+.3f}" for x in g) + f" · {time.time() - t0:.0f} วินาที", flush=True)
         print(f"รวม: มีสัญญาณ {hit} ผ่าน {okay} จาก {a[2]} โลก")
     else:
@@ -130,6 +141,7 @@ def selftest():
         G = feats(t[:cut], P[:, :cut]); k = G[0] <= t[cut - 1] + 1; q = k.sum() - 1; assert np.allclose(G[1][:q], X[:q], equal_nan=True, atol=1e-4), cut
     k = strong(np.r_[np.arange(1., 101), 200., 1.], np.r_[np.repeat(np.arange(25), 4), 25, 25], 25, .05); assert k.tolist() == [False] * 100 + [True, False]
     nd = len(np.unique(t // 1440)); f = rng.integers(0, 2, nd) * 2 - 1; r = report(t, P, F, rng, False, flip=f, plant=(planted(F), .5)); assert r[4].min() <= .05, r[4]   # ฝังผลใหญ่ต้องเห็น
+    e = [report(t, P, F, np.random.default_rng(1), False, flip=q, keep=k)[1] for q, k in ((-f, True), (f, True), (f, False))]; KEEP.clear(); assert (e[1] == e[2]).all(), e   # ใช้ส่วนที่คิดไว้แล้วต้องได้ผลเดิมทุกหลัก
     b = report(t, P, F, np.random.default_rng(1), False, flip=f); c = report(t, P, F, np.random.default_rng(1), False, flip=-f); assert np.allclose(b[1], c[1], atol=.05), (b[1], c[1])   # กลับเครื่องหมายทุกวันแล้วกำไรต้องเท่าเดิม
     got = {}; R = report(t, P, F, np.random.default_rng(1), False, flip=f, plant=(planted(F), .5), got=got); extra(t, P, got, R); assert all(np.isclose(x["g"].mean() / np.sqrt((x["g"] ** 2).mean()), R[1][i]) for i, x in enumerate(got.values()))
     from r7_lines import PRICE; import in1_system as Y; a, z, s, hold = got[R[0][2]]["sig"]; tr = Y.trades(t, P, a, z, s, hold, Y.K, PRICE, Y.spread(), Y.slip()); assert len(tr) > 100 and Y.chances(t, P, tr, hold)   # ทางของชั้น 2 เดินได้
