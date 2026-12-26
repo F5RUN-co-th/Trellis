@@ -89,6 +89,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `cert_shards` :: EXPERIMENT=self-test(แบ่ง comparators ของ certify v2 เป็นหลายชุดขนานจาก seed เดียว · ใช้กติกาเลือก/ตรวจ chunk ของ cert_plan · จำนวน draw และ seed เท่าแบบทีละงาน · `--selftest` · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-12-22)
 - `ce1_power_map` :: EXPERIMENT=live→CLAIM-0023(card CE-1 · ความไวของ pipeline ทิศบนโลกที่จัดคู่ payoff ใหม่ · ไม่ทดสอบความสัมพันธ์จริง · 2026-12-22)
 - `ct1_positions` :: EXPERIMENT=reproduce-only(card CT-1 · การถือครองทองของนักเก็งกำไร COT → ทิศทองวันถัดไป · หยุดก่อน `test` เพราะความไวไม่ถึงเกณฑ์ [แก้ 2026-12-25: ด่านใส่ผลต่ำกว่าป้าย เหตุหยุดไม่ถูกต้อง] · ไม่ได้คำนวณผลบนข้อมูลจริง · ไม่ charge budget)
+- `db1_drift_fade` :: EXPERIMENT=live(card DB-1 · เข้าสวนหลังทองวิ่งแรง · ยังไม่ FREEZE ยังไม่มีผล · 2026-12-26)
 - `de1_hourly_direction` :: ASSET(imported 5) :: EXPERIMENT=live→CLAIM-0024(card DE-1 · ทิศถึงสิ้นวันจากตัวแปร OHLC ทุกชั่วโมง · ขั้น 0 ความไวและต้นทุน · ขั้น 1 ทดสอบครั้งเดียวหลัง freeze · 2026-12-22)
 - `de1_price_world` :: ASSET(imported 8) :: EXPERIMENT=self-test(card DE-1 · สอบเทียบสถิติบนราคา M1 ที่ไม่มีอะไรให้ทำนาย · synthetic · 2026-12-22)
 - `diag_analyze` :: EXPERIMENT=legacy→ARCHIVE
@@ -120,7 +121,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `gate_c_wf` :: ASSET(imported 5) :: EXPERIMENT=live→CLAIM-0007
 - `gate_magnitude_oos` :: EXPERIMENT=live→CLAIM-0007
 - `gate_spread_mi` :: EXPERIMENT=live→CLAIM-0008
-- `goal_measure` :: ASSET(imported 1) :: EXPERIMENT=self-test(ตัววัดเป้าหมายสามข้อ รับไฟล์ไม้ · ไม่มีผลวิจัยของตัวเอง · selftest ด้วยไม้สมมติ)
+- `goal_measure` :: ASSET(imported 2) :: EXPERIMENT=self-test(ตัววัดเป้าหมายสามข้อ รับไฟล์ไม้ · ไม่มีผลวิจัยของตัวเอง · selftest ด้วยไม้สมมติ)
 - `grid_sim` :: ASSET(imported 3)
 - `h0_card1_rv` :: EXPERIMENT=legacy→ARCHIVE
 - `h0_card2_trend` :: EXPERIMENT=legacy→ARCHIVE
