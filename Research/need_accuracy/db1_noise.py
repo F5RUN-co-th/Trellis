@@ -9,10 +9,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import db1_shape as s
 d, m = s.d, s.m; LEVEL = (("ไม่ใส่", 0, 0), ("แบบปี 2010", .00093, .24), ("แบบปี 2009", .0031, .35), ("แบบปี 2008", .0065, .33), ("แบบปี 2007", .021, .12), ("แบบปี 2003–2005", .063, .20)); NEAR = 12
 
-def noise(g, n, rate, stay):
+def noise(g, n, rate, stay, tail=2.3e-4):
     """ตัวคูณราคาต่อช่อง: เพี้ยนใหม่ด้วยโอกาสที่ทำให้อัตรารวม = rate · ค้าง = ใช้ค่าเดิมต่อ"""
     if not rate: return np.ones(n)
-    new, keep = g.random(n) < rate * (1 - stay), g.random(n) < stay; v = g.choice([-1., 1.], n) * (5e-4 + g.exponential(2.3e-4, n)); i = np.arange(n); last = np.maximum.accumulate(np.where(new, i, -1)); brk = np.maximum.accumulate(np.where(~keep & ~new, i, -1)); return 1 + np.where((last >= 0) & (last > brk), v[np.maximum(last, 0)], 0)
+    new, keep = g.random(n) < rate * (1 - stay), g.random(n) < stay; v = g.choice([-1., 1.], n) * (5e-4 + g.exponential(tail, n)); i = np.arange(n); last = np.maximum.accumulate(np.where(new, i, -1)); brk = np.maximum.accumulate(np.where(~keep & ~new, i, -1)); return 1 + np.where((last >= 0) & (last > brk), v[np.maximum(last, 0)], 0)
 
 def run(k0, p0, x=None):
     """(ช่องเข้า, ผลเข้าสวน/ราคา ×3 จากราคาที่เห็น, เดียวกันแต่ออกและเข้าที่ราคาจริง x)"""
