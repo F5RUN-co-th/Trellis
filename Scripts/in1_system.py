@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """in1_system — ใบ IN-1 ชั้น 2: ใส่ stop และต้นทุนจริงให้ไม้ของช่องที่ผ่านชั้น 1 แล้วเขียนไฟล์ให้ goal_measure.py (XAUUSD M1 · sim)
 stop = ค่าน้อยกว่าระหว่าง K × ความผันผวน M1 24 ชั่วโมงล่าสุด × √เวลาถือ กับ $15 ที่ PRICE · ไม่ข้ามไม้เพราะ stop กว้าง · ไม่มีเป้ากำไร
-ชน stop เมื่อราคากลางถึง stop หักครึ่ง spread · ปิดที่ราคาแย่กว่าระหว่างราคานั้นกับราคาเปิดของนาทีที่ชน
+ชน stop เมื่อราคากลางถึง stop หักครึ่ง spread · ปิดที่ราคาแย่กว่าระหว่างราคานั้นกับราคาเปิดของนาทีที่ชน แล้วหักระยะที่ราคาทะลุ stop ซึ่งสุ่มจากที่วัดจาก tick (Research/need_accuracy/in1_slip.csv) เลขสุ่มผูกกับนาทีเข้า จึงได้ผลเดิมทุกครั้ง
 usage: in1_system.py --selftest | shape <โฟลเดอร์ M1>   (shape = วัดค่า K จากระยะที่ราคาไปถึง รายงานฝั่งที่มากกว่าเท่านั้น จึงไม่เห็นทิศ)"""
 import csv, os, sys
 from datetime import datetime, timedelta
@@ -18,19 +18,24 @@ def spread(path=None):
     assert sorted(r) == list(range(24)) and min(r.values()) > 0; return np.array([r[h] for h in range(24)])
 
 
+def slip(path=None):
+    """ระยะที่ราคาทะลุ stop (bp) ที่ระดับ 0 ถึง 1"""
+    p = path or os.path.join(Q.ROOT, "Research", "need_accuracy", "in1_slip.csv"); q = np.array([float(x["bp"]) for x in csv.DictReader(open(p, encoding="utf-8"))]); assert len(q) == 1001 and q[0] >= 0 and (np.diff(q) >= 0).all(); return q
+
+
 def vol(P):
     """ความผันผวนต่อนาที (สัดส่วน) จาก VOLN แท่ง M1 ก่อนแถวนั้น"""
     r = np.r_[0., np.diff(np.log(P[3]))]; s = np.cumsum(np.r_[0., r * r]); n = len(r); i = np.arange(n); v = np.full(n, np.nan); k = i >= VOLN + 1; v[k] = np.sqrt((s[i[k]] - s[i[k] - VOLN]) / VOLN); return v
 
 
-def trades(t, P, a, z, side, hold, K, price, cost):
+def trades(t, P, a, z, side, hold, K, price, cost, sl=np.zeros(1001)):
     """ทีละไม้จากทุกสัญญาณ: ไม้ก่อนปิดแล้ว (ครบเวลาหรือชน stop) จึงรับสัญญาณถัดไป → แถวไม้ (เข้า, ออก, ฝั่ง, pnl, worst, cost, stop, ราคาเข้า) เป็นดอลลาร์ที่ราคาเข้า ต่อ 1 ออนซ์"""
     v = vol(P); i, j = np.searchsorted(t, a), np.searchsorted(t, z); out = []; free = -1
     for i, j, s in zip(i.tolist(), j.tolist(), side.tolist()):
         if t[i] < free or not v[i] > 0: continue
         e = P[0][i]; c = cost[t[i] // 60 % 24]; half = c / 2 * e / price; dist = min(K * v[i] * hold ** .5, CAP / price) * e
         bad = e - P[2][i:j] if s > 0 else P[1][i:j] - e; h = np.flatnonzero(bad >= dist - half); x = j; mv = s * (P[0][j] - e)
-        if len(h): x = i + int(h[0]); mv = min(-(dist - half), s * (P[0][x] - e)); adv = max(-mv, 0.)
+        if len(h): x = i + int(h[0]); mv = min(-(dist - half), s * (P[0][x] - e)) - np.interp(int(t[i]) * 2654435761 % 2 ** 32 / 2 ** 32, np.linspace(0, 1, 1001), sl) * e / 1e4; adv = max(-mv, 0.)
         else: adv = max(float(bad.max()), -mv, 0.)
         free = t[x] + (1 if len(h) else 0); out.append((t[i], free, int(s), mv - c, adv + c, c, dist, e))
     return out
@@ -75,6 +80,8 @@ def selftest():
     Y = W.copy(); Y[2, i + 7] = e - 2 * d; m = np.array([0, 5, 8, 30]); x = trades(t, Y, t[i] + m, t[i] + m + 60, np.array([1, 1, -1, 1]), 60, 3., price, cost); assert [int(r[0] - t[i]) for r in x] == [0, 8], "หลังชน stop รับสัญญาณแรกที่มาถัดไป และข้ามระหว่างถือ"
     x = trades(t, W, a, z, np.array([1]), 60, 99., 4000., cost)[0]; assert abs(x[6] - CAP / 4000 * e) < 1e-9, "เพดาน $15"
     end, *_ = Q.bars(t, P, 60); a, z, r = Q.fills(t, P[0], end, 60); k = np.isfinite(r) & (end > t[3000]); tr = trades(t, P, a[k][::3], z[k][::3], np.where(np.arange(k.sum())[::3] % 2, 1, -1), 60, 3., 4132., cost); op = chances(t, P, tr); assert len(tr) > 100 and len(op) > 5 and all(op[n][1] <= op[n + 1][0] for n in range(len(op) - 1))
+    A, B_ = trades(t, P, *(lambda u: (t[u], t[u] + 60))(np.arange(2000, 40000, 97)), np.ones(392, int), 60, 1., price, cost), trades(t, P, *(lambda u: (t[u], t[u] + 60))(np.arange(2000, 40000, 97)), np.ones(392, int), 60, 1., price, cost, np.linspace(0, 10, 1001))
+    d = np.array([(x[3] - y[3]) / x[7] * 1e4 for x, y in zip(A, B_)]); hit = d > 1e-9; early = np.array([x[1] - x[0] < 60 for x in A]); assert [x[:3] for x in A] == [x[:3] for x in B_] and (np.abs(d[~hit]) < 1e-9).all() and not (early & ~hit & (d != 0)).any() and hit.sum() > 30 and (early <= hit).mean() > .98 and abs(d[hit].mean() - 5) < 1 and all(y[4] >= x[4] for x, y in zip(A, B_)), "หักระยะทะลุเฉพาะไม้ที่ชน stop และเฉลี่ยตรงตาราง"
     late = chances(t, P, tr, 60, int(t[40000])); assert late and min(x[0] for x in late) >= t[40000] and len(late) < len(op), "กรองวันเริ่ม"
     cut = chances(t[:60000], P[:, :60000], tr); last = t[60000 - 1] - 1440; assert [x for x in cut if x[0] < last] == [x for x in op if x[0] < last], "โอกาสต้องไม่ขึ้นกับข้อมูลหลังจากนั้น"
     f = os.path.join(tempfile.mkdtemp(), "o"); write(f, tr, op); sys.path.insert(0, Q.HERE); import goal_measure as G; rows = G.read(os.path.join(f, "trades.csv"), G.COLS); assert len(rows) == len(tr) and len(G.read(os.path.join(f, "opps.csv"), ("start", "end", "side", "why"))) == len(op); print("ไม้", len(tr), "โอกาส", len(op)); print("SELFTEST PASS")

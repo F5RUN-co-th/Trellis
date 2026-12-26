@@ -4,10 +4,11 @@
 ก = ทุกลำดับขึ้นลงของ k แท่งล่าสุด (k 1–6) · ข = ผลรวมเชิงเส้นของผลตอบแทน L แท่งล่าสุด (ridge) · เรียนจากปีก่อนหน้าทั้งหมดเท่านั้น วัดบนปีถัดไป (ปีแรกใช้เรียนอย่างเดียว)
 ค = อินดิเคเตอร์และรูปแท่งตามตำราจาก in1_ind.py ไม่มีการเรียน · ตัดสินรวมกันทุกช่อง · ช่องที่ได้ไม้น้อยกว่า 25 ต่อปีตัดออกก่อนเห็นทิศ
 สัญญาณเมื่อแท่งปิด → เข้าราคาเปิดนาทีถัดไป → ออกเมื่อครบเวลา · ทีละไม้ต่อช่อง · เข้าและออกในวัน server เดียวกัน
-usage: in1_path.py --selftest | blind <โฟลเดอร์ M1> | test <โฟลเดอร์ M1> <โฟลเดอร์ผลใหม่>
+usage: in1_path.py --selftest | blind <โฟลเดอร์ M1> | test <โฟลเดอร์ M1> <โฟลเดอร์ผลใหม่> | thin <โฟลเดอร์แท่งบาง> <pick.json> <โฟลเดอร์ผลใหม่>
 blind = สลับเครื่องหมายผลทั้งวันแบบสุ่มก่อนเรียน จึงเห็นแค่จำนวนไม้ ความแกว่ง เส้น และความไว · test ทำได้เมื่อใบขึ้น FREEZE และมี sha256 ของ code (สามไฟล์รวมกัน)
-ชั้น 2: ช่องที่ผ่านและขอบล่างห่างเหนือเส้นมากที่สุดหนึ่งช่อง เขียน trades.csv และ opps.csv ผ่าน in1_system.py แล้วตัดสินด้วย goal_measure.py"""
-import contextlib, csv, hashlib, io, math, os, sys
+ชั้น 2: ช่องที่ผ่านและขอบล่างห่างเหนือเส้นมากที่สุดหนึ่งช่อง เขียน trades.csv และ opps.csv ผ่าน in1_system.py แล้วตัดสินด้วย goal_measure.py · จดช่องที่เลือกใน pick.json
+thin = กติกาและช่องเดิมบนแท่งที่ thin_bars.py ตัดแล้ว ไม่เลือกใหม่ · ใช้เมื่อชั้น 2 ผ่านครบสามข้อเท่านั้น → step5_sim.py"""
+import contextlib, csv, hashlib, io, json, math, os, sys
 for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"): os.environ[_k] = "1"
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -16,8 +17,8 @@ TFS, HOLDS, KS, L, RIDGE = (5, 15, 60, 240), (60, 120, 300), range(1, 7), 64, 1.
 TOP, SLACK, B, SEED, ALPHA, Z80, MINY = .10, 5, 2000, 20261226, .05, .841621, 25              # 10% แรงสุดตามชุดเรียน · ราคาต้องมีภายใน 5 นาที
 
 
-def load(folder):
-    """→ นาที, (open, high, low, close, จำนวน tick)"""
+def load(folder, least=200000):
+    """→ นาที, (open, high, low, close, จำนวน tick) · least = จำนวนแท่งต่ำสุดต่อปี"""
     t, P = [], []
     for y in range(2012, 2021):
         n = 0; base = {}
@@ -27,7 +28,7 @@ def load(folder):
                 assert r[0][:4] == str(y) and 900 < float(r[2]) < 2200, r
                 if r[0] not in base: base[r[0]] = int(np.datetime64(r[0].replace(".", "-").replace("/", "-"), "D").astype(int)) * 1440
                 t.append(base[r[0]] + int(r[1][:2]) * 60 + int(r[1][3:5])); P.append((float(r[2]), float(r[3]), float(r[4]), float(r[5]), float(r[6]))); n += 1
-        assert n > 200000, (y, n)
+        assert n > least, (y, n)
     t, P = np.array(t), np.array(P).T; assert (np.diff(t) > 0).all(), "เวลาไม่เรียงหรือซ้ำ"; assert (P[1] >= P[[0, 3]].max(0)).all() and (P[2] <= P[[0, 3]].min(0)).all() and (P[4] > 0).all(), "high/low/tick ผิด"; return t, P
 
 
@@ -130,7 +131,7 @@ def run(mode, folder, out=None):
     for i in (range(len(names)) if mode == "blind" else np.argsort(p)):
         a = f"{names[i]} · {N[i]} ไม้ · แกว่ง {S[i] * 1e4:.1f} bp · เส้น {need[i]:.3f} · จับได้ {(crit + Z80) * se[i]:.3f}"
         print(a if mode == "blind" else a + f" · g {g[i]:+.3f} [{g[i] - crit * se[i]:+.3f}, {g[i] + crit * se[i]:+.3f}] p {p[i]:.4f} · {V[i][0]}")
-    if mode == "test": layer2(t, P, names, V, np.abs(g) - crit * se - need, out)
+    if mode == "test": layer2(t, P, names, V, np.abs(g) - crit * se - need, out, crit * se * S)
     if mode == "blind": print("จับได้ไม่เกินเส้น", int(((crit + Z80) * se <= need).sum()), "จาก", len(names))
 
 
@@ -140,15 +141,28 @@ def verdict(name, g, half, need, p):
     return ("ผ่านชั้น 1" if sig and g * s >= need else "ปิด" if g * s + half < need else "ยังบอกไม่ได้") + sig, s
 
 
-def layer2(t, P, names, V, room, out):
-    """ช่องที่ผ่านและขอบใกล้ศูนย์ห่างเหนือเส้นมากที่สุดหนึ่งช่อง → ไม้จริงพร้อม stop → goal_measure.py"""
+def system(t, P, n, side, out):
+    """ช่อง n ฝั่ง side → ไม้จริงพร้อม stop และโอกาส เขียนลง out · คืน (ไม้, ปีแรก, ปีหลังสุด+1, จำนวนโอกาส)"""
+    import in1_system as Y; from r7_lines import PRICE; got = {n: None}; cells(t, P, got=got); a, z, s = got[n]; hold = int(n.split("ถือ ")[1].split()[0])
+    y = (t[[0, -1]] // 1440).astype("datetime64[D]").astype("datetime64[Y]").astype(int) + 1970; y0, y1 = int(y[0]) + (n[0] != "ค"), int(y[1]) + 1; tr = Y.trades(t, P, a, z, s * side, hold, Y.K, PRICE, Y.spread(), Y.slip()); op = Y.chances(t, P, tr, hold, int(np.datetime64(f"{y0}-01-01", "D").astype(int)) * 1440)
+    Y.write(out, tr, op); print(f"{n} · ฝั่ง {'ตามกติกา' if side > 0 else 'สวนกติกา'} · {len(tr)} ไม้ · โอกาส {len(op)} · ช่วง {y0}–{y1 - 1}", flush=True); return tr, y0, y1, len(op)
+
+
+def layer2(t, P, names, V, room, out, half):
+    """ช่องที่ผ่านและขอบใกล้ศูนย์ห่างเหนือเส้นมากที่สุดหนึ่งช่อง → ไม้จริงพร้อม stop → goal_measure.py · half = ครึ่งช่วงพร้อมกันของกำไรเฉลี่ย (สัดส่วนราคา) → กำไรที่ step5_sim ต้องหักอย่างน้อยต่อไม้"""
     ok = np.array([v[0].startswith("ผ่าน") for v in V])
     if not ok.any(): os.makedirs(out); print("ชั้น 2: ไม่มีช่องผ่านชั้น 1"); return None
-    import subprocess, in1_system as Y; from r7_lines import PRICE; i = int(np.argmax(np.where(ok, room, -np.inf))); n, side = names[i], V[i][1]; got = {n: None}; cells(t, P, got=got); a, z, s = got[n]; hold = int(n.split("ถือ ")[1].split()[0])
-    y = (t[[0, -1]] // 1440).astype("datetime64[D]").astype("datetime64[Y]").astype(int) + 1970; y0, y1 = y[0] + (n[0] != "ค"), y[1] + 1; tr = Y.trades(t, P, a, z, s * side, hold, Y.K, PRICE, Y.spread()); op = Y.chances(t, P, tr, hold, int(np.datetime64(f"{y0}-01-01", "D").astype(int)) * 1440)
-    Y.write(out, tr, op); print(f"ชั้น 2: {n} · ฝั่ง {'ตามกติกา' if side > 0 else 'สวนกติกา'} · {len(tr)} ไม้ · โอกาส {len(op)} · ช่วง {y0}–{y1 - 1}", flush=True)
-    f = lambda x: os.path.join(out, x); r = subprocess.run([sys.executable, "-B", os.path.join(HERE, "goal_measure.py"), f("trades.csv"), f"{y0}-01-01", f"{y1}-01-01", str(PRICE), f("opps.csv")], capture_output=True, text=True, encoding="utf-8")
+    import subprocess; from r7_lines import PRICE; i = int(np.argmax(np.where(ok, room, -np.inf))); n, side = names[i], V[i][1]; tr, y0, y1, _ = system(t, P, n, side, out)
+    f = lambda x: os.path.join(out, x); json.dump(dict(cell=n, side=side, cut=round(float(half[i]) * PRICE, 4), passed=int(ok.sum()), code=code_sha()), open(f("pick.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    r = subprocess.run([sys.executable, "-B", os.path.join(HERE, "goal_measure.py"), f("trades.csv"), f"{y0}-01-01", f"{y1}-01-01", str(PRICE), f("opps.csv")], capture_output=True, text=True, encoding="utf-8")
     open(f("report.txt"), "w", encoding="utf-8").write(r.stdout + r.stderr); print(r.stdout + r.stderr); assert r.returncode == 0, "goal_measure หยุด"; return n, side, tr
+
+
+def thin(folder, pick, out, data=None):
+    k = json.load(open(pick, encoding="utf-8"))
+    if k["code"] != code_sha(): raise SystemExit("STOP pick.json มาจาก code อื่น")
+    if "รวม: ผ่าน" not in open(os.path.join(os.path.dirname(os.path.abspath(pick)), "report.txt"), encoding="utf-8").read(): raise SystemExit("STOP ชั้น 2 ยังไม่ผ่านครบสามข้อ")
+    return system(*(data or load(folder, 50000)), k["cell"], k["side"], out)
 
 
 def world(rng, days=1100, rev=0.):
@@ -176,7 +190,12 @@ def selftest():
     bad = [i for i in range(len(n)) if n[i][0] == "ค" and " M60 ถือ 60" in n[i] and p[i] <= ALPHA and g[i] < 0]; k = min(bad, key=lambda i: g[i]); x = verdict(n[k], g[k], cr * se[k], abs(g[k]) - .01, p[k]); print("กติกาที่สวนแล้วได้ผลในโลกนี้:", n[k], round(float(g[k]), 3), x)
     assert x == ("ผ่านชั้น 1 · มีสัญญาณแบบสวนตำรา", -1) and verdict("ก x", g[k], cr * se[k], .01, p[k])[0] == "ปิด" and verdict(n[k], -.1, .05, .2, .001)[0].startswith("ปิด") and verdict(n[k], -.1, .15, .2, .5)[0] == "ยังบอกไม่ได้"
     for i in (q, k):   # เดินครบทางถึงคำตัดสินของ goal_measure ทั้งช่อง ก และช่อง ค ฝั่งสวน
-        f = os.path.join(tempfile.mkdtemp(), "o"); w, side, tr = layer2(*T, n, own(i), room, f); assert w == n[i] and side == own(i)[i][1] and len(tr) > 100 and sum(r[3] + r[5] for r in tr) > 0 and all(u[1] <= v[0] for u, v in zip(tr, tr[1:])), "กำไรก่อนต้นทุนต้องบวก และไม้ไม่ซ้อนกัน"
+        f = os.path.join(tempfile.mkdtemp(), "o"); w, side, tr = layer2(*T, n, own(i), room, f, cr * se * S); assert w == n[i] and side == own(i)[i][1] and len(tr) > 100 and sum(r[3] + r[5] for r in tr) > 0 and all(u[1] <= v[0] for u, v in zip(tr, tr[1:])), "กำไรก่อนต้นทุนต้องบวก และไม้ไม่ซ้อนกัน"
+        k = os.path.join(f, "pick.json"); w = json.load(open(k, encoding="utf-8")); assert (w["cell"], w["side"]) == (n[i], side) and w["cut"] > 0
+        keep = np.random.default_rng(5).random(len(T[0])) < .7; u, *_ = thin(None, k, f + "t", (T[0][keep], T[1][:, keep])); assert .3 * len(tr) < len(u) <= 1.1 * len(tr) and thin(None, k, f + "s", T)[0] == tr, "แท่งเต็มต้องได้ไม้เดิม"
+        json.dump(dict(w, code="x"), open(k, "w", encoding="utf-8"))
+        try: thin(None, k, f + "x", T); raise AssertionError("code อื่นต้องหยุด")
+        except SystemExit: pass
     n, D, N, S = cells(*T, flip=np.random.default_rng(3).integers(0, 2, 1100) * 2 - 1); p = judge(D, N, S, np.random.default_rng(7))[3]; print("โลกเดียวกันหลังสลับเครื่องหมาย p ต่ำสุด", round(p.min(), 3)); assert p.min() > ALPHA
     print("SELFTEST PASS")
 
@@ -185,4 +204,5 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8"); x = sys.argv[1:]
     if x == ["--selftest"]: selftest()
     elif (len(x), x[:1]) in ((2, ["blind"]), (3, ["test"])): run(*x)
+    elif (len(x), x[:1]) == (4, ["thin"]): thin(*x[1:])
     else: raise SystemExit(__doc__)

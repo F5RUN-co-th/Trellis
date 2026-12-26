@@ -189,7 +189,7 @@ Engineer PASS · Claude Verify PASS · เงื่อนไขก่อน FREE
 
 Engineer PASS-with-changes · Claude Verify เห็นด้วย ยังไม่ FREEZE · blind4 ตรงกับ blind3 ทุกบรรทัด · selftest4 ยังรัน
 
-### ฑ6.106 Claude Verify: ยืนยัน W2–W7 และวิธีวัดราคาทะลุ stop (26 ธ.ค. 2026 22:09 · รอบที่ 4 · วิธีใหม่: ไล่ตารางข้อบังคับ · Engineer: PASS-with-changes X1)
+### ฑ6.106 Claude Verify: ยืนยัน W2–W7 และวิธีวัดราคาทะลุ stop (26 ธ.ค. 2026 22:07 · รอบที่ 4 · วิธีใหม่: ไล่ตารางข้อบังคับ · Engineer: PASS-with-changes X1)
 ตรวจงานที่ Claude ทำเอง ไม่ใช่การตรวจอิสระ
 
 | # | Tag | Material | Class | ผล | หลักฐานที่เปิดเอง | ผลตรวจข้ออ้าง |
@@ -210,3 +210,5 @@ Engineer PASS-with-changes · Claude Verify เห็นด้วย ยัง�
 | X2 X3 รายงานคู่ที่ระดับ 95% ทุกไม้ | (1) เห็นว่าคำว่าผ่านพึ่งเลขสุ่มแค่ไหน | จริง | ใช่ | รายงานอย่างเดียว ไม่เปลี่ยนคำตัดสิน | คำนวณเพิ่มหนึ่งครั้งถ้าผ่าน | ไม่มี | ใส่ code ตอนนี้ = ต้องทดสอบใหม่ทั้งชุดโดยไม่ได้ประโยชน์ถ้าไม่มีช่องผ่าน | ต่ำ และน่าจะเกิด ขนาดไม่รู้ | รับ เขียนในใบ |
 
 Engineer PASS-with-changes [X1] · Claude Verify เห็นตรงกัน · FREEZE รอ: X1 · คำตอบวิน W1 · selftest5 · blind5
+
+- **ปิดเงื่อนไขของ ฑ6.106 (22:12):** X1 เติมแล้ว · selftest5 PASS · blind5 rc 0 ตารางเหมือน blind3 ทุกบรรทัด · sha256 `940e9618…` ตรงกับ repo · เหลือคำตอบวิน W1 ข้อเดียว
