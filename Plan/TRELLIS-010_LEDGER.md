@@ -123,7 +123,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `gate_c_wf` :: ASSET(imported 5) :: EXPERIMENT=live→CLAIM-0007
 - `gate_magnitude_oos` :: EXPERIMENT=live→CLAIM-0007
 - `gate_spread_mi` :: EXPERIMENT=live→CLAIM-0008
-- `goal_measure` :: ASSET(imported 2) :: EXPERIMENT=self-test(ตัววัดเป้าหมายสามข้อ รับไฟล์ไม้ · ไม่มีผลวิจัยของตัวเอง · selftest ด้วยไม้สมมติ)
+- `goal_measure` :: ASSET(imported 3) :: EXPERIMENT=self-test(ตัววัดเป้าหมายสามข้อ รับไฟล์ไม้ · ไม่มีผลวิจัยของตัวเอง · selftest ด้วยไม้สมมติ)
 - `grid_sim` :: ASSET(imported 3)
 - `h0_card1_rv` :: EXPERIMENT=legacy→ARCHIVE
 - `h0_card2_trend` :: EXPERIMENT=legacy→ARCHIVE
@@ -146,7 +146,8 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `host19_state` :: ASSET(imported 10)
 - `host19_watch` :: EXPERIMENT=self-test(ตีความ status check อ่านอย่างเดียวของ certify v2 A-1 บน .19 (stdin = output ssh + `ssh_rc=`) → OK/ALERT · spec host19_supervisor §14 A1-9 · `--selftest` case ต่อเกณฑ์ + ขอบ + negative control + main() + บรรทัด flip · `--mutation` ทุก mutant ใน MUTANTS ต้องถูก selftest จับ (CRASHED ไม่นับ) + control · จำนวน case/mutant = ผลสดของสองคำสั่งนี้ (ไม่คัดลอก · #11 F8) · คำสั่งเต็ม `python -I -B -X utf8 Scripts/host19_watch.py --selftest` (ไม่มี `-X utf8` บน console cp874 = UnicodeEncodeError exit 1 · #13 G3) · `A1_TOTAL` โหลดจาก cert_plan ตาม path (`spec_from_file_location` · rule g/k ของ ledger_check นับเฉพาะ import → dependency นี้ไม่ถูกนับเป็น imported ของ cert_plan · class เดียวกับ cert_plan → host19_state) · ไม่แตะ .19 · นอก HOST_FILES · ไม่ใช่ gate วิจัย · 2026-10-28)
 - `in1_ind` :: ASSET(imported 1) :: EXPERIMENT=live
-- `in1_path` :: EXPERIMENT=live
+- `in1_path` :: ASSET(imported 1) :: EXPERIMENT=live
+- `in1_system` :: ASSET(imported 1) :: EXPERIMENT=live
 - `ks_oc` :: EXPERIMENT=reproduce-only(SUPERSEDED READING · KS⁺ threshold table float-convention 4.86% · authority = eng16_ks (integer-lattice + OC) · F-A8 รอบ 22)
 - `layer0_meanrev_pregate` :: EXPERIMENT=legacy→ARCHIVE
 - `layer1_null_test` :: EXPERIMENT=legacy→ARCHIVE

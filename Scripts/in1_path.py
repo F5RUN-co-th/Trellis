@@ -4,8 +4,9 @@
 ก = ทุกลำดับขึ้นลงของ k แท่งล่าสุด (k 1–6) · ข = ผลรวมเชิงเส้นของผลตอบแทน L แท่งล่าสุด (ridge) · เรียนจากปีก่อนหน้าทั้งหมดเท่านั้น วัดบนปีถัดไป (ปีแรกใช้เรียนอย่างเดียว)
 ค = อินดิเคเตอร์และรูปแท่งตามตำราจาก in1_ind.py ไม่มีการเรียน · ตัดสินรวมกันทุกช่อง · ช่องที่ได้ไม้น้อยกว่า 25 ต่อปีตัดออกก่อนเห็นทิศ
 สัญญาณเมื่อแท่งปิด → เข้าราคาเปิดนาทีถัดไป → ออกเมื่อครบเวลา · ทีละไม้ต่อช่อง · เข้าและออกในวัน server เดียวกัน
-usage: in1_path.py --selftest | blind <โฟลเดอร์ M1> | test <โฟลเดอร์ M1>
-blind = สลับเครื่องหมายผลทั้งวันแบบสุ่มก่อนเรียน จึงเห็นแค่จำนวนไม้ ความแกว่ง เส้น และความไว · test ทำได้เมื่อใบขึ้น FREEZE และมี sha256 ของ code นี้"""
+usage: in1_path.py --selftest | blind <โฟลเดอร์ M1> | test <โฟลเดอร์ M1> <โฟลเดอร์ผลใหม่>
+blind = สลับเครื่องหมายผลทั้งวันแบบสุ่มก่อนเรียน จึงเห็นแค่จำนวนไม้ ความแกว่ง เส้น และความไว · test ทำได้เมื่อใบขึ้น FREEZE และมี sha256 ของ code (สามไฟล์รวมกัน)
+ชั้น 2: ช่องที่ผ่านและขอบล่างห่างเหนือเส้นมากที่สุดหนึ่งช่อง เขียน trades.csv และ opps.csv ผ่าน in1_system.py แล้วตัดสินด้วย goal_measure.py"""
 import contextlib, csv, hashlib, io, math, os, sys
 for _k in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"): os.environ[_k] = "1"
 import numpy as np
@@ -57,7 +58,7 @@ def forward(yr, fit):
     return s, h
 
 
-def cells(t, P, flip=None, ind=True):
+def cells(t, P, flip=None, ind=True, got=None):
     """→ ชื่อช่อง, (วัน × ช่อง) ผลรวมของทิศ × ผลตอบแทน, จำนวนไม้, ความแกว่ง · flip = เครื่องหมายต่อวันสำหรับแบบไม่เห็นทิศ"""
     days = np.unique(t // 1440); names, D, N, S = [], [], [], []; o = P[0]
     if ind: from in1_ind import signals
@@ -70,7 +71,9 @@ def cells(t, P, flip=None, ind=True):
             I = np.flatnonzero(ok); y = r[I]; yr = days[di[I]].astype("datetime64[D]").astype("datetime64[Y]").astype(int) + 1970; w = y / np.sqrt((y ** 2).mean()); A, Z, dd = a[I], z[I], di[I]
 
             def one(name, s, want):
-                k = take(A, Z, want); v = np.sign(s[k]) * y[k]; names.append(name); D.append(np.bincount(dd[k], v, len(days))); N.append(int(k.sum())); S.append(float(np.sqrt((y[k] ** 2).mean())) if k.any() else np.nan)
+                k = take(A, Z, want); v = np.sign(s[k]) * y[k]; names.append(name)
+                if got is not None and name in got: got[name] = (A[k], Z[k], np.sign(s[k]).astype(int))
+                D.append(np.bincount(dd[k], v, len(days))); N.append(int(k.sum())); S.append(float(np.sqrt((y[k] ** 2).mean())) if k.any() else np.nan)
 
             def add(name, s, h):
                 one(f"{name} M{m} ถือ {hold} ทุกครั้ง", s, s != 0); one(f"{name} M{m} ถือ {hold} แรงสุด", s, (np.abs(s) >= h) & (s != 0))
@@ -112,11 +115,12 @@ def lines(N, S, years):
     return np.array([max(need_n(a, b * 5, COST), YEAR / (b * a)) for a, b in zip(S * PRICE, N / years)])
 
 
-def code_sha(): return hashlib.sha256(open(os.path.abspath(__file__), "rb").read().replace(b"\r\n", b"\n")).hexdigest()
+def code_sha(): return hashlib.sha256(b"".join(open(os.path.join(HERE, f), "rb").read().replace(b"\r\n", b"\n") for f in ("in1_path.py", "in1_ind.py", "in1_system.py"))).hexdigest()
 
 
-def run(mode, folder):
+def run(mode, folder, out=None):
     if mode == "test":
+        if os.path.exists(out): raise SystemExit("มีโฟลเดอร์ผลแล้ว ใบนี้เปิดผลได้ครั้งเดียว")
         card = open(CARD, encoding="utf-8").read(); st = next(q for q in card.splitlines() if q.startswith("**สถานะ:**"))
         if not st.startswith("**สถานะ:** FREEZE") or code_sha() not in card: raise SystemExit("ยังไม่ FREEZE หรือ sha256 ของ code ไม่อยู่ในใบ · ไม่คำนวณทิศ")
     t, P = load(folder); rng = np.random.default_rng(SEED); nd = len(np.unique(t // 1440)); flip = rng.integers(0, 2, nd) * 2 - 1 if mode == "blind" else None
@@ -125,7 +129,14 @@ def run(mode, folder):
     for i in (range(len(names)) if mode == "blind" else np.argsort(p)):
         a = f"{names[i]} · {N[i]} ไม้ · แกว่ง {S[i] * 1e4:.1f} bp · เส้น {need[i]:.3f} · จับได้ {(crit + Z80) * se[i]:.3f}"
         print(a if mode == "blind" else a + f" · g {g[i]:+.3f} [{g[i] - crit * se[i]:+.3f}, {g[i] + crit * se[i]:+.3f}] p {p[i]:.4f} · " + ("ผ่านชั้น 1" if p[i] <= ALPHA and g[i] >= need[i] else "ปิด" if g[i] + crit * se[i] < need[i] else "ยังบอกไม่ได้"))
+    if mode == "test": layer2(t, P, names, g - crit * se - need, (p <= ALPHA) & (g >= need), out)
     if mode == "blind": print("จับได้ไม่เกินเส้น", int(((crit + Z80) * se <= need).sum()), "จาก", len(names))
+
+
+def layer2(t, P, names, room, ok, out):
+    if not ok.any(): os.makedirs(out); print("ชั้น 2: ไม่มีช่องผ่านชั้น 1"); return
+    import in1_system as Y; from r7_lines import PRICE; n = names[int(np.argmax(np.where(ok, room, -np.inf)))]; got = {n: None}; cells(t, P, got=got); a, z, s = got[n]; hold = int(n.split("ถือ ")[1].split()[0])
+    tr = Y.trades(t, P, a, z, s, hold, Y.K, PRICE, Y.spread()); op = Y.chances(t, P, tr); Y.write(out, tr, op); print(f"ชั้น 2: {n} · {len(tr)} ไม้ · โอกาส {len(op)} · เขียนที่ {out} · ต่อไป goal_measure.py trades.csv {'2012' if n[0] == 'ค' else '2013'}-01-01 2021-01-01 {PRICE} opps.csv")
 
 
 def world(rng, days=1100, rev=0.):
@@ -149,6 +160,7 @@ def selftest():
     print("โลกสุ่ม: พบผิด", fa, "จาก", W); assert fa <= 3   # อัตราจริงวัดแยกด้วยหลายร้อยโลก
     T = world(np.random.default_rng(7), rev=.35); n, D, N, S = cells(*T); print("ช่องรวมส่วน ค", len(n)); g, se, cr, p = judge(D, N, S, np.random.default_rng(7)); q = n.index("ก k=1 M60 ถือ 60 ทุกครั้ง")
     print(f"โลกมีการกลับทิศ: {n[q]} g {g[q]:.3f} p {p[q]:.4f} · ข เชิงเส้น M60 ถือ 60 g {g[n.index('ข เชิงเส้น M60 ถือ 60 ทุกครั้ง')]:.3f}"); assert p[q] <= ALPHA and g[q] > .2
+    import tempfile; f = os.path.join(tempfile.mkdtemp(), "o"); need = lines(N, S, 3.); layer2(*T, n, g - cr * se - need, p <= ALPHA, f); r = list(csv.DictReader(open(os.path.join(f, "trades.csv"), encoding="utf-8"))); assert len(r) > 100 and sum(float(x["pnl"]) + float(x["cost"]) for x in r) > 0, "ชั้น 2 ต้องได้ไม้และกำไรก่อนต้นทุนเป็นบวกในโลกที่ฝังสัญญาณ"
     n, D, N, S = cells(*T, flip=np.random.default_rng(3).integers(0, 2, 1100) * 2 - 1); p = judge(D, N, S, np.random.default_rng(7))[3]; print("โลกเดียวกันหลังสลับเครื่องหมาย p ต่ำสุด", round(p.min(), 3)); assert p.min() > ALPHA
     print("SELFTEST PASS")
 
@@ -156,5 +168,5 @@ def selftest():
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8"); x = sys.argv[1:]
     if x == ["--selftest"]: selftest()
-    elif len(x) == 2 and x[0] in ("blind", "test"): run(*x)
+    elif (len(x), x[:1]) in ((2, ["blind"]), (3, ["test"])): run(*x)
     else: raise SystemExit(__doc__)
