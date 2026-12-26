@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import db1_drift_fade as F, n1_fxcover as X
 G, N = F.G, F.N; A5, B5, YEARS = D.datetime(2003, 8, 1), D.datetime(2011, 1, 1), range(2003, 2011); HOLE = (D.date(2006, 3, 26), D.date(2006, 3, 31))          # นาฬิกาค่าเงินไม่ชัด = วัดไม่ได้
 RAW = np.dtype([("ms", ">u4"), ("ask", ">u4"), ("bid", ">u4"), ("va", ">f4"), ("vb", ">f4")]); TRACK = os.path.join(F.ROOT, "Plan", "TRELLIS-010_continuous_tracker.md"); ORDER = "- **คำสั่งวินเปิดขั้น 5"
-SHA = dict(ticks="", fx="")          # ตรึงหลังแปลงข้อมูล ก่อน FREEZE
+SHA = dict(ticks="39025493bceb11b933121d9aa4ce67b8e4b82f69a84b743af697e2ecf0b6a270", fx="f022903dff4c7bf058d81e504ffff6a77c61f52bb12ae17aa3591600fec3c713")          # ตรึงหลังแปลงข้อมูล ก่อน FREEZE
 name = lambda y: f"XAUUSD_ticks_eet_{y}.csv"
 sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest()
 def bundle(folder): return hashlib.sha256("".join(sha(os.path.join(folder, name(y))) for y in YEARS).encode()).hexdigest()
