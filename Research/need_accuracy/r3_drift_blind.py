@@ -6,7 +6,7 @@ import numpy as np, pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import r3_drift_sim as m
 with contextlib.redirect_stdout(io.StringIO()): import paper_bcp as b
-YEARS, GAP, CEIL = range(2012, 2021), 120, (.38, .46, .45)          # ข้อมูลขาดเกิน 10 นาที = เริ่มนับใหม่
+YEARS, GAP, CEIL, LEAST = range(2012, 2021), 120, (.38, .48, .55), 110          # ข้อมูลขาดเกิน 10 นาที = เริ่มนับใหม่
 BANDS = (("ทั้งวัน", 0, 24), ("เอเชีย 01–08 server", 1, 9), ("ยุโรปและสหรัฐ 09–23 server", 9, 24))
 
 def grid(path):
@@ -34,32 +34,38 @@ def enter(T, live, give=1.0):
         if len(w): out.append(j + int(w[0]))
         i = e
 
+def row(x, sp, i, hr, usual):
+    ok = [i + h < len(x) for h in m.HOLD]
+    return [hr, sp[i], usual[hr]] + [(x[i + h] - x[i]) ** 2 if o else np.nan for o, h in zip(ok, m.HOLD)] + [(sp[i] + sp[i + h]) / 2 if o else np.nan for o, h in zip(ok, m.HOLD)]
+
 def year(path):
-    """ต่อเหตุการณ์: ชั่วโมง, spread ตอนเข้า, ระยะที่ขยับกำลังสอง 5/15/30 นาที (ว่าง = ข้อมูลหมดก่อน) · และ spread ปกติรายชั่วโมง"""
-    k, p, s = grid(path); cut = np.flatnonzero(np.diff(k) > GAP) + 1; rows = []
+    """ต่อเหตุการณ์: ชั่วโมง, spread ตอนเข้า, spread ปกติของชั่วโมงและปีนั้น, ระยะที่ขยับกำลังสอง 5/15/30 นาที, ต้นทุนไปกลับ 5/15/30 นาที = ครึ่ง spread เข้า + ครึ่ง spread ออก (ว่าง = ข้อมูลหมดก่อน) · และผลรวมกำลัง 0, 1, 2, 4 ของค่าสถิติช่วง 09–23"""
+    k, p, s = grid(path); h = (k * 5 // 3600) % 24; usual = np.array([s[h == a].mean() if (h == a).any() else np.nan for a in range(24)]); mom = np.zeros(4); cut = np.flatnonzero(np.diff(k) > GAP) + 1; rows = []
     for k0, p0, s0 in zip(np.split(k, cut), np.split(p, cut), np.split(s, cut)):
         if len(k0) < 2 or k0[-1] - k0[0] <= m.V: continue
         g = np.arange(k0[0], k0[-1] + 1); q = np.searchsorted(k0, g, side="right") - 1; x, sp = p0[q], s0[q]; live = k0[q] == g
         T = np.concatenate([[0], tstat(np.diff(x))])
+        z = T[live & ((g * 5 // 3600) % 24 >= 9) & (np.arange(len(T)) > m.V)]; mom += [(z ** a).sum() for a in (0, 1, 2, 4)]
         for j in enter(T, live):
-            i = j + 1
-            if i < len(x): rows.append([(g[i] * 5 // 3600) % 24, sp[i]] + [(x[i + h] - x[i]) ** 2 if i + h < len(x) else np.nan for h in m.HOLD])
-    h = (k * 5 // 3600) % 24; return np.array(rows, float).reshape(-1, 5), np.array([[s[h == a].sum(), (h == a).sum()] for a in range(24)], float)
+            if j + 1 < len(x): rows.append(row(x, sp, j + 1, (g[j + 1] * 5 // 3600) % 24, usual))
+    return np.array(rows, float).reshape(-1, 9), mom
 
 def line(sig, n, cost): return max(b.need_n(sig, n * 5, cost), (b.q(.95) + b.q(.8)) / math.sqrt(n * 9) + cost / sig)
 
-def report(R, base, years):
-    usual = base[:, 0] / np.maximum(base[:, 1], 1); out = []
+def report(R, mom, years):
+    out, main_n = {}, 0; c, _, q2, q4 = mom; print(f"ค่าสถิติช่วง 09–23: sd {math.sqrt(q2 / c):.2f} ความหนาหาง {q4 * c / q2 ** 2:.1f} (งานวิจัย 1.02 และ 3.7)")
     for name, lo, hi in BANDS:
-        E = R[(R[:, 0] >= lo) & (R[:, 0] < hi)]
+        E = R[(R[:, 0] >= lo) & (R[:, 0] < hi)]; n = len(E) / years
+        if lo == 9: main_n = n
         if len(E) < 30: print(f"{name}: เหตุการณ์ {len(E)} น้อยเกินไป"); continue
-        n = len(E) / years; wide = E[:, 1].mean() / usual[E[:, 0].astype(int)].mean()
-        print(f"{name}: {len(E)} ครั้ง (ปีละ {n:.0f}) · spread ตอนเข้า เฉลี่ย ${E[:, 1].mean():.2f} กลาง ${np.median(E[:, 1]):.2f} 90% ${np.quantile(E[:, 1], .9):.2f} · กว้างกว่าปกติ {wide:.2f} เท่า")
-        for c, h in enumerate(m.HOLD):
-            v = E[:, 2 + c]; v = v[~np.isnan(v)]; sig = math.sqrt(v.mean()); L = {(k, w): line(sig * k, n, co) for k in (1, 2.5) for w, co in (("ข้อมูล", E[:, 1].mean()), ("Exness", .39 * wide))}; best = min(L.values())
-            if name == "ทั้งวัน": out.append(best > CEIL[c])
-            print(f"   ถือ {h * 5 // 60} นาที: ใช้ได้ {len(v)} · แกว่ง ${sig:.2f} · เส้น " + " · ".join(f"x{k} {w} {z:.3f}" for (k, w), z in L.items()) + f" · ต่ำสุด {best:.3f} เพดาน {CEIL[c]}" + (" · สูงเกินเพดาน" if best > CEIL[c] else " · ไม่เกินเพดาน"))
-    print("ผล:", "เหตุการณ์น้อยเกินไป ตัดสินไม่ได้" if not out else "ปิดแนวทาง" if all(out) else "ยังไม่ปิด (ไม่ใช่หลักฐานว่ามีกำไร)")
+        u = E[:, 2].mean(); out[name] = []
+        print(f"{name}: {len(E)} ครั้ง (ปีละ {n:.0f}) · spread ตอนเข้า เฉลี่ย ${E[:, 1].mean():.2f} กลาง ${np.median(E[:, 1]):.2f} 90% ${np.quantile(E[:, 1], .9):.2f} · ปกติ ${u:.2f}")
+        for i, h in enumerate(m.HOLD):
+            v = E[~np.isnan(E[:, 3 + i])]; sig, co = math.sqrt(v[:, 3 + i].mean()), v[:, 6 + i].mean(); wide = co / v[:, 2].mean()
+            L = {(k, w): line(sig * k, n, x) for k in (1, 2.5) for w, x in (("ข้อมูล", co), ("0.39 คูณ", .39 * wide), ("0.25 คูณ", .25 * wide))}; best = min(L.values()); out[name].append(best > CEIL[i])
+            print(f"   ถือ {h * 5 // 60} นาที: ใช้ได้ {len(v)} · แกว่ง ${sig:.2f} · ต้นทุนไปกลับ ${co:.2f} ({wide:.2f} เท่าของปกติ) · เส้น " + " · ".join(f"x{k} {w} {z:.3f}" for (k, w), z in L.items()) + f" · ต่ำสุด {best:.3f} เพดาน {CEIL[i]}" + (" · สูงเกินเพดาน" if out[name][-1] else " · ไม่เกินเพดาน"))
+    res = f"ตัดสินไม่ได้ ช่วง 09–23 ได้ปีละ {main_n:.0f} ต่ำกว่า {LEAST} จึงไม่ใช่เหตุการณ์แบบงานวิจัย" if main_n < LEAST else "ปิดแนวทาง" if all(map(all, out.values())) else "ยังไม่ปิด (ไม่ใช่หลักฐานว่ามีกำไร)"
+    print("ผล:", res); return res
 
 def main(folder):
     F = [os.path.join(folder, f"XAUUSD_ticks_eet_{y}.csv") for y in YEARS]; F.sort(key=os.path.getsize, reverse=True)
@@ -81,12 +87,18 @@ def selftest():
                 keep = q.random(len(x)) < .9; L += [f"{a}\t{p - s / 2:.5f}\t{p + s / 2:.5f}\n" for a, p, s, z in zip(t, x, sp, keep) if z]
             open(f, "w").writelines(L)
         A, B = os.path.join(d, "a.csv"), os.path.join(d, "b.csv"); write(A, 1); write(B, -1); a, u = year(A); c, w = year(B)
-        ok("กลับราคาทั้งชุดแล้วผลเท่าเดิม (ไม่มีทิศ)", a.shape == c.shape and np.allclose(a, c, atol=1e-3, equal_nan=True), a.shape); ok("พบเหตุการณ์", len(a) >= 15, len(a)); ok("ชั่วโมงตรง", a[:, 0].min() >= 9 and a[:, 0].max() <= 23)
+        x, q = 1500 + np.cumsum(g.normal(size=900)), .3 + g.random(900); i = 400; y = np.where(np.arange(900) > i, 2 * x[i] - x, x); U = np.full(24, .3)
+        ok("กลับเฉพาะราคาหลังเข้าแล้วเลขเท่าเดิม (ไม่มีกำไรหรือทิศ)", np.allclose(row(x, q, i, 9, U), row(y, q, i, 9, U)))
+        ok("กลับราคาทั้งชุดแล้วผลเท่าเดิม (ซื้อขายสมมาตร)", a.shape == c.shape and np.allclose(a, c, atol=1e-3, equal_nan=True), a.shape); ok("พบเหตุการณ์", len(a) >= 15, len(a)); ok("ชั่วโมงตรง", a[:, 0].min() >= 9 and a[:, 0].max() <= 23)
         k, p, s = grid(A); i = 5000; ok("ช่องเวลาและราคาตรงกับ tick", len(k) == len(set(k)) and abs(s.mean() - .4) < .01)
         L = open(A).readlines(); open(B, "w").writelines(L[100:200] + L[:100])
         try: year(B); ok("เวลาไม่เรียงต้องหยุด", False)
         except SystemExit as e: ok("เวลาไม่เรียงต้องหยุด", True)
         report(np.concatenate([a, a]), u, .3)
+    def fake(n, hr, sig, cost): return np.tile([hr, cost, .39] + [(sig * k) ** 2 for k in (1, 3 ** .5, 6 ** .5)] + [cost] * 3, (n, 1))
+    M = np.array([1, 0, 1, 3.7]); good, bad_, few = fake(1800, 15, .8, .39), fake(1500, 3, .8, 6), fake(500, 15, .8, 6)
+    with contextlib.redirect_stdout(io.StringIO()): V = [report(np.concatenate([good, bad_]), M, 9), report(np.concatenate([fake(1800, 15, .8, 6), bad_]), M, 9), report(few, M, 9)]
+    ok("ช่วงแพงไม่ลากช่วงถูกไปปิด · ปิดเมื่อแพงทุกช่วง · น้อยครั้ง = ตัดสินไม่ได้", [v[:4] for v in V] == ["ยังไ", "ปิดแ", "ตัดส"], V)
     ok("เส้นตรงกับ hold_lines ที่ 5 นาที", abs(b.need_n(2.3 * math.sqrt(5 / 60) * 2.5, 1300, .39) - .257) < .001)
     print("SELFTEST", "FAIL " + str(bad) if bad else "PASS"); return 1 if bad else 0
 
