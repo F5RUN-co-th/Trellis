@@ -6,13 +6,19 @@
 usage: in2_combo.py --selftest | blind <M1> | fa <M1> <จำนวนโลก> <seed> | power <M1> <จำนวนโลก> <seed> <ขนาด> | test <M1> <โฟลเดอร์ผลใหม่> | layer2 <M1> <โฟลเดอร์ผลของ test>
 คำสั่งอื่นหยุดทันที · layer2 = รันชั้น 2 ต่อจาก layer1.npz ที่ test บันทึกก่อนพิมพ์ผล ไม่เรียนใหม่ ช่องไม่เปลี่ยน ทำได้เมื่อยังไม่มีรายงานชั้น 2
 blind fa power = สุ่มเครื่องหมายผลทั้งวันก่อนเรียน จึงไม่เห็นทิศจริง · power ฝังผลที่ขึ้นกับสภาพตลาดบนตัวแปรจริง · test ทำได้เมื่อใบขึ้น FREEZE และมี sha256 ของ code"""
-import contextlib, csv, hashlib, io, json, os, subprocess, sys, tempfile, time
+import contextlib, csv, hashlib, io, json, os, shutil, subprocess, sys, tempfile, time
 import in1_path as Q
 import numpy as np
 CARD = os.path.join(Q.ROOT, "Plan", "TRELLIS-010_card_IN2_combo.md"); FILES = ("in2_combo.py", "in1_path.py", "in1_ind.py", "in1_system.py")
 HOLDS, TOPS, BACK, RIDGE, SEED = (15, 60, 300), (.05, .01), 60, .05, 20261227
 LGB = dict(objective="regression", learning_rate=.03, num_leaves=15, min_data_in_leaf=1000, feature_fraction=.2, bagging_fraction=.5, bagging_freq=1, lambda_l2=10., max_bin=63, seed=1, deterministic=True, force_row_wise=True, num_threads=int(os.environ.get("IN2_THREADS", "1")), verbose=-1)
 ROUNDS = 200
+_d, _cwd = os.path.join(Q.ROOT, "Research", "need_accuracy"), os.getcwd(); sys.path.insert(0, _d); os.chdir(_d)   # สองไฟล์นี้พิมพ์ผลและอ่านไฟล์ในโฟลเดอร์ตัวเอง · โหลดครั้งเดียวตอนเปิด ทุกคำสั่งจึงใช้ได้เหมือนกัน
+try:
+    with contextlib.redirect_stdout(io.StringIO()):
+        from paper_bcp import need_n
+        from r7_lines import COST, PRICE, YEAR
+finally: os.chdir(_cwd)
 code_sha = lambda: hashlib.sha256(b"".join(open(os.path.join(Q.HERE, f), "rb").read().replace(b"\r\n", b"\n") for f in FILES)).hexdigest()
 
 
@@ -26,12 +32,6 @@ def mid(folder, t, P, years=range(2012, 2021)):
 
 def live(N, S, years):
     """เส้นรอดอย่างเดียวของทุน $100 → (เส้นรอด, เส้นกำไรต่อปี) หน่วย g · แยกกันเพื่อไม่เรียกช่องที่รอดว่าปิดเพราะกำไรต่อปี"""
-    d = os.path.join(Q.ROOT, "Research", "need_accuracy"); sys.path.insert(0, d); cwd = os.getcwd(); os.chdir(d)
-    try:
-        with contextlib.redirect_stdout(io.StringIO()):
-            from paper_bcp import need_n
-            from r7_lines import COST, PRICE, YEAR
-    finally: os.chdir(cwd)
     s, n = S * PRICE, N / years; return np.array([need_n(a, b * 5, COST) for a, b in zip(s, n)]), YEAR / (n * s)
 
 
@@ -114,9 +114,9 @@ def planted(F):
     X, n = F[1], F[2]; b, v = (X[:, n.index(q)] for q in ("T01 SMA20 สถานะ M60", "ผันผวน 1ชม./24ชม.")); return np.where(v >= np.nanquantile(v, .9), b, -b / 9)
 
 
-def extra(t, P, got, R):
+def extra(t, P, got):
     """รายงานอย่างเดียว ไม่ใช้เลือก: รายปี เข้าช้า 1 และ 2 นาที (ออกเวลาเดิม) ต้นทุนแยก และทุนที่โอกาสล้างใน 5 ปีไม่เกิน 2% ที่ค่ากลาง"""
-    import math; from statistics import NormalDist; from r7_lines import COST, PRICE; import in1_system as Y; cdf, sp, yrs = NormalDist().cdf, Y.spread(), (t[-1] - t[0]) / 1440 / 365.25 - 1
+    import math; from statistics import NormalDist; import in1_system as Y; cdf, sp, yrs = NormalDist().cdf, Y.spread(), (t[-1] - t[0]) / 1440 / 365.25 - 1
     ruin = lambda m, s, n, C: cdf((-C - m * n) / (s * n ** .5)) + math.exp(max(-700., -2 * C * m / s ** 2)) * cdf((-C + m * n) / (s * n ** .5))
     print(f"ต้นทุนที่ใช้ตัดสิน ${COST} ต่อไม้: ครึ่ง spread ตอนเข้าและครึ่งตอนออก · commission และ slippage ตอนเข้า = ไม่ได้ใส่ · slippage ตอนชน stop ใส่ในชั้น 2")
     for i, (n, x) in enumerate(got.items()):
@@ -129,14 +129,14 @@ def extra(t, P, got, R):
 
 def store(f, got, R):
     """ผลชั้น 1 และไม้ทุกช่อง → ไฟล์เดียว พร้อมช่องที่เลือกไปชั้น 2 (ห่างเหนือเส้นรอดที่ขอบล่างมากที่สุด · −1 = ไม่มีช่องผ่าน)"""
-    names, g, se, crit, p, need, V, S = R; ok = np.array([v[0].startswith("ผ่าน") for v in V]); from r7_lines import PRICE
-    i = int(np.argmax(np.where(ok, g - crit * se - need, -np.inf))) if ok.any() else -1; d = {f"{k}_{n}": v for k, x in enumerate(got.values()) for n, v in zip(("a", "z", "side"), x["sig"])}; assert list(got) == list(names)
+    names, g, se, crit, p, need, V, S = R; ok = np.array([v[0].startswith("ผ่าน") for v in V])
+    i = int(np.argmax(np.where(ok, g - crit * se - need, -np.inf))) if ok.any() else -1; d = {f"{k}_{n}": v for k, x in enumerate(got.values()) for n, v in zip(("a", "z", "side"), x["sig"])}; d |= {f"{k}_t_{n}": x[n] for k, x in enumerate(got.values()) for n in ("a", "z", "s", "g", "yr")}; assert list(got) == list(names)
     with open(f, "xb") as h: np.savez(h, names=np.array(names), g=g, se=se, crit=crit, p=p, need=need, S=S, verdict=np.array([v[0] for v in V]), hold=np.array([x["sig"][3] for x in got.values()]), pick=i, passed=int(ok.sum()), cut=float((crit * se * S)[i]) * PRICE, code=code_sha(), **d)
 
 
 def layer2(t, P, out):
     """ชั้น 2 จาก layer1.npz เท่านั้น · รอบที่ล้มเก็บไว้ รอบใหม่ใช้โฟลเดอร์ถัดไป"""
-    import in1_system as Y; from r7_lines import PRICE; f = lambda *x: os.path.join(out, *x); L = np.load(f("layer1.npz")); i = int(L["pick"]); k = [n for n in ("sys", "sys_2", "sys_3") if os.path.exists(f(n))]
+    import in1_system as Y; f = lambda *x: os.path.join(out, *x); L = np.load(f("layer1.npz")); i = int(L["pick"]); k = [n for n in ("sys", "sys_2", "sys_3") if os.path.exists(f(n))]
     if any(os.path.exists(f(n, "report.txt")) for n in k) or len(k) == 3: raise SystemExit("มีรายงานชั้น 2 แล้ว หรือรันครบสามรอบ")
     if i < 0: print("ชั้น 2: ไม่มีช่องผ่านชั้น 1"); return
     q = ("sys", "sys_2", "sys_3")[len(k)]; hold = int(L["hold"][i]); tr = Y.trades(t, P, L[f"{i}_a"], L[f"{i}_z"], L[f"{i}_side"], hold, Y.K, PRICE, Y.spread(), Y.slip()); op = Y.chances(t, P, tr, hold, int(np.datetime64("2013-01-01", "D").astype(int)) * 1440); Y.write(f(q), tr, op)
@@ -148,18 +148,20 @@ NARG = dict(blind=2, fa=4, power=5, test=3, layer2=3)
 
 
 def gate(a, card):
-    """ด่านก่อนอ่านราคา · รับเฉพาะคำสั่งที่กำหนด · test และ layer2 ต้อง FREEZE และ sha256 ของ code ชั้น 1 อยู่ในใบ"""
+    """ด่านก่อนอ่านราคา · รับเฉพาะคำสั่งที่กำหนด · test และ layer2 ต้อง FREEZE มี sha256 ของ code ชั้น 1 และโฟลเดอร์ผลที่ตรึงไว้ในใบ"""
     if not a or NARG.get(a[0]) != len(a): raise SystemExit(__doc__)
     if a[0] not in ("test", "layer2"): return
     if a[0] == "test" and os.path.exists(a[2]): raise SystemExit("มีโฟลเดอร์ผลแล้ว ใบนี้เปิดผลได้ครั้งเดียว")
     if a[0] == "layer2" and not os.path.exists(os.path.join(a[2], "layer1.npz")): raise SystemExit("ไม่มีผลชั้น 1 ให้รันต่อ")
     st = next(q for q in card.splitlines() if q.startswith("**สถานะ:**")); sha = code_sha() if a[0] == "test" else str(np.load(os.path.join(a[2], "layer1.npz"))["code"])
-    if not st.startswith("**สถานะ:** FREEZE") or sha not in card: raise SystemExit("ยังไม่ FREEZE หรือ sha256 ของ code ไม่อยู่ในใบ · ไม่คำนวณทิศ")
+    if not st.startswith("**สถานะ:** FREEZE") or sha not in card or f"**โฟลเดอร์ผล:** `{a[2]}`" not in card.splitlines(): raise SystemExit("ยังไม่ FREEZE หรือ sha256 ของ code หรือโฟลเดอร์ผลไม่ตรงกับใบ · ไม่คำนวณทิศ")
 
 
 def main(a):
     gate(a, open(CARD, encoding="utf-8").read()); mode = a[0]
-    if mode == "layer2": t, P = Q.load(a[1]); return layer2(t, mid(a[1], t, P), a[2])
+    if mode == "layer2":
+        t, P = Q.load(a[1]); P = mid(a[1], t, P); layer2(t, P, a[2]); L = np.load(os.path.join(a[2], "layer1.npz"))
+        return extra(t, P, {str(n): {k: L[f"{i}_t_{k}"] for k in ("a", "z", "s", "g", "yr")} for i, n in enumerate(L["names"])})
     if mode == "test": os.makedirs(a[2])                                                              # กันเปิดซ้ำ แม้ล้มกลางทาง
     t0 = time.time(); t, P = Q.load(a[1]); P = mid(a[1], t, P); F = feats(t, P); nd = len(np.unique(t // 1440)); print(f"[SIM-SEARCH 2012–2020] {mode} · code {code_sha()} · วัน {nd} · แถว {len(F[0])} · ตัวแปร {len(F[2])} · {time.time() - t0:.0f} วินาที", flush=True)
     if mode == "blind": rng = np.random.default_rng(SEED); report(t, P, F, rng, flip=rng.integers(0, 2, nd) * 2 - 1)
@@ -171,7 +173,7 @@ def main(a):
         print(f"รวม: มีสัญญาณ {hit} ผ่าน {okay} จาก {a[2]} โลก")
     elif mode == "test":
         got = {}; R = report(t, P, F, np.random.default_rng(SEED), "ทิศ", save=lambda R: store(os.path.join(a[2], "layer1.npz"), got, R), got=got)
-        layer2(t, P, a[2]); extra(t, P, got, R)
+        layer2(t, P, a[2]); extra(t, P, got)
 
 
 def selftest():
@@ -186,10 +188,10 @@ def selftest():
     nd = len(np.unique(t // 1440)); f = rng.integers(0, 2, nd) * 2 - 1; r = report(t, P, F, rng, False, flip=f, plant=(planted(F), .5)); assert r[4].min() <= .05, r[4]   # ฝังผลใหญ่ต้องเห็น
     e = [report(t, P, F, np.random.default_rng(1), False, flip=q, keep=k)[1] for q, k in ((-f, True), (f, True), (f, False))]; KEEP.clear(); assert (e[1] == e[2]).all(), e   # ใช้ส่วนที่คิดไว้แล้วต้องได้ผลเดิมทุกหลัก
     b = report(t, P, F, np.random.default_rng(1), False, flip=f); c = report(t, P, F, np.random.default_rng(1), False, flip=-f); assert np.allclose(b[1], c[1], atol=.05), (b[1], c[1])   # กลับเครื่องหมายทุกวันแล้วกำไรต้องเท่าเดิม
-    got = {}; R = report(t, P, F, np.random.default_rng(1), False, flip=f, plant=(planted(F), .5), got=got); extra(t, P, got, R); assert all(np.isclose(x["g"].mean() / np.sqrt((x["g"] ** 2).mean()), R[1][i]) for i, x in enumerate(got.values()))
-    ok = "**สถานะ:** FREEZE\n" + code_sha()                                                           # คำสั่งแปลก จำนวนค่าผิด ยังไม่ FREEZE หรือ sha ไม่ตรง ต้องหยุดก่อนอ่านราคา
+    got = {}; R = report(t, P, F, np.random.default_rng(1), False, flip=f, plant=(planted(F), .5), got=got); extra(t, P, got); assert all(np.isclose(x["g"].mean() / np.sqrt((x["g"] ** 2).mean()), R[1][i]) for i, x in enumerate(got.values()))
+    head = "**สถานะ:** FREEZE\n" + code_sha()                                                          # คำสั่งแปลก จำนวนค่าผิด ยังไม่ FREEZE หรือ sha ไม่ตรง ต้องหยุดก่อนอ่านราคา
     with tempfile.TemporaryDirectory() as d:
-        new = os.path.join(d, "r"); bad = [([], ok), (["layer"], ok), (["Test", "x", new], ok), (["test", "x"], ok), (["blind", "x", "y"], ok), (["test", "x", d], ok), (["layer2", "x", new], ok), (["test", "x", new], "**สถานะ:** DRAFT\n" + code_sha()), (["test", "x", new], "**สถานะ:** FREEZE")]
+        new = os.path.join(d, "r"); fold = lambda x: f"\n**โฟลเดอร์ผล:** `{x}`"; ok = head + fold(new) + fold(d); bad = [(["test", "x", new + "2"], ok), (["test", "x", new], head), ([], ok), (["layer"], ok), (["Test", "x", new], ok), (["test", "x"], ok), (["blind", "x", "y"], ok), (["test", "x", d], ok), (["layer2", "x", new], ok), (["test", "x", new], ok.replace("FREEZE", "DRAFT")), (["test", "x", new], ok.replace(code_sha(), ""))]
         for q, k in bad:
             try: gate(q, k)
             except SystemExit: continue
@@ -199,6 +201,11 @@ def selftest():
         try: layer2(t, P, new)
         except SystemExit: pass
         else: raise AssertionError("ชั้น 2 รันซ้ำได้ทั้งที่มีรายงาน")
+        alone = os.path.join(d, "alone"); os.makedirs(alone); shutil.copy(f("layer1.npz"), alone); np.savez(os.path.join(d, "w.npz"), t=t, P=P); open(os.path.join(d, "card.md"), "w", encoding="utf-8").write(head + fold(alone))   # process ใหม่ผ่าน main(): ต้องได้ไม้เดิมและรายงานเพิ่มเดิมทุกตัวอักษร
+        code = "import sys, os, numpy as np; d, new, here = sys.argv[1:]; sys.path.insert(0, here); import in2_combo as M; W = np.load(os.path.join(d, 'w.npz')); M.CARD = os.path.join(d, 'card.md'); M.Q.load = lambda p: (W['t'], W['P']); M.mid = lambda p, t, P: P; M.main(['layer2', 'x', new])"
+        r = subprocess.run([sys.executable, "-B", "-X", "utf8", "-c", code, d, alone, Q.HERE], capture_output=True, text=True, encoding="utf-8"); assert r.returncode == 0, r.stderr; h = io.StringIO()
+        with contextlib.redirect_stdout(h): extra(t, P, got)
+        assert h.getvalue() and r.stdout.endswith(h.getvalue()) and open(os.path.join(alone, "sys", "trades.csv")).read() == open(f("sys", "trades.csv")).read(), r.stdout
     print("SELFTEST PASS", len(n), "ตัวแปร")
 
 
