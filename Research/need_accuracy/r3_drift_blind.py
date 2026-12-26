@@ -2,7 +2,7 @@
 usage: r3_drift_blind.py <โฟลเดอร์ tick> | --selftest · อ่าน XAUUSD_ticks_eet_<ปี>.csv ปี 2012–2020 เท่านั้น (มิลลิวินาทีเวลา server · bid · ask)"""
 import contextlib, io, math, os, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
-import numpy as np, pandas as pd
+import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import r3_drift_sim as m
 with contextlib.redirect_stdout(io.StringIO()): import paper_bcp as b
@@ -11,6 +11,7 @@ BANDS = (("ทั้งวัน", 0, 24), ("เอเชีย 01–08 server",
 
 def grid(path):
     """tick สุดท้ายของทุก 5 วินาที → (เลขช่อง, ราคากลาง, spread)"""
+    import pandas as pd          # เฉพาะตอนอ่าน CSV บนเครื่องที่เก็บ tick · .19 ไม่มี pandas และใช้แค่ฟังก์ชันอื่น
     K, M, S = [], [], []
     for c in pd.read_csv(path, sep="\t", header=None, names=["t", "b", "a"], dtype={"t": np.int64, "b": float, "a": float}, chunksize=4_000_000):
         k = c.t.to_numpy() // 5000
