@@ -1,0 +1,7 @@
+# ราคาสังเคราะห์ วาง tick บางและความเพี้ยนของปี 2003–2010 · script ของ Engineer (y1.py) Claude รันซ้ำบน .19 26 ธ.ค. 2026 rc 0 · old = สูตรเดิม new = สูตรทนการแกว่ง
+# ช่วงต่ำสุดถึงสูงสุดของ 8 ชุด (ความผันผวน 4 ระดับ × แรง 2 รูป) · count = จำนวนเทียบราคาสะอาด match = ส่วนที่ตรงชุดสะอาด
+noise only: old count 20-56% match 88-96% | new count 99-172% match 43-95%
+thin only: old count 78-79% match 87-92% | new count 101-109% match 63-73%
+both: old count 22-50% match 84-92% | new count 95-138% match 32-71%
+new~old บนราคาสะอาด ภายใน 1 นาที 56-65%
+# ราคากระโดดครั้งเดียว (y2.py): 0.2% old ยิง 1% new 46% · 0.5% old 0% new 100%
