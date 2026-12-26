@@ -488,6 +488,9 @@
 | momentum และ reversal บน futures จีน 31 ตัวคุ้มต้นทุนไหม | Yang, Göncü, Pantelous 2018 https://econpapers.repec.org/RePEc:eee:finana:v:60:y:2018:i:c:p:177-196 | แบบระหว่างวันไม่พอค่าต้นทุน · แบบถือนานได้กำไรส่วนเกินแต่ลดลึกกว่า | หน้าไม่บอก | ใช่ | บทคัดย่อ [R9] | หักล้างแบบระหว่างวัน · ไม่บอกว่ามีทอง |
 | รวมสัญญาณเทคนิคหลายตัวได้กำไรสม่ำเสมอไหม (composite signal, combining) | Banga, Brorsen 2019 https://ideas.repec.org/a/wly/isacfm/v26y2019i1p32-45.html | ทั้ง neural network และวิธีสถิติไม่ได้กำไรสม่ำเสมอ | หน้าไม่บอก | หน้าไม่บอก | บทคัดย่อ [R9] | หักล้าง · futures สี่ตัว ไม่ระบุทอง |
 | Sharpe หลังต้นทุนของการซื้อขายตามช่วงเวลาของวัน (เพิ่มจากแถว Donati ข้างบน) | Donati, Jung 2019 https://research-api.cbs.dk/ws/portalfiles/portal/59803241/651553_Thesis_Contract_13383.pdf | ค่าเฉลี่ย Sharpe รายปีหลังต้นทุน 2013–2018: ขาย (02:00–11:00) 0.12 ซื้อ (11:00–02:00) −0.10 รวม 0.15 = g ราว 0.009 · กำไรหลังต้นทุนช่วงเดียวกัน +6.2 / +1.7 / +7.9% ต่อปี (ตาราง 7.2) ค่า −0.10 จึงไม่ได้แปลว่าขาดทุน · ก่อนต้นทุน Sharpe 0.86 / 0.83 / 1.31 (ตาราง A.14) · spread ของแหล่ง 0.03% เทียบ Exness 0.0094% | 2013–2018 | spread เต็ม | อ่านบางส่วน · ผู้ค้นอ่านเท่านั้น [R9] | ไม่ได้ ต่ำกว่าเส้นมาก |
+| รูปทางเดินของราคาบอกผลตอบแทนถัดไปไหม (path signature, signature method, รูปเส้นราคา) | Delphic Alpha 2026 https://delphicalpha.substack.com/p/path-signatures-does-the-shape-of · 2308.15135 https://arxiv.org/pdf/2308.15135 | บล็อก 27 ตลาดไม่คิดต้นทุนและไม่แยกข้อมูลทดสอบ · 2308.15135 ตามผลค้น: ลำดับสูงไม่เพิ่มการทายในการทดลองสังเคราะห์ | บล็อก ก.ค. 2021–2026 ⚠ แตะปี 2021+ | ไม่คิด | อ่านบางส่วน · บล็อกเต็ม · PDF อ่านไม่ได้ ใช้ผลค้น | ยังบอกไม่ได้ · ไม่พบงานที่วัดทองหลังต้นทุน |
+| กำไรตามเทรนด์เท่ากับความผันผวนระยะยาวลบระยะสั้นไหม (trend convexity, signature plot, variance identity) | Dao และคณะ 2016 https://arxiv.org/pdf/1607.02410 | มีสมการเชื่อมกำไรตามเทรนด์กับส่วนต่างความผันผวนยาวและสั้น | ไม่ได้อ่าน | ไม่ได้อ่าน | ยังไม่ได้อ่าน · ผลค้น | ใช้เป็นกรอบคิด ไม่ใช่หลักฐานว่าทองมีกำไร · ตรวจเอกลักษณ์เองแล้วใน r11_math.out |
+| ความสัมพันธ์ของทองรายนาทีเปลี่ยนตามเวลาหรือการกระโดดไหม (variance ratio intraday gold, signed jump) | Sobti 2025 https://ideas.repec.org/a/eee/finana/v105y2025ics1057521925004673.html | พบแต่งานเรื่องความถี่การกระโดด (0.43% ระหว่างวัน) ไม่พบงานที่วัดทิศถัดไป | ไม่ได้อ่าน | ไม่ได้อ่าน | ยังไม่ได้อ่าน · ผลค้นหนึ่งคำ | ยังบอกไม่ได้ |
 
 ## คำค้นที่ใช้แล้ว (2026-12-25)
 
@@ -989,3 +992,4 @@
 - [R9] gold futures GC time-of-day bias short morning long after 10:00 backtest since 2010 independent replication
 - [R9] intraday gold walk-forward XAUUSD 2012-2020 M15 H1 confidence interval R multiple honest negative result
 - [R9] เปิดไม่ได้: Benzinga 2 หน้า, Springer s11408-023-00433-2, Southampton 452387, Brunel 33856, core.ac.uk 157632406, traders.com 5755
+- [R11] path signature intraday returns out-of-sample · gold intraday variance ratio time-varying signed jump · trend following long minus short variance identity
