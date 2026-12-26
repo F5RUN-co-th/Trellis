@@ -1,15 +1,17 @@
 """db1_drift_fade.py — ใบ DB-1: เข้าสวนหลังทองวิ่งแรงทางเดียว (กติกา: Plan/TRELLIS-010_card_DB1_drift_fade.md)
 usage: extract <โฟลเดอร์ tick> <cost.csv> <PRICE> <out.npz>   ตารางเหตุการณ์ ไม่พิมพ์ทิศหรือผล · ปฏิเสธถ้าใบยังไม่ FREEZE
-       judge <out.npz> <cost.csv> <PRICE> <โฟลเดอร์ผล>          คำตัดสิน พิมพ์ครั้งเดียวตอนจบ
+       judge <out.npz> <cost.csv> <PRICE> <โฟลเดอร์ผล>          คำตัดสิน พิมพ์ครั้งเดียวตอนจบ · โฟลเดอร์ผลต้องยังไม่มี
+       thin <โฟลเดอร์ tick> <cost.csv> <PRICE> <out.npz> <pattern.npz> <รอบ 1–5>   ตารางเดียวกันบนข้อมูลที่ขาดแบบปี 2003–2010
+       replay <thin.npz> <cost.csv> <PRICE> <โฟลเดอร์ผล> <pick.json>   ไม้และโอกาสของช่องที่ judge เลือกแล้ว สำหรับ step5_sim.py --thin
        --selftest                                            ราคาและไม้สมมติเท่านั้น
 cost.csv = hour,spread : spread เต็มของ Exness เป็นดอลลาร์ที่ PRICE รายชั่วโมง server ครบ 0–23"""
-import bisect, contextlib, csv, datetime as D, io, math, os, sys, tempfile
+import bisect, contextlib, csv, datetime as D, functools, io, json, math, os, sys, tempfile
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "Research", "need_accuracy"), os.path.join(ROOT, "Scripts")]
 import db1_shape as S, goal_measure as G
-from db1_pattern import offset as eet
+from db1_pattern import offset as eet, keep as slots
 with contextlib.redirect_stdout(io.StringIO()): from paper_bcp import need_n
 d, m = S.d, S.m; CARD = os.path.join(ROOT, "Plan", "TRELLIS-010_card_DB1_drift_fade.md")
 YEARS, HOLD, K, CAP, STAR, SEED, DELAY = range(2012, 2021), m.HOLD, 3.0, 15.0, 4.37, 20261226, (5, 15, 30, 60)
@@ -20,7 +22,9 @@ when = lambda ms: EPOCH + D.timedelta(milliseconds=int(ms))
 
 # ---------- เวลาปิดตลาดที่รู้ล่วงหน้า (17:00 นิวยอร์กทุกวัน · วันหยุดสหรัฐปิด 13:00 · คริสต์มาส ปีใหม่ Good Friday ปิดทั้งวัน) ----------
 def nth(y, mo, wd, n): a = D.date(y, mo, 1); return a + D.timedelta(days=(wd - a.weekday()) % 7 + 7 * (n - 1))
-def ny_off(u): a = nth(u.year, 3, 6, 2); b = nth(u.year, 11, 6, 1); return -4 if D.datetime(a.year, 3, a.day, 7) <= u < D.datetime(b.year, 11, b.day, 6) else -5
+def ny_off(u):
+    """เวลานิวยอร์กเทียบ UTC · ก่อนปี 2007 เวลาร้อน = อาทิตย์แรกของ เม.ย. ถึงอาทิตย์สุดท้ายของ ต.ค."""
+    a, b = (nth(u.year, 3, 6, 2), nth(u.year, 11, 6, 1)) if u.year > 2006 else (nth(u.year, 4, 6, 1), nth(u.year, 11, 6, 1) - D.timedelta(days=7)); return -4 if D.datetime(a.year, a.month, a.day, 7) <= u < D.datetime(b.year, b.month, b.day, 6) else -5
 def easter(y):
     a, b, c = y % 19, y // 100, y % 100; e = (19 * a + b - b // 4 - (b - (b + 8) // 25 + 1) // 3 + 15) % 30; f = (32 + 2 * (b % 4) + 2 * (c // 4) - e - c % 4) % 7; g = e + f - 7 * ((a + 11 * e + 22 * f) // 451) + 114
     return D.date(y, g // 31, g % 31 + 1)
@@ -53,8 +57,22 @@ def ticks_in(path, W):
         t = c.t.to_numpy(); i = np.searchsorted(s, t, side="right") - 1; w = (i >= 0) & (t <= e[np.maximum(i, 0)]); T.append(t[w]); P.append((c.b.to_numpy()[w] + c.a.to_numpy()[w]) / 2)
     return np.concatenate(T), np.concatenate(P)
 
+@functools.lru_cache(1)
+def donors(npz, rnd):
+    """สัปดาห์ (จันทร์) ของปี 2012–2020 → ปีต้นแบบ ตามสัดส่วนวันจันทร์–ศุกร์ของปีนั้น สุ่มแบบเดียวกับ thin_bars.py"""
+    Z = np.load(npz); Y = sorted(int(n[1:]) for n in Z.files if n[0] == "d"); M = {y: (Z[f"d{y}"], np.unpackbits(Z[f"b{y}"], axis=1, count=17280).astype(bool)) for y in Y}
+    n = np.array([((M[y][0] - 1) % 7 < 5).sum() for y in Y]); w0 = (A0.toordinal() - 1) // 7; W = (B0.toordinal() - 1) // 7 - w0 + 1; e = np.floor(np.cumsum(n / n.sum()) * W + .5).astype(int)
+    return M, w0, np.random.default_rng(SEED + rnd).permutation(np.repeat(Y, np.diff(np.r_[0, e])))
+
+def masked(k, thin):
+    """ช่อง 5 วินาทีที่ปีต้นแบบมี tick (None = ใช้ครบ)"""
+    if thin is None: return np.ones(len(k), bool)
+    M, w0, pick = donors(*thin); y = pick[(k // 17280 + EPOCH.toordinal() - 1) // 7 - w0]; o = np.zeros(len(k), bool)
+    for a in np.unique(y): w = y == a; o[w] = slots(k[w], *M[a])
+    return o
+
 def year(a):
-    path, cost, price = a; k, p, _ = d.grid(path); cut = np.flatnonzero(np.diff(k) > d.GAP) + 1; seg = list(zip(np.split(k, cut), np.split(p, cut))); ev = []
+    path, cost, price, thin = (*a, None)[:4]; k, p, _ = d.grid(path); w = masked(k, thin); k, p = k[w], p[w]; cut = np.flatnonzero(np.diff(k) > d.GAP) + 1; seg = list(zip(np.split(k, cut), np.split(p, cut))); ev = []
     b = k // 60; days = np.unique(b // 288); row = lambda q: np.searchsorted(days, q // 288); P = np.full((len(days), 288), np.nan); TM = np.zeros((len(days), 288)); WARM = np.zeros((len(days), 288), bool); last = np.append(b[1:] != b[:-1], True); P[row(b[last]), b[last] % 288] = p[last]
     for n, (k0, p0) in enumerate(seg):
         if len(k0) < 2 or k0[-1] - k0[0] <= m.V: continue
@@ -67,7 +85,7 @@ def year(a):
             if i >= len(x): ev.append((E, sd, math.nan, top, vol[j], None, None, None)); continue
             ev.append((E, sd, x[i], top, vol[j], x[i:i + HOLD[-1] + 1], back, [x[i + z // 5 - 1:i + z // 5 + HOLD[-1]] for z in DELAY]))
     W = [(e[0], e[0] + HOLD[-1] * 5000) for e in ev if e[5] is not None] + [(e[6] * 5000, e[6] * 5000 + 4999) for e in ev if e[5] is not None and e[6] is not None and len(e[5]) <= HOLD[-1]]
-    t, v = ticks_in(path, W); out, lag = [], []
+    t, v = ticks_in(path, W); w = masked(t // 5000, thin); t, v = t[w], v[w]; out, lag = [], []
     for E, sd, m0, top, vo, x, back, late in ev:
         h0 = when(E - 1).hour; o = [E, h0, sd, m0, top, vo, close_after(E), float(x is not None)]; dl = []
         for h in HOLD:
@@ -86,9 +104,9 @@ def year(a):
         out.append(o); lag.append(dl)
     return np.array(out, float).reshape(-1, BASE + PER * 3), np.array(lag, float).reshape(-1, 12), days, P, TM, WARM
 
-def extract(folder, cost, price, out, years=YEARS, card=CARD):
+def extract(folder, cost, price, out, years=YEARS, card=CARD, thin=None):
     if not any(l.startswith("**สถานะ:** FREEZE") for l in open(card, encoding="utf-8")): raise SystemExit("STOP ใบยังไม่ FREEZE ห้ามดึงตารางที่มีฝั่ง")
-    with ProcessPoolExecutor(3) as ex: Z = list(ex.map(year, [(os.path.join(folder, f"XAUUSD_ticks_eet_{y}.csv"), cost, price) for y in years]))
+    with ProcessPoolExecutor(3) as ex: Z = list(ex.map(year, [(os.path.join(folder, f"XAUUSD_ticks_eet_{y}.csv"), cost, price, thin) for y in years]))
     o = {n: np.concatenate([z[i] for z in Z]) for i, n in enumerate(("ev", "lag", "days", "P", "TM", "WARM"))}
     if (np.diff(o["ev"][:, 0]) <= 0).any() or (np.diff(o["days"]) <= 0).any(): raise SystemExit("STOP เวลาซ้ำหรือไม่เรียงข้ามไฟล์")
     np.savez_compressed(out, price=price, cost=cost, **o); print(f"เหตุการณ์ {len(o['ev'])} · วัน {len(o['days'])}"); return o
@@ -155,48 +173,60 @@ def system(ev, c, names, price, cost):
         tr.append(dict(entry=when(e[0]), exit=x, side=int(e[2]), pnl=q - co, worst=max(e[col(c, 5)] + co, co - q, co), cost=co, stop=e[col(c, 2)], price=e[3], lot=.01))
     return [x or ("" if t else "ถือไม้อยู่") for x, t in zip(why, k)], tr, (day, night)
 
-def chances(o, ev, why, tr, on):
-    """โอกาสที่ไม่ใช้ T: ช่อง 5 นาทีขยับ ≥ 3 เท่าของค่ากลางชั่วโมงเดียวกัน 20 วันก่อน · เริ่มเมื่อช่องปิด ยาว 30 นาที ไม่ซ้อน"""
+def chances(o, ev, why, tr, on, hold=0):
+    """โอกาสที่ไม่ใช้ T: ช่อง 5 นาทีขยับ ≥ 3 เท่าของค่ากลางชั่วโมงเดียวกัน 20 วันก่อน · เริ่มเมื่อช่องปิด ยาว 30 นาที ไม่ซ้อน · เหตุ = สัญญาณที่ถูกข้ามในช่วง ถ้าไม่มี ใช้สัญญาณล่าสุดก่อนเริ่มที่ถ้าเข้าจะยังถืออยู่ (hold ช่อง) · คืนหมายเหตุ |T| สูงสุดและเหตุฉบับเต็มแยก"""
     days, P, TM, WARM = (o[n] for n in ("days", "P", "TM", "WARM")); n = len(days); f = P.ravel(); mv = np.full(n * 288, np.nan); mv[1:] = np.abs(np.diff(f)); mv[::288] = np.nan; med = np.full((n, 24), np.nan); H = mv.reshape(n, 24, 12)
     import warnings
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         for i in range(20, n): med[i] = np.nanmedian(H[i - 20:i].transpose(1, 0, 2).reshape(24, -1), 1)
     with np.errstate(invalid="ignore"): hot = np.flatnonzero(mv >= 3 * np.repeat(med.ravel(), 12))
-    fill = f.copy(); idx = np.where(np.isfinite(fill), np.arange(len(fill)), 0); np.maximum.accumulate(idx, out=idx); fill = fill[idx]; ent = [t["entry"] for t in tr]; et = ev[:, 0]; out, free, tie = [], -1, 0
+    fill = f.copy(); idx = np.where(np.isfinite(fill), np.arange(len(fill)), 0); np.maximum.accumulate(idx, out=idx); fill = fill[idx]; ent = [t["entry"] for t in tr]; et = ev[:, 0]; out, note, free, tie = [], [], -1, 0
     for q in hot:
         a = int(days[q // 288]) * 86_400_000 + (int(q % 288) + 1) * 300_000; b = a + 1_800_000
         if a < free or b > (B0 - EPOCH).total_seconds() * 1000: continue
         free = b; z = min(q + 6, len(fill) - 1); s = float(np.sign(fill[z] - fill[q])); tie += s == 0; h = when(a).hour; s = int(s) or 1; i, j = bisect.bisect_right(et, a), bisect.bisect_left(et, b); t = float(TM.ravel()[q + 1:z + 1].max(initial=0)); aa, bb = when(a), when(b)
-        r = [x for x in why[i:j] if x]; near = close_after(a) < b
+        r = [x for x in why[i:j] if x] or [x for x in why[bisect.bisect_right(et, a - hold * 5000):i] if x][-1:]; near = close_after(a) < b
         y = ("นอกช่วงเวลาของระบบ" if not ((h >= 9 and on[0]) or (1 <= h < 9 and on[1])) else r[0].split(" ($")[0] if r else "ใกล้ปิดตลาด" if near else "รอข้อมูลครบ 25 นาที" if not WARM.ravel()[q + 1:z + 1].any() else "|T| ไม่ถึง 4.0" if t <= m.CUT else "|T| ถึงแล้วแต่ยังไม่มีสัญญาณใหม่")
-        out.append((aa, bb, s, y))
-    return out, tie
+        out.append((aa, bb, s, y)); note.append(f"|T| สูงสุด {t:.2f}" + (" · " + r[0] if r else ""))
+    return out, tie, note
+
+def save(folder, tr, op, note, pick, cut):
+    os.makedirs(folder); rows = [{**t, "entry": t["entry"].isoformat(), "exit": t["exit"].isoformat()} for t in tr]
+    for fn, cols, R in (("trades.csv", G.COLS, rows), ("opps.csv", ("start", "end", "side", "why", "note"), [dict(start=p.isoformat(), end=q.isoformat(), side=s, why=y, note=z) for (p, q, s, y), z in zip(op, note)])):
+        with open(os.path.join(folder, fn), "w", encoding="utf-8", newline="") as h: w = csv.DictWriter(h, cols); w.writeheader(); w.writerows(R)
+    with open(os.path.join(folder, "pick.json"), "w", encoding="utf-8") as h: json.dump(dict(hold=pick[0], names=pick[1], cut=cut), h, ensure_ascii=False)
+
+def nine_cut(C, pick):
+    """ดอลลาร์ต่อไม้ที่ PRICE ที่ต้องหักให้กำไรของช่องที่เลือกลงถึงขอบล่างพร้อมกันเก้าช่อง (เฉลี่ยตามจำนวนไม้)"""
+    Z = [z for z in C if z["c"] == pick[0] and z["name"] in pick[1]]; return float(sum((z["g"] - z["lo"]) * z["sig"] * z["n"] for z in Z) / sum(z["n"] for z in Z))
+
+def replay(o, price, cost, folder, pick):
+    why, tr, on = system(o["ev"], *pick, price, cost); op, _, note = chances(o, o["ev"], why, tr, on, HOLD[pick[0]]); save(folder, tr, op, note, pick, None); print(f"ไม้ {len(tr)} · โอกาส {len(op)}")
 
 def judge(o, price, cost, folder=None, years=9, B=4000, a=A0, b=B0, full=True):
-    ev = o["ev"]; buf = io.StringIO(); C = cells(ev, price, cost)
+    if folder and os.path.exists(folder): raise SystemExit("STOP มีโฟลเดอร์ผลแล้ว ใบนี้รันได้ครั้งเดียว")
+    ev = o["ev"]; keepit = None; buf = io.StringIO(); C = cells(ev, price, cost)
     with contextlib.redirect_stdout(buf):
         crit = layer1(C, price, years, B); print(f"ชั้น 1 ทิศ · PRICE ${price:.0f} · ค่าวิกฤตพร้อมกัน {crit:.2f}")
         for z in C: print(f"{z['name']} ถือ {HOLD[z['c']] * 5 // 60}: เข้า {z['n']} จาก {int(z['w'].sum())} · กำไร/ความแกว่ง {z['g']:+.3f} (พร้อมกัน 95% {z['lo']:+.3f} ถึง {z['hi']:+.3f}) · เส้น {z['line']:.3f} (แกว่ง ${z['sig']:.2f} ต้นทุน ${z['cost']:.2f}) → {z['say']}")
         pick = choose(C); final = G.NO if all(z["say"] == "ปิด" for z in C) else G.UNK
         if pick:
-            c, names = pick; why, tr, on = system(ev, c, names, price, cost); op, tie = chances(o, ev, why, tr, on); print(f"ชั้น 2 ระบบ: ถือ {HOLD[c] * 5 // 60} นาที ช่วง {' + '.join(names)} · โอกาสที่ราคาจบเท่าเดิม {tie} (นับเป็นฝั่งซื้อ)")
-            rows = [{**t, "entry": t["entry"].isoformat(), "exit": t["exit"].isoformat()} for t in tr]; tr = G.trades(rows, a, b); rs = G.rescale(tr, price); mm = G.measure(*G.weeks(rs, a, b), full=False); v = (G.v1(mm), G.v2(mm), G.v3(G.capture(rs, op, a, b))); final = G.overall(v)
+            c, names = pick; why, tr, on = system(ev, c, names, price, cost); op, tie, note = chances(o, ev, why, tr, on, HOLD[c]); cut = nine_cut(C, pick); print(f"ชั้น 2 ระบบ: ถือ {HOLD[c] * 5 // 60} นาที ช่วง {' + '.join(names)} · โอกาสที่ราคาจบเท่าเดิม {tie} (นับเป็นฝั่งซื้อ · ใช้ในรายงานเท่านั้น) · หักก่อนขั้น 5 อย่างน้อยไม้ละ ${cut:.3f}")
+            keepit = (tr, op, note, pick, cut); rows = [{**t, "entry": t["entry"].isoformat(), "exit": t["exit"].isoformat()} for t in tr]; tr = G.trades(rows, a, b); rs = G.rescale(tr, price); mm = G.measure(*G.weeks(rs, a, b), full=False); v = (G.v1(mm), G.v2(mm), G.v3(G.capture(rs, op, a, b))); final = G.overall(v)
             if full: G.report(tr, a, b, price, op)
             else: print(v)
             cnt = {}
             for x in why: x = x.split(" ($")[0] or "เข้า"; cnt[x] = cnt.get(x, 0) + 1
             print("สัญญาณทั้งหมดแยกเหตุ", cnt)
-            if folder:
-                os.makedirs(folder, exist_ok=True)
-                for fn, cols, R in (("trades.csv", G.COLS, rows), ("opps.csv", ("start", "end", "side", "why"), [dict(zip(("start", "end", "side", "why"), (p.isoformat(), q.isoformat(), s, y))) for p, q, s, y in op])):
-                    with open(os.path.join(folder, fn), "w", encoding="utf-8", newline="") as h: w = csv.DictWriter(h, cols); w.writeheader(); w.writerows(R)
         if full: extra(o, C, price)
         print(f"ผลของใบ DB-1: {final}")
-    print(buf.getvalue(), end=""); return final, C, pick
+    print(buf.getvalue(), end="", flush=True)
+    if folder and keepit: save(folder, *keepit)
+    return final, C, pick
 
 def extra(o, C, price):
-    ev = o["ev"]; g = lambda v: v.mean() / v.std() if len(v) > 29 else math.nan; print("รายงาน ห้ามใช้เลือก")
+    ev = o["ev"]; g = lambda v: v.mean() / v.std() if len(v) > 29 and v.std() > 0 else math.nan; print("รายงาน ห้ามใช้เลือก")
     for z in C:
         if z["n"] < 30: continue
         c, k = z["c"], z["k"]; y = np.array([when(t).year for t in ev[k, 0]]); al = z["w"] & np.isfinite(ev[:, col(c, 0)]); u, i = np.unique(z["day"], return_inverse=True); ds = np.bincount(i, z["v"]); lag = o["lag"][k][:, c * 4:c * 4 + 4]; n5 = max(1, round(z["n"] / 9 * 5))
@@ -216,6 +246,7 @@ def selftest():
     ms = lambda *a: int((D.datetime(*a) - EPOCH).total_seconds() * 1000); cl = lambda *a: when(close_after(ms(*a)))
     ok("ปิดวันธรรมดา หนาว/ร้อน/สัปดาห์ที่นาฬิกาไม่ตรงกัน", [cl(2013, 1, 15, 12), cl(2013, 7, 16, 12), cl(2013, 3, 19, 12)] == [D.datetime(2013, 1, 16), D.datetime(2013, 7, 17), D.datetime(2013, 3, 19, 23)])
     ok("วันหยุด ศุกร์ และตลาดปิด", [cl(2013, 11, 28, 12), cl(2013, 12, 25, 12), cl(2013, 3, 29, 12), cl(2013, 7, 6, 12)] == [D.datetime(2013, 11, 28, 20), D.datetime(2013, 12, 25, 12), D.datetime(2013, 3, 29, 12), D.datetime(2013, 7, 6, 12)])
+    ok("เวลานิวยอร์กก่อนปี 2007", [cl(2004, 3, 16, 12), cl(2004, 3, 30, 12), cl(2005, 10, 31, 12), cl(2006, 11, 1, 12), cl(2007, 3, 13, 12)] == [D.datetime(2004, 3, 17), D.datetime(2004, 3, 31, 1), D.datetime(2005, 11, 1), D.datetime(2006, 11, 2), D.datetime(2007, 3, 13, 23)])
     g = np.random.default_rng(3); cost = np.full(24, .3); t0 = ms(2013, 7, 15, 1, 5); n = 14 * 720; r = g.normal(size=n) * .02; at = np.arange(900, n - 900, 1400)
     for q, a in enumerate(at): r[a:a + 60] += .06 * (-1) ** q
     x = 1400 + np.cumsum(r); t = t0 + np.arange(n) * 5000 + 1000
@@ -229,6 +260,8 @@ def selftest():
         y = x.copy(); y[i + 361:] += 30; F = year((file(td, t, y), cost, 1400.))[0]; ok("ไม่ใช้ราคาหลังเวลาถือ", np.allclose(F[2], E[2]))
         w = np.ones(n, bool); w[i + 100:i + 300] = False; F = year((file(td, t[w], x[w]), cost, 1400.))[0]
         ok("ข้อมูลขาด: ไม้ยังอยู่ ออกที่ tick แรกหลังกลับมา", F[2, col(2, 1)] == t[i + 300] and abs(F[2, col(2, 0)] - s * (x[i + 300] - x[i])) < 1e-3 and abs(F[2, col(0, 0)] - E[2, col(0, 0)]) < 1e-9)
+        q = np.arange(D.date(2008, 1, 1).toordinal(), D.date(2008, 12, 31).toordinal()); b = np.zeros((len(q), 17280), bool); b[:, ::2] = True; np.savez(os.path.join(td, "p.npz"), d2008=q, b2008=np.packbits(b, axis=1)); zt = (os.path.join(td, "p.npz"), 1); kk = t // 5000
+        h = kk % 2 == 0; a1, a2 = year((file(td, t, x), cost, 1400., zt)), year((file(td, t[h], x[h]), cost, 1400.)); ok("ชุดบางตามรูปแบบ = ตัด tick ออกจริง", all(np.allclose(u, v, equal_nan=True) for u, v in zip(a1, a2)), len(a1[0]))
         f = os.path.join(td, "card.md"); open(f, "w", encoding="utf-8").write("ยังไม่ FREEZE\n")
         try: extract(td, cost, 1400., os.path.join(td, "o.npz"), (2013,), f); stop = False
         except SystemExit: stop = True
@@ -241,15 +274,29 @@ def selftest():
     e = fake(g, (.4, 0)); e[0, 6] = e[0, 0] + 1000; e[1, 5] = 1.0; why, _ = usable(e, 1, 3500.); ok("เหตุที่เข้าไม่ได้", why[0] == "ใกล้ปิดตลาด" and why[1] == "ทุนไม่พอรับ stop" and not any(why[2:]))
     e = fake(g, (.4, 0)); e[1, 0] = e[0, 0] + 60_000; k = one_at_a_time(e, np.ones(len(e), bool), col(1, 1)); ok("ถือทีละไม้", k[0] and not k[1])
     nd = 3290; o = dict(ev=e, days=(D.datetime(2012, 1, 1) - EPOCH).days + np.arange(nd - 3), P=1400 + np.cumsum(g.standard_t(3, (nd - 3) * 288) * .2).reshape(-1, 288), TM=np.full((nd - 3, 288), 3.), WARM=np.ones((nd - 3, 288), bool)); e = e[e[:, 0] < ms(2020, 12, 30)]; o["ev"] = e; o["lag"] = np.zeros((len(e), 12))
-    fin, C, pick = judge(o, 3500., cost, B=1000, full=False); why, tr, on = system(e, *pick, 3500., cost); op, _ = chances(o, e, why, tr, on); ok("ชั้น 2 วิ่งจบ และทุกโอกาสที่ไม่ได้เข้ามีเหตุ", fin == G.YES and not G.capture(G.rescale(tr, 3500.), op, A0, B0)["unsaid"] and len(op) > 1000, (fin, len(op)))
+    fin, C, pick = judge(o, 3500., cost, B=1000, full=False); why, tr, on = system(e, *pick, 3500., cost); op, _, _ = chances(o, e, why, tr, on, HOLD[pick[0]]); ok("ชั้น 2 วิ่งจบ และทุกโอกาสที่ไม่ได้เข้ามีเหตุ", fin == G.YES and not G.capture(G.rescale(tr, 3500.), op, A0, B0)["unsaid"] and len(op) > 1000, (fin, len(op)))
+    P2 = np.full((60, 288), 1400.) + np.where(np.arange(288) % 2, .1, 0); P2[40, 150:] += 5; day0 = (D.datetime(2013, 5, 1) - EPOCH).days; A = (day0 + 40) * 86_400_000 + 151 * 300_000; e2 = np.zeros((1, BASE + PER * 3)); e2[0, 0] = A - 60_000
+    o2 = dict(days=day0 + np.arange(60), P=P2, TM=np.full((60, 288), 3.), WARM=np.ones((60, 288), bool)); w2 = ["ทุนไม่พอรับ stop ($18)"]; at = [[(y, z) for (a, _, _, y), z in zip(*[chances(o2, e2, w2, [], (True, True), h)[i] for i in (0, 2)]) if a == when(A)] for h in (0, 60)]
+    ok("สัญญาณที่ถูกข้ามก่อนโอกาสเริ่ม ได้เหตุตรง และเขียนค่า stop กับ |T|", at[0][0][0] == "|T| ไม่ถึง 4.0" and at[1][0] == ("ทุนไม่พอรับ stop", "|T| สูงสุด 3.00 · ทุนไม่พอรับ stop ($18)"), at)
+    with tempfile.TemporaryDirectory() as td:
+        r = os.path.join(td, "r"); b = io.StringIO()
+        with contextlib.redirect_stdout(b): full = judge(o, 3500., cost, r, B=1000); replay(o, 3500., cost, os.path.join(td, "t"), pick)
+        try: judge(o, 3500., cost, r, B=1000); again = False
+        except SystemExit: again = True
+        import step5_sim as Z; same = open(os.path.join(r, "trades.csv")).read() == open(os.path.join(td, "t", "trades.csv")).read(); T5, O5 = Z.load(os.path.join(r, "trades.csv"), os.path.join(r, "opps.csv"), A0, B0, 3500.); cj = json.load(open(os.path.join(r, "pick.json"), encoding="utf-8"))
+    ok("รายงานเต็มวิ่งจบ ผลตรงแบบสั้น ห้ามรันซ้ำ และ step5_sim อ่านไฟล์ได้", full[0] == fin and again and same and len(T5) == len(tr) and len(O5) == len(op) and cj["names"] == pick[1] and cj["cut"] > 0 and "รายงาน ห้ามใช้เลือก" in b.getvalue(), cj)
     print("SELFTEST", "FAIL" if bad else "PASS"); return 1 if bad else 0
 
 def main(v):
     sys.stdout.reconfigure(encoding="utf-8")
     if v == ["--selftest"]: return selftest()
-    if len(v) != 5 or v[0] not in ("extract", "judge"): raise SystemExit(__doc__)
+    if not v or len(v) != dict(extract=5, judge=5, thin=7, replay=6).get(v[0], -1): raise SystemExit(__doc__)
     if v[0] == "extract": extract(v[1], costs(v[2]), float(v[3]), v[4]); return 0
+    if v[0] == "thin":
+        if v[6] not in list("12345"): raise SystemExit("STOP รอบต้องเป็น 1–5")
+        extract(v[1], costs(v[2]), float(v[3]), v[4], thin=(v[5], int(v[6]))); return 0
     o = dict(np.load(v[1])); c = costs(v[2])
     if float(o["price"]) != float(v[3]) or not np.array_equal(o["cost"], c): raise SystemExit("STOP PRICE หรือต้นทุนไม่ตรงกับตอนดึงตาราง")
+    if v[0] == "replay": j = json.load(open(v[5], encoding="utf-8")); replay(o, float(v[3]), c, v[4], (j["hold"], j["names"])); return 0
     judge(o, float(v[3]), c, v[4]); return 0
 if __name__ == "__main__": raise SystemExit(main(sys.argv[1:]))

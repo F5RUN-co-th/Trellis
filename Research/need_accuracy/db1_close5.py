@@ -1,0 +1,31 @@
+"""db1_close5.py — เวลาปิดตลาดในปฏิทินของ db1_drift_fade.py ตรงกับ tick สุดท้ายก่อนตลาดหยุดในปี 2003–2010 ไหม · อ่านเฉพาะเวลา (pattern.npz) ไม่มีราคา ไม่คำนวณสัญญาณ
+usage: db1_close5.py <pattern.npz>"""
+import datetime as D, os, sys
+import numpy as np
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "Scripts"))
+import db1_drift_fade as f
+sys.stdout.reconfigure(encoding="utf-8"); Z = np.load(sys.argv[1]); E0 = f.EPOCH.toordinal(); K = []
+for y in range(2003, 2011):
+    b = np.unpackbits(Z[f"b{y}"], axis=1, count=17280).astype(bool); r, c = np.nonzero(b); K.append((Z[f"d{y}"][r] - E0) * 17280 + c)
+k = np.unique(np.concatenate(K)); g = np.diff(k); i = np.flatnonzero(g > 45 * 12); W = f.when
+print("ช่องว่างเกิน 45 นาที · ปิดก่อนเวลาปฏิทินกี่นาที (ลบ = tick ยังมาหลังเวลาปฏิทิน)")
+late = []
+for y in range(2003, 2011):
+    R = []
+    for j in i:
+        t = (int(k[j]) + 1) * 5000
+        if W(t).year != y: continue
+        prev = f.close_after(t - 6 * 3_600_000); nxt = f.close_after(t); cand = [c for c in (prev, nxt) if c > t - 6 * 3_600_000]; d = min(((c - t) / 60000 for c in cand), key=abs); R.append((d, g[j] / 12, W(t)))
+    d = np.array([r[0] for r in R]); n = np.abs(d) <= 15; print(y, "หยุด", len(R), "ครั้ง · ห่างไม่เกิน 15 นาที", int(n.sum()), "· ปิดก่อนปฏิทินเกิน 15", int((d > 15).sum()), "· ปิดหลังปฏิทินเกิน 15", int((d < -15).sum()), "· กลาง", round(float(np.median(d)), 1))
+    late += [r for r in R if r[0] > 15]
+print("ปิดก่อนปฏิทินเกิน 15 นาที (ไม้ที่เข้าใกล้เวลานี้จะค้างข้ามช่องว่าง) แยกเวลา server:")
+h = np.array([r[2].hour for r in late]); print({int(a): int((h == a).sum()) for a in np.unique(h)}); print(" ".join(f"{r[2]:%Y-%m-%d %H:%M}(หยุด {r[1]:.0f} นาที)" for r in late if r[1] > 180)[:6000])
+# วันธรรมดาที่ปฏิทินบอกว่าปิด 17:00 นิวยอร์ก แต่ตลาดไม่หยุดเลย
+q = np.unique(k // 17280); no = {y: 0 for y in range(2003, 2011)}; al = dict(no)
+for a in q:
+    s = int(a) * 86_400_000 + 12 * 3_600_000; c = f.close_after(s)
+    if c == s or W(c).weekday() == 5: continue
+    y = W(s).year
+    if y not in al: continue
+    al[y] += 1; u = np.searchsorted(k, [c // 5000 - 180, c // 5000 + 900]); x = k[u[0]:u[1]]; no[y] += int(len(x) > 1 and np.diff(x).max() <= 120)
+print("วันที่ปฏิทินบอกว่าปิดกลางสัปดาห์ แต่ tick ไม่ขาดเกิน 10 นาที", {y: f"{no[y]}/{al[y]}" for y in al})

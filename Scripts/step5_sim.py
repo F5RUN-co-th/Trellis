@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """step5_sim.py — โอกาสที่ระบบซึ่งผ่านขั้น 4 จะผ่านขั้น 5 (Plan/TRELLIS-010_goal_system.md §1)
-usage: step5_sim.py TRADES4.csv START END PRICE OPPS4.csv [--thin TRADES.csv OPPS.csv ...] [--reps N] | --selftest
+usage: step5_sim.py TRADES4.csv START END PRICE OPPS4.csv [--thin TRADES.csv OPPS.csv ...] [--cut D] [--reps N] | --selftest
 วิธี: ปรับไม้เป็นราคา PRICE → หักกำไรทุกไม้เท่ากันจนกำไรเฉลี่ยต่อสัปดาห์ = ขอบล่าง 95% ของขั้น 4 → สุ่มสัปดาห์เป็นก้อน 1, 4, 26 ให้ยาวเท่าขั้น 5
       → ตัดสินทุกชุดด้วยตัววัดเดียวกับขั้น 5 (goal_measure) → โอกาสผ่าน = ค่าต่ำสุดของขนาดก้อน และของชุดแท่งเต็มกับชุดแท่งบาง (ชุดบาง = ค่าเฉลี่ย 5 รอบ) · ชุดบางไม่ครบ 5 รอบ หรือสุ่มไม่ใช่ 200 ชุด = ใช้ตัดสินไม่ได้
-ส่วนที่หักคิดเหมือนต้นทุนเพิ่มต่อไม้ (pnl ลด · worst และ cost เพิ่มเท่ากัน) · ชุดแท่งบางหักต่อไม้เท่าชุดเต็ม ไม่คำนวณใหม่
+ส่วนที่หักคิดเหมือนต้นทุนเพิ่มต่อไม้ (pnl ลด · worst และ cost เพิ่มเท่ากัน) · ชุดแท่งบางหักต่อไม้เท่าชุดเต็ม ไม่คำนวณใหม่ · --cut = หักอย่างน้อยไม้ละ D ดอลลาร์ (ใบที่เลือกจากหลายช่อง ใช้ค่าจากขอบล่างพร้อมกัน) ใช้ค่าที่มากกว่า
 รันเฉพาะเมื่อชุดเต็มผ่านขั้น 4 ครบสามข้อ (ไม่ผ่าน = STOP) · ไม่เปลี่ยนคำตัดสินขั้น 4 ห้ามใช้แก้กติกา
 ไม่เห็น: ตลาดที่เปลี่ยนนิสัย จำนวนไม้ที่ต่างไปในปี 2003–2010 และช่วงข้อมูลที่ขาดติดกัน"""
 import os, sys
@@ -43,9 +43,9 @@ def haircut(tr, a, b):
     """กำไรที่หักต่อไม้ (ดอลลาร์) ให้กำไรเฉลี่ยต่อสัปดาห์เท่ากับขอบล่าง 95% ที่ตัววัดใช้ตัดสินขั้น 4"""
     pnl, low = G.weeks(tr, a, b); m = G.measure(pnl, low); return (m["net"] - m["net_lo"]) * len(pnl) / len(tr), m
 
-def run(sets, a, b, reps, pool, fast=False):
+def run(sets, a, b, reps, pool, fast=False, least=0.0):
     """sets = [(ชื่อ, ไม้, โอกาส)] ตัวแรก = ชุดเต็ม"""
-    d, m = haircut(sets[0][1], a, b); v = (G.v1(m), G.v2(m), G.v3(G.capture(*sets[0][1:], a, b)))
+    d, m = haircut(sets[0][1], a, b); d = max(d, least); v = (G.v1(m), G.v2(m), G.v3(G.capture(*sets[0][1:], a, b)))
     print(f"ขั้น 4 (ชุดเต็ม): {v} · สุทธิต่อสัปดาห์ ${m['net']:+.2f} ขอบล่าง ${m['net_lo']:+.2f} · หักไม้ละ ${d:.3f} · ขั้น 5 = {W5} สัปดาห์", flush=True)
     if G.overall(v) != G.YES: raise SystemExit("STOP ชุดเต็มยังไม่ผ่านขั้น 4 ครบสามข้อ")
     low, thin = [], {k: [] for k in G.BLK}
@@ -88,7 +88,7 @@ def selftest():
         except SystemExit as e: ok("ไม่ผ่านขั้น 4 ต้องหยุด", "STOP" in str(e))
         s = fake(.70, 1, 4.0, 6)
         p1 = run([("เต็ม",) + s[:2]], a, b, 10, pool, True); weak = cut(s[0], 1.5); p2 = run([("เต็ม",) + s[:2], ("บาง 1", weak, s[1])], a, b, 10, pool, True)
-        ok("ชุดบางที่แย่กว่าลดโอกาสผ่าน", p2 < p1, (p1, p2))
+        ok("ชุดบางที่แย่กว่าลดโอกาสผ่าน", p2 < p1, (p1, p2)); p3 = run([("เต็ม",) + s[:2]], a, b, 10, pool, True, 1.5); ok("--cut ที่มากกว่าถูกใช้ และที่น้อยกว่าไม่ลดการหัก", p3 < p1 and run([("เต็ม",) + s[:2]], a, b, 10, pool, True, 1e-6) == p1, (p1, p3))
     print("SELFTEST", "FAIL " + str(bad) if bad else "PASS"); return 1 if bad else 0
 
 def main(v):
@@ -96,13 +96,16 @@ def main(v):
     if v == ["--selftest"]: return selftest()
     reps = REPS
     if "--reps" in v: i = v.index("--reps"); reps = int(v[i + 1]); del v[i:i + 2]
+    least = 0.0
+    if "--cut" in v: i = v.index("--cut"); least = float(v[i + 1]); del v[i:i + 2]
+    if not 0 <= least < 1e6: raise SystemExit("STOP --cut ต้องไม่ติดลบ")
     thin = []
     if "--thin" in v: i = v.index("--thin"); thin = v[i + 1:]; del v[i:]
     if len(v) != 5 or len(thin) % 2: print(__doc__); return 2
     a, b, price = datetime.fromisoformat(v[1]), datetime.fromisoformat(v[2]), float(v[3])
     sets = [("แท่งเต็ม",) + load(v[0], v[4], a, b, price)] + [(f"แท่งบาง {k // 2 + 1}",) + load(thin[k], thin[k + 1], a, b, price) for k in range(0, len(thin), 2)]
     if not thin: print("เตือน: ไม่มีชุดแท่งบาง ผลนี้ใช้เปิดขั้น 5 ไม่ได้")
-    with ProcessPoolExecutor(3) as pool: run(sets, a, b, reps, pool)
+    with ProcessPoolExecutor(3) as pool: run(sets, a, b, reps, pool, least=least)
     return 0
 
 if __name__ == "__main__": raise SystemExit(main(sys.argv[1:]))
