@@ -45,6 +45,9 @@ MERGE_BRANCHES = ("a4-commit-a", "main")   # (n) branch ที่ผลเข้
 WAITING = re.compile(r"รอ\s*(?:Engineer|SE|Claude)")
 STRICT_FROM = 45   # CLAIM แรกหลังพบว่าด่านรับช่อง a–g ที่เป็น "–" · MS-1 (25 ช่อง) และ RR-1 (12 ช่อง) ผ่านไปแล้ว ไม่แก้บันทึกย้อนหลัง
 REVIEW_FROM = 35   # CLAIM แรกที่ใช้บันทึก Plan/reviews ทุกใบหลังจากนี้ (0033 มีบันทึกก่อนกติกา · 0034 = AD-4 ใช้ด่านของตัวเอง)
+# CLAIM ที่ไม่มี card จึงไม่มีบันทึก Plan/reviews (ข้อ m) → ไฟล์คำนวณซ้ำที่ evidence-level ต้องอ้างแทนชื่อตาม card (ข้อ n ยังตรวจครบ)
+# 50 = r14 ขั้น A: วัดค่าเงิน ไม่ใช่ทอง ไม่คิดงบ · กติกา ด่าน และผลตรวจอยู่ใน r14_plan.md และ audit_all_5/6 (ฑ6.183–6.192) · ห้ามสร้างบันทึกย้อนหลัง
+NO_CARD = {50: "Research/need_accuracy/r14_recheck.py"}
 TOKEN_RE = re.compile(r"^(" + "|".join(STATUS_TOKENS) + r")\b")
 
 
@@ -229,9 +232,9 @@ def validate(scripts_dir, ledger_path, final=False):
     # (m) CLAIM ต้องมีบันทึก review ที่ครบ — ใช้ตัวตรวจเดียวกับที่คุมก่อนเปิดผล (review_gate.schema) ห้ามเขียนเกณฑ์ซ้ำที่นี่
     for cid, fields in claims.items():
         if int(cid[6:]) >= REVIEW_FROM:
-            for e in review_errors(fields, ledger_path.parent / "reviews", int(cid[6:]) >= STRICT_FROM):
+            for e in () if int(cid[6:]) in NO_CARD else review_errors(fields, ledger_path.parent / "reviews", int(cid[6:]) >= STRICT_FROM):
                 fail(f"(m) {cid} {e}")
-            for e in pending_errors(fields, ledger_path.parent.parent) if final else ():
+            for e in pending_errors(fields, ledger_path.parent.parent, NO_CARD.get(int(cid[6:]))) if final else ():
                 fail(f"(n) {cid} {e}")
 
     # (o) เพดานขนาดไฟล์ติดตามงาน
@@ -251,11 +254,13 @@ def size_errors(plan):
     return bad
 
 
-def pending_errors(fields, root):
+def pending_errors(fields, root, redo=None):
     """→ รายการสิ่งที่ยังขาดหลังเปิดผล ก่อนรวม main"""
     level, bad = fields.get("evidence-level", ""), []
     if WAITING.search(level + " " + fields.get("fairness", "")):
         bad.append("ยังรอผู้ตรวจ — ห้ามรวมก่อน execution review จบ")
+    if redo:                                                      # CLAIM ใน NO_CARD
+        return bad if redo in level and (root / redo).is_file() else bad + [f"evidence-level ไม่อ้างไฟล์ {redo} ที่มีจริง"]
     card = re.match(r"Card ([A-Z0-9]+)-(\d+)\b", fields.get("observed", ""))
     own = "".join(card.groups()).lower() if card else ""          # LG-1 → lg1 · ไม่มีชื่อ card = ข้อ (m) แจ้งแล้ว
     if not any((root / p).is_file() for p in re.findall(rf"Research/find/{own}_(?:\w+_)?recompute\.py", level)):
@@ -461,6 +466,9 @@ def self_test():
             if made:
                 (sd.parent / "Research" / "find").mkdir(parents=True)
                 (sd.parent / "Research" / "find" / "zz1_recompute.py").write_text("", encoding="utf-8")
+                for f in NO_CARD.values():
+                    (sd.parent / f).parent.mkdir(parents=True, exist_ok=True)
+                    (sd.parent / f).write_text("", encoding="utf-8")
             if body is not None:
                 (led.parent / "reviews" / "ZZ-1.json").write_text(body, encoding="utf-8")
             led.write_text("## SCRIPT INDEX\n- `a` :: UNCONSUMED\n## CLAIMS\n" + good_claim.replace("CLAIM-0001", cid).replace(
@@ -504,6 +512,14 @@ def self_test():
     run_case("(n) อ้างไฟล์ที่ไม่มี", fx_m(level=done), "ที่มีจริง", final=True)
     run_case("(n) ไม่อ้างไฟล์", fx_m(level="L1", made=True), "ที่มีจริง", final=True)
     run_case("(n) อ้างไฟล์ของใบอื่น", fx_m(observed="Card YY-1 — x", level=done, made=True), "yy1_*recompute.py ที่มีจริง", final=True)
+    # NO_CARD — ยกเว้นเฉพาะเลขที่ระบุ และยังต้องอ้างไฟล์คำนวณซ้ำที่มีจริง
+    bare, redo = dict(cid="CLAIM-0050", body=None, observed="x"), f"L1 (`{NO_CARD[50]}`)"
+    run_case("(m) CLAIM ใน NO_CARD → ไม่ fire", fx_m(**bare), "(m)", expect_present=False)
+    run_case("(m) CLAIM ถัดไปไม่ได้รับยกเว้น", fx_m(**{**bare, "cid": "CLAIM-0051"}), "observed ไม่ขึ้นต้น")
+    run_case("(n) NO_CARD อ้างไฟล์ที่มี → ไม่ fire", fx_m(**bare, level=redo, made=True), "(n)", expect_present=False, final=True)
+    run_case("(n) NO_CARD ไม่อ้างไฟล์", fx_m(**bare, level="L1", made=True), "ที่มีจริง", final=True)
+    run_case("(n) NO_CARD อ้างไฟล์ที่ไม่มี", fx_m(**bare, level=redo), "ที่มีจริง", final=True)
+    run_case("(n) NO_CARD ยังรอผู้ตรวจ", fx_m(**bare, level=redo + " รอ Engineer", made=True), "ยังรอผู้ตรวจ", final=True)
     run_case("(n) CLAIM ก่อนกติกา → ไม่ fire", fx_m("CLAIM-0034", None, level=wait), "(n)", expect_present=False, final=True)
 
     with tempfile.TemporaryDirectory() as td:
