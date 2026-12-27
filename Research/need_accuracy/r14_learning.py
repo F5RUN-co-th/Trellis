@@ -9,7 +9,7 @@ line = 2 * math.sqrt(math.log(50) / 2 * COST / C)
 top = lambda q: N.pdf(N.inv_cdf(1 - q / 2)) * 2 / q
 out = lambda r, k, n: r * r / math.sqrt(r * r + k / n)
 print(f"เส้นรอดต่ำสุด {line:.3f} · |z| เฉลี่ย 5% {top(.05):.2f} · 1% {top(.01):.2f} · 0.1% {top(.001):.2f}")
-for q in (.05, .01, .001): print(f"r ที่ต้องได้ เมื่อเข้าเฉพาะ {q:.1%} แรงสุด: {line/top(q):.4f}")
+for q in (.05, .01): print(f"r ที่ต้องได้ เมื่อเข้าเฉพาะ {q:.1%} แรงสุด: {line/top(q):.4f}")
 print("\nเส้นรอดตามความแกว่งต่อไม้ (ต้นทุน + ความเสี่ยงล้าง):")
 for sd in (1, 2, 4.47, 8, 20, 41): print(f"  แกว่ง ${sd:<5} ต้นทุน {COST/sd:.3f} + ล้าง {math.log(50)/2*sd/C:.3f} = {COST/sd + math.log(50)/2*sd/C:.3f}")
 print("หมายเหตุ: r จริงลองถึง 0.100 เท่านั้น ขอบบนจึงถูกจำกัดด้วยช่วงที่ลอง ไม่ใช่ด้วยข้อมูล\n")
