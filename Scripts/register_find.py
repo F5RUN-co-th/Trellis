@@ -58,10 +58,11 @@ def check_text(book, web, ledger):
                 if re.search(r"\b20(2[1-9]|[3-9]\d)\b|2021\+", c[2]) and TAG not in " ".join(c): err.append(f"{f}:{i} ใช้ข้อมูลปี 2021+ แต่ไม่มีป้าย '{TAG}'")
     L = web.splitlines()
     for i, x in enumerate(L):      # คำค้นของรอบ [M6] ขึ้นไปต้องจดข้อความเต็มครบตามจำนวนที่เขียน ห้ามย่อ
-        m = re.match(r"- \[M(\d+)\] ", x); k = re.search(r"(\d+) คำ", x)
-        if not (m and k and int(m[1]) >= 6): continue
-        n = next((j for j, y in enumerate(L[i + 1:]) if not y.startswith("  - ")), len(L) - i - 1)
-        if not re.search(r"ครบ \d+ คำ:$", x.strip()) or n != int(k[1]): err.append(f"{WEB}:{i + 1} เขียนว่า {k[1]} คำ แต่จดไว้ {n} คำ (รูปแบบ: ครบ N คำ: แล้วบรรทัดละคำ)")
+        m = re.match(r"- \[M(\d+)\] (.*)", x)
+        if not m or int(m[1]) < 6 or m[2].startswith("ไม่พบ") or "ไม่มีข้อความเต็มในสมุด" in x: continue
+        n = next((j for j, y in enumerate(L[i + 1:]) if not y.startswith("  - ")), len(L) - i - 1); q = [y[4:].strip() for y in L[i + 1:i + 1 + n]]; k = re.search(r"ครบ (\d+) คำ:$", x.strip())
+        if not k or n != int(k[1]): err.append(f"{WEB}:{i + 1} เขียนว่า {k[1] if k else 'ไม่ระบุกี่'} คำ แต่จดไว้ {n} คำ (รูปแบบ: ครบ N คำ: แล้วบรรทัดละคำ)")
+        elif not all(q) or len(set(q)) != n or any("…" in y or "..." in y for y in q): err.append(f"{WEB}:{i + 1} มีคำค้นว่าง ซ้ำ หรือย่อด้วยจุดไข่ปลา")
     real = {k for _, k, _ in claims_of(ledger)}
     return err + [f"{k} ไม่มีในสมุด" for k in sorted(real - seen)] + [f"{k} อ้างในสมุดแต่ไม่มีใน LEDGER" for k in sorted(seen - real)]
 
@@ -149,12 +150,12 @@ def selftest():
         for name, got, want in (("สมุดถูก", run(), 0), ("CLAIM หาย", run(BOOK, " · CLAIM-0002", ""), 1), ("CLAIM ไม่มีจริง", run(BOOK, "0002", "0002 CLAIM-0009"), 1),
                                 ("ช่องว่าง", run(BOOK, "| y |", "| |"), 3), ("คำตอบผิด", run(BOOK, "ไม่พบ", "ตายแล้ว"), 1), ("สถานะอ่านผิด", run(WEB, "บทคัดย่อ", "เต็ม"), 1), ("ไม่มีแถว", run(WEB, "| news", "news"), 1), ("แถวขึ้นต้นว่าคำถามไม่หาย", run(BOOK, "| ข่าว (news) | ไม่พบ |", "| คำถามข่าว (news) | ตายแล้ว |"), 1), ("ปี 2021+ ไม่มีป้าย", run(BOOK, "| x |", "| 2011–2026 |"), 1)):
             if len(got) != want: bad.append((name, got))
-        for name, tail, want in (("คำค้นครบ", "- [M6] x · ครบ 2 คำ:\n  - a\n  - b\n", 0), ("คำค้นขาด", "- [M6] x · ครบ 3 คำ:\n  - a\n  - b\n", 1), ("คำค้นย่อ", "- [M9] x 21 คำ: a · b\n", 1), ("รอบเก่าไม่บังคับ", "- [M5] x (17 คำ)\n", 0)):
+        for name, tail, want in (("คำค้นครบ", "- [M6] x · ครบ 2 คำ:\n  - a\n  - b\n", 0), ("คำค้นขาด", "- [M6] x · ครบ 3 คำ:\n  - a\n  - b\n", 1), ("คำค้นย่อ", "- [M9] x 21 คำ: a · b\n", 1), ("ไม่เขียนจำนวน", "- [M9] x\n  - a\n", 1), ("คำค้นมีจุดไข่ปลา", "- [M9] x · ครบ 1 คำ:\n  - a …\n", 1), ("คำค้นซ้ำ", "- [M9] x · ครบ 2 คำ:\n  - a\n  - a\n", 1), ("เลขอื่นก่อนจำนวน", "- [M9] ตอบ 2 คำถาม · ครบ 1 คำ:\n  - a\n", 0), ("แถวไม่พบ", "- [M9] ไม่พบ: a\n", 0), ("รอบเก่าไม่บังคับ", "- [M5] x (17 คำ)\n", 0)):
             got = check_text(good[BOOK], good[WEB] + "\n" + tail, good[LEDGER])
             if len(got) != want: bad.append((name, got))
         run(); h = find(r, ["NEWS", "ข่าว"])
         if [x[2].split(":")[0] for x in h] != [BOOK, WEB, LEDGER] or find(r, ["ไม่มีคำนี้"]): bad.append(("ค้น", h))
-    print("selftest", "PASS 14/14" if not bad else f"FAIL {bad}"); return 1 if bad else 0
+    print("selftest", "PASS" if not bad else f"FAIL {bad}"); return 1 if bad else 0
 
 def main(v):
     sys.stdout.reconfigure(encoding="utf-8")
