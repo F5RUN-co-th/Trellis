@@ -162,7 +162,7 @@
 | bid กับ ask ดึงเข้าหากันไหม (error correction) | Engle, Patton 2000 https://escholarship.org/uc/item/6dm6093f | ใช่ มีนัยสำคัญ 187 จาก 200 สมการ | 18 เดือน ไม่ได้ตรวจว่าปีใด | ไม่ได้ทดสอบกำไรในส่วนที่อ่าน | อ่านบางส่วน [M12] | บอกว่า spread หุบ ไม่ใช่กำไร |
 | ราคาเสนอแบบไม่ผูกมัดเชื่อลำดับได้ไหม (indicative quote) | Danielsson, Payne https://www.fmg.ac.uk/sites/default/files/2021-01/dp320.pdf | ตามราคาจริง 2–3 นาที · ผู้เขียนตั้งสมมติฐานว่า dealer ตั้งฝั่งเดียวแล้วบวก spread คงที่ | 6–10 ต.ค. 1997 | ไม่เกี่ยว | อ่านบางส่วน [M12] | เป็นคำเตือน ต้องเทียบกับ Exness |
 | error correction ค่าเงินรายนาทีจาก Dukascopy ทายได้ไหม | Arce, Salinas 2015 https://www.scitepress.org/Papers/2015/52059/52059.pdf | ใช้ ask อย่างเดียวระหว่างคู่เงิน ไม่ใช่ bid กับ ask | 11–15 ส.ค. 2014 | ไม่พบ | อ่านบางส่วน [M12] | ไม่ตรงคำถาม |
-| ต้นทุนตายตัวต่อครั้งและสัญญาณค่อยๆ จาง ควรเปลี่ยนไม้เมื่อไร (alpha decay, no-trade zone) | Ma, Smith 2025 https://arxiv.org/pdf/2502.04284 | นโยบายที่มองหลายงวดชนะแบบมองงวดเดียวเล็กน้อย: กำไรสุทธิ 0.507 เทียบ 0.507 เมื่อสัญญาณจางเร็ว และ 0.548 เทียบ 0.536 เมื่ออยู่นาน · ถือซื้อหรือขายหนึ่งหน่วยตลอด | ตัวเลขจำลอง ไม่ใช่ตลาด | คิด (c = 0.5) | อ่านบางส่วน · Claude เปิดตารางเอง [M12] | ตัวช่วยเรื่องต้นทุน ไม่บอกทิศ · ไม่มีเรื่องล้างทุน |
+| ต้นทุนตายตัวต่อครั้งและสัญญาณค่อยๆ จาง ควรเปลี่ยนไม้เมื่อไร (alpha decay, no-trade zone) | Ma, Smith 2025 https://arxiv.org/pdf/2502.04284 | นโยบายที่มองหลายงวดเท่ากับแบบมองงวดเดียวเมื่อสัญญาณจางเร็ว (กำไรสุทธิ 0.507 เทียบ 0.507) และชนะเล็กน้อยเมื่ออยู่นาน (0.548 เทียบ 0.536) · ถือซื้อหรือขายหนึ่งหน่วยตลอด | ตัวเลขจำลอง ไม่ใช่ตลาด | คิด (c = 0.5) | อ่านบางส่วน · Claude เปิดตารางเอง [M12] | ตัวช่วยเรื่องต้นทุน ไม่บอกทิศ · ไม่มีเรื่องล้างทุน |
 | เขตไม่เทรดควรกว้างเท่าไรเมื่อต้นทุนคิดตามจำนวน (no-trade zone, cube root) | Martin, Schöneborn 2011 https://arxiv.org/pdf/1103.4934 | ครึ่งความกว้าง = (3σ²ε/2b) ยกกำลัง 1/3 สำหรับราคาที่ดึงกลับหาค่ากลาง | สูตรและตัวเลขจำลอง | คิด | อ่านบางส่วน · Claude เปิดสูตรเอง [M12] | สมมติว่าปรับขนาดไม้ได้ละเอียด ทุน $100 ที่ 0.01 lot ทำไม่ได้ · ไม่บอกทิศ |
 
 ## อ่านแค่บทคัดย่อ
@@ -350,6 +350,17 @@
 | แตะ $100, $50, $25 ครั้งแรกแล้วทองเด้งไหม | https://www.mql5.com/en/blogs/post/784422 | ผลค้น: 8,279 ครั้ง ดู 8 ชั่วโมง $100 ไม่แข็งกว่าราคาสุ่ม | ไม่ทราบ อาจแตะปี 2021+ ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ห้ามใช้เลือก |
 | ทองเคารพระดับ $20 ไหม | https://www.mql5.com/en/blogs/post/775454 | ผลค้น: ขนาดการวิ่ง 1.123 เท่า ไม่ใช่ทิศ | ไม่ทราบ อาจแตะปี 2021+ ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ห้ามใช้เลือก |
 | neural network ทายนาทีถัดไปเพื่อลดต้นทุนการเทรดได้ไหม | https://www.scitepress.org/Papers/2023/117944/117944.pdf | ผลค้น: ไม่มีเลข ไม่ใช่ Markov | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ไม่ใช่หลักฐาน |
+| ทองก่อนประชุม FOMC 24 ชั่วโมงไปทางไหน (pre-FOMC drift) | https://www.aeaweb.org/conference/2021/preliminary/paper/QABNN7zD | ผลค้น: มีแต่เลขหุ้น · Engineer ค้นคำในตัวเต็ม ไม่มีคำว่า gold | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ปีละราว 8 ครั้ง ไม่ถึงข้อ (3) |
+| ทองหลังประกาศ COT วันศุกร์ 15:30 นิวยอร์กขยับไหม | ค้นเว็บ | ผลค้น: ไม่พบงานวัดหลังประกาศ | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ไม่ใช่หลักฐานว่าทองไม่มีผล |
+| ทองในคลัง COMEX หรือใบแจ้งส่งมอบบอกทิศไหม (warehouse, delivery notice) | ค้นเว็บ | ผลค้น: ไม่พบงานทดสอบการทำนาย | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ไม่ใช่หลักฐานว่าทองไม่มีผล |
+| สัปดาห์ที่สหรัฐกับยุโรปเปลี่ยนเวลาไม่พร้อมกันบอกได้ไหมว่าตลาดใดขยับทอง | ค้นเว็บ | ผลค้น: ไม่พบงานเรื่องทอง | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ไม่ใช่หลักฐานว่าทองไม่มีผล |
+| ความแกว่งพุ่งแล้วชั่วโมงถัดไปทองมีทิศไหม | ค้นเว็บ | ผลค้น: พบแต่การทายความแกว่ง · เลขทิศที่มีเป็นราย 2–12 เดือน | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ไม่ใช่หลักฐานว่าทองไม่มีผล |
+| ประกาศทองสำรองรายเดือนของธนาคารกลางจีนขยับทองไหม | ค้นเว็บ | ผลค้น: ไม่พบงานก่อนปี 2021 | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ไม่ใช่หลักฐานว่าทองไม่มีผล |
+| แผนออมทองที่ซื้อวันเดิมทุกเดือนดันทองไหม | ค้นเว็บ | ผลค้น: พบแต่หน้าขายสินค้า | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ไม่ใช่หลักฐานว่าทองไม่มีผล |
+| VPIN บอกทิศทองไหม | ค้นเว็บ | ผลค้น: พบว่าใช้บอกความแกว่ง ไม่มีเลขทอง | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ไม่ใช่หลักฐานว่าทองไม่มีผล |
+| โบรกเกอร์ลด leverage ก่อนปิดตลาดหรือก่อนข่าว บังคับให้คนลดไม้จนทองมีทิศไหม | ค้นเว็บ | ผลค้น: พบแต่ประกาศโบรกเกอร์ ไม่พบงานวัดราคา | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ไม่รู้ว่าฝั่งไหนถูกบังคับ · ไม่ใช่หลักฐานว่าทองไม่มีผล |
+| Ramadan ดันทองไหม | https://econpapers.repec.org/RePEc:eee:finana:v:58:y:2018:i:c:p:117-131 · https://ideas.repec.org/a/eme/jiabrp/jiabr-04-2017-0054.html | ผลค้น: งานแรกใช้ตัวแปรเทศกาลกับทองรายวัน ไม่เห็นขนาด · งานที่สองพบผลในตลาดทองอิสตันบูล 2003–2016 ไม่ใช่ทองโลก | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ปีละครั้ง ไม่ถึงข้อ (3) |
+| inside day และ NR7 บนทองได้ผลไหม | https://www.mql5.com/en/blogs/post/785451 | ผลค้น: ไม่ได้จดเลข | ตั้งแต่ปี 2021 ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ห้ามใช้เลือก |
 
 ## เปิดไม่ได้ · ถ้าพบฉบับอื่นเปิดอ่านต่อได้ · ห้ามใช้เป็นหลักฐาน
 
@@ -1375,3 +1386,18 @@
   - gold intraday return periodicity same half-hour previous day predictability futures XAUUSD time series
   - optimal trading with decaying alpha signal transaction costs no-trade region intraday mean-reverting predictor closed form threshold
   - Markov chain high frequency gold price direction prediction out-of-sample after transaction costs spread intraday
+- [M12] Engineer ค้นแยก 13 คำ และ Claude เพิ่ม Ramadan (28 ธ.ค. 2026) · ไม่พบเลขทิศของทองก่อนปี 2021 ที่ถึงเส้น · คำที่ 3, 8, 9 และ 13 ได้แหล่งหรือเรื่องที่มีอยู่แล้วเป็นหลัก · ครบ 14 คำ:
+  - gold returns before FOMC announcement pre-announcement drift 24 hours gold futures basis points 1994-2016
+  - Commitments of Traders report release Friday 3:30 pm gold futures price reaction intraday announcement effect minutes after
+  - gold lease rate GOFO negative backwardation predicts subsequent gold price returns daily regression 2000-2014
+  - COMEX gold registered warehouse stocks delivery notices issued predict gold futures returns empirical study inventory withdrawals
+  - clock change weeks US Europe daylight saving mismatch gold spot intraday pattern shifts identifies which market drives returns natural experiment
+  - realized variance intraday spike predicts next hour gold futures return risk premium time-varying volatility conditional intraday return
+  - People's Bank of China monthly gold reserves announcement 7th of month gold price reaction minutes hours event study before 2021
+  - gold futures intraday return around 16:00 New York equity market close market-on-close imbalance gold next hour continuation reversal
+  - India gold import duty change announcement effect international gold price event study 2012 2013 2019 budget spot gold response hours
+  - gold accumulation plan savings plan monthly purchase day bank bullion purchases fixed date price effect gold daily returns
+  - VPIN volume-synchronized informed trading gold futures toxicity high level subsequent price direction return after VPIN peak metals
+  - retail broker leverage cut before weekend close OR news higher margin requirement XAUUSD forced position reduction price effect Friday hours evidence
+  - gold spot intraday 2005-2019 per-trade mean return t-statistic trading rule conditional on day type inside day outside day trend day persistence hourly bars academic
+  - Ramadan effect gold price returns volatility empirical spot gold futures 1990-2019
