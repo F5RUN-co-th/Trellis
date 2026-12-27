@@ -124,9 +124,13 @@ def world(Ds, kind, size, seed):
 
 
 def worlds(fx, kind, size, n, seed):
+    # ต้นไม้ใหญ่รันเฉพาะโลก hard ที่ต้นไม้เดิมปิด: "โตพอ" ดูต้นไม้เดิมอย่างเดียว และ "ปิด" ต้องปิดทั้งคู่ คำตอบจึงเท่ากับรันครบ · โลกอื่นรายงานว่า "ต้นไม้เดิมปิด"
     Ds = load(fx); got = {}; print(f"worlds {kind} ฝัง {size} · seed {seed} · code {sha()}", flush=True)
     for k in range(n):
-        t0 = time.time(); E = world(Ds, kind, size, [seed, k]); S = stats(sums(E, run(E, 15, list(SIZE), [seed, k, 1])[0], 15)); v = decide(S); got[v] = got.get(v, 0) + 1; print(f"โลก {k} {kind} {size}: {v} · {show(S)} · {time.time() - t0:.0f} วินาที", flush=True)
+        t0 = time.time(); E = world(Ds, kind, size, [seed, k]); S = stats(sums(E, run(E, 15, ["เดิม"], [seed, k, 1])[0], 15)); v = decide(S)
+        if v == "ปิด" and kind == "hard": S.update(stats(sums(E, run(E, 15, ["ใหญ่"], [seed, k, 1])[0], 15))); v = decide(S)
+        elif v == "ปิด": v = "ต้นไม้เดิมปิด"
+        got[v] = got.get(v, 0) + 1; print(f"โลก {k} {kind} {size}: {v} · {show(S)} · {time.time() - t0:.0f} วินาที", flush=True)
     print(f"สรุป {kind} {size}: " + " · ".join(f"{a} {b}/{n}" for a, b in got.items()))
 
 
