@@ -68,31 +68,42 @@ def plans(st, z):
     return {"ช่องเดียว": (fix, one), "ช่องเดียวเพิ่ม lot": (fix, np.maximum(1, GRID // 100).astype(int)), "ปรับช่องตามทุน": (t, one), "ปรับช่องและ lot": (J, L)}
 
 
-BASE = {"ปรับช่องตามทุน": "ช่องเดียว", "ปรับช่องและ lot": "ช่องเดียวเพิ่ม lot"}; ms = lambda x: (x.mean(), 1.96 * x.std(ddof=1) / len(x) ** .5)
+MAIN, SIDE = "ช่องเดียว", "ช่องเดียวเพิ่ม lot"; NEED_FILES = {"mix 0.08": 242, "rare 0.065": 218, "decay 0.05": 218, "null 0.0": 218}; ms = lambda x: (x.mean(), 1.96 * x.std(ddof=1) / len(x) ** .5)
 
 
-def verdict(r, b):
-    """r, b = ผลรายชุดของแบบใหม่และตัวเทียบ [ล้าง, เฉลี่ย, กลาง] · เกณฑ์ใน r22_plan.md §4"""
+def verdict(r, b, enter, base=MAIN):
+    """r, b = ผลรายชุดของแบบใหม่และตัวเทียบ [ล้าง, เฉลี่ย, กลาง] · enter = มีชุดใดที่นโยบายตัดสินใจเข้าไหม · เกณฑ์ใน r22_plan.md §4"""
+    if not enter: return "ไม่เข้า"
     u, ue = ms(r[:, 0]); g, ge = ms(r[:, 2]); du, due = ms(r[:, 0] - b[:, 0]); dg, dge = ms(r[:, 2] - b[:, 2])
     if u + ue <= .02 and g >= GOAL: return "แก้ทางตันได้ในโลกนี้"
-    if dg - dge > 0 and du + due <= .02: return "ช่วยเทียบช่องเดียว " + ("และล้างไม่เกิน 2% แต่กำไรไม่ถึง" if u + ue <= .02 else "แต่ยังล้างเกินหรือยืนยันไม่ได้ว่าไม่เกิน 2%")
-    if dg + dge <= 0 or du - due > .02: return "ไม่ช่วย"
-    return "ยังบอกไม่ได้"
+    if dg - dge > 0 and du + due <= .02:
+        if g <= 0: return f"เสียน้อยกว่า{base}แต่ยังขาดทุน"
+        return f"ช่วยเทียบ{base} " + ("และล้างไม่เกิน 2% แต่กำไรไม่ถึง" if u + ue <= .02 else "แต่ยังล้างเกินหรือยืนยันไม่ได้ว่าไม่เกิน 2%")
+    if dg + dge <= 0 or du - due > .02: return f"ไม่ช่วยเทียบ{base}"
+    return f"ยังบอกไม่ได้เทียบ{base}"
+
+
+def complete(D):
+    """ไฟล์ต้องครบ: ทุกโลกมีชุดเลือก 201–208 และชุดวัด 211 ถึงเลขที่กำหนด ไม่ขาดไม่เกิน"""
+    return {w: sorted(d) for w, d in D.items()} == {w: [*range(201, 209), *range(211, e + 1)] for w, e in NEED_FILES.items()}
 
 
 def summary(files):
     D = {}
     for f in files: z = np.load(f); D.setdefault(str(z["tag"]), {})[int(z["seed"])] = {k: z[k] for k in ("W", "D", "st")}
+    if not complete(D): sys.exit(f"ไฟล์ไม่ครบ: { {w: len(d) for w, d in D.items()} }")
     name = lambda j: "ไม่เข้า" if j < 0 else "ถือ {} {} {:g}%".format(CELLS[j][0], CELLS[j][1], CELLS[j][2] * 100)
     for w, d in D.items():
         A, B = [s for s in sorted(d) if s <= 208], [s for s in sorted(d) if s > 208]; pool = sum(d[s]["st"] for s in A)
         for z in ZS:
-            print(f"\n== {w} · z {z} · ชุดเลือก {len(A)} ชุดวัด {len(B)}")
             for lab, src in ((f"เลือกจาก {len(A)} ชุด", {s: pool for s in B}), ("เลือกจากชุดเดียว", {s: d[B[i - 1]]["st"] for i, s in enumerate(B)})):
-                P = {s: plans(src[s], z) for s in B}; R = {k: np.array([paths(d[s]["W"], d[s]["D"], *P[s][k]) for s in B]) for k in next(iter(P.values()))}; inn = np.mean([P[s]["ช่องเดียว"][0][0] >= 0 for s in B])
-                print(f"{lab} · ตัดสินใจเข้า {inn:.0%} ของชุด")
-                if src[B[0]] is pool: [print(f"   {k}: " + " · ".join(f"${K} {name(P[B[0]][k][0][at_k(K)])} ×{P[B[0]][k][1][at_k(K)]}" for K in (50, 100, 200, 400, 800, 1600))) for k in BASE]
-                for k, r in R.items(): (u, ue), (m, me), (g, ge) = ms(r[:, 0]), ms(r[:, 1]), ms(r[:, 2]); print(f"   {k}: ล้าง {u:.1%} ±{ue:.1%} (ชุดแย่สุด {r[:, 0].max():.1%}) · กำไรต่อปี กลาง ${g:.0f} ±{ge:.0f} เฉลี่ย ${m:.0f} ±{me:.0f} · ทุนแย่สุด 5% ${r[:, 3].mean():.0f}" + (f" · ต่างจาก{BASE[k]}: ล้าง {ms(r[:, 0] - R[BASE[k]][:, 0])[0]:+.1%} ±{ms(r[:, 0] - R[BASE[k]][:, 0])[1]:.1%} กำไรกลาง {ms(r[:, 2] - R[BASE[k]][:, 2])[0]:+.0f} ±{ms(r[:, 2] - R[BASE[k]][:, 2])[1]:.0f} → {verdict(r, R[BASE[k]])}" if k in BASE else ""), flush=True)
+                judge = w == "mix 0.08" and z == ZS[0] and src[B[0]] is pool
+                P = {s: plans(src[s], z) for s in B}; R = {k: np.array([paths(d[s]["W"], d[s]["D"], *P[s][k]) for s in B]) for k in next(iter(P.values()))}; inn = {k: np.mean([(P[s][k][0] >= 0).any() for s in B]) for k in R}
+                print(f"\n== {w} · z {z} · {lab} · ชุดวัด {len(B)} · {'*** ใช้ตัดสิน ***' if judge else 'ประกอบ'} · ตัดสินใจเข้า {inn[MAIN]:.0%} ของชุด")
+                if src[B[0]] is pool: [print(f"   {k}: " + " · ".join(f"${K} {name(P[B[0]][k][0][at_k(K)])} ×{P[B[0]][k][1][at_k(K)]}" for K in (50, 100, 200, 400, 800, 1600))) for k in R if k not in (MAIN, SIDE)]
+                for k, r in R.items():
+                    (u, ue), (m, me), (g, ge) = ms(r[:, 0]), ms(r[:, 1]), ms(r[:, 2]); print(f"   {k}: ล้าง {u:.1%} ±{ue:.1%} (ชุดแย่สุด {r[:, 0].max():.1%}) · กำไรต่อปี กลาง ${g:.0f} ±{ge:.0f} เฉลี่ย ${m:.0f} ±{me:.0f} · ทุนแย่สุด 5% ${r[:, 3].mean():.0f}")
+                    for base in ([MAIN] if k != MAIN else []) + ([SIDE] if k == "ปรับช่องและ lot" else []): b = R[base]; du, dg = ms(r[:, 0] - b[:, 0]), ms(r[:, 2] - b[:, 2]); print(f"      {'หลัก' if base == MAIN else 'เสริม'} ต่างจาก{base}: ล้าง {du[0]:+.1%} ±{du[1]:.1%} กำไรกลาง {dg[0]:+.0f} ±{dg[1]:.0f} → {verdict(r, b, inn[k] > 0, base)}", flush=True)
 
 
 def selftest():
@@ -112,7 +123,12 @@ def selftest():
     W, D, st = cells(money, s, vd, at, 0, Y, 3); i = CELLS.index((3, "แรง", .001)); assert st[i, 0] > 10 * .001 * len(at), "เกณฑ์ต้องมาจากปีก่อน"
     i = CELLS.index((3, "แรง", .03)); gross = st[i, 1] / st[i, 0] + COST; assert abs(gross) < 4 * .52 / st[i, 0] ** .5, "ทายสุ่มต้องไม่ได้กำไร"
     s = np.sign(money[at + 3] - money[at]) * np.abs(s); assert cells(money, s, vd, at, 0, Y, 3)[2][i, 1] > 0 > cells(money, -s, vd, at, 0, Y, 3)[2][i, 1], "ทิศต้องมาจากที่ทาย"
-    x = np.tile([.01, 60., 200.], (8, 1)) + g.normal(size=(8, 3)) * [.001, 1, 1]; y = np.tile([.01, 20., 20.], (8, 1)); assert verdict(x, y).startswith("แก้") and verdict(y + [.05, 0, 0], y) == "ไม่ช่วย"; x[:, 2] -= 150; assert verdict(x, y).startswith("ช่วย") and "กำไรไม่ถึง" in verdict(x, y)
+    h = lambda *m: np.tile(np.array(m, float), (8, 1)) + g.normal(size=(8, 3)) * [.001, 1, 1]; y = np.tile([.01, 20., 20.], (8, 1)); o = np.zeros((8, 3))
+    assert verdict(o, o, False) == "ไม่เข้า" and verdict(h(.01, 60, 200), y, True).startswith("แก้") and "กำไรไม่ถึง" in verdict(h(.01, 60, 50), y, True) and "ล้างเกิน" in verdict(h(.05, 60, 50), y + [.04, 0, 0], True)
+    assert verdict(h(.6, -10, -10), h(.9, -20, -20), True).startswith("เสียน้อยกว่า") and verdict(y + [.05, 0, 0], y, True).startswith("ไม่ช่วย") and verdict(y, y, True).startswith("ไม่ช่วย") and SIDE in verdict(y, y, True, SIDE)
+    x = y + np.outer(np.tile([-30., 40.], 4), [0, 1, 1]); assert verdict(x, y, True).startswith("ยังบอกไม่ได้"), "ผลต่างที่อยู่ในความคลาดต้องยังบอกไม่ได้"
+    z = paths(np.zeros((1, 60)), np.full((1, 60), -60.), flat, one * 2, n=5); assert z[0] == 1 and paths(np.zeros((1, 60)), np.full((1, 60), -60.), flat, one, n=5)[0] == 0, "จุดต่ำสุดต้องคูณ lot"
+    full = {w: {s: 0 for s in [*range(201, 209), *range(211, e + 1)]} for w, e in NEED_FILES.items()}; assert complete(full); full["mix 0.08"].pop(230); assert not complete(full)
     print("PASS")
 
 
