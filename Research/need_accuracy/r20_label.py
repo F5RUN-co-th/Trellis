@@ -3,7 +3,7 @@
 ราคาจำลองล้วน ไม่อ่านราคาจริง · ความผันผวนเปลี่ยนตามเวลา หาง t4 · ฝังกฎที่ขึ้นกับรูปราคาไม่กี่นาทีล่าสุด กำไรจึงหมดเองเมื่อรูปเปลี่ยน
 โลก easy = กฎเดียว · hard = แปดกฎอ่อน แต่ละกฎเป็นผลร่วมของสองตัวแปร · null = ไม่มีกฎ
 สอนห้าปี วัดสามปีที่ไม่เห็น ตัดสินใจทุก 15 นาที (วัดเหมือนกันทุกแบบ) · g = กำไรก่อนต้นทุน ÷ ความแกว่ง ของกลุ่มแรงสุดเมื่อถือ T นาที · เข้านาทีถัดไป ไม่ทับช่วงกัน
-usage: r20_label.py paper | selftest | run <easy|hard|null> <แรงกฎต่อนาที> <seed>"""
+usage: r20_label.py paper | selftest | sum <ไฟล์ผล ...> | run <easy|hard|null> <แรงกฎต่อนาที> <seed>"""
 import math
 import sys
 import numpy as np
@@ -32,12 +32,12 @@ def features(p):
     return np.stack([back(p, w) / (v * w ** .5) for w in WIN] + [np.sqrt(back(c2, w) / w) / v for w in VOL], 1).astype(np.float32), v
 
 
-def score(pred, p, v, at, T, q):
-    """กลุ่มแรงสุด q ของจุดตัดสินใจ at · ไม่เข้าซ้อนไม้เดิม → g, คลาดมาตรฐาน, จำนวนไม้"""
+def score(pred, p, v, at, T, q, late=0):
+    """กลุ่มแรงสุด q ของจุดตัดสินใจ at · late = เข้าช้ากี่นาทีโดยออกเวลาเดิม (หารด้วยความแกว่งเต็มไม้เหมือน in2_combo) · ไม่เข้าซ้อนไม้เดิม → g, คลาดมาตรฐาน, จำนวนไม้"""
     cut = np.quantile(np.abs(pred), 1 - q); k = np.flatnonzero(np.abs(pred) >= cut); keep = []; last = -1
     for i in k:
         if at[i] >= last and at[i] + T < len(p): keep.append(i); last = at[i] + T
-    k = np.array(keep); r = np.sign(pred[k]) * (p[at[k] + T] - p[at[k]]) / (v[at[k]] * T ** .5); return r.mean() / r.std(), 1 / len(k) ** .5, len(k)
+    k = np.array(keep); f = lambda j: np.sign(pred[k]) * (p[at[k] + T] - p[at[k] + j]) / (v[at[k]] * T ** .5); return f(late).mean() / f(0).std(), 1 / len(k) ** .5, len(k)
 
 
 def run(kind, amp, seed):
@@ -50,7 +50,8 @@ def run(kind, amp, seed):
         for T in (3, 5, 15):
             for q in (.05, .01): out[name, T, q] = score(s, p, v, at, T, q)
         true = mu[at]; out[name, "corr"] = np.corrcoef(s, true)[0, 1] if amp and kind != "null" else 0.
-        print(f"{kind} {amp} {seed} · {name} · ตรงกับแรงจริง {out[name, 'corr']:.3f} · " + " · ".join(f"ถือ {T} {q:.0%} g {out[name, T, q][0]:+.3f}±{out[name, T, q][1]:.3f}" for T in (3, 5, 15) for q in (.05, .01)), flush=True)
+        out[name, "late"] = [score(s, p, v, at, 15, .05, d)[0] for d in (1, 2, 4)]
+        print(f"{kind} {amp} {seed} · {name} · ช้า 1/2/4 " + "/".join(f"{x:+.3f}" for x in out[name, "late"]) + f" · ตรงกับแรงจริง {out[name, 'corr']:.3f} · " + " · ".join(f"ถือ {T} {q:.0%} g {out[name, T, q][0]:+.3f}±{out[name, T, q][1]:.3f}" for T in (3, 5, 15) for q in (.05, .01)), flush=True)
     for T in (3, 5, 15):
         if kind != "null": print(f"{kind} {amp} {seed} · รู้แรงจริงทุกอย่าง · ถือ {T} " + " · ".join(f"{q:.0%} g {score(mu[at], p, v, at, T, q)[0]:+.3f}" for q in (.05, .01)), flush=True)
 
@@ -70,10 +71,23 @@ def paper():
             v = [up * out(b[1], b[2], 192000 * M) for b in ok]; c = up * out(m[1], m[2], 192000 * M); print(f"{name} · ข้อมูลเทียบเท่า x{M}: ถือ 5 นาที g 1% {top(.01) * c:.3f} ({top(.01) * min(v):.3f}–{top(.01) * max(v):.3f}) · 0.1% {top(.001) * c:.3f} ({top(.001) * min(v):.3f}–{top(.001) * max(v):.3f}) · เส้นรอด {.39 / sd + .01956 * sd:.3f} ที่แกว่ง ${sd:.1f}")
 
 
+
+def total(files):
+    """รวมทุก seed ของโลกและแรงเดียวกัน · คลาดมาตรฐานคิดจากความต่างระหว่าง seed"""
+    import re
+    D = {}
+    for f in files:
+        for x in open(f, encoding="utf-8"):
+            c = x.strip().split(" · "); w = tuple(c[0].split()[:2]); d = D.setdefault((w, c[1]), {})
+            for m in re.finditer(r"(\d+)% g ([+-][\d.]+)", x): T = re.findall(r"ถือ (\d+)", x[:m.start()])[-1]; d.setdefault(f"ถือ {T} {m[1]}%", []).append(float(m[2]))
+            m = re.search(r"ช้า 1/2/4 (\S+)", x); m and [d.setdefault(f"ช้า {j}", []).append(float(v)) for j, v in zip((1, 2, 4), m[1].split("/"))]; m = re.search(r"แรงจริง ([\d.]+)", x); m and d.setdefault("ตรง", []).append(float(m[1]))
+    for (w, name), d in D.items(): print(" ".join(w), "·", name, "·", " · ".join(f"{k} {np.mean(v):.3f}±{np.std(v, ddof=1) / len(v) ** .5:.3f}" for k, v in d.items() if len(v) > 1), "· seed", max(map(len, d.values())))
+
+
 def selftest():
     bad = []; T = lambda n, c: (print(("PASS " if c else "FAIL ") + n), c or bad.append(n)); p, mu = world("easy", .05, 3, 1); X, v = features(p); t = 5000
     T("ตัวแปรไม่ใช้อนาคต", np.array_equal(features(p[:t + 1])[0][t], X[t])); T("ก้าว 5 นาทีถูก", abs(X[t, 3] - (p[t] - p[t - 5]) / (v[t] * 5 ** .5)) < 1e-4)
-    r = np.diff(p); T("แรงจริงมีทิศเดียวกับนาทีถัดไป", (mu[300:] * r[300:]).mean() > 0); q, m0 = world("null", .05, 3, 1); T("โลกว่างไม่มีแรง", not m0.any())
+    r = np.diff(p); T("แรงจริงมีทิศเดียวกับนาทีถัดไป", (mu[300:-1] * r[300:]).mean() > 0); q, m0 = world("null", .05, 3, 1); T("โลกว่างไม่มีแรง", not m0.any())
     at = np.arange(300, len(p) - 61, 15); g, se, n = score(mu[at], p, v, at, 5, .05); T(f"รู้แรงจริงได้กำไร g {g:.3f}", g > 3 * se); g, se, n = score(np.random.default_rng(1).normal(size=len(at)), q, features(q)[1], at, 5, .2); T(f"ทายมั่วได้ศูนย์ {g:+.3f}±{se:.3f}", abs(g) < 3 * se)
     print("SELFTEST", "FAIL " + str(bad) if bad else "PASS"); return bool(bad)
 
@@ -82,5 +96,6 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a == ["paper"]: paper()
     elif a == ["selftest"]: sys.exit(selftest())
+    elif a[:1] == ["sum"]: total(a[1:])
     elif a[:1] == ["run"] and len(a) == 4: run(a[1], float(a[2]), int(a[3]))
     else: sys.exit(__doc__)
