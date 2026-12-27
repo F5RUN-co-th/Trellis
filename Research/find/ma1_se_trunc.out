@@ -1,0 +1,14 @@
+Sun Dec 27 05:18:51 AM UTC 2026
+Sun Dec 27 05:24:55 AM UTC 2026
+core sha d39994c1978ee3f6fb83f92fccd6f7d7cdb92e3542ce595b0d42ecd108b3e0ae
+ข รวมตลาด ถือ 15 full rerun equals layer1: True 9076
+ข รวมตลาด ถือ 60 full rerun equals layer1: True 8699
+2015-08-12T11:07 ข รวมตลาด ถือ 15 signals before cut 2952 2952 identical True | in last 30 days 90 | set difference 0
+2015-08-12T11:07 ข รวมตลาด ถือ 60 signals before cut 2862 2862 identical True | in last 30 days 100 | set difference 0
+2018-01-03T09:22 ข รวมตลาด ถือ 15 signals before cut 5646 5646 identical True | in last 30 days 100 | set difference 0
+2018-01-03T09:22 ข รวมตลาด ถือ 60 signals before cut 5465 5465 identical True | in last 30 days 82 | set difference 0
+2019-05-21T14:37 ข รวมตลาด ถือ 15 signals before cut 7232 7232 identical True | in last 30 days 80 | set difference 0
+2019-05-21T14:37 ข รวมตลาด ถือ 60 signals before cut 6948 6948 identical True | in last 30 days 76 | set difference 0
+exit 0
+
+[exited with code 0]

@@ -62,7 +62,7 @@
 | DB-1 เข้าสวนหลังทองวิ่งแรงทางเดียว (card 31/40) | ✅ พักระบบ | CLAIM-0046 |
 | IN-1 อินดิเคเตอร์มาตรฐานและรูปแท่ง (card 32/40) | ✅ พัก | CLAIM-0047 |
 | IN-2 รวมอินดิเคเตอร์กับสภาพตลาด (card 33/40) | ✅ ปิด | CLAIM-0048 |
-| MA-1 คณิตศาสตร์ของราคา (card 34/40) | ▶ FREEZE รอเปิดผล | – |
+| MA-1 คณิตศาสตร์ของราคา (card 34/40) | ✅ ปิด | CLAIM-0049 |
 
 ## Tooling / Governance
 - **Research Traceability System** [CLAIM-0011] — `Scripts/ledger_check.py` (validate + `--emit-index` + `--self-test`)

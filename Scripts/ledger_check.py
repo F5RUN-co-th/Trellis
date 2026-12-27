@@ -185,6 +185,9 @@ def validate(scripts_dir, ledger_path, final=False):
         for tok in re.findall(r"Scripts/([A-Za-z_]\w*)\.py", fields.get("reproduce", "")):
             if not (scripts_dir / f"{tok}.py").exists():
                 fail(f"(b) {cid} reproduce ชี้ Scripts/{tok}.py ที่ไม่มีจริง")
+        for tok in re.findall(r"(?<![\w/])(Research/[\w./-]+?\.py)(?!\w)", fields.get("reproduce", "")):   # script ของใบหรือตัวคำนวณซ้ำที่อยู่นอก Scripts/
+            if not (ledger_path.parent.parent / tok).is_file():
+                fail(f"(b) {cid} reproduce ชี้ {tok} ที่ไม่มีจริง")
     # (e) script-index EXPERIMENT→CLAIM + claim-internal Claim-ID → resolve
     for f, meta in index.items():
         if meta["claim"] and meta["claim"] not in claims:
@@ -281,14 +284,14 @@ def review_errors(fields, folder, strict=False):
     try:
         rec = json.loads(p.read_text(encoding="utf-8"))
         bad = [f"{p.name}: {b}" for b in review_gate.schema(rec) + (review_gate.strict(rec) if strict else [])]
-        script = Path(str(rec.get("script"))).name
+        script = str(rec.get("script"))          # path เต็มจาก repo · script ของใบอยู่นอก Scripts/ ได้ แต่ reproduce ต้องอ้าง path เดียวกัน
         bad += [f"{p.name}: {rec.get(k)} ไม่อยู่ใน files ของรอบล่าสุด" for k in ("script", "card_file")
                 if rec.get(k) not in rec["rounds"][-1]["files"]]
     except Exception as e:                       # บันทึกผิดรูปจนอ่านไม่ได้ = ไม่ผ่าน ไม่ใช่ traceback
         return [f"{p.name}: อ่านบันทึกไม่ได้ ({type(e).__name__}: {e})"]
     if rec.get("card") != card.group(1):
         bad.append(f"{p.name}: บันทึกเป็นของ card {rec.get('card')!r}")
-    if not re.search(rf"\bScripts/{re.escape(script)}(?!\w)", fields.get("reproduce", "")):
+    if not re.search(rf"(?<![\w/]){re.escape(script)}(?!\w)", fields.get("reproduce", "")):
         bad.append(f"{p.name}: script {script!r} ไม่อยู่ใน reproduce ของ CLAIM")
     return bad
 
@@ -477,6 +480,20 @@ def self_test():
     run_case("(m) rounds ผิดชนิด", fx_m(body=json.dumps({**rec, "rounds": [1]})), "อ่านบันทึกไม่ได้")
     run_case("(m) บันทึกของ card อื่น", fx_m(body=json.dumps({**rec, "card": "YY-1"})), "บันทึกเป็นของ card")
     run_case("(m) บันทึกของ script อื่น", fx_m(body=json.dumps({**rec, "script": "Scripts/b.py"})), "ไม่อยู่ใน reproduce")
+    away = json.dumps({**rec, "script": "Research/x/a.py", "rounds": [{**rec["rounds"][0], "files": {"Research/x/a.py": "0", "Plan/z.md": "0"}}]})
+
+    def fx_out(path, made=True, body=away):
+        def build(sd, led):
+            fx_m(body=body)(sd, led)
+            led.write_text(led.read_text(encoding="utf-8").replace("Scripts/a.py", path), encoding="utf-8")
+            if made:
+                (sd.parent / "Research" / "x").mkdir(parents=True)
+                (sd.parent / "Research" / "x" / "a.py").write_text("", encoding="utf-8")
+        return build
+    run_case("(m) script นอก Scripts/ อ้าง path ตรง มีไฟล์ → ไม่ fire", fx_out("Research/x/a.py"), "CLAIM-0035", expect_present=False)
+    run_case("(b) script นอก Scripts/ ไม่มีไฟล์", fx_out("Research/x/a.py", made=False), "(b) CLAIM-0035 reproduce ชี้ Research/x/a.py")
+    run_case("(m) script นอก Scripts/ แต่ reproduce อ้าง Scripts/ ชื่อเดียวกัน", fx_m(body=away), "ไม่อยู่ใน reproduce")
+    run_case("(m) reproduce อ้างโฟลเดอร์อื่นที่ลงท้ายเหมือนกัน", fx_out("old/Research/x/a.py"), "ไม่อยู่ใน reproduce")
     run_case("(m) files ไม่มี card", fx_m(body=last(files={"Scripts/a.py": "0"})), "Plan/z.md ไม่อยู่ใน files")
     run_case("(m) files ไม่มี script", fx_m(body=last(files={"Plan/z.md": "0"})), "Scripts/a.py ไม่อยู่ใน files")
     # (n) ก่อนรวม main
