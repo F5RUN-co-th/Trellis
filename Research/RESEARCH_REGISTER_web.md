@@ -157,6 +157,7 @@
 | ระบบ MT4 บนทอง 1 นาทีได้ผลไหม | SSRN 2457098 https://www.scribd.com/document/706865493/SSRN-id2457098 | ชนะราว 45% ไม่บอกจำนวนไม้ | ก.ค. 2013–มี.ค. 2014 | มี spread | อ่านบางส่วน [R11] | ยังบอกไม่ได้ |
 | สวนราคาทองแท่ง 2 ชั่วโมงได้ผลไหม | https://algomatictrading.substack.com/p/strategy-7-a-mean-reversion-gold | ชนะ 68.95% เฉลี่ย €64 ต่อไม้ | นอกตัวอย่าง ⚠ แตะปี 2021+ | 0.5 จุด | อ่านบางส่วน · ผ่านตัวสรุป [R11] | ห้ามใช้เลือก |
 | สวนราคาทอง 1 นาทีด้วย z-score ได้ผลไหม | https://falsifylab.substack.com/p/strategy-deep-dive-lyra-gold | 277 ไม้ ชนะ 25.3% ผู้เขียนว่าเป็นผลในตัวอย่าง | ไม่ระบุ | ไม่บอก | อ่านบางส่วน · ผ่านตัวสรุป [R11] | ยังบอกไม่ได้ |
+| ทะลุหรือสวน high low เมื่อวานบนทองได้กำไรไหม (Unger, prior day breakout) | Unger Academy https://ungeracademy.com/blog/intraday-trading-on-gold-usd37-000-of-gain-in-2-years-with-these-strategies-rules-details | ทะลุ $162 ต่อสัญญา 1,200 ไม้ · สวน $110 ต่อไม้ 600 ไม้ · ไม่บอก stop | ตั้งแต่ 2008 ⚠ แตะปี 2021+ | ไม่ชัด | อ่านบางส่วน · Engineer อ่านผ่านตัวสรุป [R11] | ยังบอกไม่ได้ · ห้ามใช้เลือก |
 
 ## อ่านแค่บทคัดย่อ
 
@@ -334,6 +335,7 @@
 | LSTM และ GRU ทายราคาทองโลกไหม (เวียดนาม) | https://digital.lib.ueh.edu.vn/handle/UEH/76247 | ไม่บอกอัตราถูกทิศ | ก.ค. 2010–มี.ค. 2024 ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน · 502 [R11] | ไม่ใช่ระหว่างวัน |
 | ML ทายทอง 5 นาทีได้ไหม | Groningen https://campus-fryslan.studenttheses.ub.rug.nl/751/1/Thesis---Alireza-Behjoee.pdf | อ้างถูก 82.10% จากหนึ่งสัปดาห์ | 2025 ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [R11] | ห้ามใช้เลือก |
 | random forest ทายทองหลายกรอบเวลาไหม | Ancona https://tesi.univpm.it/retrieve/9d54f7a9-55a0-4166-beb7-da3313d078f4/Final%20Project%20-%20edited.pdf | ผลค้น: R² ของผลตอบแทนติดลบเล็กน้อย | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · 403 [R11] | หลักฐานค้าน |
+| วิทยานิพนธ์ไทยเรื่องทองระหว่างวันมีเลขต่อไม้ไหม | จุฬาฯ https://cuir.car.chula.ac.th/dspace/bitstream/123456789/63762/1/Jirachaya%20Sukasam.pdf · KMITL b00289048 (CNN) | ไม่มีเลข | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · หมดเวลาเชื่อมต่อ [R11] | ไม่รู้ |
 
 ## เปิดไม่ได้ · ถ้าพบฉบับอื่นเปิดอ่านต่อได้ · ห้ามใช้เป็นหลักฐาน
 
@@ -1094,7 +1096,7 @@
 - [R9] gold futures GC time-of-day bias short morning long after 10:00 backtest since 2010 independent replication
 - [R9] intraday gold walk-forward XAUUSD 2012-2020 M15 H1 confidence interval R multiple honest negative result
 - [R9] เปิดไม่ได้: Benzinga 2 หน้า, Springer s11408-023-00433-2, Southampton 452387, Brunel 33856, core.ac.uk 157632406, traders.com 5755
-- [R11] path signature intraday returns out-of-sample · gold intraday variance ratio time-varying signed jump · trend following long minus short variance identity
+- [R11 งานคณิตศาสตร์เดิม ไม่ใช่สายหารอบ 11] path signature intraday returns out-of-sample · gold intraday variance ratio time-varying signed jump · trend following long minus short variance identity
 - [M1] genetic programming intraday trading rules · entropy price direction · tick/imbalance bars · Hawkes direction · wavelet leakage · HMM intraday momentum · pattern matching futures · online learning trading · selective classification metals · pooled universal model
 - [M1] ไม่พบ: GP บนทองระหว่างวันหลังต้นทุน, matrix profile กับผลตอบแทนถัดไป, entropy หรือ multifractal บอกทิศทองนอกตัวอย่าง · สี่สาขาที่เหลือค้นแล้วใน [M2]
 - [M2] reinforcement learning intraday futures และ FX · topological data analysis กับทิศ · Wasserstein และ optimal transport แยกสภาพ · PCMCI และ transfer entropy ข้ามตลาด · Kalman และ hidden Markov ระหว่างวัน · Granger LASSO หนึ่งนาที (18 คำ)
@@ -1317,3 +1319,14 @@
   - intraday commodity futures return prediction machine learning table by commodity gold silver crude oil copper out-of-sample directional accuracy hourly 2010-2020 Diebold Mariano trading profits per trade
   - gold high-frequency "per trade" "basis points" intraday strategy journal article spot gold futures 1-minute out-of-sample hit ratio 58% OR 59% OR 60% OR 61% OR 62%
 - [R11] เปิดไม่ได้: goldseiten.de/artikel/1917 (403) · core.ac.uk 157632406 (403) · scholars.cityu.edu.hk (403) · repositorio.ucp.pt (กันบอต) · open.uct.ac.za (502) · earticle A249040 (403) · Hugging Face GC_F_15m_meta (401) · ยังไม่ได้อ่าน: godmode-trader.de 6867976 · publications.hse.ru 1064710423
+- [R11] Engineer ค้นแยก · ครบ 10 คำ:
+  - estrategia intradía oro futuros XAUUSD backtest fuera de muestra número de operaciones beneficio medio por operación tesis
+  - strategia intraday gold future bias orario backtest out of sample average trade numero operazioni oro
+  - gold time-of-day seasonality conditioned on daily trend filter short European morning out-of-sample per trade gold futures
+  - rendements intrajournaliers de l'or données haute fréquence prévisibilité stratégie de trading coûts de transaction thèse
+  - ouro futuro intradiário previsibilidade retornos alta frequência estratégia de negociação dissertação fora da amostra XAUUSD
+  - strategi trading emas XAUUSD intraday data per jam backtest jumlah transaksi rata-rata keuntungan per transaksi skripsi jurnal
+  - złoto kontrakty futures strategia intraday dane wysokiej częstotliwości wyniki poza próbą średni zysk na transakcję praca
+  - gold price drift before London morning auction 10:30 AM fix short window returns basis points 2010-2019 jewellery producer selling evidence
+  - กลยุทธ์ซื้อขายทองคำ ระหว่างวัน ข้อมูลรายนาที ผลตอบแทนต่อครั้ง ทดสอบนอกกลุ่มตัวอย่าง วิทยานิพนธ์ Gold Futures TFEX
+  - gold priced in euro and yen breakout in all currencies predicts XAUUSD intraday continuation common gold factor high-frequency currency decomposition
