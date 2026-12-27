@@ -3,7 +3,7 @@
 คณิตศาสตร์และเลขสุ่มล้วน ไม่อ่านราคา · สัญญาณ x เป็น AR(1) แจกแจงปกติ ตัดสินใจทุก 15 นาที · ผลตอบแทน 15 นาทีถัดไป = SIG × (r·x + √(1−r²)·สุ่ม) · 1 ออนซ์คงที่ ทุนหมด = หยุด
 แบบคุม: ผลบวกสุทธิปรับความเสี่ยง r·SIG·x − κ·SIG²/2 − ต้นทุนเมื่อเปลี่ยนฝั่ง · κ = a × 3.912 ÷ ทุนที่มี (exp(−κ·ทุน) = 2%)
 แบบเดิม: เข้าเมื่อ |x| เกินเส้นตามทุน ออกเมื่อครบ H นาที ห้ามต่อไม้ · เลือก H และ a ที่ดีที่สุดให้แบบเดิมด้วย เพื่อไม่ลำเอียงเข้าข้างแบบใหม่
-usage: r19_control.py --selftest | run <r> <ครึ่งชีวิตของสัญญาณ นาที> <ต้นทุนต่อรอบ $> [จำนวนเส้นทาง]"""
+usage: r19_control.py --selftest | run|front <r> <ครึ่งชีวิตของสัญญาณ นาที> <ต้นทุนต่อรอบ $> [จำนวนเส้นทาง]"""
 import sys
 import numpy as np
 SIG, C0, YEARS, PER = 41.32 / 92 ** .5, 100., 5, 92 * 252; X = np.linspace(-6, 6, 241); K = np.geomspace(3.912 / 6000, 3.912 / 20, 40); SEED = 20261230; HOLDS = (1, 2, 4, 8)
@@ -52,6 +52,13 @@ def run(r, half, cost, n=1000):
         else: print(f"r {r} ครึ่งชีวิต {half:.0f} นาที ต้นทุน ${cost}: {name} · ไม่มีค่าใดล้างไม่เกิน 2%", flush=True)
 
 
+
+def front(r, half, cost, n=1000):
+    """แบบคุมทุกค่าความระวัง ไม่เลือกค่าใด · "ไม่โต" = ครบห้าปีแล้วทุนต่ำกว่าเริ่ม นับรวมพอร์ตที่เหลือน้อยจนหยุดเทรดเอง ซึ่งไม่ถูกนับว่าล้าง"""
+    phi = .5 ** (15 / half); P = tables(r, phi, cost)
+    for a in (.15, .25, .4, .7, 1., 1.5, 2.5):
+        C, dead, t = walk(r, phi, cost, a, P, n, SEED + 2); q = np.quantile(C, (.05, .25, .5)); print(f"r {r} ครึ่งชีวิต {half:.0f} ต้นทุน ${cost} a {a}: ไม่โต {(C < C0).mean():.0%} · ล้าง {dead.mean():.1%} · ทุนปลายทาง 5% ${q[0]:.0f} 25% ${q[1]:.0f} กลาง ${q[2]:.0f} · เฉลี่ย ${(C.mean() - C0) / YEARS:.0f} ต่อปี · {t:.0f} รอบต่อปี", flush=True)
+
 def selftest():
     bad = []; T = lambda n, c: (print(("PASS " if c else "FAIL ") + n), c or bad.append(n)); mid = len(X) // 2
     T("ไม่มีแรง = ไม่เทรด", (policy(0., .8, .39, .01)[1] == 1).all()); A = policy(.1, .8, .39, .02); T("สมมาตรสองฝั่ง", (A[1] == 2 - A[1][::-1]).all() and (A[2] == 2 - A[0][::-1]).all())
@@ -65,4 +72,5 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a == ["--selftest"]: sys.exit(selftest())
     if a[:1] == ["run"] and len(a) in (4, 5): run(float(a[1]), float(a[2]), float(a[3]), *map(int, a[4:]))
+    elif a[:1] == ["front"] and len(a) in (4, 5): front(float(a[1]), float(a[2]), float(a[3]), *map(int, a[4:]))
     else: sys.exit(__doc__)
