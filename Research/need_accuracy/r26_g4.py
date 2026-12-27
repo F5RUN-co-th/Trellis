@@ -1,9 +1,9 @@
 """r26_g4.py - ด่าน ก4 ของ x2 และ psi [M12 ฑ6.222 R4-R6] · ไม่คำนวณกับราคาหลังหน้าต่าง
 usage: r26_g4.py real <Data> <ปี...> | worlds <โลก> <seed> <จำนวนปีจำลอง> | --selftest
-1) ลบการกระพริบ: ฝั่งเดียวขยับ >= 1 เซนต์แล้วกลับมาใกล้เดิม <= 1 เซนต์ใน 2 วินาที โดยอีกฝั่งขยับ <= 1 เซนต์
+1) ลบการกระพริบ: ฝั่งเดียวขยับ >= 1 เซนต์แล้วกลับมาอย่างน้อยครึ่งของที่ขยับและห่างเดิม <= 1 เซนต์ใน 2 วินาที โดยอีกฝั่งขยับ <= 1 เซนต์
 2) x2 = sum(dm ds)/sqrt(sum dm^2 sum ds^2) · psi = ln(ก้าว ask ขึ้นเฉลี่ย / ก้าว bid ลงเฉลี่ย) เฉพาะก้าวที่อีกฝั่งนิ่ง >= 1 เซนต์ อย่างน้อยฝั่งละ 5 ก้าว
    คิดในห้านาที จากทุก tick และจากราคาล่าสุดทุก 1 วินาที (ใช้แบบ 1 วินาทีเป็นหลัก)
-3) เกณฑ์ตั้งก่อนรัน (28 ธ.ค. 2026) ต่อปี: A ตัวคุมอธิบาย <= 50% · B ทุก tick กับ 1 วินาทีสัมพันธ์ >= 0.7 · C ต่อเนื่องหน้าต่างถัดไป ขอบล่าง 95% >= 0.05 หลังหักตัวคุมและค่าเฉลี่ย 12 หน้าต่างก่อน
+3) เกณฑ์ตั้งก่อนรัน (28 ธ.ค. 2026) ต่อปี: A ตัวคุมอธิบาย <= 50% · B ทุก tick กับ 1 วินาทีสัมพันธ์ >= 0.7 · C ต่อเนื่องหน้าต่างถัดไป ขอบล่าง 95% >= 0.05 หลังหักตัวคุมและค่าเฉลี่ย 12 หน้าต่างก่อน (มีอย่างน้อย 6)
    ผ่าน = A ทุกปี และ B, C อย่างน้อย 8 จาก 9 ปี · ปิด = ขอบบนของ C < 0.05 อย่างน้อย 5 ปี · นอกนั้น = พัก · รันครั้งเดียว ไม่ปรับนิยามหลังเห็นผล
 โลกจำลองต้องได้ก่อน: กระพริบล้วนผ่าน <= 5% · แรงฝั่งเดียวที่อยู่นานผ่าน >= 80%"""
 import os, sys, numpy as np
@@ -14,7 +14,7 @@ def deflicker(t, b, a):
         if (db >= 1) == (da >= 1) or min(db, da) > 0: i += 1; continue
         X, O = (B, A) if db else (A, B); x0, o0 = X[i-1], O[i-1]; j = i+1; hit = False
         while j < n and T[j]-T[i] <= 2000 and abs(O[j]-o0) <= 1:
-            if abs(X[j]-x0) <= 1: hit = True; break
+            if abs(X[j]-x0) <= min(1, abs(X[i]-x0)/2): hit = True; break
             j += 1
         if hit: X[i:j] = [x0]*(j-i); i = j
         else: i += 1
@@ -84,7 +84,7 @@ if __name__ == "__main__":
         b, a = F(o-fl, o+30); c.append(np.ptp(b[:-1]) == 0)
         st = np.cumsum(np.tile([6., -3, -3], 1334)[:4000]); c.append(np.isnan(pair(o+st, o+st+30)[1])); g = np.random.default_rng(3)
         b, a = o+g.integers(-9, 9, 4000), o+40+g.integers(-9, 9, 4000)*(np.arange(4000) % 3 == 0); x, y = pair(b, a), pair(-a, -b); c.append(np.allclose(x, -np.array(y)))
-        slow = (np.arange(4000)//10 % 2)*5.; c.append(np.array_equal(F(o, o+30+slow)[1], o+30+slow)); print("SELFTEST", "PASS" if all(c) else "FAIL", c); sys.exit(not all(c))
+        slow = (np.arange(4000)//10 % 2)*5.; c.append(np.array_equal(F(o, o+30+slow)[1], o+30+slow)); one = o+30+(np.arange(4000) >= 7); c.append(np.array_equal(F(o, one)[1], one)); print("SELFTEST", "PASS" if all(c) else "FAIL", c); sys.exit(not all(c))
     if m == "worlds":
         g = np.random.default_rng(int(sys.argv[3])); N = int(sys.argv[4]); P = {"x2": [], "psi": []}
         for q in range(N):
