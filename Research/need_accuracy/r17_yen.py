@@ -56,7 +56,7 @@ def lines(s, per):
 
 def main(folder, fx):
     import in1_path as Q, in2_combo as C
-    t, B = Q.load(folder); P = C.mid(folder, t, B); F = np.load(fx); G, Y = (t, P[:, 3] if np.ndim(P) == 2 else P[3]), (F["USDJPY_t"], F["USDJPY_p"])
+    t, B = Q.load(folder); P = C.mid(folder, t, B); F = np.load(fx); assert P.shape[1] == len(t); G, Y = (t, P[3]), (F["USDJPY_t"], F["USDJPY_p"])
     day = [dt.date(2012, 1, 3) + dt.timedelta(days=i) for i in range(3285)]; day = [d for d in day if 1 <= d.weekday() <= 4 and d.year <= 2020]; go = gotobi(2012, 2020); pick = np.array([d in go for d in day]); T = table(G, Y, day); L = {}
     print(f"[SIM M1 2012–2020 ราคากลาง · ไม่พิมพ์ทิศหรือค่าเฉลี่ย] วันอังคารถึงศุกร์ {len(day)} · โกโทบิ {pick.sum()} (ไม่รวมการเลื่อนเพราะวันหยุดญี่ปุ่น)")
     for k, (g, y) in T.items():
