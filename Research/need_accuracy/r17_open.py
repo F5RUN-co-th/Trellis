@@ -9,7 +9,7 @@ from r17_yen import gotobi, lines, price, server
 
 HERE = os.path.dirname(os.path.abspath(__file__)); PLAN = os.path.join(HERE, "r17_plan.md"); FXSHA = "d096d1b7"; SEED, BOOT = 20261229, 4000
 GOLD = {"ก": (.609, .699, 13.82), "ข": (.426, .649, 10.33)}      # |ρ| ค่ากลาง, |ρ| ขอบบน, ทองแกว่ง $ · r17_yen.out แถวโกโทบิ ช่วงหนึ่ง / ช่วงสอง
-OUT, SAME = (2012, 2017), (2018, 2020); PAPER = {"ก": (65, .68), "ข": (113, .57)}
+OUT, SAME = (2012, 2017), (2018, 2020); RULE = ("ตัดทางใดก็ได้", "ตัดขึ้นเท่านั้น"); PAPER = {"ก": (65, .68), "ข": (113, .57)}
 
 
 def holidays(y):
@@ -27,14 +27,15 @@ def holidays(y):
     return H | {D(y, 1, 2), D(y, 1, 3), D(y, 12, 31)}      # ธนาคารญี่ปุ่นปิด
 
 
-def trades(t, p, days):
-    """→ [(วัน, ขา, ผลตอบแทน log ก่อนต้นทุน)] · ก ซื้อเมื่อเส้นเฉลี่ย 25 ตัดขึ้นเหนือ 100 นาทีระหว่าง 02:30–03:00 โตเกียว เข้าหนึ่งนาทีหลังแท่งที่ตัดปิด ออก 09:55
+def trades(t, p, days, both=True):
+    """→ [(วัน, ขา, ผลตอบแทน log ก่อนต้นทุน)] · ก ซื้อเมื่อเส้นเฉลี่ย 25 ตัดเส้น 100 นาที (both = ทางใดก็ได้ ไม่งั้นเฉพาะตัดขึ้น) ระหว่าง 02:30–03:00 โตเกียว เข้าหนึ่งนาทีหลังแท่งที่ตัดปิด ออก 09:55
     ข ขาย 09:55 ออก 12:00 เมื่อราคา 09:00 สูงกว่า 03:00 · เส้นเฉลี่ยใช้ 100 แท่งล่าสุดที่มีจริง"""
     c = np.r_[0., np.cumsum(p)]; ma = lambda i, n: (c[i + 1] - c[i + 1 - n]) / n; at = lambda d, off, h, m, s=5: float(price(t, p, [server(d, off, h, m)], s)[0]); out = []
     for d in days:
         a, b = server(d, -1, 17, 30), server(d, -1, 18, 0); i = np.arange(np.searchsorted(t, a), np.searchsorted(t, b)); e, f = at(d, 0, 0, 55), at(d, 0, 3, 0)
         if len(i) >= 15 and i[0] > 100:
             up = (ma(i, 25) > ma(i, 100)) & (ma(i - 1, 25) <= ma(i - 1, 100))
+            if both: up |= (ma(i, 25) <= ma(i, 100)) & (ma(i - 1, 25) > ma(i - 1, 100))
             if up.any():
                 k = t[i[np.flatnonzero(up)[0]]] + 2; q = float(price(t, p, [k], 5)[0]); out += [(d, "ก", np.log(e / q))] if np.isfinite(e + q) else []
         x, y = at(d, -1, 18, 0), at(d, 0, 0, 0)
@@ -55,6 +56,9 @@ def gold(S, years, k):
     n = sum(S[l][0] for l in GOLD); m = sum(S[l][0] * S[l][1] * GOLD[l][k] * GOLD[l][2] for l in GOLD) / n; s = (sum(S[l][0] * GOLD[l][2] ** 2 for l in GOLD) / n) ** .5; return (m / s, *lines(s, n / years))
 
 
+def final(words): return words[0] if len(set(words)) == 1 else "ยังบอกไม่ได้"
+
+
 def judge(R, years, boot=BOOT, seed=SEED):
     days = sorted({d for d, _, _ in R}); ix = {d: i for i, d in enumerate(days)}; I = np.array([ix[d] for d, _, _ in R]); q = np.random.default_rng(seed); S = stats(R); mid, live, pay = gold(S, years, 0); need = max(live, pay); B = [[], []]
     L = np.array([l == "ก" for _, l, _ in R]); v = np.array([r for *_, r in R]); C = q.multinomial(len(days), np.ones(len(days)) / len(days), boot)[:, I]
@@ -68,7 +72,7 @@ def judge(R, years, boot=BOOT, seed=SEED):
 
 def data(fx):
     b = open(fx, "rb").read(); assert hashlib.sha256(b).hexdigest().startswith(FXSHA), "STOP fx.npz ไม่ใช่ไฟล์เดิม"; F = np.load(fx); t, p = F["USDJPY_t"], F["USDJPY_p"]; off = frozenset().union(*(holidays(y) for y in range(2012, 2021))); lo, hi = OUT[0], SAME[1]
-    k = (t >= server(dt.date(lo, 1, 1), 0, 0, 0)) & (t < server(dt.date(hi, 12, 31), 0, 12, 0)); t, p = t[k], p[k]; R = trades(t, p, sorted(gotobi(lo, hi, off))); return {w: [r for r in R if w[0] <= r[0].year <= w[1]] for w in (OUT, SAME)}
+    k = (t >= server(dt.date(lo, 1, 1), 0, 0, 0)) & (t < server(dt.date(hi, 12, 31), 0, 12, 0)); t, p = t[k], p[k]; g = sorted(gotobi(lo, hi, off)); return {(k, w): [r for r in trades(t, p, g, k == RULE[0]) if w[0] <= r[0].year <= w[1]] for k in RULE for w in (OUT, SAME)}
 
 
 def flipped(R, q, g=0.):
@@ -82,15 +86,18 @@ def main(cmd, fx, n=0):
         if not re.search(r"^\*\*สถานะ:\*\* FREEZE", txt, re.M) or me not in txt: raise SystemExit("STOP แผนยังไม่ FREEZE หรือ sha ไม่ตรง " + me)
     D = data(fx); print(f"[SIM M1 USDJPY ราคากลาง ก่อนต้นทุน] {cmd}")
     if cmd == "blind":
-        for w, R in D.items(): print(w, {l: (sum(a == l for _, a, _ in R), f"แกว่ง {np.std(np.abs([r for _, a, r in R if a == l])) * 1e4:.1f} bp (ของขนาด)") for l in GOLD}, "วัน", len({r[0] for r in R}), "· งาน 2018–2020:", {l: PAPER[l][0] for l in PAPER} if w == SAME else "")
-        S = {l: (sum(a == l for _, a, _ in D[OUT]), 1.) for l in GOLD}; g, a, b = gold(S, 6, 1); print(f"ถ้าเยนมี g 1.0 ทุกขา ทองได้ {g:.3f} (ขอบบน) {gold(S, 6, 0)[0]:.3f} (ค่ากลาง) · เส้นรอด {a:.3f} เส้นกำไร {b:.3f} → เยนต้องมี g {max(a, b) / g:.3f} / {max(a, b) / gold(S, 6, 0)[0]:.3f}")
+        for (k, w), R in D.items(): print(k, w, {l: (sum(a == l for _, a, _ in R), f"แกว่ง {np.std(np.abs([r for _, a, r in R if a == l])) * 1e4:.1f} bp (ของขนาด)") for l in GOLD}, "วัน", len({r[0] for r in R}), "· งาน 2018–2020:", {l: PAPER[l][0] for l in PAPER} if w == SAME else "")
+        for k in RULE:
+          S = {l: (sum(a == l for _, a, _ in D[k, OUT]), 1.) for l in GOLD}; g, a, b = gold(S, 6, 1); print(f"{k}: ถ้าเยนมี g 1.0 ทุกขา ทองได้ {g:.3f} (ขอบบน) {gold(S, 6, 0)[0]:.3f} (ค่ากลาง) · เส้นรอด {a:.3f} เส้นกำไร {b:.3f} → เยนต้องมี g {max(a, b) / g:.3f} / {max(a, b) / gold(S, 6, 0)[0]:.3f}")
     elif cmd == "power":
         for g in (0., .1, .235, .35, .47, .6):
-            q = np.random.default_rng(SEED + int(g * 1000)); W = [judge(flipped(D[OUT], q, g), 6, 400, i)[0] for i in range(int(n))]; print(f"g จริงของเยน {g:.3f}: " + " ".join(f"{k} {W.count(k) / len(W):.1%}" for k in ("ปิด", "ยังบอกไม่ได้", "ไปต่อ")), flush=True)
+            W = [final([judge(flipped(D[k, OUT], np.random.default_rng((SEED, i)), g), 6, 400, i)[0] for k in RULE]) for i in range(int(n))]; print(f"g จริงของเยน {g:.3f}: " + " ".join(f"{k} {W.count(k) / len(W):.1%}" for k in ("ปิด", "ยังบอกไม่ได้", "ไปต่อ")), flush=True)
     else:
-        for w, y in ((OUT, 6), (SAME, 3)):
-            word, S, mid, lo, hi, live, pay = judge(D[w], y); print(f"ปี {w[0]}–{w[1]}: " + " · ".join(f"ขา {l} {S[l][0]:.0f} ไม้ g {S[l][1]:+.3f} ชนะ {np.mean([r > 0 for _, a, r in D[w] if a == l]):.0%}" for l in GOLD) + f" · ทองที่อนุมานได้ {mid:+.3f} [ล่าง {lo:+.3f} บน {hi:+.3f}] เส้นรอด {live:.3f} เส้นกำไร {pay:.3f}" + (f" → {word}" if w == OUT else " (ตรวจว่ากติกาตรงงาน ไม่ใช้ตัดสิน)"))
-            print("  รายปี g ก/ข: " + " ".join(f"{a}:" + "/".join(f"{np.mean(v) / np.std(v):+.2f}" for v in ([r for d, l, r in D[w] if d.year == a and l == g] for g in GOLD)) for a in range(w[0], w[1] + 1)))
+        got = []
+        for k, w, y in [(k, w, y) for k in RULE for w, y in ((OUT, 6), (SAME, 3))]:
+            X = D[k, w]; word, S, mid, lo, hi, live, pay = judge(X, y); got += [word] if w == OUT else []; print(f"{k} · ปี {w[0]}–{w[1]}: " + " · ".join(f"ขา {l} {S[l][0]:.0f} ไม้ g {S[l][1]:+.3f} ชนะ {np.mean([r > 0 for _, a, r in X if a == l]):.0%}" for l in GOLD) + f" · ทองที่อนุมานได้ {mid:+.3f} [ล่าง {lo:+.3f} บน {hi:+.3f}] เส้นรอด {live:.3f} เส้นกำไร {pay:.3f}" + (f" → {word}" if w == OUT else " (ตรวจว่ากติกาตรงงาน ไม่ใช้ตัดสิน)"))
+            print("  รายปี g ก/ข: " + " ".join(f"{a}:" + "/".join(f"{np.mean(v) / np.std(v):+.2f}" for v in ([r for d, l, r in X if d.year == a and l == g] for g in GOLD)) for a in range(w[0], w[1] + 1)))
+        print("คำตัดสิน:", final(got))
 
 
 def selftest():
@@ -98,9 +105,9 @@ def selftest():
     H = {y: holidays(y) for y in range(2012, 2021)}; T("วันหยุดที่รู้คำตอบ", all(d in H[d.year] for d in (D(2015, 9, 22), D(2012, 3, 20), D(2013, 5, 6), D(2016, 8, 11), D(2019, 10, 22), D(2016, 3, 21), D(2014, 11, 24), D(2020, 2, 24), D(2015, 9, 23))) and all(d not in H[d.year] for d in (D(2015, 8, 11), D(2015, 6, 10), D(2019, 12, 23), D(2014, 9, 22))))
     q = np.random.default_rng(3); days = sorted(gotobi(2012, 2017)); ds = days[:60]; t = np.arange(server(ds[0], -2, 0, 0), server(ds[-1], 1, 0, 0)); p = 100 * np.exp(q.normal(size=len(t)).cumsum() * 1e-4)
     for d in ds[::2]: i = np.searchsorted(t, server(d, -1, 18, 0)); j = np.searchsorted(t, server(d, 0, 0, 0)); k = np.searchsorted(t, server(d, 0, 0, 55)); z = np.searchsorted(t, server(d, 0, 3, 0)); r = np.zeros(len(t)); r[i:j] = .004 / (j - i); r[k:z] = -.003 / (z - k); p = p * np.exp(r.cumsum())
-    R = trades(t, p, ds); B = {d for d, l, _ in R if l == "ข"}; T("ฝังขึ้นก่อน 09:00 และลงหลัง 09:55 → ขา ข ได้กำไร", len(B & set(ds[::2])) >= 27 and np.mean([r for d, l, r in R if l == "ข" and d in set(ds[::2])]) > .002)
+    R = trades(t, p, ds); T("ตัดขึ้นเป็นส่วนย่อยของตัดทางใดก็ได้", {x[0] for x in trades(t, p, ds, False) if x[1] == "ก"} <= {x[0] for x in R if x[1] == "ก"}); T("สองนิยามไม่ตรงกัน = ยังบอกไม่ได้", final(["ปิด", "ไปต่อ"]) == "ยังบอกไม่ได้" and final(["ปิด", "ปิด"]) == "ปิด"); B = {d for d, l, _ in R if l == "ข"}; T("ฝังขึ้นก่อน 09:00 และลงหลัง 09:55 → ขา ข ได้กำไร", len(B & set(ds[::2])) >= 27 and np.mean([r for d, l, r in R if l == "ข" and d in set(ds[::2])]) > .002)
     cut = trades(t, np.where(t >= server(ds[10], -1, 18, 0), np.nan_to_num(p) * 1.01, p), ds[:11]); T("ราคาหลังจุดตัดสินไม่เปลี่ยนสัญญาณขา ก", [x[:2] for x in cut if x[1] == "ก"] == [x[:2] for x in R if x[1] == "ก" and x[0] <= ds[10]])
-    s = np.full(200, 100.); s[150:] = np.linspace(100, 101, 50); a = server(ds[0], -1, 17, 30); u = np.arange(a - 130, a - 130 + 200); full = np.r_[s, np.full(1200, 101.)]; uu = np.arange(u[0], u[0] + 1400); x = [r for r in trades(uu, full, ds[:1]) if r[1] == "ก"]; T("ตัดขึ้นในหน้าต่าง = เข้าหลังแท่งปิดหนึ่งนาที", len(x) == 1 and 0 < x[0][2] < np.log(1.01))
+    s = np.full(200, 100.); s[150:] = np.linspace(100, 101, 50); a = server(ds[0], -1, 17, 30); u = np.arange(a - 130, a - 130 + 200); full = np.r_[s, np.full(1200, 101.)]; uu = np.arange(u[0], u[0] + 1400); x, z = ([r for r in trades(uu, v, ds[:1], False) if r[1] == "ก"] for v in (full, 200 - full)); j = 150 + int(np.argmax(np.array([full[k - 24:k + 1].mean() > full[k - 99:k + 1].mean() + 1e-12 for k in range(150, 200)]))); T("ตัดขึ้นในหน้าต่าง = เข้าที่ราคาปิดของแท่งถัดไป ตัดลง = ไม่เข้า", len(x) == 1 and not z and np.isclose(x[0][2], np.log(101 / full[j + 1])))
     base = [(d, l, v) for d in days for l, v in zip("กข", q.normal(size=2) * 1e-3)]; T("ไม่มีแรง = ปิด", judge(flipped(base, q), 6, 500)[0] == "ปิด"); T("แรง 0.8 = ไปต่อ", judge(flipped(base, q, .8), 6, 500)[0] == "ไปต่อ")
     z = flipped(base, q, .2); a, b = judge(z, 6, 500), stats(z); W = np.ones(len(z)); T("น้ำหนักหนึ่งได้ค่าเดิม", all(np.isclose(stats(z, W)[l][1], b[l][1]) for l in GOLD)); T("ขอบล่าง < กลาง < บน", a[3] < a[2] < a[4])
     print("SELFTEST", "FAIL " + str(bad) if bad else "PASS"); return bool(bad)
