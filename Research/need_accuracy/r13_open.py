@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """r13_open — ใบ MA-1: เปิดผลครั้งเดียวของ 108 ช่อง = r11_cells 100 ช่อง (สภาพของการวิ่ง 96 + ต้นไม้ 4) และ r12_cells 8 ช่อง (ขึ้นต้น "วิธี") · นิยามช่องอยู่ในสองไฟล์นั้น ไฟล์นี้รวมช่อง ตัดสินด้วยค่าวิกฤตเดียว และบันทึก
-usage: r13_open.py --selftest | blind <M1> <fx.npz> | fa <M1> <fx.npz> <จำนวนโลก> <seed> | test <M1> <fx.npz> <โฟลเดอร์ผล> | layer2 <M1> <fx.npz> <โฟลเดอร์ผล>
+usage: r13_open.py --selftest | blind <M1> <fx.npz> | fa <M1> <fx.npz> <จำนวนโลก> <seed> [all] | test <M1> <fx.npz> <โฟลเดอร์ผล> | layer2 <M1> <fx.npz> <โฟลเดอร์ผล>
 test: ด่าน → อ่านข้อมูล → สร้างโฟลเดอร์ → พิมพ์หัว → คำนวณทิศ → layer1.npz → พิมพ์ชั้น 1 → ชั้น 2 · ล้มก่อนพิมพ์หัว = ยังไม่คำนวณทิศ
-blind และ fa สุ่มเครื่องหมายผลทั้งวันพร้อมกันทุกตลาดก่อนเรียน จึงไม่เห็นทิศจริง · fa = ส่วน 100 ช่องของ r11 บนเครื่องหมายชุดเดียวกับ r12_cells.py fa ที่ seed เดียวกัน"""
+blind และ fa สุ่มเครื่องหมายผลทั้งวันพร้อมกันทุกตลาดก่อนเรียน จึงไม่เห็นทิศจริง · fa = ส่วน 100 ช่องของ r11 บนเครื่องหมายชุดเดียวกับ r12_cells.py fa ที่ seed เดียวกัน · all = ครบ 108 ช่อง"""
 import contextlib, hashlib, io, itertools, json, os, shutil, sys, tempfile, time
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -76,15 +76,15 @@ def blind(folder, fx):
     for i, n in enumerate(got): print(f"{n} · {N[i]} ไม้ · แกว่ง {S[i] * 1e4:.1f} bp · เส้นรอด {need[i]:.3f} · จับได้ {mde[i]:.3f} · spread ตอนเข้า {W[n]:.2f} เท่า")
 
 
-def fa(folder, fx, n, seed):
-    print(f"[SIM-SEARCH 2012–2020] fa ส่วน r11 100 ช่อง · code {code_sha()} · seed {seed}", flush=True); t, B, P, Ms = X.load(folder, fx); G = R.signals(t, P); u = np.unique(t // DAY); hit = 0
-    for k in range(n): t0 = time.time(); rng = np.random.default_rng([seed, k]); f, lo = X.signs(Ms, rng); got = {}; R.cells(t, P, G, flip=f[u - lo], got=got); _, _, g, _, crit, p, _, _ = judge(t, got, rng); bad = [c for c, q, v in zip(got, p, g) if q <= .05 and (rule(c) or v > 0)]; hit += bool(bad); print(f"โลก {k}: ค่าวิกฤต {crit:.2f} · p ต่ำสุด {p.min():.4f} · {bad} · {time.time() - t0:.0f} วินาที", flush=True)
-    print(f"สรุป สัญญาณปลอมส่วน r11 {hit}/{n}")
+def fa(folder, fx, n, seed, whole=False):
+    what = "ใบรวม 108 ช่อง" if whole else "ส่วน r11 100 ช่อง"; print(f"[SIM-SEARCH 2012–2020] fa {what} · code {code_sha()} · seed {seed}", flush=True); t, B, P, Ms = X.load(folder, fx); G = None if whole else R.signals(t, P); u = np.unique(t // DAY); hit = 0
+    for k in range(n): t0 = time.time(); rng = np.random.default_rng([seed, k]); f, lo = X.signs(Ms, rng); got = cells(t, P, Ms, (f, lo))[0] if whole else {}; whole or R.cells(t, P, G, flip=f[u - lo], got=got); _, _, g, _, crit, p, _, _ = judge(t, got, rng); bad = [c for c, q, v in zip(got, p, g) if q <= .05 and (rule(c) or v > 0)]; hit += bool(bad); print(f"โลก {k}: ค่าวิกฤต {crit:.2f} · p ต่ำสุด {p.min():.4f} · {bad} · {time.time() - t0:.0f} วินาที", flush=True)
+    print(f"สรุป สัญญาณปลอม{what} {hit}/{n}")
 
 
 def main(a):
     if len(a) == 3 and a[0] == "blind": return blind(*a[1:])
-    if len(a) == 5 and a[0] == "fa": return fa(a[1], a[2], int(a[3]), int(a[4]))
+    if a[:1] == ["fa"] and (len(a) == 5 or len(a) == 6 and a[5] == "all"): return fa(a[1], a[2], int(a[3]), int(a[4]), len(a) == 6)
     if a[:1] not in (["test"], ["layer2"]) or len(a) != 4 or not os.path.exists(CARD): raise SystemExit(__doc__)
     C.CARD, C.code_sha = CARD, code_sha; mode, folder, fx, out = a; C.gate([mode, folder, out], open(CARD, encoding="utf-8").read()); t, B, P, Ms = X.load(folder, fx)
     if mode == "test": os.makedirs(out)
@@ -99,7 +99,8 @@ def selftest():
     keep = CARD, X.load, X.POP, X.GEN, cells, C.CARD, C.code_sha, R.late; X.POP, X.GEN = 40, 4; Ms = X.world(np.random.default_rng(21), 900); t = Ms[0]["t"]; P = R.world(np.random.default_rng(21), 900)[1]; B = P - np.array([[.1]] * 4 + [[0]]); assert np.allclose(np.log(P[3]), Ms[0]["c"]); data = t, B, P, Ms; X.load = lambda *q: data
     G, ref = cells(t, P, Ms, always=True); names = list(G); J = judge(t, G, np.random.default_rng(1)); own = {}; r11 = R.cells(t, P, R.signals(t, P), got=own); a = R.judge(t, *r11, np.random.default_rng(1)); b = X.judge(Ms[0], {n[len(TAG):]: G[n] for n in names[100:]}, np.random.default_rng(1))
     assert names[:100] == r11[0] and all(n.startswith(TAG) for n in names[100:]) and sum(map(rule, names)) == 96                                 # รวมแล้วเลขต่อช่องเท่าต้นทาง เปลี่ยนเฉพาะค่าวิกฤต
-    assert np.allclose(J[2], np.r_[a[0], b[2]]) and np.allclose(J[3], np.r_[a[1], b[3]]) and np.allclose(J[6], np.r_[a[4], b[6]]) and J[4] >= max(a[2], b[4]) - .1, (J[4], a[2], b[4]); print("ค่าวิกฤต ร่วม r11 r12:", *(round(float(x), 2) for x in (J[4], a[2], b[4])))
+    assert np.allclose(J[2], np.r_[a[0], b[2]]) and np.allclose(J[3], np.r_[a[1], b[3]]) and np.allclose(J[6], np.r_[a[4], b[6]]) and J[4] >= max(a[2], b[4]) - 1e-6, (J[4], a[2], b[4]); print("ค่าวิกฤต ร่วม r11 r12:", *(round(float(x), 2) for x in (J[4], a[2], b[4])))
+    f, lo = X.signs(Ms, np.random.default_rng(5)); H, _ = cells(t, P, Ms, (f, lo), always=True); assert all(np.allclose(H[n]["g"], G[n]["g"] * f[G[n]["a"] // DAY - lo]) for n in names[:96]) and all(np.allclose(x["g"], x["s"] * Ms[0]["r"][x["sig"][3]][x["row"]] * f[x["a"] // DAY - lo]) for x in (H[n] for n in names[100:]))   # ทั้งสองส่วนกลับเครื่องหมายด้วยวันเดียวกัน
     neg = {n: dict(x, g=-np.abs(x["g"])) for n, x in G.items()}; v = judge(t, neg, np.random.default_rng(1))[7]; assert all((q[1] == -1) == rule(n) and q[0].startswith("ผ่าน") == rule(n) for n, q in zip(names, v))   # ขาดทุนทุกไม้: ช่องกติกาสวนได้ ช่องที่เรียนฝั่งแล้วไม่ผ่าน
     none = dict(G); none[names[-1]] = {k: (q[:0] if isinstance(q, np.ndarray) else q) for k, q in G[names[-1]].items()}; v = judge(t, none, np.random.default_rng(1)); assert v[5][-1] == 1 and v[7][-1][0].startswith("ยังบอกไม่ได้") and np.isfinite(v[4])
     for q in itertools.product(("ผ่านชั้น 1 · มีสัญญาณ", "ปิด", "ปิด · มีสัญญาณ", "ยังบอกไม่ได้"), (.1, .3, np.nan), repeat=3):                       # ทุกกรณีของสามช่อง เส้นรอด 0.2
@@ -136,7 +137,7 @@ def selftest():
             try: run(["test", "x", "y", A[q]])
             except SystemExit: continue
             raise AssertionError("เปิดผลซ้ำได้")
-    cells, R.late = real, keep[7]; o = run(["blind", "x", "y"]); assert o.count("จับได้ ") == 108 and " g " not in o and " p " not in o, o[:500]; print(o.splitlines()[0]); o = run(["fa", "x", "y", "2", "1"]); assert o.count("p ต่ำสุด") == 2 and "สรุป สัญญาณปลอมส่วน r11" in o; print(o[-300:])
+    cells, R.late = real, keep[7]; o = run(["blind", "x", "y"]); assert o.count("จับได้ ") == 108 and " g " not in o and " p " not in o, o[:500]; print(o.splitlines()[0]); o = run(["fa", "x", "y", "2", "1"]); assert o.count("p ต่ำสุด") == 2 and "สรุป สัญญาณปลอมส่วน r11" in o; print(o[-300:]); o = run(["fa", "x", "y", "1", "1", "all"]); assert o.count("p ต่ำสุด") == 1 and "สรุป สัญญาณปลอมใบรวม 108" in o; print(o[-200:])
     CARD, X.load, X.POP, X.GEN, cells, C.CARD, C.code_sha, R.late = keep; print("SELFTEST PASS", code_sha()); return 0
 
 
