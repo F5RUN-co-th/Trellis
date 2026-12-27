@@ -162,6 +162,8 @@
 | bid กับ ask ดึงเข้าหากันไหม (error correction) | Engle, Patton 2000 https://escholarship.org/uc/item/6dm6093f | ใช่ มีนัยสำคัญ 187 จาก 200 สมการ | 18 เดือน ไม่ได้ตรวจว่าปีใด | ไม่ได้ทดสอบกำไรในส่วนที่อ่าน | อ่านบางส่วน [M12] | บอกว่า spread หุบ ไม่ใช่กำไร |
 | ราคาเสนอแบบไม่ผูกมัดเชื่อลำดับได้ไหม (indicative quote) | Danielsson, Payne https://www.fmg.ac.uk/sites/default/files/2021-01/dp320.pdf | ตามราคาจริง 2–3 นาที · ผู้เขียนตั้งสมมติฐานว่า dealer ตั้งฝั่งเดียวแล้วบวก spread คงที่ | 6–10 ต.ค. 1997 | ไม่เกี่ยว | อ่านบางส่วน [M12] | เป็นคำเตือน ต้องเทียบกับ Exness |
 | error correction ค่าเงินรายนาทีจาก Dukascopy ทายได้ไหม | Arce, Salinas 2015 https://www.scitepress.org/Papers/2015/52059/52059.pdf | ใช้ ask อย่างเดียวระหว่างคู่เงิน ไม่ใช่ bid กับ ask | 11–15 ส.ค. 2014 | ไม่พบ | อ่านบางส่วน [M12] | ไม่ตรงคำถาม |
+| ต้นทุนตายตัวต่อครั้งและสัญญาณค่อยๆ จาง ควรเปลี่ยนไม้เมื่อไร (alpha decay, no-trade zone) | Ma, Smith 2025 https://arxiv.org/pdf/2502.04284 | นโยบายที่มองหลายงวดชนะแบบมองงวดเดียวเล็กน้อย: กำไรสุทธิ 0.507 เทียบ 0.507 เมื่อสัญญาณจางเร็ว และ 0.548 เทียบ 0.536 เมื่ออยู่นาน · ถือซื้อหรือขายหนึ่งหน่วยตลอด | ตัวเลขจำลอง ไม่ใช่ตลาด | คิด (c = 0.5) | อ่านบางส่วน · Claude เปิดตารางเอง [M12] | ตัวช่วยเรื่องต้นทุน ไม่บอกทิศ · ไม่มีเรื่องล้างทุน |
+| เขตไม่เทรดควรกว้างเท่าไรเมื่อต้นทุนคิดตามจำนวน (no-trade zone, cube root) | Martin, Schöneborn 2011 https://arxiv.org/pdf/1103.4934 | ครึ่งความกว้าง = (3σ²ε/2b) ยกกำลัง 1/3 สำหรับราคาที่ดึงกลับหาค่ากลาง | สูตรและตัวเลขจำลอง | คิด | อ่านบางส่วน · Claude เปิดสูตรเอง [M12] | สมมติว่าปรับขนาดไม้ได้ละเอียด ทุน $100 ที่ 0.01 lot ทำไม่ได้ · ไม่บอกทิศ |
 
 ## อ่านแค่บทคัดย่อ
 
@@ -344,6 +346,10 @@
 | ML ทายทอง 5 นาทีได้ไหม | Groningen https://campus-fryslan.studenttheses.ub.rug.nl/751/1/Thesis---Alireza-Behjoee.pdf | อ้างถูก 82.10% จากหนึ่งสัปดาห์ | 2025 ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [R11] | ห้ามใช้เลือก |
 | random forest ทายทองหลายกรอบเวลาไหม | Ancona https://tesi.univpm.it/retrieve/9d54f7a9-55a0-4166-beb7-da3313d078f4/Final%20Project%20-%20edited.pdf | ผลค้น: R² ของผลตอบแทนติดลบเล็กน้อย | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · 403 [R11] | หลักฐานค้าน |
 | วิทยานิพนธ์ไทยเรื่องทองระหว่างวันมีเลขต่อไม้ไหม | จุฬาฯ https://cuir.car.chula.ac.th/dspace/bitstream/123456789/63762/1/Jirachaya%20Sukasam.pdf · KMITL b00289048 (CNN) | ไม่มีเลข | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · หมดเวลาเชื่อมต่อ [R11] | ไม่รู้ |
+| เลขกลมของทองเป็นแนวรับแนวต้านไหม วัดรายวัน | ผู้เขียนไม่ได้จด https://www.preprints.org/manuscript/202610.2711 | ผลค้น: อันดับ 72 จาก 81 เทียบเส้นเลื่อนตำแหน่ง · ยืนได้ 45.0% เทียบ 49.2% | 2005–2024 ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ห้ามใช้เลือก |
+| แตะ $100, $50, $25 ครั้งแรกแล้วทองเด้งไหม | https://www.mql5.com/en/blogs/post/784422 | ผลค้น: 8,279 ครั้ง ดู 8 ชั่วโมง $100 ไม่แข็งกว่าราคาสุ่ม | ไม่ทราบ อาจแตะปี 2021+ ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ห้ามใช้เลือก |
+| ทองเคารพระดับ $20 ไหม | https://www.mql5.com/en/blogs/post/775454 | ผลค้น: ขนาดการวิ่ง 1.123 เท่า ไม่ใช่ทิศ | ไม่ทราบ อาจแตะปี 2021+ ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ห้ามใช้เลือก |
+| neural network ทายนาทีถัดไปเพื่อลดต้นทุนการเทรดได้ไหม | https://www.scitepress.org/Papers/2023/117944/117944.pdf | ผลค้น: ไม่มีเลข ไม่ใช่ Markov | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [M12] | ไม่ใช่หลักฐาน |
 
 ## เปิดไม่ได้ · ถ้าพบฉบับอื่นเปิดอ่านต่อได้ · ห้ามใช้เป็นหลักฐาน
 
@@ -1363,4 +1369,9 @@
   - intraday periodicity algorithmic trading TWAP child orders clock time one minute intervals evidence futures order flow
   - context tree weighting prediction financial tick data variable order Markov compression predictability price direction
   - periodicity of trading activity foreign exchange markets round minute second clock spikes quote updates
-> หมายเหตุ M12: ตัวกันค้นซ้ำหยุดไว้ จึงยังไม่ได้ค้น ไม่ใช่ค้นแล้วไม่พบ (28 ธ.ค. 2026) · สี่หัวข้อ: การเทรดที่คิดต้นทุนเมื่อสัญญาณจางลงและ lot ขั้นต่ำ · ช่วงครึ่งชั่วโมงเดียวกันของวันก่อนไปต่อไหม (ใกล้แถว 209) · stop ที่เลขกลมทำให้ราคาเร่ง · ลำดับแบบ Markov กับกำไรหลังต้นทุน
+> หมายเหตุ M12: ตัวกันค้นซ้ำหยุดไว้ จึงยังไม่ได้ค้น ไม่ใช่ค้นแล้วไม่พบ (28 ธ.ค. 2026) · สี่หัวข้อ: การเทรดที่คิดต้นทุนเมื่อสัญญาณจางลงและ lot ขั้นต่ำ · ช่วงครึ่งชั่วโมงเดียวกันของวันก่อนไปต่อไหม (ใกล้แถว 209) · stop ที่เลขกลมทำให้ราคาเร่ง · ลำดับแบบ Markov กับกำไรหลังต้นทุน · **ค้นแล้ว 28 ธ.ค. ราว 02:45 น.** ผลอยู่บรรทัดถัดไป
+- [M12] สี่หัวข้อที่ค้าง (28 ธ.ค. 2026) · เลขกลม: มีแต่งานที่แตะหรืออาจแตะปี 2021+ · ครึ่งชั่วโมงเดียวกันของวันก่อน: ไม่พบเลขทองแยก และหน้า PMC5407636 กันบอตรอบนี้ · ต้นทุนเมื่อสัญญาณจาง: ได้สองงาน ไม่บอกทิศ · Markov: ไม่พบงานทองระหว่างวันที่คิดต้นทุน · ครบ 4 คำ:
+  - gold futures round number price clustering barriers intraday reversal bounce stop-loss take-profit orders returns after touching
+  - gold intraday return periodicity same half-hour previous day predictability futures XAUUSD time series
+  - optimal trading with decaying alpha signal transaction costs no-trade region intraday mean-reverting predictor closed form threshold
+  - Markov chain high frequency gold price direction prediction out-of-sample after transaction costs spread intraday
