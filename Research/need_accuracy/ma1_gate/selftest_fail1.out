@@ -1,0 +1,22 @@
+/home/dev-ai/trellis-test/probe_ma1/repo_gate/Research/need_accuracy/r11_cells.py:35: RuntimeWarning: divide by zero encountered in log
+  U, T = u[J], P[4][J]; f = np.isfinite(U); tick = np.where(f.mean(1) >= .9, np.log((T * f).sum(1) / np.where(f, U, 0).sum(1).clip(1e-9)), np.nan)
+/home/dev-ai/trellis-test/probe_ma1/repo_gate/Research/need_accuracy/r11_cells.py:35: RuntimeWarning: divide by zero encountered in log
+  U, T = u[J], P[4][J]; f = np.isfinite(U); tick = np.where(f.mean(1) >= .9, np.log((T * f).sum(1) / np.where(f, U, 0).sum(1).clip(1e-9)), np.nan)
+ค่าวิกฤต ร่วม r11 r12: 3.41 3.39 2.66
+Traceback (most recent call last):
+  File "/home/dev-ai/trellis-test/probe_ma1/repo_gate/Research/need_accuracy/r13_open.py", line 144, in <module>
+    if __name__ == "__main__": sys.exit(selftest()) if sys.argv[1:] == ["--selftest"] else main(sys.argv[1:])
+                                        ^^^^^^^^^^
+  File "/home/dev-ai/trellis-test/probe_ma1/repo_gate/Research/need_accuracy/r13_open.py", line 103, in selftest
+    f, lo = X.signs(Ms, np.random.default_rng(5)); H, _ = cells(t, P, Ms, (f, lo), always=True); assert all(np.allclose(H[n]["g"], G[n]["g"] * f[G[n]["a"] // DAY - lo]) for n in names[:96]) and all(np.allclose(x["g"], x["s"] * Ms[0]["r"][x["sig"][3]][x["row"]] * f[x["a"] // DAY - lo]) for x in (H[n] for n in names[100:]))   # ทั้งสองส่วนกลับเครื่องหมายด้วยวันเดียวกัน
+                                                                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev-ai/trellis-test/probe_ma1/repo_gate/Research/need_accuracy/r13_open.py", line 103, in <genexpr>
+    f, lo = X.signs(Ms, np.random.default_rng(5)); H, _ = cells(t, P, Ms, (f, lo), always=True); assert all(np.allclose(H[n]["g"], G[n]["g"] * f[G[n]["a"] // DAY - lo]) for n in names[:96]) and all(np.allclose(x["g"], x["s"] * Ms[0]["r"][x["sig"][3]][x["row"]] * f[x["a"] // DAY - lo]) for x in (H[n] for n in names[100:]))   # ทั้งสองส่วนกลับเครื่องหมายด้วยวันเดียวกัน
+                                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev-ai/trellis-test/python/lib/python3.11/site-packages/numpy/_core/numeric.py", line 2365, in allclose
+    res = all(isclose(a, b, rtol=rtol, atol=atol, equal_nan=equal_nan))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/dev-ai/trellis-test/python/lib/python3.11/site-packages/numpy/_core/numeric.py", line 2496, in isclose
+    result = (less_equal(abs(x - y), atol + rtol * abs(y))
+                             ~~^~~
+ValueError: operands could not be broadcast together with shapes (2630,) (2672,) 
