@@ -1,0 +1,1211 @@
+{
+ "card": "IN-2",
+ "script": "Scripts/in2_combo.py",
+ "card_file": "Plan/TRELLIS-010_card_IN2_combo.md",
+ "note": "แปลงด้วย script จากตารางใน audit_3_10, audit_all_2 และ audit_all_3 · utc = เวลา claude-verify · commit = จุดที่ Engineer อ่าน",
+ "gates_reviewed": 5,
+ "rounds": [
+  {
+   "round": 1,
+   "engineer": "Engineer (รหัสไม่ได้บันทึกใน audit_3_10)",
+   "utc": "2026-12-26 17:03",
+   "commit": "3a2ce42",
+   "verdict": "PASS-with-changes",
+   "verdict_note": "ฑ6.120",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_IN2_combo.md": "8112869a28298eb0fe89934434445cf1576ac5a92a2e1d8d3e6da316924b6c72",
+    "Scripts/in2_combo.py": "77bad896fdc4e99fdcc12059c7104ec535e4738431423897597235d2cca60118",
+    "Scripts/in1_path.py": "0af5f39a5a05260ad5555c2c672b52980a7457c69630c7ed4c1c35207c131c96",
+    "Scripts/in1_ind.py": "b6511b1f2d7cba063a66ecaa120a74e340a9f92276d4b8da04349e10c32150d4",
+    "Scripts/in1_system.py": "4e6ac930481a6c536189a693b1db7aa3444e069dde6e857fa51f1a500fe8aa16"
+   },
+   "findings": [
+    {
+     "id": "1 ต้นไม้เทียบเส้นตรงไม่ตอบเรื่องราก",
+     "title": "ถูก",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified (หนึ่งโลก) · `se_in2.out`: กลับฝั่งตาม ADX ขนาด 0.1 ต้นไม้ 0.102 เส้นตรง 0.067 · `in1_ind.py` T21 DI+ADX>20"
+    },
+    {
+     "id": "2 ไม่ตรึงระบบที่จะเข้าขั้น 5",
+     "title": "ถูก",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · ใบ §6 ไม่มี · `goal_system.md` \"ใครได้เปิดขั้น 5\" ต้องจำลองแท่งบาง"
+    },
+    {
+     "id": "3 ด่านกระดาษไม่ครบ",
+     "title": "ถูก",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · ใบ §3.1 (ข) ชี้ไปช่อง \"รอผล\" · `goal_system.md` §4 \"ตอบไม่ครบ = ไม่เปิด\" · `blind.out` เส้น 0.175–0.464 จับได้ 0.037–0.212"
+    },
+    {
+     "id": "4 ไม่แจกแจงต้นทุน",
+     "title": "ถูก",
+     "tag": "ใหม่",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · tracker แถว IN-1 · แกว่ง 12.8 bp = $5.29 ดังนั้น $0.10 = 0.019"
+    },
+    {
+     "id": "5 `planted()` ไม่กลับฝั่ง",
+     "title": "ถูก ผมเขียนสูตรผิด",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · แจกแจงสี่กรณีของ `a * where(a==b,1,-1)` = b ทุกกรณี"
+    },
+    {
+     "id": "6 อัตราสัญญาณปลอมปกติราว 2.5%",
+     "title": "ถูก",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · `in1_path.py` judge ใช้ |t| · `in2_combo.py` นับเฉพาะ g > 0 · binomial 40 โลก ≤5: 1.00 / 0.99 / 0.79 ที่ 2.5 / 5 / 10%"
+    },
+    {
+     "id": "7 โฟลเดอร์กันเปิดซ้ำสร้างช้า",
+     "title": "ถูก",
+     "tag": "ใหม่",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · `in2_combo.py` layer2 สร้างหลัง report และ extra"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "R1 แก้ความหมายของผลลบ",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2) ไม่ปิดเหตุที่ยังไม่ได้ทดสอบ",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ผลอ่านถูก",
+     "e": "สองบรรทัด",
+     "f": "ไม่มี",
+     "g": "เพิ่มตัวทดสอบความต่าง = ซับซ้อนโดยไม่เปลี่ยนการตัดสิน",
+     "h": "น่าจะเกิด"
+    },
+    {
+     "id": "R2 ตรึงระบบก่อนขั้น 5",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(1) ระบบที่ยืนยันต้องเป็นตัวที่ใช้จริง",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ทำซ้ำได้",
+     "e": "หนึ่งหัวข้อ",
+     "f": "ไม่มี",
+     "g": "ใช้โมเดลปีล่าสุดตัวเดียว = ใช้ข้อมูลน้อยกว่าโดยไม่มีเหตุ",
+     "h": "เกิดเมื่อผ่านเท่านั้น โอกาสต่ำ แต่แก้ทีหลังไม่ได้"
+    },
+    {
+     "id": "R3 เติมด่านและบันทึกคำสั่งวิน",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(1)(2) บอกตรงว่าไม่มีหลักฐานล่วงหน้า",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ตรวจย้อนได้",
+     "e": "สองที่",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ = ผิดกติกาของเราเอง",
+     "h": "เกิดแล้ว"
+    },
+    {
+     "id": "R4 แจกแจงต้นทุน",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(1) เส้นรอดขึ้นกับต้นทุน",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "รู้ขอบของผล",
+     "e": "หนึ่งบรรทัด",
+     "f": "ไม่มี",
+     "g": "วัด slippage ตอนเข้าต้องใช้ไม้จริง ยังทำไม่ได้ · เข้าช้า 1–2 นาทีรายงานแทน",
+     "h": "ไม่รู้"
+    },
+    {
+     "id": "ข้อ 5 แก้สูตรฝัง",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2) วัดความไวกับสมมติฐานที่ถูกตัว",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ไม่มี",
+     "e": "หนึ่งบรรทัด",
+     "f": "sha เปลี่ยน แต่ยังไม่ FREEZE",
+     "g": "ไม่แก้ = ตัวตรวจไม่ตรงคำอธิบาย",
+     "h": "เกิดแล้ว"
+    },
+    {
+     "id": "ข้อ 6 เกณฑ์ 100 โลกไม่เกิน 5",
+     "decision": "รับแบบปรับ",
+     "note": "รับแบบปรับ: 60 โลก ไม่เกิน 4",
+     "a": "(1) กันผลปลอม",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "แยกอัตรา 10% ได้ดีขึ้น",
+     "e": "ราว 2.5 เท่า",
+     "f": "ไม่มี",
+     "g": "60 โลกไม่เกิน 4: อัตราปกติ 2.5% ผ่าน 98% อัตรา 10% ผ่าน 27% (40/5 ผ่าน 79% · 100/5 ผ่าน 6% แต่อัตรา 5% ผ่านเพียง 62%)",
+     "h": "โอกาสต่ำ: IN-1 ได้ 3 จาก 80"
+    },
+    {
+     "id": "ข้อ 7 สร้างโฟลเดอร์ก่อน",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(1) กันเปิดผลซ้ำ",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ไม่มี",
+     "e": "สองคำ",
+     "f": "ล้มกลางทางต้องขอวิน",
+     "g": "ไม่แก้ = พึ่งวินัย",
+     "h": "โอกาสต่ำ"
+    },
+    {
+     "id": "sha256 ไฟล์ร่วม",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(1)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ทำซ้ำได้",
+     "e": "หนึ่งบรรทัด",
+     "f": "ไม่มี",
+     "g": "ไม่ใส่ก็ได้ แต่ IN-1 ใส่",
+     "h": "โอกาสต่ำ"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 2,
+   "engineer": "Engineer (รหัสไม่ได้บันทึกใน audit_3_10)",
+   "utc": "2026-12-26 17:05",
+   "commit": "d372bba",
+   "verdict": "PASS",
+   "verdict_note": "ฑ6.121",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_IN2_combo.md": "70c447bc448144141b7dc30feb0cadb625baad9d9db295adfa8cbd98916d4760",
+    "Scripts/in2_combo.py": "a2c1bb783afdb5c57d678e2d12a1d44b0296f1e27b9cc3e995ba9adfd5b76267",
+    "Scripts/in1_path.py": "0af5f39a5a05260ad5555c2c672b52980a7457c69630c7ed4c1c35207c131c96",
+    "Scripts/in1_ind.py": "b6511b1f2d7cba063a66ecaa120a74e340a9f92276d4b8da04349e10c32150d4",
+    "Scripts/in1_system.py": "4e6ac930481a6c536189a693b1db7aa3444e069dde6e857fa51f1a500fe8aa16"
+   },
+   "findings": [],
+   "proposals": [
+    {
+     "id": "ดูหน่วยความจำก่อนเพิ่ม process",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(1) เครื่องไม่ล้น ผลไม่หาย",
+     "b": "จริง KEEP เก็บ 24 ชุดต่อ process",
+     "c": "ใช่",
+     "d": "กันเครื่องล้น",
+     "e": "หนึ่งคำสั่ง",
+     "f": "ไม่มี",
+     "g": "ไม่ดู = เสี่ยงกระทบ erfx",
+     "h": "ไม่รู้ ตอนนี้ว่าง 25 GB"
+    },
+    {
+     "id": "seed ต่างกันทุก process",
+     "decision": "รับ",
+     "note": "รับ: seed 1, 2, 3",
+     "a": "(1) นับโลกไม่ซ้ำ",
+     "b": "จริง `default_rng([seed, w])`",
+     "c": "ใช่",
+     "d": "ไม่มี",
+     "e": "ไม่มี",
+     "f": "ไม่มี",
+     "g": "process เดียว = ช้าสามเท่า",
+     "h": "โอกาสต่ำ"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 3,
+   "engineer": "a7f23aaa38e1a9648",
+   "utc": "2026-12-26 18:26",
+   "commit": "1de084a",
+   "verdict": "PASS-with-changes",
+   "verdict_note": "ฑ6.127",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_IN2_combo.md": "05a111919291bdd8b4901c55ac02dd38b2045aeb030b5ee586159799b7627069",
+    "Scripts/in2_combo.py": "f4b34fcc7adb9406fe1631e260f956fbe4d7bf9f2d91de54d76eefbee855738e",
+    "Scripts/in1_path.py": "0af5f39a5a05260ad5555c2c672b52980a7457c69630c7ed4c1c35207c131c96",
+    "Scripts/in1_ind.py": "b6511b1f2d7cba063a66ecaa120a74e340a9f92276d4b8da04349e10c32150d4",
+    "Scripts/in1_system.py": "4e6ac930481a6c536189a693b1db7aa3444e069dde6e857fa51f1a500fe8aa16"
+   },
+   "findings": [
+    {
+     "id": "D1",
+     "title": "คำสั่งที่ไม่รู้จักเปิดทิศจริง",
+     "tag": "ดูตาราง ฑ6.127",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · in2_combo.py main(): ด่าน FREEZE อยู่ใน if mode == \"test\" แต่ปลายทางเป็น else"
+    },
+    {
+     "id": "D2",
+     "title": "รันเฉพาะชั้น 2 ไม่ได้",
+     "tag": "ดูตาราง ฑ6.127",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · ไม้อยู่ในตัวแปร got เท่านั้น"
+    },
+    {
+     "id": "D3",
+     "title": "ตกเฉียดขัดกับ code",
+     "tag": "ดูตาราง ฑ6.127",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · Q.verdict ให้ \"ปิด\" เมื่อขอบบนต่ำกว่าเส้น ไม่ดู p"
+    },
+    {
+     "id": "D4",
+     "title": "ช่องที่ตามต่อไม่มีวันเข้าเงื่อนไข",
+     "tag": "ดูตาราง ฑ6.127",
+     "material": "N",
+     "class": "C",
+     "result": "Partially",
+     "evidence": "Partially · เลขเส้นเป็นของ SE จะเห็นเองใน blind รุ่นใหม่"
+    },
+    {
+     "id": "D5",
+     "title": "EA ต้องสร้างแท่งราคากลาง",
+     "tag": "ดูตาราง ฑ6.127",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified ด้วยเหตุผล: MT5 ให้แท่ง bid"
+    },
+    {
+     "id": "D6",
+     "title": "เข้าช้า 1 นาทีช่วยจับ spread พุ่ง",
+     "tag": "ดูตาราง ฑ6.127",
+     "material": "N",
+     "class": "C",
+     "result": "Inferred",
+     "evidence": "Inferred"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "D1",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(1)(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "เปิดผลโดยไม่มีด่าน",
+     "e": "สามบรรทัดและ selftest",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ = พึ่งการพิมพ์ถูก",
+     "h": "กลาง ยังไม่เกิด"
+    },
+    {
+     "id": "D2",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "งบเสียโดยไม่มีคำตอบ",
+     "e": "บันทึกไฟล์และหนึ่งคำสั่ง",
+     "f": "ไม่แตะชั้น 1",
+     "g": "ตัดกติกาออก = ง่ายกว่าแต่เสียคำตอบ",
+     "h": "ต่ำ แต่เสียหายถาวร"
+    },
+    {
+     "id": "D3",
+     "decision": "รับ",
+     "note": "รับ แก้ใบให้ตรง code",
+     "a": "(1)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "คำตัดสินสองแบบ",
+     "e": "หนึ่งประโยค",
+     "f": "ไม่มี",
+     "g": "แก้ code ตามใบ = ปิดยากขึ้นโดยไม่มีเหตุ",
+     "h": "กลาง"
+    },
+    {
+     "id": "D4",
+     "decision": "รับ",
+     "note": "รับ เพราะแก้บรรทัดเดียวกัน",
+     "a": "(2)",
+     "b": "น่าจะจริง",
+     "c": "ใช่",
+     "d": "กติกาว่าง",
+     "e": "หนึ่งประโยค",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ได้",
+     "h": "แทบแน่นอน"
+    },
+    {
+     "id": "D5",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(1)(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "EA ไม่ตรง sim",
+     "e": "หนึ่งประโยค",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ = ลืมตอนเขียน EA",
+     "h": "สูงถ้าได้เขียน"
+    },
+    {
+     "id": "D6",
+     "decision": "รับ",
+     "note": "รับ เป็นเงื่อนไขก่อนขั้น 5 ไม่ใช่เกณฑ์ผ่าน",
+     "a": "(1)",
+     "b": "น่าจะจริง",
+     "c": "ใช่",
+     "d": "กันผ่านปลอม",
+     "e": "หนึ่งประโยค",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ได้",
+     "h": "ต่ำ"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 4,
+   "engineer": "a7f23aaa38e1a9648",
+   "utc": "2026-12-26 18:31",
+   "commit": "18339e1",
+   "verdict": "PASS-with-changes",
+   "verdict_note": "ฑ6.129",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_IN2_combo.md": "304bb4eabd2002db5b36fb5909ecb0e4abf42106ebb1c53e77fd62de7917ef68",
+    "Scripts/in2_combo.py": "b0fccc9cfb4059bee1ee23e81a2624029fd5058d30f6b77cbbf6a318fa6eecfc",
+    "Scripts/in1_path.py": "0af5f39a5a05260ad5555c2c672b52980a7457c69630c7ed4c1c35207c131c96",
+    "Scripts/in1_ind.py": "b6511b1f2d7cba063a66ecaa120a74e340a9f92276d4b8da04349e10c32150d4",
+    "Scripts/in1_system.py": "4e6ac930481a6c536189a693b1db7aa3444e069dde6e857fa51f1a500fe8aa16"
+   },
+   "findings": [
+    {
+     "id": "E1",
+     "title": "`layer2` ล้มเมื่อเปิดเป็นคำสั่งใหม่",
+     "tag": "ดูตาราง ฑ6.129",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · in2_combo.py:139 import r7_lines แต่ที่อยู่เพิ่มเฉพาะใน live() (:29) ซึ่งทาง layer2 ไม่เรียก"
+    },
+    {
+     "id": "E2",
+     "title": "รันต่อแล้วไม่ได้รายงานเพิ่ม",
+     "tag": "ดูตาราง ฑ6.129",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · main เรียก extra() เฉพาะ test และ store() ไม่เก็บ g รายไม้"
+    },
+    {
+     "id": "E3",
+     "title": "เปลี่ยนชื่อโฟลเดอร์แล้วเปิดซ้ำได้",
+     "tag": "ดูตาราง ฑ6.129",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · gate() ดูแค่ os.path.exists(a[2])"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "E1",
+     "decision": "รับแบบปรับ",
+     "note": "รับแบบปรับ: ย้ายการโหลด COST PRICE YEAR need_n ทั้งชุดออกจาก live() ไม่ใช่แค่เพิ่มที่อยู่ เพราะไฟล์นั้นพึ่ง cwd ด้วย",
+     "a": "(2)(3)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "รันต่อไม่ได้ ต้องแก้ code หลังเห็นทิศ",
+     "e": "โหลดครั้งเดียวตอนเปิดไฟล์ และ selftest เปิด process ใหม่",
+     "f": "ผลชั้น 1 ต้องตรงทุกหลัก",
+     "g": "ตั้ง PYTHONPATH ภายนอก = เลี่ยง · ไม่แก้ = D2 ไม่ปิด",
+     "h": "ล้มแน่ถ้าใช้ · โอกาสต้องใช้ต่ำ"
+    },
+    {
+     "id": "E2",
+     "decision": "รับ",
+     "note": "รับ ทำพร้อม E1",
+     "a": "(1)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "เสียคอลัมน์ทุนที่วินสั่ง",
+     "e": "เก็บเพิ่มห้าชุดต่อช่อง",
+     "f": "ต่ำ",
+     "g": "ไม่แก้ได้ แต่แก้ภายหลังคือแก้หลังเห็นผล",
+     "h": "ต่ำ"
+    },
+    {
+     "id": "E3",
+     "decision": "รับ",
+     "note": "รับ: ชื่อโฟลเดอร์ต้องตรงกับที่ตรึงในใบ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "เปิดครั้งที่สองได้",
+     "e": "หนึ่งเงื่อนไข",
+     "f": "ไม่มี",
+     "g": "เปลี่ยนสถานะใบหลัง test = พึ่งคนจำ",
+     "h": "ต่ำ"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 5,
+   "engineer": "a7f23aaa38e1a9648",
+   "utc": "2026-12-27 01:21",
+   "commit": "076fb8f",
+   "verdict": "PASS-with-changes",
+   "verdict_note": "ฑ6.143",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_IN2_combo.md": "70e3a54c4a529615b0b9d5332543b26b0fb640c5f892a231194d80d9c631d6f9",
+    "Scripts/in2_combo.py": "c9bb072dddcc8a243ba674aef2972353e3a68918f9fd0ca472cebc0104507a95",
+    "Scripts/in1_path.py": "0af5f39a5a05260ad5555c2c672b52980a7457c69630c7ed4c1c35207c131c96",
+    "Scripts/in1_ind.py": "b6511b1f2d7cba063a66ecaa120a74e340a9f92276d4b8da04349e10c32150d4",
+    "Scripts/in1_system.py": "4e6ac930481a6c536189a693b1db7aa3444e069dde6e857fa51f1a500fe8aa16"
+   },
+   "findings": [
+    {
+     "id": "F1",
+     "title": "ตั้งค่าผิดก่อนคำนวณทิศ เสียการเปิดครั้งสุดท้าย",
+     "tag": "ดูตาราง ฑ6.143",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · in2_combo.py main(): `os.makedirs(a[2])` อยู่ก่อน `Q.load` และ `feats` · บรรทัด `[SIM-SEARCH 2012–2020]` พิมพ์หลัง feats ก่อน report() ซึ่งเป็นที่แรกที่รู้ทิศ · gate() :154 กันโฟลเดอร์ที่มีแล้ว"
+    },
+    {
+     "id": "F2",
+     "title": "กติกาขั้น 3 ห้าข้อไม่อยู่ในใบ",
+     "tag": "ดูตาราง ฑ6.143",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · goal_system.md §1 ขั้น 3 กำหนด · อ่านใบทั้งใบ ไม่มีนิยามโอกาส ที่มาของ PRICE ชั่วโมง 00 และ sha ของตัวจำลองขั้น 5 · ค่าใน in1_system.py (OPP_K 3, OPP_DAYS 20, OPP_HOLD 60) ตรงกับที่ SE เขียน"
+    },
+    {
+     "id": "F3",
+     "title": "1 จาก 60 บอกได้แค่ไม่เกิน 7.7%",
+     "tag": "ดูตาราง ฑ6.143",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · ที่ p 0.077 โอกาสพบไม่เกิน 1 = 0.0082 + 0.0409 = 0.049"
+    },
+    {
+     "id": "F4",
+     "title": "test ไม่ตรวจ 25 ไม้ต่อปีซ้ำ",
+     "tag": "ดูตาราง ฑ6.143",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · report() ตรวจ N > 0 เท่านั้น"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "F1",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "เสียงบโดยไม่มีคำตอบ",
+     "e": "ข้อความในใบ",
+     "f": "ไม่มี",
+     "g": "ย้าย makedirs ใน code = sha เปลี่ยน ต้องรันซ้ำ จึงใช้กับใบถัดไป",
+     "h": "ต่ำ · ใช้ Python และที่อยู่ไฟล์เดียวกับ blind ที่จบแล้ว"
+    },
+    {
+     "id": "F2",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(1)(3)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "แก้หลังเห็นผลได้โดยใบไม่ขัด",
+     "e": "ข้อความในใบ",
+     "f": "ไม่มี",
+     "g": "ชี้ไป IN-1 อย่างเดียว = ตัวเลขไม่อยู่ในใบ",
+     "h": "ขาดแน่นอน · โอกาสถูกแก้ภายหลังไม่รู้"
+    },
+    {
+     "id": "F3",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "อ่านแรงเกินหลักฐาน",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี",
+     "g": "รันเพิ่มหลายชั่วโมง ไม่เปลี่ยนการตัดสิน",
+     "h": "ไม่รู้"
+    },
+    {
+     "id": "F4",
+     "decision": "รับ",
+     "note": "รับ: รายงานกำกับ ไม่เปลี่ยนคำตัดสิน",
+     "a": "(3)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ช่องไม้น้อยถูกอ่านแรงไป",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี",
+     "g": "เพิ่มใน code = sha เปลี่ยน",
+     "h": "ต่ำ · blind ต่ำสุดราว 30"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 6,
+   "engineer": "a7f23aaa38e1a9648",
+   "utc": "2026-12-27 01:24",
+   "commit": "64d7c2a",
+   "verdict": "PASS",
+   "verdict_note": "ฑ6.145",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_IN2_combo.md": "85a30fa067a4cf3e07c09efbc1a1707ee145a7febc09bd32403e96d86fc97f77",
+    "Scripts/in2_combo.py": "c9bb072dddcc8a243ba674aef2972353e3a68918f9fd0ca472cebc0104507a95",
+    "Scripts/in1_path.py": "0af5f39a5a05260ad5555c2c672b52980a7457c69630c7ed4c1c35207c131c96",
+    "Scripts/in1_ind.py": "b6511b1f2d7cba063a66ecaa120a74e340a9f92276d4b8da04349e10c32150d4",
+    "Scripts/in1_system.py": "4e6ac930481a6c536189a693b1db7aa3444e069dde6e857fa51f1a500fe8aa16"
+   },
+   "findings": [
+    {
+     "id": "G1",
+     "title": "รันซ้ำแล้วไฟล์ข้อความเดิมหาย",
+     "tag": "ดูตาราง ฑ6.145",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · คำสั่งใน §8 ใช้ `>` ซึ่ง shell ล้างไฟล์ก่อนเริ่ม Python จึงก่อน gate()"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "G1",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "หลักฐานหาย คำตัดสินไม่เปลี่ยน",
+     "e": "`set -C` หนึ่งคำสั่ง",
+     "f": "ไม่มี",
+     "g": "ใช้ `>>` = ข้อความสองรอบปนกัน",
+     "h": "ต่ำ · ไม่พบว่าเคยเกิด"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 7,
+   "engineer": "a7f23aaa38e1a9648",
+   "utc": "2026-12-27 02:27",
+   "commit": "83b27d8",
+   "verdict": "PASS-with-changes",
+   "verdict_note": "ฑ6.148",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_IN2_combo.md": "d4c962a17edbabac716305d59ccf92604c6a4f7fc508d1f63fbaf7b7a9d370cb",
+    "Scripts/in2_combo.py": "c9bb072dddcc8a243ba674aef2972353e3a68918f9fd0ca472cebc0104507a95",
+    "Scripts/in1_path.py": "0af5f39a5a05260ad5555c2c672b52980a7457c69630c7ed4c1c35207c131c96",
+    "Scripts/in1_ind.py": "b6511b1f2d7cba063a66ecaa120a74e340a9f92276d4b8da04349e10c32150d4",
+    "Scripts/in1_system.py": "4e6ac930481a6c536189a693b1db7aa3444e069dde6e857fa51f1a500fe8aa16"
+   },
+   "findings": [
+    {
+     "id": "H1",
+     "title": "ยังไม่มีการคำนวณซ้ำ",
+     "tag": "ดูตาราง ฑ6.148",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · คำสั่งของ Engineer ถูกตัวกันปฏิเสธเพราะรวมเขียนไฟล์กับ ssh · Claude อ่าน script ทั้งสองแล้วรันแบบแยกขั้น 09:26"
+    },
+    {
+     "id": "H2",
+     "title": "\"มีสัญญาณ\" ยังไม่ได้ตัดเหตุอื่น",
+     "tag": "ดูตาราง ฑ6.148",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified ว่าขณะนั้นยังไม่ตัด · ผลใหม่ (`recompute.out`): ราคา bid ล้วน ask ล้วน และ spread นาทีก่อนหน้า ให้กำไรใกล้กัน 0.539–0.551 bp · สองฝั่งบวก · ตัดปี 2020 ช่อง 5% p 0.037 ช่อง 1% p 0.160"
+    },
+    {
+     "id": "H3",
+     "title": "\"กำไรต่อปี: ถึง\" คือก่อนหักต้นทุน",
+     "tag": "ดูตาราง ฑ6.148",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · in2_test.out ช่องแรกพิมพ์ \"ถึง\" แต่สุทธิ −$191 ต่อปี"
+    },
+    {
+     "id": "H4",
+     "title": "\"ปิด\" หมายถึงเส้นของทุน $100 เท่านั้น",
+     "tag": "ดูตาราง ฑ6.148",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · คิดเองจาก in2_test.out: ขอบบนยังถึงจุดคุ้มต้นทุน 10 จาก 12 ช่อง"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "H1",
+     "decision": "รับ",
+     "note": "รับ · ผล: ตรง 12 จาก 12 ช่อง ต่างต่อไม้ 0",
+     "a": "(1)(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "claim อ้างเกินจริง",
+     "e": "19 วินาที",
+     "f": "ไม่มี",
+     "g": "เขียน \"ยังไม่ได้คำนวณซ้ำ\" = ด้อยกว่าทำจริง",
+     "h": "เกิดแล้ว"
+    },
+    {
+     "id": "H2",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ใบต่อไปตั้งบนฐานผิด",
+     "e": "หนึ่งบรรทัด",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ = อ่านเกินจริง",
+     "h": "เหตุเรื่อง spread: โอกาสต่ำหลังตรวจ · พึ่งปี 2020: จริงกับช่อง 1%"
+    },
+    {
+     "id": "H3",
+     "decision": "รับ",
+     "note": "รับ: ไม่ยกคำนี้ลง claim",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "อ่านว่าทำเงินได้",
+     "e": "ใช้เลขสุทธิแทน",
+     "f": "ไม่มี",
+     "g": "แก้ code ที่ FREEZE แล้วไม่ได้",
+     "h": "สูงถ้าคัดลอก"
+    },
+    {
+     "id": "H4",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(1)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "อ่านว่าไม่มีกำไรเลย",
+     "e": "หนึ่งบรรทัด",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ = เข้าใจผิด",
+     "h": "กลาง"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 8,
+   "engineer": "a7f23aaa38e1a9648",
+   "utc": "2026-12-27 02:31",
+   "commit": "1b200ee",
+   "verdict": "PASS-with-changes",
+   "verdict_note": "ฑ6.150",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_IN2_combo.md": "d4c962a17edbabac716305d59ccf92604c6a4f7fc508d1f63fbaf7b7a9d370cb",
+    "Scripts/in2_combo.py": "c9bb072dddcc8a243ba674aef2972353e3a68918f9fd0ca472cebc0104507a95",
+    "Scripts/in1_path.py": "0af5f39a5a05260ad5555c2c672b52980a7457c69630c7ed4c1c35207c131c96",
+    "Scripts/in1_ind.py": "b6511b1f2d7cba063a66ecaa120a74e340a9f92276d4b8da04349e10c32150d4",
+    "Scripts/in1_system.py": "4e6ac930481a6c536189a693b1db7aa3444e069dde6e857fa51f1a500fe8aa16",
+    "Research/find/in2_recompute.py": "ee249a56eb10528d563cba99d47a537a9bc8b169e2dcba621a884083de7c0c13",
+    "Research/find/in2_trunc.py": "84dcb3a39a3f1caa590f80d9cdc8ab2d98915b7f59527659457fabd7ee716d87"
+   },
+   "findings": [
+    {
+     "id": "J1",
+     "title": "\"ไม่ได้มาจากราคา bid\" เกินหลักฐาน",
+     "tag": "ดูตาราง ฑ6.150",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · in2_recompute.py:75 `bid, ask = o, o + sp` ทุกแบบใช้ bid ชุดเดียว · คิดซ้ำ 1 − 0.442/0.545 = 19%, 1 − 0.712/0.950 = 25%"
+    },
+    {
+     "id": "J2",
+     "title": "\"ไม่คุ้มไม่ว่าทุนเท่าไร\" ขึ้นกับความแกว่ง",
+     "tag": "ดูตาราง ฑ6.150",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · 0.944/0.073 = 12.9 · 0.944/0.049 = 19.3 bp · ปี 2020 แกว่ง 17.8 bp"
+    },
+    {
+     "id": "J3",
+     "title": "ทั้งสองช่องพึ่งปี 2020",
+     "tag": "ดูตาราง ฑ6.150",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · คิดซ้ำ 43% และ 40%"
+    },
+    {
+     "id": "J4",
+     "title": "กำไรเล็กกว่า spread ของปีที่ทดสอบ",
+     "tag": "ดูตาราง ฑ6.150",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · recompute.out: −1.775 และ −1.353 bp เมื่อจ่าย spread จริง"
+    },
+    {
+     "id": "J5",
+     "title": "ขอบเขตของการคำนวณซ้ำ",
+     "tag": "ดูตาราง ฑ6.150",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · in2_trunc.py import in2_combo จุดตัดเดียว · สัญญาณมาจาก layer1.npz"
+    },
+    {
+     "id": "J6",
+     "title": "ออกเร็วกว่าเดิมประมาณได้จากผลที่มี",
+     "tag": "ดูตาราง ฑ6.150",
+     "material": "N",
+     "class": "C",
+     "result": "Partially",
+     "evidence": "Partially · คิดซ้ำ 0.55 และ 1.07 bp ตรง แต่เป็นค่าประมาณด้วยการลบ"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "J1",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ใบถัดไปเชื่อว่าตัดเหตุนี้หมดแล้ว",
+     "e": "สองประโยค",
+     "f": "ไม่มี",
+     "g": "ตัดประโยคทิ้ง = เสียความรู้",
+     "h": "ข้อความเกิน: เกิดแล้ว · bid เพี้ยนจริง: ไม่รู้"
+    },
+    {
+     "id": "J2",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(1)(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ประโยคพลิกเมื่อแกว่งเพิ่ม 7%",
+     "e": "หนึ่งเงื่อนไข",
+     "f": "ไม่มี",
+     "g": "ตัดประโยค = เสียความรู้",
+     "h": "1 จาก 8 ปี · ปีนี้ไม่รู้"
+    },
+    {
+     "id": "J3",
+     "decision": "รับ",
+     "note": "รับ · แจ้งวิน",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "อ่านว่าช่อง 5% ไม่พึ่ง",
+     "e": "หนึ่งประโยค",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ = ผิด",
+     "h": "เกิดแล้ว และผมเขียนแบบนี้ในรายงานถึงวินด้วย"
+    },
+    {
+     "id": "J4",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(1)(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "\"ราว $0\" อ่านว่าเคยเกือบคุ้ม",
+     "e": "หนึ่งประโยค",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ = เข้าใจผิด",
+     "h": "เกิดแล้ว"
+    },
+    {
+     "id": "J5",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "หลักฐานดูแรงเกินจริง",
+     "e": "หนึ่งบรรทัด",
+     "f": "ไม่มี",
+     "g": "เพิ่มจุดตัดปี 2019 = ช่องปิดอยู่แล้ว ไม่เปลี่ยนผลใบ",
+     "h": "ใช้อนาคตหลังปี 2016: ไม่รู้"
+    },
+    {
+     "id": "J6",
+     "decision": "รับ",
+     "note": "รับ พร้อมคำว่าประมาณและหลังเห็นผล",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "กันเสียงบซ้ำ",
+     "e": "หนึ่งประโยค",
+     "f": "ไม่มี",
+     "g": "ปล่อยได้",
+     "h": "ไม่รู้"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 9,
+   "engineer": "a7f23aaa38e1a9648",
+   "utc": "2026-12-27 02:33",
+   "commit": "0cc3009",
+   "verdict": "PASS-with-changes",
+   "verdict_note": "ฑ6.152",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_IN2_combo.md": "d4c962a17edbabac716305d59ccf92604c6a4f7fc508d1f63fbaf7b7a9d370cb",
+    "Scripts/in2_combo.py": "c9bb072dddcc8a243ba674aef2972353e3a68918f9fd0ca472cebc0104507a95",
+    "Scripts/in1_path.py": "0af5f39a5a05260ad5555c2c672b52980a7457c69630c7ed4c1c35207c131c96",
+    "Scripts/in1_ind.py": "b6511b1f2d7cba063a66ecaa120a74e340a9f92276d4b8da04349e10c32150d4",
+    "Scripts/in1_system.py": "4e6ac930481a6c536189a693b1db7aa3444e069dde6e857fa51f1a500fe8aa16",
+    "Research/find/in2_recompute.py": "ee249a56eb10528d563cba99d47a537a9bc8b169e2dcba621a884083de7c0c13",
+    "Research/find/in2_trunc.py": "84dcb3a39a3f1caa590f80d9cdc8ab2d98915b7f59527659457fabd7ee716d87"
+   },
+   "findings": [
+    {
+     "id": "K1",
+     "title": "คำตอบสมุด \"ติดลบ\" ไม่ตรงผล",
+     "tag": "ดูตาราง ฑ6.152",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · in2_test.out สุทธิต่อไม้ ลบ 7 ช่อง ราวศูนย์ 1 บวก 4 (ถือ 300) · RESEARCH_REGISTER.md:7 นิยาม \"ไม่พบ\""
+    },
+    {
+     "id": "K2",
+     "title": "ไม่อ้างไฟล์ .py ของการคำนวณซ้ำ",
+     "tag": "ดูตาราง ฑ6.152",
+     "material": "N",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · ledger_check.py:258 หา Research/find/in2_…recompute.py"
+    },
+    {
+     "id": "K3",
+     "title": "\"p ตรง 12 จาก 12\" ไม่ตรงตัว",
+     "tag": "ดูตาราง ฑ6.152",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · recompute.out ช่องเส้นตรง ถือ 60 5%: 0.6937 เทียบ 0.6782"
+    },
+    {
+     "id": "แถว 231 และ 234",
+     "title": "ต้องแก้ข้อความ ไม่ใช่แค่เพิ่มเลขอ้างอิง",
+     "tag": "ดูตาราง ฑ6.152",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · แถว 231 ยังเขียนว่าแบบไม่เป็นเส้นตรงยังบอกไม่ได้ และไม่ครอบการรวมข้ามกรอบเวลา"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "K1",
+     "decision": "รับ",
+     "note": "รับ ใช้แถวของ SE",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "คนค้นอ่านว่าขาดทุนทุกช่อง",
+     "e": "หนึ่งแถว",
+     "f": "ไม่มี",
+     "g": "\"ไม่แน่ใจ\" = ไม่ตรง เพราะปิดครบแล้ว",
+     "h": "เกิดแน่ถ้าบันทึกตามร่าง"
+    },
+    {
+     "id": "K2",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ตัวตรวจไม่ผ่านตอนเข้า main",
+     "e": "หนึ่งชื่อไฟล์",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ = เข้า main ไม่ได้",
+     "h": "เกิดแน่"
+    },
+    {
+     "id": "K3",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ถ้อยคำ",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี",
+     "g": "ปล่อยได้",
+     "h": "เกิดแล้ว"
+    },
+    {
+     "id": "แถว 231 และ 234",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "สมุดขัดกันเอง",
+     "e": "สองวลี",
+     "f": "ไม่มี",
+     "g": "เพิ่มเลขอย่างเดียว = ยังขัด",
+     "h": "เกิดแน่"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 10,
+   "engineer": "a7f23aaa38e1a9648",
+   "utc": "2026-12-27 02:37",
+   "commit": "50d908c",
+   "verdict": "PASS-with-changes",
+   "verdict_note": "ฑ6.154",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_IN2_combo.md": "d4c962a17edbabac716305d59ccf92604c6a4f7fc508d1f63fbaf7b7a9d370cb",
+    "Scripts/in2_combo.py": "c9bb072dddcc8a243ba674aef2972353e3a68918f9fd0ca472cebc0104507a95",
+    "Scripts/in1_path.py": "0af5f39a5a05260ad5555c2c672b52980a7457c69630c7ed4c1c35207c131c96",
+    "Scripts/in1_ind.py": "b6511b1f2d7cba063a66ecaa120a74e340a9f92276d4b8da04349e10c32150d4",
+    "Scripts/in1_system.py": "4e6ac930481a6c536189a693b1db7aa3444e069dde6e857fa51f1a500fe8aa16",
+    "Research/find/in2_recompute.py": "ee249a56eb10528d563cba99d47a537a9bc8b169e2dcba621a884083de7c0c13",
+    "Research/find/in2_trunc.py": "84dcb3a39a3f1caa590f80d9cdc8ab2d98915b7f59527659457fabd7ee716d87"
+   },
+   "findings": [
+    {
+     "id": "L1",
+     "title": "คำสั่ง reproduce รันไม่ได้",
+     "tag": "ดูตาราง ฑ6.154",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · in2_combo.py gate(): หยุดเมื่อโฟลเดอร์มีแล้ว และหยุดเมื่อชื่อไม่ตรงใบ"
+    },
+    {
+     "id": "L2",
+     "title": "\"จึงไม่ใช่ edge\" แรงเกินหลักฐาน และ BH ทดสอบก่อนต้นทุน",
+     "tag": "ดูตาราง ฑ6.154",
+     "material": "Y",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · ขัดกับ not-yet-supported ของ claim เดียวกัน · คิดแบบเข้มเอง: 0.0005 × 40 × 4.279 = 0.086"
+    },
+    {
+     "id": "L3",
+     "title": "สลับทั้งสัปดาห์ 20,000 รอบ ไม่ใช่ 40,000",
+     "tag": "ดูตาราง ฑ6.154",
+     "material": "N",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · in2_recompute.py:58"
+    },
+    {
+     "id": "L4",
+     "title": "ประโยคของ IN-1 อ่านได้ว่ามีใบเดียวที่ต่ำกว่าต้นทุน",
+     "tag": "ดูตาราง ฑ6.154",
+     "material": "N",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "Verified · LEDGER บรรทัด 17"
+    },
+    {
+     "id": "L5",
+     "title": "\"ผ่าน BH\" วางหลัง p สองค่า",
+     "tag": "ดูตาราง ฑ6.154",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · แถว IN-2 ใน FRONTIER"
+    },
+    {
+     "id": "STATUS และสำเนา layer1.npz",
+     "title": "STATUS:12 ยังไม่บอกว่าปิด · คำสั่งทำซ้ำพึ่งไฟล์เดียว",
+     "tag": "ดูตาราง ฑ6.154",
+     "material": "N",
+     "class": "C",
+     "result": "Verified",
+     "evidence": "Verified · STATUS.md:12 · ไฟล์อยู่ใน probe_in2/in2_test ที่เดียว"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "L1",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ทำซ้ำไม่ได้ และชวนให้ย้ายโฟลเดอร์ผลจริง",
+     "e": "หนึ่งช่อง",
+     "f": "ไม่มี",
+     "g": "แก้ด่านใน code = sha เปลี่ยน และเปิดผลซ้ำได้",
+     "h": "เกิดทุกครั้งที่ลอง"
+    },
+    {
+     "id": "L2",
+     "decision": "รับ",
+     "note": "รับ · แจ้งวิน",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "อ่านว่าพิสูจน์แล้วว่าไม่มี",
+     "e": "สองประโยค",
+     "f": "ไม่มี",
+     "g": "ไม่พูดเรื่อง BH = ซ่อนผล",
+     "h": "เกิดแล้ว และผมรายงานวินว่าผ่านเกณฑ์โดยไม่บอกแบบเข้ม"
+    },
+    {
+     "id": "L3",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ตัวเลขวิธีวัดผิด",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ = ผิดใน LEDGER",
+     "h": "เกิดแล้ว"
+    },
+    {
+     "id": "L4",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ขัดกันในบรรทัดเดียว",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี",
+     "g": "ไม่แก้ = อ่านผิด",
+     "h": "เกิดแล้ว"
+    },
+    {
+     "id": "L5",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "อ่านว่าผ่านสองครั้ง",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี",
+     "g": "ปล่อยได้",
+     "h": "กลาง"
+    },
+    {
+     "id": "STATUS และสำเนา layer1.npz",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ทำซ้ำได้แม้โฟลเดอร์ probe หาย",
+     "e": "หนึ่งบรรทัดและหนึ่งสำเนา",
+     "f": "ไม่แตะต้นฉบับ",
+     "g": "ปล่อยได้",
+     "h": "ต่ำ"
+    }
+   ],
+   "numbers": []
+  },
+  {
+   "round": 11,
+   "engineer": "a7f23aaa38e1a9648",
+   "utc": "2026-12-27 02:41",
+   "commit": "6a48b9a",
+   "verdict": "PASS-with-changes",
+   "verdict_note": "ฑ6.156",
+   "open": [],
+   "files": {
+    "Plan/TRELLIS-010_card_IN2_combo.md": "d4c962a17edbabac716305d59ccf92604c6a4f7fc508d1f63fbaf7b7a9d370cb",
+    "Scripts/in2_combo.py": "c9bb072dddcc8a243ba674aef2972353e3a68918f9fd0ca472cebc0104507a95",
+    "Scripts/in1_path.py": "0af5f39a5a05260ad5555c2c672b52980a7457c69630c7ed4c1c35207c131c96",
+    "Scripts/in1_ind.py": "b6511b1f2d7cba063a66ecaa120a74e340a9f92276d4b8da04349e10c32150d4",
+    "Scripts/in1_system.py": "4e6ac930481a6c536189a693b1db7aa3444e069dde6e857fa51f1a500fe8aa16",
+    "Research/find/in2_recompute.py": "ee249a56eb10528d563cba99d47a537a9bc8b169e2dcba621a884083de7c0c13",
+    "Research/find/in2_trunc.py": "84dcb3a39a3f1caa590f80d9cdc8ab2d98915b7f59527659457fabd7ee716d87"
+   },
+   "findings": [
+    {
+     "id": "M1",
+     "title": "ช่อง reproduce ไม่มีชื่อ script ของใบ",
+     "tag": "ผลจากการแก้",
+     "material": "N",
+     "class": "B",
+     "result": "Verified",
+     "evidence": "ledger_check.py: script 'in2_combo.py' ไม่อยู่ใน reproduce ของ CLAIM"
+    }
+   ],
+   "proposals": [
+    {
+     "id": "M1",
+     "decision": "รับ",
+     "note": "รับ",
+     "a": "(2)",
+     "b": "จริง",
+     "c": "ใช่",
+     "d": "ผูก claim กับบันทึกตรวจไม่ได้",
+     "e": "หนึ่งวลี",
+     "f": "ไม่มี",
+     "g": "ผ่อนตัวตรวจ = ลดคุณภาพ",
+     "h": "เกิดแล้ว"
+    }
+   ],
+   "numbers": [],
+   "stable_plan": "เหลือถ้อยคำเดียวในช่อง reproduce ไม่เปลี่ยนผล เกณฑ์ ตัวเลข หรือ code · แก้ตรงตามข้อความที่ Engineer ลองกับตัวตรวจแล้ว"
+  }
+ ]
+}
