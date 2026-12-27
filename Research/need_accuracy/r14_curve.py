@@ -163,7 +163,7 @@ def toy(n=260, seed=1, amp=.0):
 def selftest():
     bad = []; T = lambda n, c: (print(("PASS " if c else "FAIL ") + n, flush=True), c or bad.append(n))
     Ds = toy(amp=.1); te, tr = split(Ds[0], 1); w = Ds[0]["week"]; T("ชุดเรียนห่างชุดวัดเกินหนึ่งสัปดาห์", min(np.abs(np.unique(w[tr])[:, None] - np.unique(w[te])[None]).min(), 9) >= 2 and not (te & tr).any())
-    old = dict(SIZE); SIZE.update({"เดิม": (7, 20), "ใหญ่": (15, 30)}); out, leaf = run(Ds, 15, list(SIZE), 3); S = stats(sums(Ds, out, 15)); T(f"ฝัง 0.1 ได้ r {S['เดิม']['r'][1.][0]:.3f}", .06 < S["เดิม"]["r"][1.][0] < .12); T("ทุกแถวที่วัดมีคำทำนายครั้งเดียว", all(np.isfinite(p).all() for P in out.values() for p in P))
+    old = dict(SIZE); SIZE.update({"เดิม": (7, 60), "ใหญ่": (15, 30)}); out, leaf = run(Ds, 15, list(SIZE), 3); S = stats(sums(Ds, out, 15)); T(f"ฝัง 0.1 ได้ r {S['เดิม']['r'][1.][0]:.3f}", .06 < S["เดิม"]["r"][1.][0] < .12); T("ทุกแถวที่วัดมีคำทำนายครั้งเดียว", all(np.isfinite(p).all() for P in out.values() for p in P))
     Z = toy(amp=0., seed=5); S0 = stats(sums(Z, run(Z, 15, ["เดิม"], 3)[0], 15)); T(f"ไม่ฝัง ช่วง r รวมศูนย์ {S0['เดิม']['r'][1.]}", S0["เดิม"]["r"][1.][1] < 0 < S0["เดิม"]["r"][1.][2]); SIZE.update(old)
     p, z = np.full(1000, .5), np.r_[np.ones(600), -np.ones(400)]; D = [dict(week=np.arange(1000) // 50, z={15: z})]; R = sums(D, {("เดิม", "เดี่ยว", 1., 0): [p]}, 15); T("r ไม่ลบค่าเฉลี่ย", abs(rs(R, "เดิม", "เดี่ยว", 1., np.ones((1, 20)))[0] - .2) < 1e-9)
     T("ขอบ 8 เท่า", np.allclose(top(np.array([.015, .02, .03, -.01, .01]), np.array([.0107, .02, .025, .01, -.01])), [.0413, .02, .0518, 0, .0283], atol=1e-4))
