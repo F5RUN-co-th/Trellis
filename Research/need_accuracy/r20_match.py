@@ -3,7 +3,7 @@
 กฎ easy/hard จาก r20_label · rare/rare2 (ข้อเสนอ Engineer) แรงมากเฉพาะตอนราคาวิ่งผิดปกติ จังหวะแรงจึงหายาก
 match = สอนแบบเดิมอย่างเดียว พิมพ์แรงผลดิบเทียบทอง · full = เพดานของโลกและทุกช่อง ใช้เกณฑ์คัดจากปีก่อนหน้าเท่านั้น
 pick = เลือกช่องจากชุดสุ่มครึ่งแรก วัดค่ารอดจากครึ่งหลัง
-usage: r20_match.py match|full <easy|hard|rare|rare2> <แรง> <seed> | best <ไฟล์ match ...> | pick <ไฟล์ full ...>"""
+usage: r20_match.py match|full|fade <easy|hard|rare|rare2> <แรง> <seed> | best <ไฟล์ match ...> | pick <ไฟล์ full ...> | fadesum <ไฟล์ fade ...>"""
 import math
 import sys
 import numpy as np
@@ -54,6 +54,35 @@ def run(mode, kind, amp, seed, test=7):
                     print(f"CELL|{tag}|{name}|ถือ {T}|{rank}|{q}|{len(r)}|{r.sum():.3f}|{(r ** 2).sum():.3f}|{test - 1}", flush=True)
 
 
+
+def fade(kind, amp, seed, years=8, per=615):
+    """กติกาแบบ DB-1 ในโลกจำลอง: ราคาวิ่งทางเดียว 5 นาทีเกินเกณฑ์ (ตั้งให้ได้ราวปีละ 615 ครั้งเท่าทอง) แล้วเข้าสวน · ทันที หรือรอค่าวิ่งลดหนึ่งในสี่ของเกณฑ์จากยอด
+    ทองจริง (CLAIM-0046 · 09–23 ทุกครั้ง): ถือ 5 นาที +0.022 (−0.027 ถึง +0.071) · 15 นาที +0.017 (−0.043 ถึง +0.077)"""
+    p, mu = world(kind, amp, seed, years); X, v = R.features(p); c = X[:, R.WIN.index(5)]; n = len(p)
+    def events(cut):
+        out = []; i = 300
+        while i < n - 80:
+            if abs(c[i]) >= cut:
+                j, top, d = i, abs(c[i]), np.sign(c[i])
+                while j < min(i + 30, n - 80) and d * c[j] > top - cut / 4: top = max(top, d * c[j]); j += 1
+                out.append((i, j, d)); i = j + 15
+            else: i += 1
+        return out
+    lo, hi = 1., 12.
+    for _ in range(12): m = (lo + hi) / 2; k = len(events(m)) / years; lo, hi = (m, hi) if k > per else (lo, m)
+    e = np.array(events(hi)); d = e[:, 2]
+    for name, col in (("ทันที", 0), ("รอถอย", 1)):
+        a = e[:, col].astype(int)
+        for T in (5, 15): r = -d * (p[a + T] - p[a]) ; print(f"FADE|{kind} {amp}|{seed}|{name}|ถือ {T}|{len(r) / years:.0f}|{r.mean() / r.std():.4f}|{hi:.2f}", flush=True)
+
+
+def fadesum(files):
+    D = {}
+    for w, s, name, T, n, g, cut in lines(files, "FADE"): D.setdefault((w, name, T), []).append((float(n), float(g), float(cut)))
+    print("ทองจริง DB-1 · ถือ 5 +0.022 (−0.027 ถึง +0.071) · ถือ 15 +0.017 (−0.043 ถึง +0.077)")
+    for k, v in D.items(): v = np.array(v); print(" · ".join(k), f"· {v[:, 0].mean():.0f} ครั้ง/ปี · g {v[:, 1].mean():+.3f}±{v[:, 1].std(ddof=1) / len(v) ** .5:.3f} · เกณฑ์ {v[:, 2].mean():.1f} · seed {len(v)}")
+
+
 def lines(files, head):
     for f in files:
         for x in open(f, encoding="utf-8"):
@@ -86,5 +115,7 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a[:1] == ["best"]: best(a[1:])
     elif a[:1] == ["pick"]: pick(a[1:])
+    elif a[:1] == ["fadesum"]: fadesum(a[1:])
+    elif a[:1] == ["fade"] and len(a) == 4: fade(a[1], float(a[2]), int(a[3]))
     elif a and a[0] in ("match", "full") and len(a) == 4: run(a[0], a[1], float(a[2]), int(a[3]))
     else: sys.exit(__doc__)
