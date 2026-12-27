@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""r19_control — ถ้าคุมไม้ให้เหมาะที่สุด (เข้า ถือต่อ กลับฝั่ง ออก ตามสัญญาณและทุน) แรงของสัญญาณที่ทุน $100 ต้องใช้ลดลงเท่าไร เทียบกับเข้าแล้วออกตามเวลา
+"""r19_control — ถ้าคุมไม้ด้วยกติกาตามทุนแบบหนึ่ง (เข้า ถือต่อ กลับฝั่ง ออก ตามสัญญาณและทุน · ไม่ใช่กติกาที่ดีที่สุดเท่าที่เป็นไปได้) แรงของสัญญาณที่ทุน $100 ต้องใช้ลดลงเท่าไร เทียบกับเข้าแล้วออกตามเวลา
 คณิตศาสตร์และเลขสุ่มล้วน ไม่อ่านราคา · สัญญาณ x เป็น AR(1) แจกแจงปกติ ตัดสินใจทุก 15 นาที · ผลตอบแทน 15 นาทีถัดไป = SIG × (r·x + √(1−r²)·สุ่ม) · 1 ออนซ์คงที่ ทุนหมด = หยุด
 แบบคุม: ผลบวกสุทธิปรับความเสี่ยง r·SIG·x − κ·SIG²/2 − ต้นทุนเมื่อเปลี่ยนฝั่ง · κ = a × 3.912 ÷ ทุนที่มี (exp(−κ·ทุน) = 2%)
 แบบเดิม: เข้าเมื่อ |x| เกินเส้นตามทุน ออกเมื่อครบ H นาที ห้ามต่อไม้ · เลือก H และ a ที่ดีที่สุดให้แบบเดิมด้วย เพื่อไม่ลำเอียงเข้าข้างแบบใหม่
 usage: r19_control.py --selftest | run|front <r> <ครึ่งชีวิตของสัญญาณ นาที> <ต้นทุนต่อรอบ $> [จำนวนเส้นทาง]"""
 import sys
 import numpy as np
-SIG, C0, YEARS, PER = 41.32 / 92 ** .5, 100., 5, 92 * 252; X = np.linspace(-6, 6, 241); K = np.geomspace(3.912 / 6000, 3.912 / 20, 40); SEED = 20261230; HOLDS = (1, 2, 4, 8)
+SIG, C0, YEARS, PER = 41.32 / 92 ** .5, 100., 5, 92 * 252; X = np.linspace(-6, 6, 241); K = np.geomspace(3.912 / 6000, 3.912 / 20, 40); SEED = 20261230; HOLDS = (1, 2, 4, 8, 12, 16, 24)
 
 
 def policy(r, phi, cost, kap):
@@ -40,6 +40,9 @@ def walk(r, phi, cost, a, how, n, seed, hold=1):
     return C, ~live, turn / max(cost, 1e-9) / n / YEARS
 
 
+def score(C, dead): return f"ล้าง {dead.mean():.1%} · ไม่โต {(C <= C0).mean():.0%} · ถึง $762 {(C >= C0 + 132.5 * YEARS).mean():.0%}"
+
+
 def run(r, half, cost, n=1000):
     phi = .5 ** (15 / half); P = tables(r, phi, cost); best = {}
     for name, how, holds in (("แบบเดิม", None, HOLDS), ("แบบคุม", P, (1,))):
@@ -48,16 +51,16 @@ def run(r, half, cost, n=1000):
                 C, dead, t = walk(r, phi, cost, a, how, n, SEED, h); v = (C.mean() - C0, dead.mean(), t, h, a)
                 if v[1] <= .02 and (name not in best or v[0] > best[name][0]): best[name] = v
         if name in best:      # วัดซ้ำด้วยเลขสุ่มชุดใหม่ เพราะเลือกค่าจากชุดแรก
-            _, _, _, h, a = best[name]; C, dead, t = walk(r, phi, cost, a, how, n, SEED + 1, h); print(f"r {r} ครึ่งชีวิต {half:.0f} นาที ต้นทุน ${cost}: {name} · กำไรเฉลี่ย ${(C.mean() - C0) / YEARS:.0f} ต่อปี กลาง ${(np.median(C) - C0) / YEARS:.0f} · ล้าง {dead.mean():.1%} · จบต่ำกว่าทุนเริ่ม {(C < C0).mean():.0%} · {t:.0f} รอบต่อปี · " + (f"ถือ {h * 15} นาที " if how is None else "") + f"a {a}", flush=True)
+            _, _, _, h, a = best[name]; C, dead, t = walk(r, phi, cost, a, how, n, SEED + 1, h); print(f"r {r} ครึ่งชีวิต {half:.0f} นาที ต้นทุน ${cost}: {name} · กำไรเฉลี่ย ${(C.mean() - C0) / YEARS:.0f} ต่อปี กลาง ${(np.median(C) - C0) / YEARS:.0f} · {score(C, dead)} · {t:.0f} รอบต่อปี · " + (f"ถือ {h * 15} นาที " if how is None else "") + f"a {a}", flush=True)
         else: print(f"r {r} ครึ่งชีวิต {half:.0f} นาที ต้นทุน ${cost}: {name} · ไม่มีค่าใดล้างไม่เกิน 2%", flush=True)
 
 
 
 def front(r, half, cost, n=1000):
-    """แบบคุมทุกค่าความระวัง ไม่เลือกค่าใด · "ไม่โต" = ครบห้าปีแล้วทุนต่ำกว่าเริ่ม นับรวมพอร์ตที่เหลือน้อยจนหยุดเทรดเอง ซึ่งไม่ถูกนับว่าล้าง"""
+    """แบบคุมทุกค่าความระวัง ไม่เลือกค่าใด · "ไม่โต" = ครบห้าปีแล้วทุนไม่เกินทุนเริ่ม นับรวมพอร์ตที่ไม่เทรดและพอร์ตที่เหลือน้อยจนหยุดเทรดเอง"""
     phi = .5 ** (15 / half); P = tables(r, phi, cost)
     for a in (.15, .25, .4, .7, 1., 1.5, 2.5):
-        C, dead, t = walk(r, phi, cost, a, P, n, SEED + 2); q = np.quantile(C, (.05, .25, .5)); print(f"r {r} ครึ่งชีวิต {half:.0f} ต้นทุน ${cost} a {a}: ไม่โต {(C < C0).mean():.0%} · ล้าง {dead.mean():.1%} · ทุนปลายทาง 5% ${q[0]:.0f} 25% ${q[1]:.0f} กลาง ${q[2]:.0f} · เฉลี่ย ${(C.mean() - C0) / YEARS:.0f} ต่อปี · {t:.0f} รอบต่อปี", flush=True)
+        C, dead, t = walk(r, phi, cost, a, P, n, SEED + 2); q = np.quantile(C, (.05, .25, .5)); print(f"r {r} ครึ่งชีวิต {half:.0f} ต้นทุน ${cost} a {a}: {score(C, dead)} · ทุนปลายทาง 5% ${q[0]:.0f} 25% ${q[1]:.0f} กลาง ${q[2]:.0f} · เฉลี่ย ${(C.mean() - C0) / YEARS:.0f} ต่อปี · {t:.0f} รอบต่อปี", flush=True)
 
 def selftest():
     bad = []; T = lambda n, c: (print(("PASS " if c else "FAIL ") + n), c or bad.append(n)); mid = len(X) // 2
@@ -65,7 +68,7 @@ def selftest():
     k = .01; Z = policy(.1, 0., 1e-9, k)[1]; T("ไม่มีต้นทุน เส้นเข้า = κ·SIG/2r", abs(X[Z == 2].min() - k * SIG / .2) <= .051)
     T("มีต้นทุน เส้นออกต่ำกว่าเส้นเข้า", X[A[2] == 2].min() < X[A[1] == 2].min()); B = policy(.1, .95, .39, .02); T("สัญญาณอยู่นาน เส้นเข้าต่ำลง", X[B[1] == 2].min() < X[A[1] == 2].min())
     global YEARS; y, YEARS = YEARS, 1; one = np.full((len(K), 3, len(X)), 2); C, d, _ = walk(0., .5, 0., 1., one, 4000, 1); from math import erf; sd = SIG * PER ** .5; want = 2 * (1 - .5 * (1 + erf(100 / sd / 2 ** .5))); T(f"ถือตลอดไม่มีแรง ล้าง {d.mean():.3f} สูตร {want:.3f}", abs(d.mean() - want) < .03)
-    C, d, t = walk(0., .5, .39, 1., None, 200, 1, 2); T("แบบเดิมไม่มีแรง = ไม่เทรด", t == 0 and (C == C0).all()); YEARS = y; print("SELFTEST", "FAIL " + str(bad) if bad else "PASS"); return bool(bad)
+    C, d, t = walk(0., .5, .39, 1., None, 200, 1, 2); T("แบบเดิมไม่มีแรง = ไม่เทรด", t == 0 and (C == C0).all() and "ไม่โต 100%" in score(C, d)); YEARS = y; print("SELFTEST", "FAIL " + str(bad) if bad else "PASS"); return bool(bad)
 
 
 if __name__ == "__main__":
