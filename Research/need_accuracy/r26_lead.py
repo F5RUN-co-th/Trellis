@@ -1,16 +1,24 @@
 """r26_lead.py - ใครนำ bid หรือ ask นับหนึ่งเหตุครั้งเดียว (แก้ตาม ฑ6.221 J1-J3) · ไม่คำนวณกับราคาหลังเหตุจบ
 usage: r26_lead.py <Data> <ปี...> | --selftest · หน่วยเซนต์
 หนึ่งเหตุ: ฝั่งเดียวขยับ >= 3 อีกฝั่งไม่ขยับ จบเมื่ออีกฝั่งตาม >= 2 หรือฝั่งเดิมถอย >= 2 หรือครบ 5 วินาที · ระหว่างนั้นไม่เปิดเหตุใหม่ · tick ที่จบเหตุไม่เริ่มเหตุถัดไป
+เปิดเหตุได้เมื่อ spread ก่อนขยับห่างไม่เกิน 2 เซนต์จากค่ากลางรายวินาทีของ 60 วินาทีก่อน (ฑ6.222 K2 · ใช้เกณฑ์เดิม รันครั้งเดียว ผลนี้เป็นที่สุด)
 เกณฑ์ก่อนรัน (28 ธ.ค. 2026): ที่ราคาล่าสุดทุก 1 วินาที ตาม/(ตาม+ถอย) อยู่ข้างเดียวกันของ 0.50 โดยช่วง 95% ไม่คร่อม อย่างน้อย 8 จาก 9 ปี · ไม่ผ่าน = พักแนวผู้นำ (P-W) · ไม่ใช้ปิด x1 x2 psi
 ช่วง 95% คิดจากช่วงข้อมูล 24 จุดต่อปีเป็นหน่วยสุ่ม"""
 import os, sys
+import numpy as np
 KEY = {(1, 1): 0, (1, -1): 1, (0, 1): 2, (0, -1): 3}   # (ask นำ?, ทิศ): ask ขึ้น, ask ลง, bid ขึ้น, bid ลง
+def normal(r):
+    """ค่ากลางของ spread รายวินาที 60 วินาทีก่อนวินาทีของ tick นั้น · ประวัติไม่ครบ 60 วินาที = ว่าง"""
+    t = np.array([x[0]//1000 for x in r]); sp = np.array([x[2]-x[1] for x in r], float); g = np.arange(t[0], t[-1]+1)
+    v = sp[np.searchsorted(t, g, "right")-1]; m = np.full(len(g), np.nan)
+    if len(g) > 60: m[60:] = np.median(np.lib.stride_tricks.sliding_window_view(v, 60)[:-1], axis=1)
+    return m[t-t[0]].tolist()
 def events(r, hold=5000):
     """คืน ตาม[4], ถอย[4], หมดเวลา"""
-    F, R, late, i, n = [0]*4, [0]*4, 0, 1, len(r)
+    F, R, late, i, n = [0]*4, [0]*4, 0, 1, len(r); N = normal(r)
     while i < n:
         db, da = r[i][1]-r[i-1][1], r[i][2]-r[i-1][2]
-        if not ((abs(db) >= 3 and da == 0) or (abs(da) >= 3 and db == 0)): i += 1; continue
+        if not ((abs(db) >= 3 and da == 0) or (abs(da) >= 3 and db == 0)) or not abs(r[i-1][2]-r[i-1][1]-N[i-1]) <= 2: i += 1; continue
         ask = int(da != 0); g = 1 if da+db > 0 else -1; L, O = (2, 1) if ask else (1, 2); j = i+1; k = KEY[ask, g]
         while True:
             if j >= n: return F, R, late
@@ -40,13 +48,17 @@ def ratio(E):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     if sys.argv[1:] == ["--selftest"]:
-        up = [(0, 100, 130)]; bl = [(0, 100, 130)]
-        for _ in range(10):
-            t, b, a = up[-1]; up += [(t+100, b, a+5), (t+200, b+5, a+5)]
-            t, b, a = bl[-1]; bl += [(t+100, b, a+5), (t+200, b, a)]
-        neg = [(t, -a, -b) for t, b, a in up]
-        c = [events(up) == ([10, 0, 0, 0], [0]*4, 0), events(bl) == ([0]*4, [10, 0, 0, 0], 0), events(neg) == ([0, 0, 0, 10], [0]*4, 0),
-             events([(0, 100, 130), (1, 100, 135), (9000, 105, 135), (9001, 105, 140), (9002, 110, 140)]) == ([1, 0, 0, 0], [0]*4, 1),
+        def mk(st, n=10):
+            q = [(k*1000, 1000, 1030) for k in range(70)]
+            for _ in range(n):
+                for db, da in st: t, b, a = q[-1]; q.append((t+100, b+db, a+da))
+                t, b, a = q[-1]; q += [(t+1000*k, b, a) for k in range(1, 6)]
+            return q
+        z = [0]*4; up = mk([(0, 5), (5, 0)]); neg = [(t, -a, -b) for t, b, a in up]
+        h = mk([], 0); t = h[-1][0]
+        c = [events(up) == ([10, 0, 0, 0], z, 0), events(mk([(0, 5), (0, -5)])) == (z, [10, 0, 0, 0], 0), events(neg) == ([0, 0, 0, 10], z, 0),
+             events(mk([(0, 5), (2, 0), (3, 0)])) == ([10, 0, 0, 0], z, 0), events(mk([(0, 10), (0, -3), (0, -7)])) == (z, [10, 0, 0, 0], 0),
+             events(h+[(t+1, 1000, 1035), (t+9000, 1000, 1035), (t+9500, 1005, 1035), (t+9600, 1005, 1035)]) == (z, z, 1),
              second([(0, 1, 2), (900, 3, 4), (1100, 5, 6)]) == [(0, 3, 4), (1000, 5, 6)]]
         print("SELFTEST", "PASS" if all(c) else "FAIL", c); sys.exit(not all(c))
     for y in sys.argv[2:]:
