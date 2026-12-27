@@ -35,7 +35,7 @@ assert n == 2867, n; n = 0
 for fn, k in (("in2_test.out", "0048 อินดิเคเตอร์รวมด้วยต้นไม้หรือเส้นตรง"), ("ma1_test.out", "0049 ราคาวิ่งมาอย่างไร")):                                                      # ขอบพร้อมกันทุกช่องของใบเหมือน 0047 · ทิศมาจากแบบที่เรียนจากปีก่อนหน้า (8 ปี) = ไม่กลับฝั่ง · "ค" ของ 0049 กลับฝั่งได้ (9 ปี)
     for l in open("Research/need_accuracy/" + fn, encoding="utf-8"):
         m = re.match(r"(.*?) · (\d+) ไม้ · แกว่ง ([\d.]+) bp .*?จับได้ ([\d.]+) · g (\S+) \[(\S+), (\S+)\] p", l)
-        if m: n += 1; g, lo, hi = map(float, m.group(5, 6, 7)); s = float(m[3]) * PRICE / 1e4; half = (hi - lo) / 2; a = m[1].startswith("ค "); add(k + (" (กติกาเดี่ยว)*" if a else " (รวมหลายสภาพ)" if "0049" in k else ""), g * s, max((float(m[4]) - half) / .8416, half / 5) * s, half * s, s, int(m[2]) / (9 if a else 8), a)
+        if m: n += 1; g, lo, hi = map(float, m.group(5, 6, 7)); s = float(m[3]) * PRICE / 1e4; half = (hi - lo) / 2; a = m[1].startswith("ค "); add(k + (" (กติกาเดี่ยว)*" if a else " (แบบที่เรียนจากปีก่อน)" if "0049" in k else ""), g * s, max((float(m[4]) - half) / .8416, half / 5) * s, half * s, s, int(m[2]) / (9 if a else 8), a)
 assert n == 120, n
 p = [float(x["pnl"]) for x in csv.DictReader(l for l in open("Research/h0/h0_day_facts_2012_2020.csv", encoding="utf-8-sig") if l[0] != "#") if x["traded"] == "1" and x["pnl"]]
 N, s = len(p), st.pstdev(p) * UP; assert "แก้ stop +477.5 · 1487 ไม้" in open("Research/find/askstop_ruin.out", encoding="utf-8").read() and N == 1487                                                                        # v4 หลังแก้ stop · ต้นทุนเดิม: spread สองเท่าลดกำไร 477.5 → −22.4 (askstop_v4.out:8) = $0.336 ต่อไม้ ยังไม่รวม slippage จึงใช้ $0.34 และ $0.39
