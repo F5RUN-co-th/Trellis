@@ -3,7 +3,7 @@
 ราคาจำลองล้วน ไม่อ่านราคาจริง · ความผันผวนเปลี่ยนตามเวลา หาง t4 · ฝังกฎที่ขึ้นกับรูปราคาไม่กี่นาทีล่าสุด กำไรจึงหมดเองเมื่อรูปเปลี่ยน
 โลก easy = กฎเดียว · hard = แปดกฎอ่อน แต่ละกฎเป็นผลร่วมของสองตัวแปร · null = ไม่มีกฎ
 สอนห้าปี วัดสามปีที่ไม่เห็น ตัดสินใจทุก 15 นาที (วัดเหมือนกันทุกแบบ) · g = กำไรก่อนต้นทุน ÷ ความแกว่ง ของกลุ่มแรงสุดเมื่อถือ T นาที · เข้านาทีถัดไป ไม่ทับช่วงกัน
-usage: r20_label.py paper | selftest | sum <ไฟล์ผล ...> | run <easy|hard|null> <แรงกฎต่อนาที> <seed>"""
+usage: r20_label.py paper | selftest | sum <ไฟล์ผล ...> | fine <โลก> <แรง> <seed> | finesum <ไฟล์ผล ...> | run <easy|hard|null> <แรงกฎต่อนาที> <seed>"""
 import math
 import sys
 import numpy as np
@@ -56,6 +56,35 @@ def run(kind, amp, seed):
         if kind != "null": print(f"{kind} {amp} {seed} · รู้แรงจริงทุกอย่าง · ถือ {T} " + " · ".join(f"{q:.0%} g {score(mu[at], p, v, at, T, q)[0]:+.3f}" for q in (.05, .01)), flush=True)
 
 
+
+def fine(kind, amp, seed, test=6):
+    """ตัดสินใจทุก 5 นาทีแทน 15 แล้วคัดเข้มขึ้น · จัดอันดับด้วยแรงที่ทาย หรือกำไรที่คาดเป็นเงิน (แรงที่ทาย x ความผันผวนตอนนั้น)
+    รอด = กำไรหลังต้นทุน $0.39 ต่อไม้ ÷ ความแปรปรวน ÷ 0.01956 · ตั้งแต่ 1 ขึ้นไป = โอกาสล้างจากทุน $100 ไม่เกินเส้นเดิมของโครงการ (สูตรเดียวกับ 0.39/แกว่ง + 0.01956 x แกว่ง)
+    หน่วยเงินตั้งจากไม้ของวิธีเดิม ถือ 15 กลุ่ม 1% ให้แกว่ง $5.04 เท่า IN-2"""
+    import lightgbm as lgb
+    p, mu = world(kind, amp, seed, TRAIN + test); X, v = features(p); end = TRAIN * YR * DAY; unit = None
+    for name, H, gap, dec in (("เดิม 15/15", 15, 15, 15), ("เฉลย 5 ทุก 5", 5, 5, 5), ("เฉลย 3 ทุก 1", 3, 1, 5)):
+        i = np.arange(300, end - 60, gap); y = np.clip((p[i + H] - p[i]) / (v[i] * H ** .5), -5, 5); b = lgb.train(dict(LGB, min_data_in_leaf=1000 * 15 // gap), lgb.Dataset(X[i], y, params=dict(max_bin=63, verbose=-1)), 200); at = np.arange(end + 240, len(p) - 61, dec); s = b.predict(X[at], num_threads=1)
+        for T in (3, 5, 8, 15):
+            raw = p[at + T] - p[at]
+            if unit is None: k = np.abs(s) >= np.quantile(np.abs(s), .99); unit = 5.04 / (p[at[k] + 15] - p[at[k]]).std()
+            for rank, w in (("แรง", np.abs(s)), ("เงิน", np.abs(s) * v[at])):
+                for q in (.01, .003, .001):
+                    keep = []; last = -1
+                    for j in np.flatnonzero(w >= np.quantile(w, 1 - q)):
+                        if at[j] >= last: keep.append(j); last = at[j] + T
+                    r = np.sign(s[keep]) * raw[keep] * unit; print(f"FINE|{kind} {amp}|{seed}|{name}|ถือ {T}|{rank}|{q}|{len(r) / test:.0f}|{r.mean():.4f}|{(r ** 2).mean():.4f}", flush=True)
+
+
+def finesum(files):
+    """รวมทุก seed: กำไรเฉลี่ยและความแปรปรวนถ่วงด้วยจำนวนไม้ · คลาดมาตรฐานคิดจากแกว่งต่อไม้"""
+    D = {}
+    for f in files:
+        for x in open(f, encoding="utf-8"):
+            if x.startswith("FINE|"): c = x.strip().split("|"); D.setdefault((c[1],) + tuple(c[3:7]), []).append([float(z) for z in c[7:]])
+    for k, a in D.items(): a = np.array(a); n = a[:, 0].sum() * 6; m = (a[:, 0] * a[:, 1]).sum() / a[:, 0].sum(); sd = ((a[:, 0] * a[:, 2]).sum() / a[:, 0].sum() - m * m) ** .5; e = sd / n ** .5; print(" · ".join(k), f"· {a[:, 0].mean():.0f} ไม้/ปี · แกว่ง ${sd:.2f} · g {m / sd:+.3f}±{n ** -.5:.3f} · หลังต้นทุน ${m - .39:+.2f}±{e:.2f} · เส้น {.39 / sd + .01956 * sd:.3f} · รอด {(m - .39) / sd ** 2 / .01956:+.2f} · seed {len(a)}")
+
+
 def paper():
     """คิดจากเลขที่บันทึกแล้ว: ถ้าข้อมูลมีค่าเท่าเดิม M เท่า g ของทองที่ถือ 5 นาทีเป็นเท่าไร · ชุด (r จริง, k) ที่เข้ากับผลรายปีของ IN-2 (สูตรเดียวกับ r14_learning)"""
     import re
@@ -96,6 +125,8 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if a == ["paper"]: paper()
     elif a == ["selftest"]: sys.exit(selftest())
+    elif a[:1] == ["finesum"]: finesum(a[1:])
+    elif a[:1] == ["fine"] and len(a) == 4: fine(a[1], float(a[2]), int(a[3]))
     elif a[:1] == ["sum"]: total(a[1:])
     elif a[:1] == ["run"] and len(a) == 4: run(a[1], float(a[2]), int(a[3]))
     else: sys.exit(__doc__)
