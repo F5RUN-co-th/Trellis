@@ -132,6 +132,16 @@
 | กติกาทองตามเวลาและตามแรงของวันในบล็อก MQL5 (18:00–03:00, ห่างราคาเปิด 1 ATR, ชั่วโมงแรกลอนดอน) | https://www.mql5.com/en/blogs/post/779464 · https://www.mql5.com/en/blogs/post/786139 · https://www.mql5.com/en/blogs/post/780305 · https://www.mql5.com/en/blogs/post/784465 · https://www.mql5.com/en/blogs/post/784160 | 18:00–03:00 ปี 2011–กลาง 2020 ได้ +0.07 bp t 0.06 · ที่เหลือ g ราว 0.057–0.085 หรือใกล้การเดา | ⚠ แตะปี 2021+ เกือบทั้งหมด | คิดบางงาน | อ่านบางส่วน · ผ่านตัวสรุป [M8] | ไม่ถึงเส้น · ไม่ใช้เลือก |
 | ดอลลาร์เยนขึ้นก่อน 9:55 โตเกียวในวันโกโทบิแล้วลงไหม (gotobi, Tokyo fix) | https://ar5iv.labs.arxiv.org/html/2301.13204 | รวมสองช่วง 167 ไม้ ชนะ 63% กำไรต่อขาดทุน 1.48 · ก่อน 9:55 65 ไม้ 68% 1.11 · หลัง 9:55 113 ไม้ 57% 1.51 · วันอื่นแพ้ในช่วงก่อน 9:55 | 2018–2020 ไม่แตะ · เลือกกติกาและวัดบนข้อมูลชุดเดียวกัน | หัก bid/ask ไม่บอกขนาด | อ่านบางส่วน · เต็มผ่านผู้อ่านหน้าเว็บสองครั้ง [M7] | ไม่ถึงเส้น ดู r17_plan.md · ไม่มีทอง · ไม่พิมพ์ค่าเฉลี่ยหรือความแกว่ง · เลขรวม 167 ไม้ไม่เข้ากับสองขา |
 | ส่วนต่างราคาทองเซี่ยงไฮ้กับลอนดอนบอกทิศไหม (Shanghai premium) | https://www.lbma.org.uk/alchemist/issue-83/links-between-the-chinese-and-international-gold-prices | พบแต่รายวันถึงรายเดือน ผู้เขียนว่าน่าผิดหวัง | ไม่ทราบ | ไม่ได้ตรวจ | ยังไม่ได้อ่าน · Engineer เห็นในผลค้น [M6] | ไม่มีเลขในวัน |
+| ทองก่อน 17:00 และหลังเปิด 18:00 นิวยอร์กไปทางไหน แยกตามวัน (rollover, วันพุธ, วันศุกร์) | Donati และ Jung 2019 รูป 4.1, 5.7 ตาราง A.12 https://research-api.cbs.dk/ws/portalfiles/portal/59803241/651553_Thesis_Contract_13383.pdf | 16:00–17:00 ขึ้นราว 0.8 bp · 18:05–19:00 ราว 0.2 bp · ศุกร์ 14:00–17:00 ราว 6.2 bp · ศุกร์ 03:00–17:00 29.06% ต่อปี (คลาดเคลื่อน 9.00) | 2001–2018 | ไม่คิด | อ่านบางส่วน · Claude ดูรูปเอง อ่านด้วยตา [R10] | ไม่ถึงเส้น · ใช้เทียบขนาด |
+| ทองช่วงตลาดอินเดีย ดูไบ ตุรกีเปิดไปทางไหน (MCX, DGCX, Borsa Istanbul) | Donati และ Jung 2019 รูป 5.1 https://research-api.cbs.dk/ws/portalfiles/portal/59803241/651553_Thesis_Contract_13383.pdf | 60 นาทีแรก −0.4 ถึง 1.1 bp | 2001–2018 | ไม่คิด | อ่านบางส่วน · Claude ดูเองเฉพาะรูปฤดูหนาว [R10] | ไม่ถึง 4.7 bp |
+| ราคามีทิศตอนเปิดแท่ง 15 นาทีไหม (quarter-hour effect, คริปโต) | Kim และ Hansen 2026 https://arxiv.org/pdf/2607.09426 | 10 วินาทีแรก 0.510 bp ต่อครั้ง ถูกทิศ 56.6% · ผู้เขียนว่าเล็กกว่าค่าธรรมเนียม 5 bp มาก | ม.ค. 2021–ต.ค. 2024 ⚠ แตะปี 2021+ | ไม่คิด | อ่านบางส่วน · Claude เปิดตาราง A.3 [R10] | ไม่ใช่ทอง และน้อยกว่าต้นทุนทอง |
+| สัญญาใกล้ส่งมอบขยับไหม (first notice day, liquidation bias) | Yan และคณะ 2024 https://farmdoc.illinois.edu/assets/meetings/nccc134/conf_2024/pdf/Yan_Irwin_Sanders_Smith_NCCC_2024.pdf | วัดส่วนต่างระหว่างสัญญาของ 27 สินค้า ไม่ใช่ทิศราคาทอง | 1990–2021 ⚠ แตะปี 2021+ | ไม่ทราบ | อ่านบางส่วน · Engineer อ่าน [R10] | แปลงเป็นทิศทองไม่ได้ |
+| ซื้อทอง 18:00–03:00 แยกตามวันได้เท่าไร (ค่าถือวันพุธ) | MQL5 https://www.mql5.com/en/blogs/post/779464 | 2011–กลาง 2020 +0.07 bp · เย็นพุธ −1.07 bp หลังค่าถือ | 2011–2026 ⚠ แตะปี 2021+ | คิด | อ่านบางส่วน · ผ่านตัวสรุป [R10] | ห้ามใช้เลือก |
+| ถือทองช่วงเอเชียได้เท่าไร และค่าถือเท่าไร | MQL5 https://www.mql5.com/en/blogs/post/785951 | 3–5 bp ต่อคืน · ค่าถือ 0.35–1 bp · ผู้เขียนขาย EA | 2019–2026 ⚠ แตะปี 2021+ | ก่อนต้นทุน | อ่านบางส่วน · ผ่านตัวสรุป [R10] | ห้ามใช้เลือก |
+| ทองต่างกันตามวันในสัปดาห์ไหม (บล็อก) | MQL5 https://www.mql5.com/en/blogs/post/785731 | พุธ +0.07% ไม่เด่นกว่าการสุ่ม | 2021–2026 ⚠ แตะปี 2021+ | ไม่คิด | อ่านบางส่วน · ผ่านตัวสรุป [R10] | ห้ามใช้เลือก |
+| spread ทองรอบ 17:00 กว้างเท่าไร | https://fxnx.com/en/blog/spread-widening-rollover-hourly-cost-pattern-measured · https://fxnx.com/en/blog/xauusd-spread-dated-log-measured-cost-changes | $1.50–4.50 และ $1.20–2.80 ขัดกัน ไม่บอกโบรกเกอร์ | ไม่ชัด ⚠ แตะปี 2021+ | ไม่เกี่ยว | อ่านบางส่วน · ผ่านตัวสรุป [R10] | ไม่ใช้ ใช้ค่า Exness ในสมุดหลัก |
+| spread ทองกว้างช่วงไหนของวัน | PLoS ONE https://pmc.ncbi.nlm.nih.gov/articles/PMC5407636/ | กว้างขึ้นเล็กน้อยราว 22:00 GMT | 2000–2015 | ไม่เกี่ยว | อ่านบางส่วน · ผ่านตัวสรุป [R10] | ประกอบเท่านั้น |
+| MCX เปิดกี่โมง ย้อนหลัง | https://zerodha.com/marketintel/bulletin/204363/extension-of-trading-hours-in-the-commodity-derivatives-segment · https://zerodha.com/marketintel/bulletin/65612/mcx-revision-trading-timings | 09:00 เริ่ม 31 ธ.ค. 2018 · มี.ค. 2018 ใช้ 10:00 | 2018 | ไม่เกี่ยว | อ่านบางส่วน · ผ่านตัวสรุป [R10] | ใช้ตั้งเวลา |
 
 ## อ่านแค่บทคัดย่อ
 
@@ -156,6 +166,8 @@
 | ความสัมพันธ์เพิ่มตอนตลาดรุนแรงไหม | Page, Panariello 2018 · When Diversification Fails · https://ideas.repec.org/a/taf/ufajxx/v74y2018i3p19-32.html | การกระจายความเสี่ยงหายไปในช่วงที่ต้องการ · ไม่ได้เลข | ข้ามสินทรัพย์ ช่วงปีไม่แน่ใจ · ไม่แตะ (งานปี 2018) | ไม่แน่ใจ | บทคัดย่อ · บทคัดย่อและผลค้น [E5] | ได้เป็นคำเตือน (3): ดูการแพ้พร้อมกัน ไม่ใช่แค่ความสัมพันธ์เฉลี่ย · ไม่ใช่กลยุทธ์บนทอง |
 | คนเทรดรายวันกำไรกี่คน (บราซิล) | Chague, De-Losso, Giovannetti 2019 · Day trading for a living? · https://econpapers.repec.org/paper/spawpaper/2019wpecon47.htm · SSRN 3423101 | ในกลุ่มที่เทรดครบอย่างน้อย 300 วัน 97% ขาดทุน · 0.4% ได้มากกว่าพนักงานธนาคาร ($54 ต่อวัน) · ฉบับ SSRN ในผลค้นเขียน 1.1% เกินค่าแรงขั้นต่ำ และ 0.5% เกินพนักงานธนาคาร (คนละฉบับ) · **[E6 · บทคัดย่อ]** คนที่อยู่เกิน 300 วัน ขาดทุน 97% · 0.4% ได้มากกว่าพนักงานธนาคาร · คนบนสุด US$310 ต่อวัน · ไม่พบการเรียนรู้ | futures หุ้นบราซิล ผู้เริ่มปี 2013–2015 · ไม่แตะ | ไม่แน่ใจ | บทคัดย่อ · บทคัดย่อ [E5] | อัตราฐานของความสำเร็จ (2) · เป็นคน ไม่ใช่ EA และไม่ใช่ทอง · [E6] อัตราอ้างอิง · เฉพาะคนที่อยู่นาน เป็น futures หุ้น |
 | ทะลุกรอบดีขึ้นเมื่อผันผวนสูงไหม | Lundström Day trading returns across volatility states Umeå 861 https://swopec.hhs.se/umnees/abs/umnees0861.htm | ผันผวนสูงสุดต่างจากต่ำสุดราว 200 bp ต่อวัน (น้ำมัน) 150 bp (S&P 500) | ไม่แน่ใจ | ไม่แน่ใจ | บทคัดย่อ · บทคัดย่อ [E6] | ไม่ใช่ทอง · ต้องรู้ความผันผวนก่อนเข้า ซึ่งยังไม่ได้ตรวจ |
+| MCX, DGCX, COMEX และ TOCOM ใครนำราคาทอง | Dutt และ Sehgal 2018 https://econpapers.repec.org/RePEc:sae:metjou:v:17:y:2018:i:1:p:1-17 | DGCX นำราคา · COMEX นำความผันผวน · MCX นำเฉพาะ TOCOM ถึง ส.ค. 2013 | 2008–2015 | ไม่คิด | บทคัดย่อ [R10] | ไม่มีเลข bp |
+| ข่าวกระทบทองอินเดียในวันอย่างไร | Sobti 2021 https://iima.ac.in/sites/default/files/2022-11/Paper-Neharika%20Sobti.pdf | ข่าวสหรัฐแรงกว่าข่าวอินเดีย ไม่มีเลขช่วงเปิด | ไม่ได้จด ⚠ แตะปี 2021+ | ไม่ทราบ | บทคัดย่อ [R10] | ไม่ได้คำตอบ |
 
 ## ยังไม่ได้อ่าน เห็นแค่ในผลค้น · เปิดอ่านต่อได้ · ห้ามใช้เป็นหลักฐาน
 
@@ -293,6 +305,8 @@
 | แรงซื้อขายใน order book บอกทิศไหม | arXiv 2602.00776 2026 (คริปโต) https://arxiv.org/pdf/2602.00776 | ความไม่สมดุลมีผลระยะสั้น · spread กว้างทำนายได้แย่ลง | ไม่แน่ใจ · อาจแตะ 2021+ | มีการทดสอบแบบจ่าย spread (ผลไม่ได้อ่าน) | ยังไม่ได้อ่าน · ผลค้น [E6] | ไม่ใช่ทอง และต้องใช้ order book ซึ่ง tick ฟรีไม่มี |
 | order book ทองทำนาย 5–15 นาทีได้ไหม | Markaicode Predict Gold Prices Using Market Microstructure Data https://www.markaicode.com/gold-price-prediction-market-microstructure/ | อ้างถูกราว 68% | ไม่แน่ใจ | ไม่ | ยังไม่ได้อ่าน · ผลค้น [E6] | ไม่ใช้: ตรวจไม่ได้ และใช้ข้อมูลเสียเงิน |
 | spread ในแท่ง M1 ของ MT5 คือค่าต่ำสุดหรือสูงสุดของนาที (MqlRates spread, CopySpread) | ค้นเว็บ 26 ธ.ค. 2026 · กระทู้ MQL5 https://www.mql5.com/en/forum/362960/page2 · https://mql5.com/en/forum/266519 | ผลค้น: ผู้ใช้ส่วนใหญ่ว่าเป็นค่าต่ำสุด บางกระทู้ว่าสูงสุด ไม่มีเอกสารทางการ | ไม่เกี่ยวกับช่วงข้อมูล | เป็นเรื่องต้นทุนเอง | ยังไม่ได้อ่าน · ผลค้น | ใช้เตือนว่าต้นทุนจากแท่งอาจต่ำเกินจริง |
+| Bitcoin มีทิศตอนเปิดแท่ง 15 นาทีไหม (turn of the candle) | https://researchportal.northumbria.ac.uk/en/publications/turn-of-the-candle-effect-in-bitcoin-returns/ | ผลค้น: 0.58 bp ต่อนาที ตั้งแต่ปี 2020 | ไม่แน่ใจ | ไม่ทราบ | ยังไม่ได้อ่าน · หน้าเว็บตอบ 403 [R10] | ไม่ใช่ทอง |
+| ใกล้ราคาสูงสุด 52 สัปดาห์ทำนายสินค้าไหม (52-week high, anchoring) | Bianchi และคณะ 2016 https://econpapers.repec.org/RePEc:eee:jbfina:v:72:y:2016:i:c:p:133-150 | ผลค้น: เป็นพอร์ตสินค้าหลายตัว ไม่พบเลขของทอง | ไม่แน่ใจ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [R10] | ยังไม่รู้ |
 
 ## เปิดไม่ได้ · ถ้าพบฉบับอื่นเปิดอ่านต่อได้ · ห้ามใช้เป็นหลักฐาน
 
@@ -1153,3 +1167,43 @@
   - training target horizon shorter than evaluation horizon return prediction noisy labels gradient boosting intraday forecasting
   - decision-focused learning transaction cost aware loss function trading model vs mean squared error out-of-sample
   - intraday foreign exchange one-minute return forecasting prediction horizon decay label horizon accuracy short-term reversal bid-ask bounce mid quote
+- [R10] หัวข้อใหม่ที่ Engineer หาแยก · ครบ 14 คำ:
+  - "turn-of-the-candle" effect intraday returns 15-minute algorithmic trading bitcoin gold futures
+  - round clock time trading volume spikes top of the minute hour order flow return predictability futures algorithmic execution
+  - spot gold triple swap Wednesday rollover 5pm New York price effect retail traders close long positions intraday returns
+  - Federal Reserve permanent open market operations POMO intraday effect gold price returns purchase days
+  - Shanghai Gold Exchange Au(T+D) deferred fee direction predict gold price returns delivery imbalance
+  - gold price 52-week high all-time high anchoring return predictability gold futures nearness to high
+  - 52-week high momentum commodity futures nearness to high returns gold individual contract Bianchi Drew Fan
+  - futures day trading margin cutoff retail traders flatten positions before 5pm close intraday reversal evidence gold futures retail contrarian
+  - gold futures first notice day long liquidation COMEX active month rollover price pressure returns study
+  - Treasury coupon settlement day liquidity drain asset prices intraday stocks gold returns mid-month issuance settlement effect
+  - LBMA platinum palladium auction silver auction noon spillover gold spot price intraday returns around auction
+  - 上海黄金交易所 Au(T+D) 递延费 支付方向 交收 金价 预测 收益 实证
+  - disposition effect capital gains overhang futures commodity gold price momentum unrealized gains predict returns
+  - Shanaev Vasenin Stepanov "Turn-of-the-candle effect in bitcoin returns" 0.58 basis points per minute average return t-statistic
+- [R10] ค่าถือข้ามคืนและตลาดอินเดีย ดูไบ ตุรกี · ครบ 23 คำ:
+  - gold price return around 17:00 New York close and 18:00 reopen intraday hourly pattern basis points GLOBEX maintenance break study
+  - retail traders close positions before rollover swap 5pm New York triple swap Wednesday effect foreign exchange intraday returns evidence study
+  - MCX gold futures opening 9:00 IST intraday returns international gold price lead-lag COMEX price discovery high-frequency
+  - Borsa Istanbul gold market DGCX Dubai gold futures intraday price discovery spillover global gold opening hours importers buying
+  - gold spread widening rollover 5pm New York XAUUSD spread 21:00 22:00 GMT measured average spread by hour of day
+  - hourly returns of gold by hour of day and day of week XAUUSD intraday seasonality Asian session Wednesday basis points
+  - foreign exchange returns around 5 p.m. New York rollover carry interest payment intraday jump high interest currencies swap points roll intraday evidence
+  - Indian gold demand intraday effect on world gold price during Indian trading hours MCX open returns five-minute data importers jewellers hedging
+  - intraday lead-lag MCX COMEX gold high frequency 5-minute information share overlapping trading hours Indian futures market
+  - day-of-the-week effect gold Wednesday overnight return versus intraday return gold futures spot study Thursday settlement T+2
+  - retail CFD FX broker client positions intraday closing before overnight financing fee behaviour holding period clients avoid overnight charges data study
+  - MCX trading hours history commodity futures opening time changed 10:00 to 9:00 IST 2018 bullion circular
+  - Turkey gold imports Borsa Istanbul precious metals market session hours intraday effect ounce price XAUUSD lead-lag high frequency study
+  - gold futures intraday returns Asian European trading hours India physical demand "Indian" market open gold price appreciation time of day academic paper
+  - retail foreign exchange margin traders rollover time order flow end of day position closing swap points Japan margin traders intraday effect 7 a.m. Tokyo
+  - gold trading strategy buy at close 17:00 New York sell next morning triple swap Wednesday XAUUSD backtest rollover hour returns by weekday
+  - MCX gold futures intraday periodicity volatility volume opening closing U-shape five-minute returns international gold evening session thesis
+  - Dubai Gold and Commodities Exchange gold futures intraday returns lead lag COMEX MCX information transmission high frequency minutes
+  - XAUUSD M1 hourly average return table New York time 16:00 17:00 18:00 hour gold drifts up after daily reopen statistics 2010 2020
+  - "MCX" gold opening price gap versus previous close COMEX overnight lead spillover Indian market open adjusts to international gold price empirical
+  - Borsa Istanbul Precious Metals and Diamond Market gold trading session hours continuous auction start end time gold trading
+  - DGCX gold futures trading hours Dubai time open close contract specification
+  - individual currency traders intraday flat before rollover interest charge trade duration distribution retail forex account data academic paper holding time overnight positions share
+- [R10] เปิดไม่ได้: businessperspectives.org (Weekday effects on gold: Tokyo, London, New York 2016 · ใบรับรองเว็บ)
