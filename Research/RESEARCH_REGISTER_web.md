@@ -158,6 +158,10 @@
 | สวนราคาทองแท่ง 2 ชั่วโมงได้ผลไหม | https://algomatictrading.substack.com/p/strategy-7-a-mean-reversion-gold | ชนะ 68.95% เฉลี่ย €64 ต่อไม้ | นอกตัวอย่าง ⚠ แตะปี 2021+ | 0.5 จุด | อ่านบางส่วน · ผ่านตัวสรุป [R11] | ห้ามใช้เลือก |
 | สวนราคาทอง 1 นาทีด้วย z-score ได้ผลไหม | https://falsifylab.substack.com/p/strategy-deep-dive-lyra-gold | 277 ไม้ ชนะ 25.3% ผู้เขียนว่าเป็นผลในตัวอย่าง | ไม่ระบุ | ไม่บอก | อ่านบางส่วน · ผ่านตัวสรุป [R11] | ยังบอกไม่ได้ |
 | ทะลุหรือสวน high low เมื่อวานบนทองได้กำไรไหม (Unger, prior day breakout) | Unger Academy https://ungeracademy.com/blog/intraday-trading-on-gold-usd37-000-of-gain-in-2-years-with-these-strategies-rules-details | ทะลุ $162 ต่อสัญญา 1,200 ไม้ · สวน $110 ต่อไม้ 600 ไม้ · ไม่บอก stop | ตั้งแต่ 2008 ⚠ แตะปี 2021+ | ไม่ชัด | อ่านบางส่วน · Engineer อ่านผ่านตัวสรุป [R11] | ยังบอกไม่ได้ · ห้ามใช้เลือก |
+| bid หรือ ask ขยับก่อนแล้วอีกฝั่งตามหรือถอย (หุ้น, quote lead) | Lee, Seo 2022 https://arxiv.org/pdf/2201.10173 | IBM: อีกฝั่งตามแรงกว่าฝั่งเดิมถอย · แรงหมดระดับมิลลิวินาที | 2009–2019 | ไม่พบ | อ่านบางส่วน [M12] | เร็วเกินและเป็นหุ้น |
+| bid กับ ask ดึงเข้าหากันไหม (error correction) | Engle, Patton 2000 https://escholarship.org/uc/item/6dm6093f | ใช่ มีนัยสำคัญ 187 จาก 200 สมการ | 18 เดือน ไม่ได้ตรวจว่าปีใด | ไม่ได้ทดสอบกำไรในส่วนที่อ่าน | อ่านบางส่วน [M12] | บอกว่า spread หุบ ไม่ใช่กำไร |
+| ราคาเสนอแบบไม่ผูกมัดเชื่อลำดับได้ไหม (indicative quote) | Danielsson, Payne https://www.fmg.ac.uk/sites/default/files/2021-01/dp320.pdf | ตามราคาจริง 2–3 นาที · ผู้เขียนตั้งสมมติฐานว่า dealer ตั้งฝั่งเดียวแล้วบวก spread คงที่ | 6–10 ต.ค. 1997 | ไม่เกี่ยว | อ่านบางส่วน [M12] | เป็นคำเตือน ต้องเทียบกับ Exness |
+| error correction ค่าเงินรายนาทีจาก Dukascopy ทายได้ไหม | Arce, Salinas 2015 https://www.scitepress.org/Papers/2015/52059/52059.pdf | ใช้ ask อย่างเดียวระหว่างคู่เงิน ไม่ใช่ bid กับ ask | 11–15 ส.ค. 2014 | ไม่พบ | อ่านบางส่วน [M12] | ไม่ตรงคำถาม |
 
 ## อ่านแค่บทคัดย่อ
 
@@ -189,6 +193,10 @@
 | GARCH ทายผลตอบแทนทอง SHFE ไหม | https://koreascience.kr/article/JAKO202232858083856.view | วัดความคลาดเคลื่อน ไม่วัดทิศ | ไม่ทราบ | ไม่คิด | บทคัดย่อ [R11] | แปลงไม่ได้ |
 | Bollinger กับ neural network บน COMEX ระหว่างวันได้กำไรไหม | CityU Hong Kong 2014 https://www.cb.cityu.edu.hk/dba/docs/research/thesis/Dr%20CHEN%20Jordan.pdf | อ้างบวกหลังต้นทุน ไม่มีเลข | ไม่ระบุ | อ้างว่าคิด | บทคัดย่อ [R11] | ยังบอกไม่ได้ |
 | RSI และ Keltner บนทอง 60 นาทีได้ผลไหม | https://ideas.repec.org/a/eee/chsofr/v154y2022ics0960077921010304.html | ชนะซื้อถือ 106.2% และ 64.72% ไม่บอกจำนวนไม้ | 2020–ก.ย. 2021 ⚠ แตะปี 2021+ | ไม่ทราบ | บทคัดย่อ [R11] | ห้ามใช้เลือก |
+| bid หรือ ask นำการค้นหาราคาใน EUR/USD | Chen, Gau 2014 https://ideas.repec.org/a/eee/jbfina/v38y2014icp194-204.html | bid มีส่วนมากกว่า รายวัน | ไม่ระบุ | ไม่พบ | บทคัดย่อ [M12] | ไม่ใช่สัญญาณเข้า |
+| ask หรือ bid นำในหุ้นเมื่อใด | Pascual, Pascual-Fuster 2014 https://econpapers.repec.org/RePEc:eee:finmar:v:20:y:2014:i:c:p:129-150 | นำตามฝั่งที่แรงซื้อขายเกินในวันเดียวกัน | 2000–2010 | ไม่พบ | บทคัดย่อ [M12] | ไม่ใช่การทาย |
+| ทายการเปลี่ยนราคาเสนอค่าเงินครั้งถัดไปได้ไหม | Cai, Zhang 2016 https://ideas.repec.org/a/bla/eufman/v22y2016i1p120-141.html | ถูก 54–70% ไม่รู้อัตราฐาน | ไม่ระบุ | ไม่พบ | บทคัดย่อ [M12] | ตัดสินไม่ได้ |
+| error correction ค่าเงินทุก 10 วินาทีดีกว่าเดินสุ่มไหม | Arce 2019 https://ideas.repec.org/a/kap/compec/v54y2019i1d10.1007_s10614-017-9691-7.html | เฉลี่ยดีกว่า ไม่ให้ขนาด | ไม่ระบุ | ไม่พบ | บทคัดย่อ [M12] | ไม่รู้ |
 
 ## ยังไม่ได้อ่าน เห็นแค่ในผลค้น · เปิดอ่านต่อได้ · ห้ามใช้เป็นหลักฐาน
 
@@ -357,6 +365,7 @@
 | $100 โตเป็น $10,000 จริงไหม | MQL5 signal 2248850 https://mql5.com/en/signals/2248850 | ผลค้นบอกว่าใช้ grid · หน้าหายแล้ว | ไม่แน่ใจ | ไม่รู้ | เปิดไม่ได้ · เปิดไม่ได้ (404) [E6] | ไม่ใช้: grid และตรวจไม่ได้ |
 | ฉบับเต็มของงาน Lundström | http://www.usbe.umu.se/digitalAssets/194/194520_ues861.pdf | ไม่ได้อ่าน | ไม่แน่ใจ | ไม่รู้ | เปิดไม่ได้ · เปิดไม่ได้ (ใบรับรองเว็บ) [E6] | ยังบอกไม่ได้ |
 | ทองตอบสนองข่าวใดและเร็วแค่ไหน | Christie-David, Chaudhry, Koch Do macroeconomics news releases affect gold and silver prices? https://core.ac.uk/download/357567523.pdf | ผลค้น: ทองตอบสนองดัชนีราคาผู้บริโภคและ capacity utilization ชัด · ขัดกับ Timmermans เรื่องเงินเฟ้อ ยังไม่ได้ตรวจเหตุ | ไม่แน่ใจ | ไม่ | เปิดไม่ได้ · เปิดไม่ได้ (403) [E6] | ยังบอกไม่ได้ |
+| สามคู่เงินดึงเข้าหากันแล้วเหลือกำไรหลังต้นทุนไหม | Trapletti, Geyer, Leisch https://www.wu.ac.at/fileadmin/wu/d/i/ifr/coint-fx-sfb.pdf | บทคัดย่ออ้างว่าเหลือ ไม่เห็นเลข | ไม่ระบุ | อ้างว่าคิด | เปิดไม่ได้ หมดเวลาเชื่อมต่อ [M12] | ไม่ตรงคำถาม |
 
 ## คำนวณเองด้วยเลขสมมติ (ไม่ใช่ราคาจริง ไม่ใช่ผลทดสอบ)
 
@@ -1330,3 +1339,19 @@
   - gold price drift before London morning auction 10:30 AM fix short window returns basis points 2010-2019 jewellery producer selling evidence
   - กลยุทธ์ซื้อขายทองคำ ระหว่างวัน ข้อมูลรายนาที ผลตอบแทนต่อครั้ง ทดสอบนอกกลุ่มตัวอย่าง วิทยานิพนธ์ Gold Futures TFEX
   - gold priced in euro and yen breakout in all currencies predicts XAUUSD intraday continuation common gold factor high-frequency currency decomposition
+- [M12] bid หรือ ask ขยับก่อนบอกทิศไหม (28 ธ.ค. 2026) · ไม่พบงานที่วัดตรงบนทอง โลหะ หรือค่าเงิน · ครบ 15 คำ:
+  - asymmetric quote revision bid leads ask spread widening one side predicts subsequent returns foreign exchange high-frequency
+  - error correction model of bid and ask quotes cointegration VECM spread adjustment quote dynamics out-of-sample forecast
+  - Dukascopy tick data quality comparison with EBS or Reuters or other provider bid ask quotes FX retail broker lag accuracy study
+  - gold OR silver bid ask quote dynamics asymmetric adjustment high-frequency spot quotes bid-side ask-side revisions price discovery short-term predictability
+  - ask quote moves first spread opens then bid follows mid-price predictability seconds decay limit order book one-sided quote change resiliency empirical
+  - indicative versus firm quotes foreign exchange tick data negative autocorrelation bid ask bounce predictability artifact stale quotes aggregator feed lead-lag milliseconds
+  - high frequency exchange rate forecasting bid and ask quotes predictability three currency pairs vector autoregression out-of-sample trading spread
+  - adaptive vector error correction bid ask prices 10-second forex forecast MAPE random walk OANDA OR Dukascopy cointegration forecasting
+  - spread open close one side quote "ask" "bid" point process Hawkes model best quotes mid-price direction prediction after spread increase out-of-sample futures FX
+  - informational role of bid versus ask quotes "ask" leads price discovery information share bid ask futures currency gold bid-ask separate price discovery component share
+  - Dukascopy historical tick data academic validation comparison TrueFX OR HistData OR Oanda quote timestamps differences spread high-frequency FX research reliability
+  - retail forex broker price feed lag versus interbank price latency arbitrage last look quote update asymmetry skew bid ask empirical measurement
+  - dealer quote skewing bid ask asymmetric shading predicts exchange rate returns minutes ahead empirical dealer inventory spot FX
+  - bid-side ask-side order book slope OR quote change asymmetry predicts gold futures OR currency futures returns 1-minute 5-minute horizon economic value after spread
+  - forecasting exchange rates using cointegration models and intra-day data bid ask quotes triangle out-of-sample transaction costs
