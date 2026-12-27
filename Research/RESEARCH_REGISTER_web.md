@@ -133,7 +133,7 @@
 | ดอลลาร์เยนขึ้นก่อน 9:55 โตเกียวในวันโกโทบิแล้วลงไหม (gotobi, Tokyo fix) | https://ar5iv.labs.arxiv.org/html/2301.13204 | รวมสองช่วง 167 ไม้ ชนะ 63% กำไรต่อขาดทุน 1.48 · ก่อน 9:55 65 ไม้ 68% 1.11 · หลัง 9:55 113 ไม้ 57% 1.51 · วันอื่นแพ้ในช่วงก่อน 9:55 | 2018–2020 ไม่แตะ · เลือกกติกาและวัดบนข้อมูลชุดเดียวกัน | หัก bid/ask ไม่บอกขนาด | อ่านบางส่วน · เต็มผ่านผู้อ่านหน้าเว็บสองครั้ง [M7] | ไม่ถึงเส้น ดู r17_plan.md · ไม่มีทอง · ไม่พิมพ์ค่าเฉลี่ยหรือความแกว่ง · เลขรวม 167 ไม้ไม่เข้ากับสองขา |
 | ส่วนต่างราคาทองเซี่ยงไฮ้กับลอนดอนบอกทิศไหม (Shanghai premium) | https://www.lbma.org.uk/alchemist/issue-83/links-between-the-chinese-and-international-gold-prices | พบแต่รายวันถึงรายเดือน ผู้เขียนว่าน่าผิดหวัง | ไม่ทราบ | ไม่ได้ตรวจ | ยังไม่ได้อ่าน · Engineer เห็นในผลค้น [M6] | ไม่มีเลขในวัน |
 | ทองก่อน 17:00 และหลังเปิด 18:00 นิวยอร์กไปทางไหน แยกตามวัน (rollover, วันพุธ, วันศุกร์) | Donati และ Jung 2019 รูป 4.1, 5.7 ตาราง A.12 https://research-api.cbs.dk/ws/portalfiles/portal/59803241/651553_Thesis_Contract_13383.pdf | 16:00–17:00 ขึ้นราว 0.8 bp · 18:05–19:00 ราว 0.2 bp · ศุกร์ 14:00–17:00 ราว 6.2 bp · ศุกร์ 03:00–17:00 29.06% ต่อปี (คลาดเคลื่อน 9.00) | 2001–2018 | ไม่คิด | อ่านบางส่วน · Claude ดูรูปเอง อ่านด้วยตา [R10] | ไม่ถึงเส้น · ใช้เทียบขนาด |
-| ทองช่วงตลาดอินเดีย ดูไบ ตุรกีเปิดไปทางไหน (MCX, DGCX, Borsa Istanbul) | Donati และ Jung 2019 รูป 5.1 https://research-api.cbs.dk/ws/portalfiles/portal/59803241/651553_Thesis_Contract_13383.pdf | 60 นาทีแรก −0.4 ถึง 1.1 bp | 2001–2018 | ไม่คิด | อ่านบางส่วน · Claude ดูเองเฉพาะรูปฤดูหนาว [R10] | ไม่ถึง 4.7 bp |
+| ทองช่วงตลาดอินเดีย ดูไบ ตุรกีเปิดไปทางไหน (MCX, DGCX, Borsa Istanbul) | Donati และ Jung 2019 รูป 5.1 https://research-api.cbs.dk/ws/portalfiles/portal/59803241/651553_Thesis_Contract_13383.pdf | 60 นาทีแรก −0.4 ถึง 1.1 bp | 2001–2018 | ไม่คิด | อ่านบางส่วน · Claude ดูรูปฤดูหนาว Engineer วัดทั้งสองรูป [R10] | ไม่ถึง 4.7 bp |
 | ราคามีทิศตอนเปิดแท่ง 15 นาทีไหม (quarter-hour effect, คริปโต) | Kim และ Hansen 2026 https://arxiv.org/pdf/2607.09426 | 10 วินาทีแรก 0.510 bp ต่อครั้ง ถูกทิศ 56.6% · ผู้เขียนว่าเล็กกว่าค่าธรรมเนียม 5 bp มาก | ม.ค. 2021–ต.ค. 2024 ⚠ แตะปี 2021+ | ไม่คิด | อ่านบางส่วน · Claude เปิดตาราง A.3 [R10] | ไม่ใช่ทอง และน้อยกว่าต้นทุนทอง |
 | สัญญาใกล้ส่งมอบขยับไหม (first notice day, liquidation bias) | Yan และคณะ 2024 https://farmdoc.illinois.edu/assets/meetings/nccc134/conf_2024/pdf/Yan_Irwin_Sanders_Smith_NCCC_2024.pdf | วัดส่วนต่างระหว่างสัญญาของ 27 สินค้า ไม่ใช่ทิศราคาทอง | 1990–2021 ⚠ แตะปี 2021+ | ไม่ทราบ | อ่านบางส่วน · Engineer อ่าน [R10] | แปลงเป็นทิศทองไม่ได้ |
 | ซื้อทอง 18:00–03:00 แยกตามวันได้เท่าไร (ค่าถือวันพุธ) | MQL5 https://www.mql5.com/en/blogs/post/779464 | 2011–กลาง 2020 +0.07 bp · เย็นพุธ −1.07 bp หลังค่าถือ | 2011–2026 ⚠ แตะปี 2021+ | คิด | อ่านบางส่วน · ผ่านตัวสรุป [R10] | ห้ามใช้เลือก |
@@ -142,6 +142,7 @@
 | spread ทองรอบ 17:00 กว้างเท่าไร | https://fxnx.com/en/blog/spread-widening-rollover-hourly-cost-pattern-measured · https://fxnx.com/en/blog/xauusd-spread-dated-log-measured-cost-changes | $1.50–4.50 และ $1.20–2.80 ขัดกัน ไม่บอกโบรกเกอร์ | ไม่ชัด ⚠ แตะปี 2021+ | ไม่เกี่ยว | อ่านบางส่วน · ผ่านตัวสรุป [R10] | ไม่ใช้ ใช้ค่า Exness ในสมุดหลัก |
 | spread ทองกว้างช่วงไหนของวัน | PLoS ONE https://pmc.ncbi.nlm.nih.gov/articles/PMC5407636/ | กว้างขึ้นเล็กน้อยราว 22:00 GMT | 2000–2015 | ไม่เกี่ยว | อ่านบางส่วน · ผ่านตัวสรุป [R10] | ประกอบเท่านั้น |
 | MCX เปิดกี่โมง ย้อนหลัง | https://zerodha.com/marketintel/bulletin/204363/extension-of-trading-hours-in-the-commodity-derivatives-segment · https://zerodha.com/marketintel/bulletin/65612/mcx-revision-trading-timings | 09:00 เริ่ม 31 ธ.ค. 2018 · มี.ค. 2018 ใช้ 10:00 | 2018 | ไม่เกี่ยว | อ่านบางส่วน · ผ่านตัวสรุป [R10] | ใช้ตั้งเวลา |
+| ถือทองเฉพาะวันศุกร์ได้เท่าไร (Friday) | Investing.com https://investing.com/analysis/the-strange-behavior-of-gold-investors-from-monday-to-thursday-200263663 | 7.50% ต่อปี ทั้งสัปดาห์ 8.84% · ไม่บอกว่าใครซื้อ · ช่วงปีซ้อนกับ Donati | 2000–2017 | ไม่คิด | อ่านบางส่วน · ผ่านตัวสรุป [R10] | รายวัน ต่ำกว่าเส้น |
 
 ## อ่านแค่บทคัดย่อ
 
@@ -307,6 +308,7 @@
 | spread ในแท่ง M1 ของ MT5 คือค่าต่ำสุดหรือสูงสุดของนาที (MqlRates spread, CopySpread) | ค้นเว็บ 26 ธ.ค. 2026 · กระทู้ MQL5 https://www.mql5.com/en/forum/362960/page2 · https://mql5.com/en/forum/266519 | ผลค้น: ผู้ใช้ส่วนใหญ่ว่าเป็นค่าต่ำสุด บางกระทู้ว่าสูงสุด ไม่มีเอกสารทางการ | ไม่เกี่ยวกับช่วงข้อมูล | เป็นเรื่องต้นทุนเอง | ยังไม่ได้อ่าน · ผลค้น | ใช้เตือนว่าต้นทุนจากแท่งอาจต่ำเกินจริง |
 | Bitcoin มีทิศตอนเปิดแท่ง 15 นาทีไหม (turn of the candle) | https://researchportal.northumbria.ac.uk/en/publications/turn-of-the-candle-effect-in-bitcoin-returns/ | ผลค้น: 0.58 bp ต่อนาที ตั้งแต่ปี 2020 | ไม่แน่ใจ | ไม่ทราบ | ยังไม่ได้อ่าน · หน้าเว็บตอบ 403 [R10] | ไม่ใช่ทอง |
 | ใกล้ราคาสูงสุด 52 สัปดาห์ทำนายสินค้าไหม (52-week high, anchoring) | Bianchi และคณะ 2016 https://econpapers.repec.org/RePEc:eee:jbfina:v:72:y:2016:i:c:p:133-150 | ผลค้น: เป็นพอร์ตสินค้าหลายตัว ไม่พบเลขของทอง | ไม่แน่ใจ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [R10] | ยังไม่รู้ |
+| ทองช่วงสุดสัปดาห์ให้ผลตอบแทนอย่างไร (weekend returns) | Blose และ Gondhalekar 2013 https://ideas.repec.org/a/bla/acctfi/v53y2013i3p609-622.html | หน้าไม่มีบทคัดย่อ ไม่มีเลข | ไม่แน่ใจ | ไม่ทราบ | ยังไม่ได้อ่าน [R10] | ยังไม่รู้ |
 
 ## เปิดไม่ได้ · ถ้าพบฉบับอื่นเปิดอ่านต่อได้ · ห้ามใช้เป็นหลักฐาน
 
@@ -1207,3 +1209,6 @@
   - DGCX gold futures trading hours Dubai time open close contract specification
   - individual currency traders intraday flat before rollover interest charge trade duration distribution retail forex account data academic paper holding time overnight positions share
 - [R10] เปิดไม่ได้: businessperspectives.org (Weekday effects on gold: Tokyo, London, New York 2016 · ใบรับรองเว็บ)
+- [R10] วันศุกร์ (Engineer) · ครบ 1 คำ:
+  - gold Friday effect day of the week returns gold futures spot weekend risk short covering study before 2020
+- [R10] เปิดไม่ได้: https://core.ac.uk/download/201399031.pdf (403)
