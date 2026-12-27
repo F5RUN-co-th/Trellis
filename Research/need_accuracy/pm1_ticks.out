@@ -1,0 +1,12 @@
+ค่ากลางจำนวน tick ต่อแท่ง M1 รายปี 2003-05-05 ถึง 2010-12-31 · อ่านเฉพาะคอลัมน์วันที่และจำนวน tick ไม่อ่านราคา · รัน 27 ธ.ค. 2026 08:22 บน .19
+ตัวหาร = แท่งที่มีในไฟล์ นาทีที่ไม่มี tick ไม่มีแท่งจึงไม่นับ
+ไฟล์: probe_de2/gate_all/m1_all.csv sha256 0797a3e19917a174eaf830710a51ffbbfaa029e1505ba5ff702f249585a065a3
+คำสั่ง: cut -f1,7 m1_all.csv | awk -F"\t" '{y=substr($1,1,4); n[y]++; c[y,$2]++; if($2>m)m=$2} END{for(y in n){s=0; for(i=0;i<=m;i++){s+=c[y,i]; if(s*2>=n[y]){print y,"bars",n[y],"median_ticks_per_bar",i; break}}}}' | sort
+2003 bars 104029 median_ticks_per_bar 26
+2004 bars 211333 median_ticks_per_bar 32
+2005 bars 278007 median_ticks_per_bar 36
+2006 bars 332440 median_ticks_per_bar 37
+2007 bars 346103 median_ticks_per_bar 9
+2008 bars 362551 median_ticks_per_bar 9
+2009 bars 362608 median_ticks_per_bar 9
+2010 bars 364817 median_ticks_per_bar 24
