@@ -1,0 +1,17 @@
+two-sided top 0.01 mean |z| 2.8919486053834866
+two-sided top 0.05 mean |z| 2.3378027922014173
+peak r 0.0247 c 0.39 fixed $/yr 0 control $/yr 0 []
+peak r 0.0247 c 0.28 fixed $/yr 0 control $/yr 0 []
+peak r 0.0247 c 0.21 fixed $/yr 0 control $/yr 0 []
+peak r 0.0247 c 0.16 fixed $/yr 0 control $/yr 3 [4.0, 0.9, 0.16, 20.14, 7.13]
+peak r 0.0372 c 0.39 fixed $/yr 0 control $/yr 0 [4.6, 0.3, 0.23, 1.47, 10.54]
+peak r 0.0372 c 0.28 fixed $/yr 2 control $/yr 24 [3.6, 0.0, 0.25, 93.36, 11.66]
+peak r 0.0372 c 0.21 fixed $/yr 30 control $/yr 223 [2.8, 0.3, 0.19, 1178.28, 8.68]
+peak r 0.0372 c 0.16 fixed $/yr 116 control $/yr 707 [2.4, 0.0, 0.23, 3124.49, 10.2]
+need peak r c 0.39 fixed 0.0612
+need peak r c 0.39 ctrl 0.0509
+need peak r c 0.21 fixed 0.043
+need peak r c 0.21 ctrl 0.0359
+need peak r c 0.16 fixed 0.0376
+need peak r c 0.16 ctrl 0.0315
+exit 0

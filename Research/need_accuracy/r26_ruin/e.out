@@ -1,0 +1,13 @@
+half 3 c 0.39 | fixed r15 0.0504 peak r 0.0617 b 3.0 hold 10 net 0.22 N 731 | control r15 0.0419 b 3.0 a 0.0 net 0.25 N 721 avg hold 11 | change -17%
+half 3 c 0.28 | fixed r15 0.0413 peak r 0.0505 b 3.0 hold 10 net 0.22 N 731 | control r15 0.0342 b 3.0 a 0.3 net 0.20 N 723 avg hold 9 | change -17%
+half 3 c 0.16 | fixed r15 0.0311 peak r 0.0381 b 2.8 hold 7 net 0.15 N 1313 | control r15 0.0257 b 3.0 a 0.3 net 0.20 N 723 avg hold 9 | change -17%
+half 10 c 0.39 | fixed r15 0.0563 peak r 0.0567 b 3.0 hold 20 net 0.44 N 374 | control r15 0.0487 b 3.0 a 0.6 net 0.47 N 360 avg hold 21 | change -14%
+half 10 c 0.28 | fixed r15 0.0487 peak r 0.0490 b 3.0 hold 20 net 0.44 N 374 | control r15 0.0417 b 3.0 a 0.9 net 0.38 N 362 avg hold 17 | change -14%
+half 10 c 0.16 | fixed r15 0.0403 peak r 0.0406 b 3.0 hold 20 net 0.43 N 374 | control r15 0.0341 b 3.0 a 0.9 net 0.38 N 362 avg hold 17 | change -16%
+half 30 c 0.39 | fixed r15 0.0513 peak r 0.0657 b 2.8 hold 30 net 0.67 N 201 | control r15 0.0454 b 2.8 a 1.2 net 0.94 N 175 avg hold 43 | change -11%
+half 30 c 0.28 | fixed r15 0.0464 peak r 0.0595 b 2.8 hold 30 net 0.68 N 201 | control r15 0.0406 b 2.8 a 1.5 net 0.75 N 178 avg hold 34 | change -12%
+half 30 c 0.16 | fixed r15 0.0406 peak r 0.0521 b 2.8 hold 30 net 0.68 N 201 | control r15 0.0367 b 2.8 a 1.5 net 0.77 N 178 avg hold 34 | change -10%
+half 60 c 0.39 | fixed r15 0.0449 peak r 0.0750 b 2.8 hold 45 net 0.98 N 137 | control r15 0.0408 b 2.8 a 1.5 net 1.37 N 112 avg hold 62 | change -9%
+half 60 c 0.28 | fixed r15 0.0419 peak r 0.0699 b 2.8 hold 45 net 1.00 N 137 | control r15 0.0378 b 2.8 a 1.5 net 1.34 N 112 avg hold 62 | change -10%
+half 60 c 0.16 | fixed r15 0.0378 peak r 0.0631 b 2.8 hold 45 net 0.99 N 137 | control r15 0.0357 b 2.6 a 1.8 net 0.93 N 194 avg hold 42 | change -5%
+exit 0

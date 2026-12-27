@@ -1,0 +1,55 @@
+theta 0.03912023005428146 theta*c 0.01525688972116977 n proof K/c 256.4102564102564
+A. theorem: KL(Q||P)>=theta c. 1:1 bets c=.39, exact line p vs KL
+2 g 0.2324 p 0.6162 KL/theta c 1.82
+4 g 0.1744 p 0.5872 KL/theta c 1.0128
+4.47 g 0.1734 p 0.5867 KL/theta c 1.0
+5 g 0.1744 p 0.5872 KL/theta c 1.0123
+10 g 0.2309 p 0.6154 KL/theta c 1.7952
+stop 3 tgt 6 p0 0.333 p 0.418 KL/thc 1.001 info g=sqrt(2KL) 0.1748
+stop 6 tgt 3 p0 0.667 p 0.745 KL/thc 1.006 info g=sqrt(2KL) 0.1752
+stop 3 tgt 12 p0 0.2 p 0.28 KL/thc 1.109 info g=sqrt(2KL) 0.1839
+B. five-year finite horizon + profit 132.5: min g over sigma
+0.39 50 finite+profit g 0.262 s 11.7 | lundberg+profit g 0.261 s 11.6 | survive only 0.144 s 2.7
+0.39 100 finite+profit g 0.209 s 8.2 | lundberg+profit g 0.209 s 8.3 | survive only 0.172 s 4.1
+0.39 200 finite+profit g 0.182 s 5.8 | lundberg+profit g 0.181 s 5.9 | survive only 0.175 s 4.4
+0.39 340 finite+profit g 0.175 s 4.6 | lundberg+profit g 0.175 s 4.5 | survive only 0.175 s 4.4
+0.39 700 finite+profit g 0.175 s 4.4 | lundberg+profit g 0.175 s 4.4 | survive only 0.175 s 4.4
+0.39 1500 finite+profit g 0.175 s 4.4 | lundberg+profit g 0.175 s 4.4 | survive only 0.175 s 4.4
+0.39 5000 finite+profit g 0.175 s 4.4 | lundberg+profit g 0.175 s 4.4 | survive only 0.175 s 4.4
+0.28 50 finite+profit g 0.252 s 11.7 | lundberg+profit g 0.252 s 11.6 | survive only 0.103 s 2.7
+0.28 100 finite+profit g 0.195 s 8.2 | lundberg+profit g 0.195 s 8.3 | survive only 0.140 s 2.9
+0.28 200 finite+profit g 0.163 s 5.8 | lundberg+profit g 0.162 s 5.9 | survive only 0.147 s 3.7
+0.28 340 finite+profit g 0.151 s 4.4 | lundberg+profit g 0.150 s 4.5 | survive only 0.148 s 3.7
+0.28 700 finite+profit g 0.148 s 3.7 | lundberg+profit g 0.148 s 3.8 | survive only 0.148 s 3.7
+0.28 1500 finite+profit g 0.148 s 3.7 | lundberg+profit g 0.148 s 3.8 | survive only 0.148 s 3.7
+0.28 5000 finite+profit g 0.148 s 3.7 | lundberg+profit g 0.148 s 3.8 | survive only 0.148 s 3.7
+0.21 50 finite+profit g 0.246 s 11.7 | lundberg+profit g 0.246 s 11.6 | survive only 0.078 s 2.7
+0.21 100 finite+profit g 0.187 s 8.2 | lundberg+profit g 0.187 s 8.3 | survive only 0.109 s 1.9
+0.21 200 finite+profit g 0.151 s 5.8 | lundberg+profit g 0.150 s 5.9 | survive only 0.127 s 3.0
+0.21 340 finite+profit g 0.135 s 4.4 | lundberg+profit g 0.135 s 4.5 | survive only 0.128 s 3.3
+0.21 700 finite+profit g 0.128 s 3.3 | lundberg+profit g 0.128 s 3.3 | survive only 0.128 s 3.3
+0.21 1500 finite+profit g 0.128 s 3.3 | lundberg+profit g 0.128 s 3.3 | survive only 0.128 s 3.3
+0.21 5000 finite+profit g 0.128 s 3.3 | lundberg+profit g 0.128 s 3.3 | survive only 0.128 s 3.3
+0.16 50 finite+profit g 0.242 s 11.7 | lundberg+profit g 0.242 s 11.6 | survive only 0.060 s 2.7
+0.16 100 finite+profit g 0.181 s 8.2 | lundberg+profit g 0.181 s 8.3 | survive only 0.083 s 1.9
+0.16 200 finite+profit g 0.142 s 5.8 | lundberg+profit g 0.142 s 5.9 | survive only 0.108 s 2.4
+0.16 340 finite+profit g 0.124 s 4.4 | lundberg+profit g 0.123 s 4.5 | survive only 0.111 s 2.7
+0.16 700 finite+profit g 0.112 s 3.1 | lundberg+profit g 0.112 s 3.1 | survive only 0.112 s 2.9
+0.16 1500 finite+profit g 0.112 s 2.9 | lundberg+profit g 0.112 s 2.9 | survive only 0.112 s 2.9
+0.16 5000 finite+profit g 0.112 s 2.9 | lundberg+profit g 0.112 s 2.9 | survive only 0.112 s 2.9
+C. line at given sigma / cost ; gross .28 sigma 2.6 g 0.1076923076923077
+0.39 min 0.1747 chg % 0.0 at 2.6: 0.2009 gross needed $ 0.522 x short 1.87
+0.33 min 0.1607 chg % -8.0 at 2.6: 0.1778 gross needed $ 0.462 x short 1.65
+0.28 min 0.148 chg % -15.3 at 2.6: 0.1585 gross needed $ 0.412 x short 1.47
+0.21 min 0.1282 chg % -26.6 at 2.6: 0.1316 gross needed $ 0.342 x short 1.22
+0.16 min 0.1119 chg % -35.9 at 2.6: 0.1124 gross needed $ 0.292 x short 1.04
+0.05 min 0.0625 chg % -64.2 at 2.6: 0.0701 gross needed $ 0.182 x short 0.65
+0 min 0.0 chg % -100.0 at 2.6: 0.0509 gross needed $ 0.132 x short 0.47
+D. capital line;  [(50, 0.247), (75, 0.2017), (100, 0.1747), (150, 0.1426), (200, 0.1235), (300, 0.1009), (400, 0.0873)]
+F. m lots, sharing one signal:  [(1, 0.201), (2, 0.252), (3, 0.303)]
+G. unknown true net edge m~N(m0,sd) kept forever 5y N=340 s=4.47: ruin
+0 ruin at m=.39: 0.020 need gross/sigma 0.175
+0.1 ruin at m=.39: 0.032 need gross/sigma 0.186
+0.2 ruin at m=.39: 0.081 need gross/sigma 0.214
+0.39 ruin at m=.39: 0.201 need gross/sigma 0.289
+exit 0

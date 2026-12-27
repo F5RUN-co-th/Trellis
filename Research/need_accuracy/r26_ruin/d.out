@@ -1,0 +1,31 @@
+med 2.35 dispersion 0 c .39  z 0.0783 money 0.0783 net/S 0.0783 CE 0.0783 CE vs z 0%, vs net/S 0%
+med 2.35 dispersion 0 c .28  z 0.0610 money 0.0610 net/S 0.0610 CE 0.0610 CE vs z 0%, vs net/S 0%
+med 2.35 dispersion 0.35 c .39  z 0.0758 money 0.0749 net/S 0.0695 CE 0.0679 CE vs z -10%, vs net/S -2%
+med 2.35 dispersion 0.35 c .28  z 0.0600 money 0.0651 net/S 0.0580 CE 0.0560 CE vs z -7%, vs net/S -3%
+med 2.35 dispersion 0.5 c .39  z 0.0743 money 0.0955 net/S 0.0710 CE 0.0650 CE vs z -13%, vs net/S -8%
+med 2.35 dispersion 0.5 c .28  z 0.0599 money 0.0897 net/S 0.0615 CE 0.0549 CE vs z -8%, vs net/S -11%
+med 2.35 dispersion 0.7 c .39  z 0.0747 money 0.1573 net/S 0.0832 CE 0.0638 CE vs z -15%, vs net/S -23%
+med 2.35 dispersion 0.7 c .28  z 0.0625 money 0.1469 net/S 0.0741 CE 0.0548 CE vs z -12%, vs net/S -26%
+med 2.6 dispersion 0 c .39  z 0.0724 money 0.0724 net/S 0.0724 CE 0.0724 CE vs z 0%, vs net/S 0%
+med 2.6 dispersion 0 c .28  z 0.0572 money 0.0572 net/S 0.0572 CE 0.0572 CE vs z 0%, vs net/S 0%
+med 2.6 dispersion 0 c .39 +-: .27/.39/.47 (10/60/30%)  z 0.0741 money 0.0701 net/S 0.0701 CE 0.0701 CE vs z -5%, vs net/S 0%
+med 2.6 dispersion 0 .16/.28/.36 (10/60/30%)  z 0.0589 money 0.0535 net/S 0.0535 CE 0.0535 CE vs z -9%, vs net/S 0%
+med 2.6 dispersion 0 .16/.28/.36 (1/69/30%)  z 0.0603 money 0.0585 net/S 0.0585 CE 0.0585 CE vs z -3%, vs net/S 0%
+med 2.6 dispersion 0.35 c .39  z 0.0709 money 0.0749 net/S 0.0672 CE 0.0651 CE vs z -8%, vs net/S -3%
+med 2.6 dispersion 0.35 c .28  z 0.0569 money 0.0664 net/S 0.0568 CE 0.0542 CE vs z -5%, vs net/S -5%
+med 2.6 dispersion 0.5 c .39  z 0.0703 money 0.1014 net/S 0.0706 CE 0.0634 CE vs z -10%, vs net/S -10%
+med 2.6 dispersion 0.5 c .28  z 0.0576 money 0.0960 net/S 0.0617 CE 0.0538 CE vs z -7%, vs net/S -13%
+med 2.6 dispersion 0.5 c .39 +-: .27/.39/.47 (10/60/30%)  z 0.0717 money 0.1016 net/S 0.0700 CE 0.0624 CE vs z -13%, vs net/S -11%
+med 2.6 dispersion 0.5 .16/.28/.36 (10/60/30%)  z 0.0590 money 0.0960 net/S 0.0602 CE 0.0519 CE vs z -12%, vs net/S -14%
+med 2.6 dispersion 0.5 .16/.28/.36 (1/69/30%)  z 0.0602 money 0.0970 net/S 0.0627 CE 0.0549 CE vs z -9%, vs net/S -13%
+med 2.6 dispersion 0.7 c .39  z 0.0724 money 0.1675 net/S 0.0849 CE 0.0629 CE vs z -13%, vs net/S -26%
+med 2.6 dispersion 0.7 c .28  z 0.0617 money 0.1572 net/S 0.0759 CE 0.0541 CE vs z -12%, vs net/S -29%
+med 4.47 dispersion 0 c .39  z 0.0562 money 0.0562 net/S 0.0562 CE 0.0561 CE vs z -0%, vs net/S -0%
+med 4.47 dispersion 0 c .28  z 0.0483 money 0.0483 net/S 0.0483 CE 0.0483 CE vs z 0%, vs net/S 0%
+med 4.47 dispersion 0.35 c .39  z 0.0588 money 0.0928 net/S 0.0648 CE 0.0577 CE vs z -2%, vs net/S -11%
+med 4.47 dispersion 0.35 c .28  z 0.0515 money 0.0886 net/S 0.0577 CE 0.0501 CE vs z -3%, vs net/S -13%
+med 4.47 dispersion 0.5 c .39  z 0.0627 money 0.1474 net/S 0.0755 CE 0.0588 CE vs z -6%, vs net/S -22%
+med 4.47 dispersion 0.5 c .28  z 0.0561 money 0.1410 net/S 0.0681 CE 0.0512 CE vs z -9%, vs net/S -25%
+med 4.47 dispersion 0.7 c .39  z 0.0753 money 0.2555 net/S 0.1007 CE 0.0602 CE vs z -20%, vs net/S -40%
+med 4.47 dispersion 0.7 c .28  z 0.0698 money 0.2463 net/S 0.0922 CE 0.0525 CE vs z -25%, vs net/S -43%
+exit 0
