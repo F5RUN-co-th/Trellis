@@ -6,7 +6,7 @@
 usage: r19_control.py --selftest | run <r> <ครึ่งชีวิตของสัญญาณ นาที> <ต้นทุนต่อรอบ $> [จำนวนเส้นทาง]"""
 import sys
 import numpy as np
-SIG, C0, YEARS, PER = 41.32 / 92 ** .5, 100., 5, 92 * 252; X = np.linspace(-6, 6, 241); K = np.geomspace(3.912 / 6000, 3.912 / 20, 40); SEED = 20261230
+SIG, C0, YEARS, PER = 41.32 / 92 ** .5, 100., 5, 92 * 252; X = np.linspace(-6, 6, 241); K = np.geomspace(3.912 / 6000, 3.912 / 20, 40); SEED = 20261230; HOLDS = (1, 2, 4, 8)
 
 
 def policy(r, phi, cost, kap):
@@ -42,13 +42,13 @@ def walk(r, phi, cost, a, how, n, seed, hold=1):
 
 def run(r, half, cost, n=1000):
     phi = .5 ** (15 / half); P = tables(r, phi, cost); best = {}
-    for name, how, holds in (("แบบเดิม", None, (1, 2, 4, 8, 16)), ("แบบคุม", P, (1,))):
+    for name, how, holds in (("แบบเดิม", None, HOLDS), ("แบบคุม", P, (1,))):
         for h in holds:
-            for a in (.7, 1., 1.4):
+            for a in (.15, .25, .4, .7, 1.):
                 C, dead, t = walk(r, phi, cost, a, how, n, SEED, h); v = (C.mean() - C0, dead.mean(), t, h, a)
                 if v[1] <= .02 and (name not in best or v[0] > best[name][0]): best[name] = v
         if name in best:      # วัดซ้ำด้วยเลขสุ่มชุดใหม่ เพราะเลือกค่าจากชุดแรก
-            _, _, _, h, a = best[name]; C, dead, t = walk(r, phi, cost, a, how, n, SEED + 1, h); print(f"r {r} ครึ่งชีวิต {half:.0f} นาที ต้นทุน ${cost}: {name} · กำไรเฉลี่ย ${(C.mean() - C0) / YEARS:.0f} ต่อปี กลาง ${(np.median(C) - C0) / YEARS:.0f} · ล้าง {dead.mean():.1%} · {t:.0f} รอบต่อปี · " + (f"ถือ {h * 15} นาที " if how is None else "") + f"a {a}", flush=True)
+            _, _, _, h, a = best[name]; C, dead, t = walk(r, phi, cost, a, how, n, SEED + 1, h); print(f"r {r} ครึ่งชีวิต {half:.0f} นาที ต้นทุน ${cost}: {name} · กำไรเฉลี่ย ${(C.mean() - C0) / YEARS:.0f} ต่อปี กลาง ${(np.median(C) - C0) / YEARS:.0f} · ล้าง {dead.mean():.1%} · จบต่ำกว่าทุนเริ่ม {(C < C0).mean():.0%} · {t:.0f} รอบต่อปี · " + (f"ถือ {h * 15} นาที " if how is None else "") + f"a {a}", flush=True)
         else: print(f"r {r} ครึ่งชีวิต {half:.0f} นาที ต้นทุน ${cost}: {name} · ไม่มีค่าใดล้างไม่เกิน 2%", flush=True)
 
 
