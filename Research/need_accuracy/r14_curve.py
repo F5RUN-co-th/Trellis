@@ -7,7 +7,7 @@ r = ผลรวม(ทำนาย × ผล) / ราก(ผลรวมทำ
 import hashlib, json, os, re, sys, time
 import numpy as np
 import r12_cells as N, in2_combo as C, in1_path as Q
-NAMES, DRAWS, SEED, NEED, BOOT, CAP = ("EURUSD", "USDJPY"), {.125: 8, .25: 4, .5: 2, 1.: 1}, 20261228, .040, 2000, 2 ** .5
+NAMES, DRAWS, SEED, NEED, BOOT = ("EURUSD", "USDJPY"), {.125: 8, .25: 4, .5: 2, 1.: 1}, 20261228, .040, 2000
 SIZE = {"เดิม": (15, 200), "ใหญ่": (63, 400)}; HERE = os.path.dirname(os.path.abspath(__file__)); PLAN = os.path.join(HERE, "r14_plan.md")
 FXSHA, OUT = "d096d1b7", "/home/dev-ai/trellis-test/probe_r14/test_out"
 
@@ -78,9 +78,11 @@ def rs(R, size, kind, part, W):
     return np.mean(v, 0)
 
 
-def top(r, half):
-    """ขอบที่ข้อมูล 8 เท่า: โตต่อหนึ่งเท่าตัวไม่เกินที่เพิ่งเห็น และไม่เกินราก 2"""
-    r = np.maximum(r, 0); q = np.where(half > 0, r / np.where(half > 0, half, 1), CAP); return r * np.minimum(q, CAP) ** 3
+def curve(r):
+    """r ที่ข้อมูล 1/8 1/4 1/2 ทั้งหมด (4 × ครั้ง) → r ที่ข้อมูล 8 เท่า จากเส้นการเรียนรู้ c²/ราก(c² + k/ข้อมูล) ที่ใกล้สี่จุดที่สุด"""
+    c, k = np.meshgrid(np.linspace(.001, .15, 300), np.geomspace(1e-7, 1e-1, 200)); c, k = c.ravel(), k.ravel(); f = lambda m: c * c / np.sqrt(c * c + k / m)
+    G = np.stack([f(m) for m in DRAWS]); q = (G * G).sum(0); far = f(8.); r = np.asarray(r, float)
+    return np.concatenate([far[(q[:, None] - 2 * G.T @ r[:, a:a + 100]).argmin(0)] for a in range(0, r.shape[1], 100)])
 
 
 def stats(R, seed=SEED):
@@ -88,14 +90,14 @@ def stats(R, seed=SEED):
     for b in range(1, BOOT + 1): W[b] = np.bincount(g.choice(live, len(live)), minlength=n)
     S = {}; q = lambda v: (float(v[0]), *map(float, np.quantile(v[1:], (.025, .975))))
     for size in dict.fromkeys(k[0] for k in R):
-        one, half = rs(R, size, "เดี่ยว", 1., W), rs(R, size, "เดี่ยว", .5, W); S[size] = dict(r={p: q(rs(R, size, "เดี่ยว", p, W)) for p in DRAWS}, b=q(one - half), far=q(one + 3 * (one - half)), top=q(top(one, half)))
+        one, half = rs(R, size, "เดี่ยว", 1., W), rs(R, size, "เดี่ยว", .5, W); S[size] = dict(r={p: q(rs(R, size, "เดี่ยว", p, W)) for p in DRAWS}, b=q(one - half), far=q(curve(np.stack([rs(R, size, "เดี่ยว", p, W) for p in DRAWS]))))
         if any(k[1] == "รวม" for k in R): S[size]["pool"] = q(rs(R, size, "รวม", 1., W)); S[size]["gain"] = q(rs(R, size, "รวม", 1., W) - one); S[size]["same"] = q(rs(R, size, "รวม", .5, W) - one)
     return S
 
 
 def decide(S):
     """ตารางตัดสินของแผน §4"""
-    if all(s["top"][2] < NEED for s in S.values()): return "ปิด"
+    if all(s["far"][2] < NEED for s in S.values()): return "ปิด"
     s = S["เดิม"]
     if s["far"][0] >= NEED and s["b"][1] > 0: return "โตพอ แต่กฎต่างกันตามตลาด" if s["gain"][2] <= 0 else "โตพอ"
     return "ยังบอกไม่ได้"
@@ -103,7 +105,7 @@ def decide(S):
 
 def show(S):
     f = lambda v: f"{v[0]:+.4f} [{v[1]:+.4f}, {v[2]:+.4f}]"
-    return " · ".join(f"{z}: r " + "/".join(f"{s['r'][p][0]:+.4f}" for p in DRAWS) + f" b {f(s['b'])} r+3b {s['far'][0]:+.4f} ขอบบน {s['top'][2]:.4f} รวม−เดี่ยว {f(s['gain'])}" for z, s in S.items())
+    return " · ".join(f"{z}: r " + "/".join(f"{s['r'][p][0]:+.4f}" for p in DRAWS) + f" b {f(s['b'])} ข้อมูล 8 เท่า {f(s['far'])} รวม−เดี่ยว {f(s['gain'])}" for z, s in S.items())
 
 
 # ---------- โลกที่ไม่เห็นทิศจริง ----------
@@ -135,12 +137,11 @@ def truth(Ds, size):
 
 
 def worlds(fx, kind, size, n, seed):
-    # ต้นไม้ใหญ่รันเฉพาะโลก hard ที่ต้นไม้เดิมปิด: "โตพอ" ดูต้นไม้เดิมอย่างเดียว และ "ปิด" ต้องปิดทั้งคู่ คำตอบจึงเท่ากับรันครบ · โลกอื่นรายงานว่า "ต้นไม้เดิมปิด"
+    # ไม่รันต้นไม้ใหญ่: "โตพอ" ดูต้นไม้เดิมอย่างเดียว และ "ปิด" ต้องปิดทั้งคู่ อัตราที่ต้นไม้เดิมปิดผิดจึงเป็นขอบบนของอัตราปิดผิด
     Ds = load(fx); got = {}; print(f"worlds {kind} ฝัง {size} · seed {seed} · code {sha()}", flush=True)
     for k in range(n):
-        t0 = time.time(); E = world(Ds, kind, size, [seed, k]); S = stats(sums(E, run(E, 15, ["เดิม"], [seed, k, 1])[0], 15)); v = decide(S); s = S["เดิม"]; J = dict(kind=kind, size=size, far=s["far"][0], b=s["b"], top=s["top"][2], r=s["r"][1.], gain=s["gain"], r8=truth(E, size) if kind != "null" else 0.)
-        if v == "ปิด" and kind == "hard": S.update(stats(sums(E, run(E, 15, ["ใหญ่"], [seed, k, 1])[0], 15))); v = decide(S)
-        elif v == "ปิด": v = "ต้นไม้เดิมปิด"
+        t0 = time.time(); E = world(Ds, kind, size, [seed, k]); S = stats(sums(E, run(E, 15, ["เดิม"], [seed, k, 1])[0], 15)); v = decide(S); s = S["เดิม"]; J = dict(kind=kind, size=size, far=s["far"], b=s["b"], r=s["r"][1.], gain=s["gain"], r8=truth(E, size) if kind != "null" else 0.)
+        if v == "ปิด": v = "ต้นไม้เดิมปิด"
         got[v] = got.get(v, 0) + 1; print(f"โลก {k} {kind} {size}: {v} · {show(S)} · {time.time() - t0:.0f} วินาที\nJ " + json.dumps(J), flush=True)
     print(f"สรุป {kind} {size}: " + " · ".join(f"{a} {b}/{n}" for a, b in got.items()))
 
@@ -153,7 +154,8 @@ def tail(x, cut, above=True, seed=1):
 
 
 def gate(files):
-    """null, easy: ตอบ "โตพอ" ผิด ขอบบนไม่เกิน 5% · hard ตั้งแต่ 0.05: ตอบ "ปิด" ผิด ขอบบนไม่เกิน 10% · ที่เหลือรายงาน"""
+    """null, easy, hard 0.04: ตอบ "โตพอ" ผิด ขอบบนไม่เกิน 5% · hard 0.06: ตอบ "ปิด" ผิด ขอบบนไม่เกิน 10% · split รายงาน · เฉลยที่วัดได้ต้องอยู่ฝั่งเดียวกับที่เขียนไว้"""
+    LABEL = {("null", 0.): "โตพอ", ("easy", .035): "โตพอ", ("hard", .04): "โตพอ", ("hard", .06): "ปิด", ("split", .06): None}
     W = {}; ok = True; codes = set()
     for f in files:
         for x in open(f, encoding="utf-8"):
@@ -161,10 +163,10 @@ def gate(files):
             codes |= set(re.findall(r"code ([0-9a-f]{64})", x))
     if codes != {sha()}: print("FAIL ผลซ้อมไม่ได้มาจาก code นี้"); ok = False
     for (kind, size), J in sorted(W.items()):
-        g = lambda k: np.array([np.ravel(j[k]) for j in J]); up = [tail(g("far")[:, 0], NEED), tail(g("b")[:, 1], 0)]; up = min(up, key=lambda t: t[1]); shut = tail(g("top")[:, 0], NEED, False); wide = g("r")[:, 0].std(ddof=1), ((g("r")[:, 2] - g("r")[:, 1]) / 3.92).mean(); wb = g("b")[:, 0].std(ddof=1), ((g("b")[:, 2] - g("b")[:, 1]) / 3.92).mean()
-        need = ("โตพอ", up, .05) if kind in ("null", "easy") else ("ปิด", shut, .10) if kind == "hard" and size >= .05 else None; good = need is None or need[1][1] <= need[2]; ok &= good
-        print(f"{kind} {size} · {len(J)} โลก · r {g('r')[:, 0].mean():.4f} · เฉลย 8 เท่า {g('r8').mean():.4f} · r+3b {g('far').mean():.4f} · ตอบโตพอ {up[0]:.1%} (ขอบบน {up[1]:.1%}) · ต้นไม้เดิมปิด {shut[0]:.1%} (ขอบบน {shut[1]:.1%}) · แปรข้ามโลกเทียบช่วงในโลก r {wide[0]:.4f}/{wide[1]:.4f} b {wb[0]:.4f}/{wb[1]:.4f} · รวม−เดี่ยว {g('gain')[:, 0].mean():+.4f} · " + (f"เกณฑ์ {need[0]} ≤ {need[2]:.0%}: {'PASS' if good else 'FAIL'}" if need else "รายงาน"))
-    lost = {("null", 0.), ("easy", .035), ("hard", .05), ("hard", .04), ("split", .06)} - set(W); ok &= not lost; print("GATE", "PASS" if ok else f"FAIL ขาด {lost}" if lost else "FAIL"); return not ok
+        g = lambda k: np.array([np.ravel(j[k]) for j in J]); up = [tail(g("far")[:, 0], NEED), tail(g("b")[:, 1], 0)]; up = min(up, key=lambda t: t[1]); shut = tail(g("far")[:, 2], NEED, False); wide = g("r")[:, 0].std(ddof=1), ((g("r")[:, 2] - g("r")[:, 1]) / 3.92).mean(); wb = g("b")[:, 0].std(ddof=1), ((g("b")[:, 2] - g("b")[:, 1]) / 3.92).mean()
+        lab = LABEL.get((kind, size)); need = {"โตพอ": ("ห้ามโตพอ", up, .05), "ปิด": ("ห้ามปิด", shut, .10)}.get(lab); side = (g("r8").mean() < NEED) == (lab == "โตพอ"); good = need is None or (need[1][1] <= need[2] and side); ok &= good
+        print(f"{kind} {size} · {len(J)} โลก · r {g('r')[:, 0].mean():.4f} · เฉลย 8 เท่า {g('r8').mean():.4f} · ทาย {g('far')[:, 0].mean():.4f} (คลาด {(g('far')[:, 0] - g('r8')[:, 0]).mean():+.4f} ± {(g('far')[:, 0] - g('r8')[:, 0]).std(ddof=1):.4f}) · ตอบโตพอ {up[0]:.1%} (ขอบบน {up[1]:.1%}) · ต้นไม้เดิมปิด {shut[0]:.1%} (ขอบบน {shut[1]:.1%}) · แปรข้ามโลกเทียบช่วงในโลก r {wide[0]:.4f}/{wide[1]:.4f} b {wb[0]:.4f}/{wb[1]:.4f} · รวม−เดี่ยว {g('gain')[:, 0].mean():+.4f} · " + (f"เกณฑ์ {need[0]} ≤ {need[2]:.0%}: {'PASS' if good else 'FAIL' if side else 'FAIL เฉลยผิดฝั่ง'}" if need else "รายงาน"))
+    lost = set(LABEL) - set(W); ok &= not lost; print("GATE", "PASS" if ok else f"FAIL ขาด {lost}" if lost else "FAIL"); return not ok
 
 
 def sha(): return hashlib.sha256(b"".join(open(p, "rb").read().replace(b"\r\n", b"\n") for p in (os.path.join(HERE, "r14_curve.py"), os.path.join(HERE, "r12_cells.py"), C.__file__, Q.__file__))).hexdigest()
@@ -207,9 +209,9 @@ def selftest():
     old = dict(SIZE); SIZE.update({"เดิม": (7, 60), "ใหญ่": (15, 30)}); out, leaf = run(Ds, 15, list(SIZE), 3); S = stats(sums(Ds, out, 15)); T(f"ฝัง 0.1 ได้ r {S['เดิม']['r'][1.][0]:.3f}", .06 < S["เดิม"]["r"][1.][0] < .12); T("ทุกแถวที่วัดมีคำทำนายครั้งเดียว", all(np.isfinite(p).all() for P in out.values() for p in P))
     Z = toy(amp=0., seed=5); S0 = stats(sums(Z, run(Z, 15, ["เดิม"], 3)[0], 15)); T(f"ไม่ฝัง ช่วง r รวมศูนย์ {S0['เดิม']['r'][1.]}", S0["เดิม"]["r"][1.][1] < 0 < S0["เดิม"]["r"][1.][2]); SIZE.update(old)
     p, z = np.full(1000, .5), np.r_[np.ones(600), -np.ones(400)]; D = [dict(week=np.arange(1000) // 50, z={15: z})]; R = sums(D, {("เดิม", "เดี่ยว", 1., 0): [p]}, 15); T("r ไม่ลบค่าเฉลี่ย", abs(rs(R, "เดิม", "เดี่ยว", 1., np.ones((1, 20)))[0] - .2) < 1e-9)
-    T("ขอบ 8 เท่า", np.allclose(top(np.array([.015, .02, .03, -.01, .01]), np.array([.0107, .02, .025, .01, -.01])), [.0413, .02, .0518, 0, .0283], atol=1e-4))
-    mk = lambda t, far, b, gain: dict(top=(0, 0, t), far=(far, 0, 0), b=(0, b, 0), gain=(0, 0, gain)); A = mk(.03, .02, -.1, .1)
-    T("ตารางตัดสิน", [decide(dict(เดิม=a, ใหญ่=b)) for a, b in ((A, A), (A, mk(.05, 0, 0, 0)), (mk(.06, .045, .001, .1), A), (mk(.06, .045, .001, -.001), A), (mk(.06, .045, -.001, .1), A))] == ["ปิด", "ยังบอกไม่ได้", "โตพอ", "โตพอ แต่กฎต่างกันตามตลาด", "ยังบอกไม่ได้"])
+    c0, k0 = np.array([.035, .05, .06]), np.array([1e-4, 2e-3, 5e-3]); F = lambda m: c0 ** 2 / np.sqrt(c0 ** 2 + k0 / m); T("เส้นการเรียนรู้คืนค่าที่ข้อมูล 8 เท่า", np.allclose(curve(np.stack([F(m) for m in DRAWS])), F(8.), atol=6e-4)); T("ไม่มีแรง ทายราวศูนย์", curve(np.zeros((4, 1)))[0] < .002)
+    mk = lambda far, hi, b, gain: dict(far=(far, 0, hi), b=(0, b, 0), gain=(0, 0, gain)); A = mk(.02, .03, -.1, .1)
+    T("ตารางตัดสิน", [decide(dict(เดิม=a, ใหญ่=b)) for a, b in ((A, A), (A, mk(.02, .05, 0, 0)), (mk(.045, .06, .001, .1), A), (mk(.045, .06, .001, -.001), A), (mk(.045, .06, -.001, .1), A))] == ["ปิด", "ยังบอกไม่ได้", "โตพอ", "โตพอ แต่กฎต่างกันตามตลาด", "ยังบอกไม่ได้"])
     t = np.arange(15340 * 1440, 15346 * 1440); c = np.cumsum(np.random.default_rng(2).normal(0, 1e-4, len(t))); M = N.market(t, c, np.unique(t // 15 * 15) + 15); P = prep(M); d = 15343 * 1440 + 600; i = np.flatnonzero(P["day"] == 15343); X, way, ok = N.shape(M); a = np.flatnonzero(M["dec"] == d)[0]; b = i[np.searchsorted(M["dec"][np.isin(M["day"], [15343]) & ok & np.isfinite(M["r"][15])], d)]
     want = (c[np.flatnonzero(t == d + 14)[0]] - c[np.flatnonzero(t == d)[0]]) * way[a] / (M["V"][a] * 15 ** .5); T("ผลที่สอนเท่ากับผลที่วัด (ตัดที่ ±5)", all(np.array_equal(P["y"][h], np.clip(P["z"][h], -5, 5), equal_nan=True) for h in N.HOLDS)); T("ผลที่วัดเริ่มหลังตัดสินใจ 1 นาที", abs(P["z"][15][b] - want) < 1e-9)
     q = tail(np.random.default_rng(3).normal(0, 1, 4000), 1.645); T(f"โอกาสข้ามเส้น {q[0]:.3f}", abs(q[0] - .05) < .01 and q[0] < q[1] < .07)
