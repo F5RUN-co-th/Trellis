@@ -143,6 +143,20 @@
 | spread ทองกว้างช่วงไหนของวัน | PLoS ONE https://pmc.ncbi.nlm.nih.gov/articles/PMC5407636/ | กว้างขึ้นเล็กน้อยราว 22:00 GMT | 2000–2015 | ไม่เกี่ยว | อ่านบางส่วน · ผ่านตัวสรุป [R10] | ประกอบเท่านั้น |
 | MCX เปิดกี่โมง ย้อนหลัง | https://zerodha.com/marketintel/bulletin/204363/extension-of-trading-hours-in-the-commodity-derivatives-segment · https://zerodha.com/marketintel/bulletin/65612/mcx-revision-trading-timings | 09:00 เริ่ม 31 ธ.ค. 2018 · มี.ค. 2018 ใช้ 10:00 | 2018 | ไม่เกี่ยว | อ่านบางส่วน · ผ่านตัวสรุป [R10] | ใช้ตั้งเวลา |
 | ถือทองเฉพาะวันศุกร์ได้เท่าไร (Friday) | Investing.com https://investing.com/analysis/the-strange-behavior-of-gold-investors-from-monday-to-thursday-200263663 | 7.50% ต่อปี ทั้งสัปดาห์ 8.84% · ไม่บอกว่าใครซื้อ · ช่วงปีซ้อนกับ Donati | 2000–2017 | ไม่คิด | อ่านบางส่วน · ผ่านตัวสรุป [R10] | รายวัน ต่ำกว่าเส้น |
+| ขายทองเช้ายุโรปเมื่ออยู่ใต้ค่าเฉลี่ย 5 วันได้กำไรไหม (intraday pattern, short) | Breuer https://www.erfolgreiche-trader-strategien.de/trading-artikel/die-lukrativsten-intraday-muster-gold | 1,120 ไม้ ราว $145,000 ต่อ 1 GC · PF 1.62 · ลดลึก $7,190 | 2009–มิ.ย. 2018 | ค่าคอมเท่านั้น | อ่านบางส่วน · ตารางเป็นรูป [R11] | ไม่ถึงที่ $100 · ในตัวอย่าง |
+| ซื้อทองวันศุกร์ 16:00 ถึงปิดตลาดได้กำไรไหม (Friday, Saisonalität) | Breuer https://hbreuer-trading.de/saisonalitaet-im-tagesverlauf-bei-gold/ | เรียกว่า Anomalie · stop 50 tick · เลขอยู่ในรูป · ไม่บอกว่าใครซื้อ | 2009–2017 | ไม่ทราบ | อ่านบางส่วน [R11] | ยังบอกไม่ได้ |
+| ทะลุกรอบเช้าเอเชียบน GC 16 ปีได้กำไรไหม (range breakout, EA) | bmtrading https://bmtrading.de/blog/gold-ea-metatrader-5/ | 4,218 ไม้ ถูก 50.1% PF 1.17 สุทธิ $78,250 · รวม slippage $51,382 | มิ.ย. 2010–ธ.ค. 2026 ⚠ แตะปี 2021+ | คิด | อ่านบางส่วน [R11] | ไม่ถึง · กำไรต่อความแกว่งไม่เกิน 0.11 · ตระกูล v4 |
+| ซื้อทอง H1 เมื่อแทงเส้นเฉลี่ยแล้วทะลุ high ได้กำไรไหม | MQL5 https://www.mql5.com/ru/blogs/post/773735 | 273 ไม้ ถูก 24% · กำไรต่อความแกว่งไม่เกิน 0.251 ต้อง 0.357 | 2020–2025 ⚠ แตะปี 2021+ | ไม่ชัด | อ่านบางส่วน [R11] | ไม่ถึง |
+| EA ทะลุกรอบ M30 หลายกลยุทธ์บนทองได้กำไรไหม | GOLD VIPER https://www.mql5.com/ru/blogs/post/776860 | 2,806 ไม้ PF 1.51 · ผู้ขาย EA | 2019–2026 ⚠ แตะปี 2021+ | แหล่งว่าเป็นเลขสุทธิ | อ่านบางส่วน [R11] | ยังบอกไม่ได้ |
+| ทองแกว่งช่วงไหนของวัน (รัสเซีย) | MQL5 https://www.mql5.com/ru/blogs/post/780658 · https://www.mql5.com/ru/blogs/post/782241 | วัดความกว้าง ไม่ทายทิศ | 2020–2026 ⚠ แตะปี 2021+ | ไม่เกี่ยว | อ่านบางส่วน [R11] | ไม่ได้คำตอบ |
+| CNN ทายทิศทองรายวันได้ไหม (ตุรกี) | https://dergipark.org.tr/tr/pub/bbd/article/1205299 | ถูก 53.8% | 2007–2021 ⚠ แตะปี 2021+ | ไม่พบ | อ่านบางส่วน [R11] | รายวัน |
+| SVM บนทองรายชั่วโมงได้กำไรต่อไม้เท่าไร | Asian Institute of Management https://bengielynmae.github.io/files/forex-paper.pdf | 375 ไม้ใน 5 เดือน · สุทธิ $0.115 ต่อไม้ (คิดจากกำไรรวม 54%) | ก.ย. 2015–มิ.ย. 2018 | คิด $0.3 วิธีหักไม่ชัด | อ่านบางส่วน · Claude เปิดส่วนจำลอง [R11] | เลือกแบบบนชุดทดสอบ · ทำซ้ำไม่ได้ |
+| RL บน futures เหรียญทองอิหร่านได้ผลไหม | https://www.ensani.ir/fa/article/download/643591 | ช่วงทดสอบ 49.7% Sharpe 1.28 ราว 118 ไม้ | ไม่พบช่วงปี อาจ⚠ แตะปี 2021+ | บอกว่ารวม | อ่านบางส่วน [R11] | ไม่ใช่ทองสากล |
+| ทองขึ้นช่วงเอเชีย ลอนดอน หรือนิวยอร์ก | MQL5 https://www.mql5.com/en/blogs/post/785758 | เอเชีย +$2.13 ต่อวัน · นิวยอร์ก −$0.69 | 2021–2026 ⚠ แตะปี 2021+ | ไม่คิด | อ่านบางส่วน · ผ่านตัวสรุป [R11] | ห้ามใช้เลือก |
+| ทะลุกรอบเอเชียตอนลอนดอนได้กำไรไหม | MQL5 https://www.mql5.com/en/blogs/post/777540 | 715 ไม้ PF 1.38 | 2023–2026 ⚠ แตะปี 2021+ | ไม่บอกขนาด | อ่านบางส่วน · ผ่านตัวสรุป [R11] | ห้ามใช้เลือก |
+| ระบบ MT4 บนทอง 1 นาทีได้ผลไหม | SSRN 2457098 https://www.scribd.com/document/706865493/SSRN-id2457098 | ชนะราว 45% ไม่บอกจำนวนไม้ | ก.ค. 2013–มี.ค. 2014 | มี spread | อ่านบางส่วน [R11] | ยังบอกไม่ได้ |
+| สวนราคาทองแท่ง 2 ชั่วโมงได้ผลไหม | https://algomatictrading.substack.com/p/strategy-7-a-mean-reversion-gold | ชนะ 68.95% เฉลี่ย €64 ต่อไม้ | นอกตัวอย่าง ⚠ แตะปี 2021+ | 0.5 จุด | อ่านบางส่วน · ผ่านตัวสรุป [R11] | ห้ามใช้เลือก |
+| สวนราคาทอง 1 นาทีด้วย z-score ได้ผลไหม | https://falsifylab.substack.com/p/strategy-deep-dive-lyra-gold | 277 ไม้ ชนะ 25.3% ผู้เขียนว่าเป็นผลในตัวอย่าง | ไม่ระบุ | ไม่บอก | อ่านบางส่วน · ผ่านตัวสรุป [R11] | ยังบอกไม่ได้ |
 
 ## อ่านแค่บทคัดย่อ
 
@@ -169,6 +183,11 @@
 | ทะลุกรอบดีขึ้นเมื่อผันผวนสูงไหม | Lundström Day trading returns across volatility states Umeå 861 https://swopec.hhs.se/umnees/abs/umnees0861.htm | ผันผวนสูงสุดต่างจากต่ำสุดราว 200 bp ต่อวัน (น้ำมัน) 150 bp (S&P 500) | ไม่แน่ใจ | ไม่แน่ใจ | บทคัดย่อ · บทคัดย่อ [E6] | ไม่ใช่ทอง · ต้องรู้ความผันผวนก่อนเข้า ซึ่งยังไม่ได้ตรวจ |
 | MCX, DGCX, COMEX และ TOCOM ใครนำราคาทอง | Dutt และ Sehgal 2018 https://econpapers.repec.org/RePEc:sae:metjou:v:17:y:2018:i:1:p:1-17 | DGCX นำราคา · COMEX นำความผันผวน · MCX นำเฉพาะ TOCOM ถึง ส.ค. 2013 | 2008–2015 | ไม่คิด | บทคัดย่อ [R10] | ไม่มีเลข bp |
 | ข่าวกระทบทองอินเดียในวันอย่างไร | Sobti 2021 https://iima.ac.in/sites/default/files/2022-11/Paper-Neharika%20Sobti.pdf | ข่าวสหรัฐแรงกว่าข่าวอินเดีย ไม่มีเลขช่วงเปิด | ไม่ได้จด ⚠ แตะปี 2021+ | ไม่ทราบ | บทคัดย่อ [R10] | ไม่ได้คำตอบ |
+| โครงข่ายประสาทกับ Markov ทายทองได้ไหม (ตุรกี) | https://dergipark.org.tr/tr/pub/ulikidince/article/347048 | "ราว 70%" ไม่บอกวิธีวัด | ไม่ระบุ | ไม่พบ | บทคัดย่อ [R11] | รายวัน |
+| ทองมินิญี่ปุ่นนำทองมินิเกาหลีไหม | https://scholar.kyobobook.co.kr/article/detail/4010070133683 | นำทางเดียว ราว 2 วัน | ต.ค. 2010–มิ.ย. 2013 | ไม่คิด | บทคัดย่อ [R11] | รายวัน |
+| GARCH ทายผลตอบแทนทอง SHFE ไหม | https://koreascience.kr/article/JAKO202232858083856.view | วัดความคลาดเคลื่อน ไม่วัดทิศ | ไม่ทราบ | ไม่คิด | บทคัดย่อ [R11] | แปลงไม่ได้ |
+| Bollinger กับ neural network บน COMEX ระหว่างวันได้กำไรไหม | CityU Hong Kong 2014 https://www.cb.cityu.edu.hk/dba/docs/research/thesis/Dr%20CHEN%20Jordan.pdf | อ้างบวกหลังต้นทุน ไม่มีเลข | ไม่ระบุ | อ้างว่าคิด | บทคัดย่อ [R11] | ยังบอกไม่ได้ |
+| RSI และ Keltner บนทอง 60 นาทีได้ผลไหม | https://ideas.repec.org/a/eee/chsofr/v154y2022ics0960077921010304.html | ชนะซื้อถือ 106.2% และ 64.72% ไม่บอกจำนวนไม้ | 2020–ก.ย. 2021 ⚠ แตะปี 2021+ | ไม่ทราบ | บทคัดย่อ [R11] | ห้ามใช้เลือก |
 
 ## ยังไม่ได้อ่าน เห็นแค่ในผลค้น · เปิดอ่านต่อได้ · ห้ามใช้เป็นหลักฐาน
 
@@ -309,6 +328,12 @@
 | Bitcoin มีทิศตอนเปิดแท่ง 15 นาทีไหม (turn of the candle) | https://researchportal.northumbria.ac.uk/en/publications/turn-of-the-candle-effect-in-bitcoin-returns/ | ผลค้น: 0.58 bp ต่อนาที ตั้งแต่ปี 2020 | ไม่แน่ใจ | ไม่ทราบ | ยังไม่ได้อ่าน · หน้าเว็บตอบ 403 [R10] | ไม่ใช่ทอง |
 | ใกล้ราคาสูงสุด 52 สัปดาห์ทำนายสินค้าไหม (52-week high, anchoring) | Bianchi และคณะ 2016 https://econpapers.repec.org/RePEc:eee:jbfina:v:72:y:2016:i:c:p:133-150 | ผลค้น: เป็นพอร์ตสินค้าหลายตัว ไม่พบเลขของทอง | ไม่แน่ใจ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [R10] | ยังไม่รู้ |
 | ทองช่วงสุดสัปดาห์ให้ผลตอบแทนอย่างไร (weekend returns) | Blose และ Gondhalekar 2013 https://ideas.repec.org/a/bla/acctfi/v53y2013i3p609-622.html | หน้าไม่มีบทคัดย่อ ไม่มีเลข | ไม่แน่ใจ | ไม่ทราบ | ยังไม่ได้อ่าน [R10] | ยังไม่รู้ |
+| ระบบเทรดเหรียญทองอิหร่านระหว่างวันได้ผลไหม | https://sanad.iau.ir/fa/Article/843935 | ผลค้น: แท่ง 30 นาทีเหมาะสุด ไม่มีเลข | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · หน้าไม่โหลด [R11] | ไม่ใช่ทองสากล |
+| ราคา 3 ชั่วโมงหลังเปิดบอกทิศเหรียญทองอิหร่านไหม | https://en.civilica.com/doc/699395/ | ผลค้น: อ้างว่ากำไร ไม่มีเลข | ปลาย 2010–ก.ย. 2015 | ไม่ทราบ | ยังไม่ได้อ่าน · ต่อไม่ได้ [R11] | ไม่ใช่ทองสากล |
+| LSTM กับ SVM ทายทองอิหร่านรายวันไหม | https://civilica.com/doc/2283832/ | ไม่มีเลข | เม.ย. 2020–เม.ย. 2025 ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน · ต่อไม่ได้ [R11] | รายวัน |
+| LSTM และ GRU ทายราคาทองโลกไหม (เวียดนาม) | https://digital.lib.ueh.edu.vn/handle/UEH/76247 | ไม่บอกอัตราถูกทิศ | ก.ค. 2010–มี.ค. 2024 ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน · 502 [R11] | ไม่ใช่ระหว่างวัน |
+| ML ทายทอง 5 นาทีได้ไหม | Groningen https://campus-fryslan.studenttheses.ub.rug.nl/751/1/Thesis---Alireza-Behjoee.pdf | อ้างถูก 82.10% จากหนึ่งสัปดาห์ | 2025 ⚠ แตะปี 2021+ | ไม่ทราบ | ยังไม่ได้อ่าน · ผลค้น [R11] | ห้ามใช้เลือก |
+| random forest ทายทองหลายกรอบเวลาไหม | Ancona https://tesi.univpm.it/retrieve/9d54f7a9-55a0-4166-beb7-da3313d078f4/Final%20Project%20-%20edited.pdf | ผลค้น: R² ของผลตอบแทนติดลบเล็กน้อย | ไม่ทราบ | ไม่ทราบ | ยังไม่ได้อ่าน · 403 [R11] | หลักฐานค้าน |
 
 ## เปิดไม่ได้ · ถ้าพบฉบับอื่นเปิดอ่านต่อได้ · ห้ามใช้เป็นหลักฐาน
 
@@ -1212,3 +1237,83 @@
 - [R10] วันศุกร์ (Engineer) · ครบ 1 คำ:
   - gold Friday effect day of the week returns gold futures spot weekend risk short covering study before 2020
 - [R10] เปิดไม่ได้: https://core.ac.uk/download/201399031.pdf (403)
+- [R11] ฎ1 รัสเซีย · ครบ 7 คำ:
+  - внутридневная торговля золото фьючерс прогнозирование направления вне выборки доходность сделок исследование
+  - золото внутридневная стратегия GOLD фьючерс Мосбиржа тест результаты средняя сделка количество сделок профит-фактор форвард
+  - прогнозирование цены золота нейронная сеть часовые данные торговая стратегия вневыборочная прибыль XAUUSD
+  - золото время суток закономерность азиатская сессия лондонская сессия статистика доходность по часам XAUUSD
+  - рынок золота внутридневные аномалии эффективность рынка высокочастотные данные сверхреакция аномальная доходность
+  - золото фьючерс внутридневная доходность предсказуемость статья журнал часовые пятиминутные данные
+  - алготрейдинг золото GOLD тестирование стратегии 5 минут 2010-2020 средняя сделка пунктов out-of-sample
+- [R11] ฎ1 ตุรกี · ครบ 6 คำ:
+  - altın gün içi fiyat yönü tahmini saatlik veri makine öğrenmesi işlem stratejisi getiri DergiPark ons altın
+  - altın vadeli işlem gün içi momentum yüksek frekanslı veri getiri öngörülebilirlik VİOP ons altın 5 dakikalık
+  - XAUUSD algoritmik ticaret stratejisi 15 dakikalık saatlik backtest işlem sayısı kazanma oranı kâr faktörü tez altın
+  - altın piyasası gün içi anomali saat etkisi seans getirisi Borsa İstanbul Kıymetli Madenler Londra fixing teknik analiz işlem kuralları maliyet
+  - altın gün içi yüksek frekanslı getiri tahmin alım satım stratejisi doktora yüksek lisans tezi dakikalık veri
+  - altın fiyatı saatlik veri LSTM derin öğrenme yön doğruluk al sat simülasyonu kâr XAU/USD forex
+- [R11] ฎ1 เยอรมัน · ครบ 5 คำ:
+  - Gold Intraday Handelsstrategie Backtest Trades durchschnittlicher Gewinn pro Trade Out-of-Sample Gold Future
+  - Goldpreis Intraday Muster Tageszeit Saisonalität Uhrzeit Rendite Statistik Fixing Nachmittag
+  - Dissertation Goldmarkt Hochfrequenzdaten Intraday Renditen Vorhersagbarkeit technische Handelsregeln Transaktionskosten
+  - Gold Daytrading Strategie Ausbruch Opening Range XAUUSD Ergebnis Trades Trefferquote Profitfaktor Test 10 Jahre Kosten
+  - Gold Future Handelssystem Intraday short Vormittag Backtest Ergebnis je Trade Euro Slippage TRADERS Magazin OR Kagels OR Godmode
+- [R11] ฎ2 เกาหลี · ครบ 7 คำ:
+  - 금 선물 일중 수익률 예측 실증분석 고빈도 자료
+  - 금 선물 가격 방향성 예측 딥러닝 분봉 백테스트 수수료 표본외 논문
+  - 골드 XAUUSD 자동매매 백테스트 거래 횟수 평균 손익 샤프지수 5분봉 검증
+  - KRX 금시장 국제 금 선물 일중 정보전달 선도 지연 가격발견 고빈도 KCI
+  - 금 가격 예측 머신러닝 시간봉 방향 정확도 수익률 학위논문
+  - 금 골드 해외선물 시스템트레이딩 백테스트 승률 손익비 시간대
+  - 국제 금 가격 시간대별 수익률 아시아 런던 뉴욕 장중 이상현상 금 현물 실증
+- [R11] ฎ2 เปอร์เซีย · ครบ 11 คำ:
+  - پیش بینی جهت قیمت طلا درون روزی یادگیری ماشین اونس جهانی معاملات الگوریتمی
+  - استراتژی معاملاتی طلا XAUUSD بک تست تایم فریم ۵ دقیقه تعداد معاملات میانگین سود نسبت شارپ
+  - پیش بینی بازده درون روزی قراردادهای آتی سکه طلا داده های پربسامد بورس کالا مقاله
+  - سودآوری قواعد تحلیل تکنیکال بازار جهانی طلا داده ساعتی هزینه معاملاتی خارج از نمونه
+  - پیش بینی قیمت اونس طلا داده درون روزی یادگیری عمیق دقت جهت سودآوری
+  - معاملات الگوریتمی آتی سکه طلا استراتژی درون روزی بازده هزینه معاملات آزمون خارج از نمونه
+  - ارایه سیستم معاملات الگوریتمی برای قرارداد آتی سکه طلا مبتنی بر داده های درون روزی چکیده ۳۰ دقیقه
+  - بررسی سودآوری استراتژی انجام معاملات با قیمت های آغازین آتی سکه سه ساعت بعد از آغاز معاملات نتایج بازده
+  - بک تست استراتژی طلا انس جهانی نتایج وین ریت تعداد معامله سشن لندن نیویورک آسیا اسپرد
+  - استراتژی معاملات با قیمت های آغازین قراردادهای آتی سکه بورس کالای ایران سودآور آذر ۱۳۸۹ شهریور ۱۳۹۴
+  - طراحی الگوریتم معاملات الگوریتمی بهینه در بازار آتی سکه یادگیری تقویتی عمیق نسبت شارپ تعداد معاملات
+- [R11] ฎ2 เวียดนาม · ครบ 7 คำ:
+  - dự báo xu hướng giá vàng trong ngày học máy XAUUSD khung 5 phút ngoài mẫu luận văn
+  - chiến lược giao dịch vàng XAUUSD backtest số lệnh lợi nhuận trung bình mỗi lệnh hệ số Sharpe M15 kiểm định
+  - giá vàng thế giới dữ liệu tần suất cao lợi suất trong ngày khả năng dự báo nghiên cứu thực nghiệm tạp chí
+  - EA vàng MT5 kết quả backtest 2010 2020 phiên Á phiên Mỹ thống kê theo giờ vàng tăng giảm kiểm chứng
+  - dự báo giá vàng mô hình học sâu độ chính xác chiều hướng dữ liệu theo giờ tạp chí khoa học
+  - backtest vàng XAUUSD Python kết quả tỷ lệ thắng spread kiểm tra ngoài mẫu bot giao dịch chia sẻ
+  - nghiên cứu hiệu ứng trong ngày giá vàng phiên châu Á phiên London lợi suất theo giờ vàng giao ngay luận án
+- [R11] ฎ3 อังกฤษ ค้นจากขนาดผล · ครบ 29 คำ:
+  - gold intraday trading strategy out-of-sample average profit per trade basis points 30-minute holding period XAUUSD Sharpe ratio thesis
+  - gold futures 5-minute returns directional accuracy out-of-sample 60% hit rate intraday prediction dissertation repository
+  - intraday momentum reversal commodity futures appendix table results by commodity gold GC Sharpe ratio half-hour out-of-sample number of trades
+  - market intraday trading rules gold spot high-frequency data 2008-2018 net profit per trade breakeven transaction cost basis points technical rules one-hour
+  - master's thesis XAU/USD hourly data machine learning classification up down accuracy out-of-sample trading simulation average return per trade walk-forward 2010-2019
+  - PhD thesis high-frequency futures trading gold silver copper intraday strategy results per contract mean profit per trade standard deviation number of trades out-of-sample
+  - deep learning intraday futures 15-minute bars portfolio 40+ futures contracts per-asset results table gold hit rate average profit per trade
+  - GLD ETF intraday return predictability 30-minute out-of-sample R-squared economic value success rate gold ETF half-hour
+  - intraday pairs trading gold silver platinum futures high-frequency spread mean reversion out-of-sample return per trade basis points minutes
+  - genetic programming OR reinforcement learning intraday gold trading 10-minute OR 15-minute bars out-of-sample Sharpe after costs trades per year working paper
+  - Gil Cohen RSI Keltner channel gold intraday "percent profitable" OR "profit factor" sixty-minute bars precious metals algorithmic trading results table
+  - working paper algorithmic investment strategies intraday gold 5-minute 15-minute 30-minute hourly data LSTM information ratio walk-forward out-of-sample bitcoin gold S&P 500
+  - overreaction OR contrarian strategy gold hourly returns after large intraday price moves number of trades "% successful" average profit per deal gold
+  - order book imbalance gold futures GC prediction 5 to 60 minute horizon out-of-sample accuracy per instrument table COMEX deep learning
+  - COMEX gold futures 1-minute data 2000s trading rule profit per round trip after commission intraday filter rule channel breakout study dissertation
+  - intraday trading strategy futures university thesis repository "gold" table "average trade" "number of trades" "standard deviation" opening range OR momentum OR mean reversion 2005-2015 out-of-sample 60 minutes
+  - intraday return predictability across futures markets equity bond currency commodity individual contract results online appendix gold t-statistic Sharpe ratio previous day same half-hour periodicity
+  - trend following strategy gold futures Bollinger band artificial neural network intraday high frequency back-test win rate profit per trade doctoral thesis Hong Kong COMEX
+  - Shanghai gold futures intraday trading strategy minute data out-of-sample winning rate average return per trade Sharpe English paper 2009-2019 15 minutes
+  - MCX gold futures intraday trading rule minute data hit ratio profit per trade out-of-sample India thesis shodhganga 30 minute
+  - TOCOM gold futures intraday return predictability tick data trading simulation profit per trade percent correct direction minutes
+  - sign prediction high-frequency returns gold spot 10-minute 30-minute 60-minute logistic OR probit OR random forest "gold" success ratio Pesaran-Timmermann out-of-sample intraday metals
+  - performance of intraday technical trading China gold market 5-minute Shanghai Futures Exchange out-of-sample break-even transaction cost basis points moving average results
+  - intraday gold return predictability after signal "basis points" next 15 minutes next 30 minutes next 60 minutes post-event drift gold futures 2004-2018 statistically significant profitable after bid-ask spread
+  - high-frequency futures trading strategy paper table by contract "Gold" "Hit rate" "Avg. profit" ticks per trade CME intraday statistical learning 2010-2016
+  - gold intraday strategy percent winning trades 60% average holding time 30 minutes futures backtest 2008-2020 out-of-sample average trade dollars mean reversion 5-minute bars
+  - bachelor OR master thesis Erasmus OR Tilburg OR Lund OR Aalto intraday gold futures trading strategy high-frequency profitability after transaction costs Sharpe ratio 5-minute data
+  - intraday commodity futures return prediction machine learning table by commodity gold silver crude oil copper out-of-sample directional accuracy hourly 2010-2020 Diebold Mariano trading profits per trade
+  - gold high-frequency "per trade" "basis points" intraday strategy journal article spot gold futures 1-minute out-of-sample hit ratio 58% OR 59% OR 60% OR 61% OR 62%
+- [R11] เปิดไม่ได้: goldseiten.de/artikel/1917 (403) · core.ac.uk 157632406 (403) · scholars.cityu.edu.hk (403) · repositorio.ucp.pt (กันบอต) · open.uct.ac.za (502) · earticle A249040 (403) · Hugging Face GC_F_15m_meta (401) · ยังไม่ได้อ่าน: godmode-trader.de 6867976 · publications.hse.ru 1064710423
