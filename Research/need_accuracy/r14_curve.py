@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """r14_curve — ขั้น A ของ r14_plan.md: ข้อมูลเรียนมากขึ้นทำให้แรงของสัญญาณโตไหม · EURUSD และ USDJPY เท่านั้น ไม่อ่านไฟล์ทอง
-usage: r14_curve.py --selftest | time <fx.npz> | worlds <fx.npz> <null|hard|easy|split> <r ที่ฝัง> <จำนวนโลก> <seed> | test <fx.npz> <โฟลเดอร์ผล>
-worlds = ราคาจริงที่สลับเครื่องหมายผลทั้งวันก่อนเรียน จึงไม่เห็นทิศจริง แล้วฝังกฎ · test = เปิดทิศจริงครั้งเดียว ต้องมีสถานะ FREEZE ในแผน
+usage: r14_curve.py --selftest | time <fx.npz> | worlds <fx.npz> <null|hard|easy|split> <r ที่ฝัง> <จำนวนโลก> <seed> | gate <ไฟล์ผลซ้อม ...> | test <fx.npz>
+worlds = ราคาจริงที่สลับเครื่องหมายผลทั้งวันก่อนเรียน จึงไม่เห็นทิศจริง แล้วฝังกฎ · test = เปิดทิศจริงครั้งเดียว: สถานะ FREEZE ในแผนต้องมี sha ของ code และโฟลเดอร์ผลต้องยังไม่มี
 ปีแบ่งสามกลุ่มสลับกัน วัดหนึ่งกลุ่ม เรียนสองกลุ่ม เว้นหนึ่งสัปดาห์รอบปีที่วัด · สุ่มสัปดาห์เรียน 1/8 1/4 1/2 และทั้งหมด 8 4 2 1 ชุด
-r = ผลรวม(ทำนาย × ผล) / ราก(ผลรวมทำนาย² × ผลรวมผล²) ไม่ลบค่าเฉลี่ย · ผลที่ใช้วัดเข้าช้า 1 นาที · ช่วง 95% จากสุ่มสัปดาห์ซ้ำ สองตลาดใช้สัปดาห์เดียวกัน"""
-import hashlib, os, sys, time
+r = ผลรวม(ทำนาย × ผล) / ราก(ผลรวมทำนาย² × ผลรวมผล²) ไม่ลบค่าเฉลี่ย · ผลที่ใช้เรียนและวัดเข้าช้า 1 นาทีเหมือนกัน (ตอนเรียนตัดที่ ±5) · ช่วง 95% จากสุ่มสัปดาห์ซ้ำ สองตลาดใช้สัปดาห์เดียวกัน"""
+import hashlib, json, os, re, sys, time
 import numpy as np
 import r12_cells as N, in2_combo as C, in1_path as Q
 NAMES, DRAWS, SEED, NEED, BOOT, CAP = ("EURUSD", "USDJPY"), {.125: 8, .25: 4, .5: 2, 1.: 1}, 20261228, .040, 2000, 2 ** .5
 SIZE = {"เดิม": (15, 200), "ใหญ่": (63, 400)}; HERE = os.path.dirname(os.path.abspath(__file__)); PLAN = os.path.join(HERE, "r14_plan.md")
+FXSHA, OUT = "d096d1b7", "/home/dev-ai/trellis-test/probe_r14/test_out"
 
 
 def prep(M):
@@ -16,8 +17,8 @@ def prep(M):
     X, way, ok = N.shape(M); D = dict(X=X, week=(M["day"] + 3) // 7, day=M["day"], yr=M["yr"], y={}, z={}); keep = ok.copy()
     k = np.searchsorted(M["t"], M["dec"] + 1) - 1; fresh = M["t"][np.maximum(k, 0)] >= M["dec"]
     for h in N.HOLDS:
-        s = way / (M["V"] * h ** .5); j = np.searchsorted(M["t"], M["dec"] + h) - 1; D["y"][h] = np.clip(M["r"][h] * s, -5, 5); D["z"][h] = np.where(fresh & np.isfinite(M["r"][h]), (M["c"][j] - M["c"][k]) * s, np.nan)
-    keep &= np.isfinite(D["y"][15]) & np.isfinite(D["z"][15]); D["y"][60] = np.where(np.isfinite(D["z"][60]), D["y"][60], np.nan); i = np.flatnonzero(keep)
+        s = way / (M["V"] * h ** .5); j = np.searchsorted(M["t"], M["dec"] + h) - 1; D["z"][h] = np.where(fresh & np.isfinite(M["r"][h]), (M["c"][j] - M["c"][k]) * s, np.nan); D["y"][h] = np.clip(D["z"][h], -5, 5)
+    keep &= np.isfinite(D["z"][15]); i = np.flatnonzero(keep)
     return dict(X=X[i], way=way[i], week=D["week"][i], day=D["day"][i], yr=D["yr"][i], y={h: v[i] for h, v in D["y"].items()}, z={h: v[i] for h, v in D["z"].items()})
 
 
@@ -118,32 +119,68 @@ def world(Ds, kind, size, seed):
     g = np.random.default_rng(seed); lo = min(D["day"].min() for D in Ds); f = g.integers(0, 2, max(D["day"].max() for D in Ds) - lo + 1) * 2 - 1; out = []; base = int(g.integers(1 << 30))
     for a, D in enumerate(Ds):
         s = f[D["day"] - lo]; E = dict(D); add = {h: 0. for h in N.HOLDS}
-        if kind != "null": v = rule(D["X"], "easy" if kind == "easy" else "hard", np.random.default_rng(base + (a if kind == "split" else 0))); add = {h: size * np.nanstd(D["z"][h]) * v for h in N.HOLDS}
+        if kind != "null": v = rule(D["X"], "easy" if kind == "easy" else "hard", np.random.default_rng(base + (a if kind == "split" else 0))); add = {h: size * np.nanstd(D["z"][h]) * v for h in N.HOLDS}; E["rule"], E["calm"] = v, D["z"][15] * s / 8 ** .5 + add[15]
         E["y"] = {h: D["y"][h] * s + add[h] for h in N.HOLDS}; E["z"] = {h: D["z"][h] * s + add[h] for h in N.HOLDS}; out.append(E)
     return out
+
+
+def truth(Ds, size):
+    """เฉลย: r ที่ต้นไม้เดิมจะได้ถ้ามีข้อมูล 8 เท่า = ลดส่วนสุ่มของผลที่สอนลงราก 8 เท่า แล้ววัดคำทำนายกับกฎที่ฝัง"""
+    v = []
+    for D in Ds:
+        p = np.full(len(D["yr"]), np.nan)
+        for f in range(3): te, tr = split(D, f); p[te] = fit(D["X"][tr], D["calm"][tr].astype(np.float32), None, "เดิม", 1000).predict(D["X"][te], num_threads=1)
+        v.append(size * (p * D["rule"]).sum() / np.sqrt((p * p).sum() * (D["rule"] ** 2).sum()))
+    return float(np.mean(v))
 
 
 def worlds(fx, kind, size, n, seed):
     # ต้นไม้ใหญ่รันเฉพาะโลก hard ที่ต้นไม้เดิมปิด: "โตพอ" ดูต้นไม้เดิมอย่างเดียว และ "ปิด" ต้องปิดทั้งคู่ คำตอบจึงเท่ากับรันครบ · โลกอื่นรายงานว่า "ต้นไม้เดิมปิด"
     Ds = load(fx); got = {}; print(f"worlds {kind} ฝัง {size} · seed {seed} · code {sha()}", flush=True)
     for k in range(n):
-        t0 = time.time(); E = world(Ds, kind, size, [seed, k]); S = stats(sums(E, run(E, 15, ["เดิม"], [seed, k, 1])[0], 15)); v = decide(S)
+        t0 = time.time(); E = world(Ds, kind, size, [seed, k]); S = stats(sums(E, run(E, 15, ["เดิม"], [seed, k, 1])[0], 15)); v = decide(S); s = S["เดิม"]; J = dict(kind=kind, size=size, far=s["far"][0], b=s["b"], top=s["top"][2], r=s["r"][1.], gain=s["gain"], r8=truth(E, size) if kind != "null" else 0.)
         if v == "ปิด" and kind == "hard": S.update(stats(sums(E, run(E, 15, ["ใหญ่"], [seed, k, 1])[0], 15))); v = decide(S)
         elif v == "ปิด": v = "ต้นไม้เดิมปิด"
-        got[v] = got.get(v, 0) + 1; print(f"โลก {k} {kind} {size}: {v} · {show(S)} · {time.time() - t0:.0f} วินาที", flush=True)
+        got[v] = got.get(v, 0) + 1; print(f"โลก {k} {kind} {size}: {v} · {show(S)} · {time.time() - t0:.0f} วินาที\nJ " + json.dumps(J), flush=True)
     print(f"สรุป {kind} {size}: " + " · ".join(f"{a} {b}/{n}" for a, b in got.items()))
+
+
+def tail(x, cut, above=True, seed=1):
+    """โอกาสที่ค่าจะข้ามเส้น คิดจากค่าเฉลี่ยและส่วนเบี่ยงเบนข้ามโลก → (ค่ากลาง, ขอบบน 95%)"""
+    from statistics import NormalDist
+    x = np.asarray(x, float) * (1 if above else -1); cut = cut if above else -cut; n, m, d = len(x), x.mean(), max(x.std(ddof=1), 1e-6); g = np.random.default_rng(seed); sd = d * np.sqrt((n - 1) / g.chisquare(n - 1, 4000)); mu = m + sd / n ** .5 * g.normal(size=4000); F = NormalDist().cdf
+    return F((m - cut) / d), float(np.quantile([F(a) for a in (mu - cut) / sd], .95))
+
+
+def gate(files):
+    """null, easy: ตอบ "โตพอ" ผิด ขอบบนไม่เกิน 5% · hard ตั้งแต่ 0.05: ตอบ "ปิด" ผิด ขอบบนไม่เกิน 10% · ที่เหลือรายงาน"""
+    W = {}; ok = True; codes = set()
+    for f in files:
+        for x in open(f, encoding="utf-8"):
+            if x.startswith("J "): j = json.loads(x[2:]); W.setdefault((j["kind"], j["size"]), []).append(j)
+            codes |= set(re.findall(r"code ([0-9a-f]{64})", x))
+    if codes != {sha()}: print("FAIL ผลซ้อมไม่ได้มาจาก code นี้"); ok = False
+    for (kind, size), J in sorted(W.items()):
+        g = lambda k: np.array([np.ravel(j[k]) for j in J]); up = [tail(g("far")[:, 0], NEED), tail(g("b")[:, 1], 0)]; up = min(up, key=lambda t: t[1]); shut = tail(g("top")[:, 0], NEED, False); wide = g("r")[:, 0].std(ddof=1), ((g("r")[:, 2] - g("r")[:, 1]) / 3.92).mean(); wb = g("b")[:, 0].std(ddof=1), ((g("b")[:, 2] - g("b")[:, 1]) / 3.92).mean()
+        need = ("โตพอ", up, .05) if kind in ("null", "easy") else ("ปิด", shut, .10) if kind == "hard" and size >= .05 else None; good = need is None or need[1][1] <= need[2]; ok &= good
+        print(f"{kind} {size} · {len(J)} โลก · r {g('r')[:, 0].mean():.4f} · เฉลย 8 เท่า {g('r8').mean():.4f} · r+3b {g('far').mean():.4f} · ตอบโตพอ {up[0]:.1%} (ขอบบน {up[1]:.1%}) · ต้นไม้เดิมปิด {shut[0]:.1%} (ขอบบน {shut[1]:.1%}) · แปรข้ามโลกเทียบช่วงในโลก r {wide[0]:.4f}/{wide[1]:.4f} b {wb[0]:.4f}/{wb[1]:.4f} · รวม−เดี่ยว {g('gain')[:, 0].mean():+.4f} · " + (f"เกณฑ์ {need[0]} ≤ {need[2]:.0%}: {'PASS' if good else 'FAIL'}" if need else "รายงาน"))
+    lost = {("null", 0.), ("easy", .035), ("hard", .05), ("hard", .04), ("split", .06)} - set(W); ok &= not lost; print("GATE", "PASS" if ok else f"FAIL ขาด {lost}" if lost else "FAIL"); return not ok
 
 
 def sha(): return hashlib.sha256(b"".join(open(p, "rb").read().replace(b"\r\n", b"\n") for p in (os.path.join(HERE, "r14_curve.py"), os.path.join(HERE, "r12_cells.py"), C.__file__, Q.__file__))).hexdigest()
 
 
-def test(fx, folder):
-    if not any(x.startswith("**สถานะ:** FREEZE") for x in open(PLAN, encoding="utf-8")): sys.exit("STOP: แผนยังไม่ FREEZE")
+def test(fx):
+    folder = OUT
+    if not any(x.startswith("**สถานะ:** FREEZE") and sha() in x for x in open(PLAN, encoding="utf-8")): sys.exit("STOP: แผนยังไม่ FREEZE หรือ code ไม่ตรงกับที่ FREEZE")
+    if not hashlib.sha256(open(fx, "rb").read()).hexdigest().startswith(FXSHA): sys.exit("STOP: fx.npz ไม่ใช่ไฟล์ที่ผ่านด่านนาฬิกา")
     os.makedirs(folder); Ds = load(fx); print(f"[SIM ค่าเงิน 2012–2020] test · code {sha()} · fx {hashlib.sha256(open(fx, 'rb').read()).hexdigest()} · แถว {[len(D['yr']) for D in Ds]}", flush=True)
-    out, leaf = run(Ds, 15, list(SIZE), SEED); R = sums(Ds, out, 15); np.savez(os.path.join(folder, "curve15.npz"), **{"|".join(map(str, k)): v for k, v in R.items()}); S = stats(R); print(f"ผลขั้น A: {decide(S)}\n{show(S)}", flush=True)
+    out, leaf = run(Ds, 15, list(SIZE), SEED); np.savez(os.path.join(folder, "rows15.npz"), **{f"{n}|{k}": D[k] for n, D in zip(NAMES, Ds) for k in ("day", "week", "yr", "way")}, **{f"{n}|z": D["z"][15] for n, D in zip(NAMES, Ds)}, **{"|".join(map(str, k)) + f"|{n}": p for k, P in out.items() for n, p in zip(NAMES, P)}); R = sums(Ds, out, 15); np.savez(os.path.join(folder, "curve15.npz"), **{"|".join(map(str, k)): v for k, v in R.items()}); S = stats(R); print(f"ผลขั้น A: {decide(S)}\n{show(S)}", flush=True)
     for z, s in S.items():
         for p, v in s["r"].items(): print(f"{z} เดี่ยว ข้อมูล {p}: r {v[0]:+.4f} [{v[1]:+.4f}, {v[2]:+.4f}] · ใบ {leaf[(z, 'เดี่ยว', p)]:.0f}")
         print(f"{z} รวมสองตลาด ทั้งหมด: r {s['pool'][0]:+.4f} [{s['pool'][1]:+.4f}, {s['pool'][2]:+.4f}] · แถวเท่ากันแต่สองตลาด ลบ ตลาดเดียว {s['same'][0]:+.4f} [{s['same'][1]:+.4f}, {s['same'][2]:+.4f}]")
+        print(f"{z} รายชุดสุ่ม: " + " · ".join(f"{p}: " + " ".join(f"{rs({k: v}, z, 'เดี่ยว', p, np.ones((1, len(v))))[0]:+.4f}" for k, v in R.items() if k[:3] == (z, "เดี่ยว", p)) for p in DRAWS) + f" · (รวม − เดี่ยว) − b = {s['gain'][0] - s['b'][0]:+.4f}")
+        print(f"{z} รายปี ข้อมูลทั้งหมด: " + " ".join(f"{y}:" + "/".join(f"{(p[g] * D['z'][15][g]).sum() / np.sqrt((p[g] ** 2).sum() * (D['z'][15][g] ** 2).sum()):+.3f}" for D, p in zip(Ds, out[(z, 'เดี่ยว', 1., 0)]) for g in [D["yr"] == y]) for y in range(2012, 2021)))
     W = np.ones((1, len(next(iter(R.values())))))
     for a, s in enumerate(NAMES): print(f"{s}: " + " · ".join(f"{z} {p}: {rs({k: v[:, a:a + 1] for k, v in R.items()}, z, 'เดี่ยว', p, W)[0]:+.4f}" for z in SIZE for p in DRAWS))
     for z in SIZE:
@@ -152,8 +189,8 @@ def test(fx, folder):
             for D, p in zip(Ds, out[(z, "เดี่ยว", 1., 0)]):
                 v = []
                 for f in range(3): te = np.flatnonzero((D["yr"] - 2012) % 3 == f); i = te[np.abs(p[te]) >= np.quantile(np.abs(p[te]), 1 - q)]; v.append(np.sign(p[i]) * D["z"][15][i])
-                v = np.concatenate(v); g.append(v.mean() / v.std())
-            print(f"{z} กลุ่มแรงสุด {q:.0%}: g {np.mean(g):+.4f} · คาดจาก r ถ้าแจกแจงปกติ {S[z]['r'][1.][0] * {.05: 2.34, .01: 2.89}[q]:+.4f}")
+                v = np.concatenate(v); g.append((v.mean() / v.std(), 1 / len(v) ** .5))
+            print(f"{z} กลุ่มแรงสุด {q:.0%}: g {np.mean([a for a, _ in g]):+.4f} ± {1.96 * np.mean([b for _, b in g]):.4f} (คิดแบบสองตลาดเดินพร้อมกัน) · คาดจาก r ถ้าแจกแจงปกติ {S[z]['r'][1.][0] * {.05: 2.34, .01: 2.89}[q]:+.4f}")
     R = sums(Ds, run(Ds, 60, ["เดิม"], SEED)[0], 60); np.savez(os.path.join(folder, "curve60.npz"), **{"|".join(map(str, k)): v for k, v in R.items()}); print("ถือ 60 รายงานคู่ ไม่ใช้ตัดสิน: " + show(stats(R)))
 
 
@@ -174,7 +211,8 @@ def selftest():
     mk = lambda t, far, b, gain: dict(top=(0, 0, t), far=(far, 0, 0), b=(0, b, 0), gain=(0, 0, gain)); A = mk(.03, .02, -.1, .1)
     T("ตารางตัดสิน", [decide(dict(เดิม=a, ใหญ่=b)) for a, b in ((A, A), (A, mk(.05, 0, 0, 0)), (mk(.06, .045, .001, .1), A), (mk(.06, .045, .001, -.001), A), (mk(.06, .045, -.001, .1), A))] == ["ปิด", "ยังบอกไม่ได้", "โตพอ", "โตพอ แต่กฎต่างกันตามตลาด", "ยังบอกไม่ได้"])
     t = np.arange(15340 * 1440, 15346 * 1440); c = np.cumsum(np.random.default_rng(2).normal(0, 1e-4, len(t))); M = N.market(t, c, np.unique(t // 15 * 15) + 15); P = prep(M); d = 15343 * 1440 + 600; i = np.flatnonzero(P["day"] == 15343); X, way, ok = N.shape(M); a = np.flatnonzero(M["dec"] == d)[0]; b = i[np.searchsorted(M["dec"][np.isin(M["day"], [15343]) & ok & np.isfinite(M["r"][15])], d)]
-    want = (c[np.flatnonzero(t == d + 14)[0]] - c[np.flatnonzero(t == d)[0]]) * way[a] / (M["V"][a] * 15 ** .5); T("ผลที่วัดเริ่มหลังตัดสินใจ 1 นาที", abs(P["z"][15][b] - want) < 1e-9)
+    want = (c[np.flatnonzero(t == d + 14)[0]] - c[np.flatnonzero(t == d)[0]]) * way[a] / (M["V"][a] * 15 ** .5); T("ผลที่สอนเท่ากับผลที่วัด (ตัดที่ ±5)", all(np.array_equal(P["y"][h], np.clip(P["z"][h], -5, 5), equal_nan=True) for h in N.HOLDS)); T("ผลที่วัดเริ่มหลังตัดสินใจ 1 นาที", abs(P["z"][15][b] - want) < 1e-9)
+    q = tail(np.random.default_rng(3).normal(0, 1, 4000), 1.645); T(f"โอกาสข้ามเส้น {q[0]:.3f}", abs(q[0] - .05) < .01 and q[0] < q[1] < .07)
     f = world(Ds, "null", 0, 1); T("โลกสุ่มกลับเครื่องหมายทั้งวันพร้อมกันสองตลาด", all(len(np.unique((e["y"][15] / D["y"][15])[D["day"] == q].round(6))) == 1 for e, D in zip(f, Ds) for q in np.unique(D["day"])[:40]) and np.allclose((f[0]["y"][15] / Ds[0]["y"][15])[::12], (f[1]["y"][15] / Ds[1]["y"][15])[::12]))
     print("SELFTEST", "FAIL " + str(bad) if bad else "PASS"); return bool(bad)
 
@@ -186,5 +224,6 @@ if __name__ == "__main__":
         Ds = load(a[1]); E = world(Ds, "null", 0, 0); print([len(D["yr"]) for D in Ds]); t0 = time.time()
         for z in SIZE: run(E, 15, [z], 0); print(z, f"{time.time() - t0:.0f} วินาที", flush=True); t0 = time.time()
     elif len(a) == 6 and a[0] == "worlds" and a[2] in ("null", "hard", "easy", "split"): worlds(a[1], a[2], float(a[3]), int(a[4]), int(a[5]))
-    elif len(a) == 3 and a[0] == "test": test(a[1], a[2])
+    elif len(a) > 1 and a[0] == "gate": sys.exit(gate(a[1:]))
+    elif len(a) == 2 and a[0] == "test": test(a[1])
     else: sys.exit(__doc__)
