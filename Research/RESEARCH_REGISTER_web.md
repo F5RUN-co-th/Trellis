@@ -1355,3 +1355,12 @@
   - dealer quote skewing bid ask asymmetric shading predicts exchange rate returns minutes ahead empirical dealer inventory spot FX
   - bid-side ask-side order book slope OR quote change asymmetry predicts gold futures OR currency futures returns 1-minute 5-minute horizon economic value after spread
   - forecasting exchange rates using cointegration models and intra-day data bid ask quotes triangle out-of-sample transaction costs
+- [M12] ทีม SE คิดสูตร ผสมสูตร และศาสตร์อื่น (28 ธ.ค. 2026) · ได้ผลค้น ใช้เป็นที่มาของแนวใน `Research/need_accuracy/r26_ideas.md` · ครบ 7 คำ:
+  - asymmetric bid and ask quote revisions covariance of spread changes and midquote changes predict returns foreign exchange error correction ask bid
+  - average up-tick size versus down-tick size asymmetry liquidity predicts intraday return high frequency price jump asymmetry minutes
+  - joint distribution Brownian motion maximum minimum close probability high occurs before low given open high low close formula
+  - bid ask quote revision asymmetry predicts midquote return error correction bid ask lead-lag spot FX or gold tick data
+  - intraday periodicity algorithmic trading TWAP child orders clock time one minute intervals evidence futures order flow
+  - context tree weighting prediction financial tick data variable order Markov compression predictability price direction
+  - periodicity of trading activity foreign exchange markets round minute second clock spikes quote updates
+> หมายเหตุ M12: ตัวกันค้นซ้ำหยุดไว้ จึงยังไม่ได้ค้น ไม่ใช่ค้นแล้วไม่พบ (28 ธ.ค. 2026) · สี่หัวข้อ: การเทรดที่คิดต้นทุนเมื่อสัญญาณจางลงและ lot ขั้นต่ำ · ช่วงครึ่งชั่วโมงเดียวกันของวันก่อนไปต่อไหม (ใกล้แถว 209) · stop ที่เลขกลมทำให้ราคาเร่ง · ลำดับแบบ Markov กับกำไรหลังต้นทุน
