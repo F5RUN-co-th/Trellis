@@ -1063,11 +1063,88 @@
 - [M4] ไม่พบ: เลขของทองแยกที่นาทีที่ 1 และ 3 · ค่าคาดฟรีครบปี 2012–2020 ที่สิทธิ์ชัด · spread ทองช่วงข่าวที่วัดจริง · เปิดไม่ได้: งานทองราย 30 วินาทีของ Curtin, FOMC กับทองของ MMU
 - [M5] แรงของสัญญาณเทียบจำนวนข้อมูลหรือจำนวนตลาด (learning curve, sample size, cross-asset pooling) ในค่าเงินหรือทองระดับนาที (3 คำ)
 - [M5] ไม่พบ: งานที่วัดแรงเทียบจำนวนข้อมูลหรือจำนวนตลาดระดับนาที · หน้า HistData มี 66 ชื่อ ค่าเงิน 48 คู่ (Engineer นับ Claude ไม่ได้นับซ้ำ)
-- [M6] ตลาดอื่นหลายตัวทำนายทองหรือ futures 5–60 นาที · quote imbalance และ order flow เกิน 5 นาที · ราคารายนาทีฟรีของหุ้น พันธบัตร น้ำมัน ดอลลาร์ (17 คำ) · พันธบัตรนำทอง · ส่วนต่างเซี่ยงไฮ้ · MT5 หลายตลาด (Engineer 4 คำ)
+- [M6] ผู้ค้นเว็บ: ตลาดอื่น bid/ask และข้อมูลฟรี · ครบ 17 คำ:
+  - cross-asset intraday return predictability futures out-of-sample R-squared 30-minute returns lagged returns equity bond currency commodity machine learning
+  - intraday gold return forecast multiple markets predictors dollar index silver S&P 500 Treasury futures 5-minute 15-minute 60-minute out-of-sample R2 LASSO
+  - intraday market return predictability machine learning cross-section constituents lagged five-minute returns S&P 500 out-of-sample R2 transaction costs
+  - quote imbalance top of book tick data forecast horizon decay beyond 5 minutes 10 minutes 30 minutes out-of-sample R2 futures currencies
+  - cross-impact order flow imbalance multi-asset predictive power future returns horizon minutes decay out-of-sample R2 futures
+  - free 1-minute historical data no registration crude oil WTI US Treasury bond dollar index 2012 2020 download terms of use
+  - intraday market predictability ensemble lagged constituent returns out-of-sample R2 table percent working paper pdf 5-minute index returns pooled versus own lags
+  - high-frequency exchange rate forecasting using other currencies stock index bond futures predictors lead-lag 5-minute 30-minute out-of-sample improvement over autoregressive R2
+  - how predictable are high-frequency returns order book trade features horizon R2 decays minutes "five minutes" "thirty minutes" ultra-high-frequency predictability study
+  - bid ask quote revisions midquote microprice bid-ask spread predicts foreign exchange return next 15 minutes 60 minutes indicative quotes tick study out-of-sample
+  - Dukascopy historical data US Treasury bond CFD USTBOND.TR start date dollar index DOLLAR.IDX light crude LIGHT.CMD available from year
+  - commodity futures intraday cross-commodity predictability high-dimensional lagged returns gold silver crude copper 10-minute 30-minute forecast shrinkage out-of-sample
+  - sparse signals cross-section one-minute-ahead return forecasts LASSO out-of-sample R2 increase over benchmark percent horizon minutes
+  - E-mini S&P Treasury futures gold futures joint order flow cross-market predict returns next 5 minutes lagged order imbalance other markets index futures study R2
+  - OANDA historical rates candles API data licence terms redistribution personal non-commercial use historical prices USB10Y_USD
+  - intraday forecasting gold OR "crude oil" OR "currency" futures with VIX, equity and bond market returns as predictors one hour ahead directional accuracy out-of-sample high-frequency 2010-2019
+  - order flow imbalance forecast mid-price return R2 by horizon 1 minute 5 minutes 15 minutes 30 minutes 1 hour futures contracts negative out-of-sample decay table
+- [M6] Engineer ค้นเพิ่มเรื่องพันธบัตรนำทอง ส่วนต่างเซี่ยงไฮ้ และ MT5 หลายตลาด · ไม่มีข้อความเต็มในสมุด
 - [M6] ไม่พบ: งานที่ใช้หลายตลาดพร้อมกันทำนายทองใน 5–60 นาที · เลขของ bid/ask กับทองที่ 5–60 นาที · พันธบัตรรายนาทีฟรีครบถึงสิ้นปี 2020 ที่สิทธิ์ชัด · เปิดไม่ได้: NBER w23933, PDF 2004.11953 (Claude)
-- [M7] (Engineer คนที่สอง 16 คำ) commodity index roll · weekend gap gold · MCX India gold intraday · gold fund premium / Google search · swap-free XAUUSD · XAU/EUR triangular · conditional reversal after extreme volume · knock-out turbo CBBC · Shanghai auction · barrier trigger FX · gold turbo outstanding · gotobi anomaly · CME 1OZ margin basis · CBBC mandatory call impact · barriers brake the spot · gold USDJPY intraday correlation
+- [M7] ผู้ตรวจคนที่สอง (อีกสามคำไม่ได้ส่งเพราะสมุดมีแล้วหรือถูกกัน) · ครบ 13 คำ:
+  - weekend gap gold spot Monday open gap fill or continuation intraday returns after weekend news study XAUUSD COMEX Sunday reopening price reversal
+  - MCX India gold futures intraday return predictability international gold price lead lag evening session close import demand hedging paper
+  - gold closed-end fund premium discount OR Google search volume predicts next-day gold return reversal retail attention gold daily out-of-sample
+  - Exness swap-free extended XAUUSD terms swap-free status removed majority positions overnight conditions gold XAUEUR EURUSD swap short
+  - bid-ask quote revisions triangular gold XAU/EUR XAU/USD EUR/USD mispricing intraday correction gold currency-denominated price adjustment minutes high-frequency
+  - gold futures conditional intraday reversal after extreme volume or liquidity shock per-trade Sharpe "gold" nonlinear predictability half-hour returns trading volume low-frequency traders 2010-2019 study
+  - knock-out turbo certificates callable bull bear contracts barrier knock-out hedge unwinding underlying price pressure intraday study gold OR index mandatory call issuer hedging
+  - barrier option defence trigger currency spot price clustering acceleration through barrier levels FX dealers no-touch order flow evidence intraday returns after trigger
+  - gold knock-out certificates turbo warrants outstanding volume Germany OR Switzerland gold underlying barrier levels hedging effect gold futures price
+  - gotobi anomaly Japan 5th 10th day dollar yen 9:55 fixing return basis points profitable strategy sample period after costs
+  - CME 1-Ounce Gold futures contract 1OZ margin requirement launch date gold futures basis annualized financing spot swap-free cash and carry
+  - Hong Kong callable bull/bear contracts mandatory call event intraday Hang Seng index futures price impact reversal after knock-out empirical basis points
+  - gold USD/JPY intraday correlation Asian trading hours gold yen co-movement high-frequency correlation coefficient 2012-2020 study safe haven yen gold realized correlation
+- [M8] ผู้ตรวจคนที่สอง ตรวจความครบ · ครบ 3 คำ:
+  - Zhou thesis Auckland University of Technology intraday momentum Chinese metal futures first half-hour return gold silver night trading
+  - "Night trading momentum and determinants of predictability" Evidence from Chinese metal futures market Bouri Ma Xu Zhou gold R2 Sharpe
+  - JPX 先物・オプションレポート rerk2004 rerk2005 金先物 pdf
 - [M7] ไม่พบ: เลขของทองในวันโกโทบิ · มูลค่าหรือระดับของใบ knock-out ทอง · กำไรหลังต้นทุนของช่องว่างวันจันทร์ก่อนปี 2021 · ไม่ได้ค้น: ภาษาจีน ญี่ปุ่น ฐานวารสารเสียเงิน
-- [M8] ภาษาญี่ปุ่น 21 คำ: ゴールド 仲値 ゴトー日 XAUUSD 検証 · 金先物 日中リターン 予測可能性 · ゴールド アノマリー 時間帯別 · 金先物 注文不均衡 板情報 · 夜間立会 ギャップ 窓埋め · 機械学習 金価格 分足 · XAUUSD EA フォワード 期待値 · 金融情報学研究会 金先物 · マーケットインパクト 東京金 · 日中 モメンタム リバーサル 取引コスト · 寄り引け オープニングレンジ · LightGBM ゴールド · GogoJungle ゴールドEA · 価格発見 リードラグ 金
+- [M8] ภาษาญี่ปุ่น · ครบ 21 คำ:
+  - ゴールド 仲値 ゴトー日 XAUUSD 検証 バックテスト 東京時間
+  - 金先物 日中リターン 予測可能性 実証分析 高頻度データ 東京商品取引所
+  - ゴールド アノマリー 時間帯別 検証 XAUUSD バックテスト プロフィットファクター 取引回数
+  - 金先物 ティックデータ 注文不均衡 板情報 価格変動 予測 大阪取引所 商品先物 論文
+  - 金先物 夜間立会 寄付き ギャップ 窓埋め 検証 日中立会 勝率 平均損益
+  - 機械学習 金価格 XAUUSD 分足 予測 アウトオブサンプル 検証 スプレッド考慮
+  - XAUUSD EA フォワード 期待値 標準偏差 取引数 シャープレシオ ゴールド 自動売買 長期バックテスト 2010年
+  - 人工知能学会 金融情報学研究会 金先物 商品先物 予測 深層学習 日中
+  - ゴールド 東京時間 買い ロンドン 売り 時間帯 平均リターン 検証 Python XAUUSD 1時間足 ブログ
+  - 東京商品取引所 金先物 マーケットインパクト 注文不均衡 日中 約定 高頻度 J-STAGE 先物研究
+  - 商品先物 金 日中 モメンタム リバーサル 投資戦略 取引コスト控除後 実証 J-STAGE ジャフィー
+  - ゴールド 仲値 9時55分 金 買い 田中貴金属 店頭価格 9時30分 アノマリー XAUUSD 検証結果 pips
+  - 金先物 デイトレード システムトレード 検証 寄り引け 勝率 平均損益 東京金 イザナミ OR 検証くん OR オープニングレンジブレイクアウト
+  - LightGBM ゴールド XAUUSD 5分足 自動売買 検証 手数料込み 期待値 マイナス Zenn OR Qiita OR note
+  - ゴールド XAUUSD 検証 バックテスト 期待値 (เฉพาะ note, qiita, zenn, hatenablog)
+  - 金先物 高頻度 リターン 予測 日中 (เฉพาะ J-STAGE, CiNii, repo.nii)
+  - 吉田靖 指値注文市場における注文不均衡とマーケットインパクトの日中変動 東京金先物市場 東京経大学会誌
+  - 東京金 日中足 寄り付き 前日NY 逆張り 順張り 検証 先物 夜間 日中 ギャップ 統計 金標準先物 ブログ
+  - 金先物 オーダーフロー ニューヨーク 東京 価格発見 リードラグ 分足 予測 卒業論文 OR 修士論文 OR ワーキングペーパー 金価格 日中 アノマリー
+  - ゴールドEA フォワード実績 GogoJungle XAUUSD 期待利得 取引数 最大ドローダウン 1年以上 リアル口座
+  - ゴールド ゴトー日 金価格 ドル建て 仲値 影響 検証 0.01ロット 勝率 結果 ブログ (เฉพาะบล็อกญี่ปุ่น)
 - [M8] ไม่พบ (ญี่ปุ่น): ทองในวันโกโทบิหรือรอบ 9:55 · กำไรต่อไม้ของช่องว่างกลางวันกลางคืนทองโตเกียว · โมเดลทองรายนาทีนอกตัวอย่างหลังหัก spread · เปิดไม่ได้: JPX rerk2004, rerk2005 · Kobe 81005383, E0040518 · บทความเต็มเรื่อง market impact ทองโตเกียว ปี 2020
-- [M8] ภาษาจีน 21 คำ: 黄金期货 日内动量 反转 · 沪金 伦敦金 领先滞后 分钟 · 上海金 定价 日内效应 · 券商 CTA 研报 黄金日内 · 订单流不平衡 黄金期货 · 深度学习 黄金 高频 · 夜盘 开盘跳空 · 开盘区间突破 沪金 · 知网 黄金期货 高频 · 商品期货 日内动量 · 黄金 亚洲时段 分时段 · 限价订单簿 沪金 · 跨市场套利 沪金 COMEX · 5分钟 自相关 过度反应 · 黄金T+D 夜盘 · Dual Thrust 沪金 · XAUUSD EA 样本外 · 上海金 基准价 10:15 14:15
-- [M8] ไม่พบ (จีน): ทองก่อนและหลังประมูลเซี่ยงไฮ้ 10:15 และ 14:15 · ส่วนต่างเซี่ยงไฮ้กับลอนดอนรายนาทีที่ทายทิศ · order flow ทองจีนตั้งแต่ 5 นาที · รายงานโบรกเกอร์ที่มีกำไรต่อไม้หลังต้นทุนนอกตัวอย่าง · เปิดไม่ได้: Zhou (AUT), 国贸期货 2020, 中金 10100.com, 知乎 405102646, CSDN 148341638, 360doc 577104625
+- [M8] ภาษาจีน · ครบ 21 คำ:
+  - 黄金期货 日内动量 日内反转 实证 半小时收益率 样本外 交易成本
+  - 沪金 伦敦金 COMEX 领先滞后 分钟 高频 价格发现 内外盘价差 套利 实证
+  - 上海金 定价 上海黄金交易所 日内效应 定盘价 前后 收益率 实证
+  - 券商 CTA 研报 黄金期货 日内策略 夏普比率 每笔平均盈利 沪金 分钟 回测
+  - 订单流不平衡 黄金期货 收益预测 高频 样本外 R2 上期所
+  - 黄金期货 深度学习 高频 分钟数据 预测 夏普 手续费 样本外 LSTM 沪金
+  - 黄金期货 夜盘 开盘跳空 隔夜收益 日内收益 反转 实证研究
+  - 沪金 日内 交易策略 分钟K线 回测 夏普 胜率 盈亏比 2015 2020 开盘区间突破 黄金期货 量化
+  - 知网 硕士论文 黄金期货 高频数据 日内交易策略 样本外 收益 年化 交易次数 手续费 滑点
+  - 商品期货 日内动量 首个半小时 尾盘半小时 沪金 沪银 期货研报 日内时序动量 策略 收益 夜盘
+  - 黄金 亚洲时段 欧美时段 涨跌 统计 分时段收益 伦敦金 亚盘 买入 欧盘 规律 回测 研报
+  - 黄金期货 限价订单簿 高频因子 预测 收益率 机器学习 沪金 研报 高频因子 IC 夏普 扣费
+  - 沪金 COMEX黄金 跨市场套利 价差 均值回复 高频 分钟 策略 年化收益 胜率 实证 论文
+  - 黄金期货 5分钟 收益率 自相关 过度反应 反转 夜盘 沪金 实证 日内 可预测性
+  - 黄金T+D 夜盘 国际金价 信息传导 开盘 收益 预测 买卖 策略 交易成本 实证 上海黄金交易所 分钟
+  - Dual Thrust R-Breaker 菲阿里四价 沪金 黄金期货 回测 年化 夏普 最大回撤 交易次数
+  - XAUUSD 黄金 EA 日内策略 回测 十年 MT5 真实点差 样本外 平均每单盈利 知乎
+  - 期货 开盘跳空 开盘后5分钟 反转 沪金 AU 相关系数 开盘策略 回测 手续费 夜盘 21:00
+  - 日内动量 商品期货 黄金 研报 "沪金" 日内趋势策略 样本外 年化收益 平均每笔收益 万分之 华泰期货 OR 东证期货 OR 国泰君安期货 OR 中信期货
+  - 中国黄金白银期货 日内交易 "夜盘效应" 日内动量 反转 择时策略 样本 2013 2020 夏普 R2 中文 解读
+  - 上海金 基准价 集中定价 10:15 14:15 国际金价 影响 伦敦金 波动 收益 事件研究 分钟数据
+- [M8] ไม่พบ (จีน): ทองก่อนและหลังประมูลเซี่ยงไฮ้ 10:15 และ 14:15 · ส่วนต่างเซี่ยงไฮ้กับลอนดอนรายนาทีที่ทายทิศ · order flow ทองจีนตั้งแต่ 5 นาที · รายงานโบรกเกอร์ที่มีกำไรต่อไม้หลังต้นทุนนอกตัวอย่าง · เปิดไม่ได้: Zhou (AUT) (ผู้เขียน Ma, Bouri, Xu, Zhou · ฉบับ 2022 และ 2025 ไม่พบไฟล์อื่นที่เปิดได้ · สัญญาณวันละครั้งต้องได้ R² ราว 2.2%) · JPX rerk2004/2005 หน้ารวมตอบ 403 · 国贸期货 2020, 中金 10100.com, 知乎 405102646, CSDN 148341638, 360doc 577104625
