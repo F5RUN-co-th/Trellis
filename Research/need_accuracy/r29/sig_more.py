@@ -160,10 +160,15 @@ def selftest():
         x = set(zip(a[0].tolist(), a[1].tolist())); same = [len(x & y) / max(len(x), len(y), 1) for y in (set(zip(m[n][0].tolist(), (-m[n][1]).tolist())) for m in M)]
         if max(same) < .97: low.append((n[:2], n[4], len(x), [round(z, 3) for z in same]))
     for m in (60, 240):                                                                                    # 331 รวมเสียงจากสูตรทั้งสองแบบ จึงไม่มีการกลับราคาแบบเดียวที่ตรงทุกเสียง: ตรวจทีละเสียง ผลรวมของเครื่องหมายกลับทิศตามเสียงเอง
-        v, *R = [voters(t, x, V, m)[1] for x in (P, 1500 ** 2 / P[[0, 2, 1, 3]], K - P[[0, 2, 1, 3]])]; assert len(v) > 50, len(v)
+        v, *R = [voters(t, x, V, m)[1] for x in (P, 1500 ** 2 / P[[0, 2, 1, 3]], K - P[[0, 2, 1, 3]])]; assert len(v) > 50, len(v); curved = []
         for n in v:
             on = v[n] != 0; same = [float(((v[n] == -r[n]) & on).sum() / max(on.sum(), (r[n] != 0).sum(), 1)) for r in R]
-            if max(same) < .97: low.append((331, m, n, int(on.sum()), [round(z, 3) for z in same]))
+            if max(same) < .97: curved.append((n, int(on.sum()), [round(z, 3) for z in same]))
+        if curved:                                                                                         # สูตรโค้ง (ยกกำลัง, % สะสมยาว) กลับราคาไม่ตรงโดยนิยาม: ย่อการวิ่งเหลือหนึ่งในร้อย ส่วนโค้งหาย ถ้าโค้ดถูกทิศต้องกลับตรง
+            Q = 1500 * (P / 1500) ** .01; a, b = (voters(t, x, V, m)[1] for x in (Q, 1500 ** 2 / Q[[0, 2, 1, 3]]))
+            for n, c, old in curved:
+                x = float((a[n] == -b[n])[(a[n] != 0) | (b[n] != 0)].mean()); print("331 สูตรโค้ง", m, n, c, old, "→ ย่อส่วน", int((a[n] != 0).sum()), round(x, 3))
+                if not x >= .97: low.append((331, m, n, c, old, round(x, 3)))
     assert not low, low                                                                                    # กลับราคา = กลับทิศ ทุกสูตรต้องผ่านอย่างน้อยหนึ่งแบบ
     print("SELFTEST PASS ช่อง", len(full), "แถว", len({n[0] for n in full})); print("สัญญาณต่อปีบนราคาจำลอง:", " · ".join(f"{n[0]} {n[1]}={len(v[0]) / (t[-1] - t[0]) * 525600:.0f}" for n, v in full.items() if n[4] == F.END or n[4][1] == 60))
 
