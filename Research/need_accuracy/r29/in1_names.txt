@@ -1,0 +1,903 @@
+C 3INSIDE M15
+C 3INSIDE M5
+C 3INSIDE M60
+C 3LINESTRIKE M15
+C 3LINESTRIKE M5
+C 3OUTSIDE M15
+C 3OUTSIDE M240
+C 3OUTSIDE M5
+C 3OUTSIDE M60
+C 3WHITESOLDIERS M5
+C ADVANCEBLOCK M15
+C ADVANCEBLOCK M5
+C ADVANCEBLOCK M60
+C BELTHOLD M15
+C BELTHOLD M240
+C BELTHOLD M5
+C BELTHOLD M60
+C CLOSINGMARUBOZU M15
+C CLOSINGMARUBOZU M240
+C CLOSINGMARUBOZU M5
+C CLOSINGMARUBOZU M60
+C DARKCLOUDCOVER M5
+C DOJISTAR M15
+C DOJISTAR M5
+C DOJISTAR M60
+C ENGULFING M15
+C ENGULFING M240
+C ENGULFING M5
+C ENGULFING M60
+C EVENINGDOJISTAR M5
+C EVENINGSTAR M15
+C EVENINGSTAR M5
+C GAPSIDESIDEWHITE M15
+C GAPSIDESIDEWHITE M5
+C HAMMER M15
+C HAMMER M240
+C HAMMER M5
+C HAMMER M60
+C HANGINGMAN M15
+C HANGINGMAN M5
+C HANGINGMAN M60
+C HARAMI M15
+C HARAMI M240
+C HARAMI M5
+C HARAMI M60
+C HARAMICROSS M15
+C HARAMICROSS M5
+C HARAMICROSS M60
+C HIKKAKE M15
+C HIKKAKE M240
+C HIKKAKE M5
+C HIKKAKE M60
+C HIKKAKEMOD M15
+C HIKKAKEMOD M5
+C HOMINGPIGEON M5
+C IDENTICAL3CROWS M15
+C IDENTICAL3CROWS M5
+C INVERTEDHAMMER M15
+C INVERTEDHAMMER M5
+C INVERTEDHAMMER M60
+C LONGLINE M15
+C LONGLINE M240
+C LONGLINE M5
+C LONGLINE M60
+C MARUBOZU M15
+C MARUBOZU M240
+C MARUBOZU M5
+C MARUBOZU M60
+C MATCHINGLOW M15
+C MATCHINGLOW M240
+C MATCHINGLOW M5
+C MATCHINGLOW M60
+C MORNINGDOJISTAR M5
+C MORNINGSTAR M15
+C MORNINGSTAR M5
+C ONNECK M5
+C PIERCING M5
+C SEPARATINGLINES M15
+C SEPARATINGLINES M5
+C SEPARATINGLINES M60
+C SHOOTINGSTAR M15
+C SHOOTINGSTAR M5
+C SHOOTINGSTAR M60
+C STALLEDPATTERN M15
+C STALLEDPATTERN M5
+C STICKSANDWICH M5
+C TASUKIGAP M5
+C THRUSTING M5
+C XSIDEGAP3METHODS M15
+C XSIDEGAP3METHODS M5
+C XSIDEGAP3METHODS M60
+O01 RSI 30/70 เหตุการณ์ M15
+O01 RSI 30/70 เหตุการณ์ M240
+O01 RSI 30/70 เหตุการณ์ M5
+O01 RSI 30/70 เหตุการณ์ M60
+O01 RSI 50 พลิก M15
+O01 RSI 50 พลิก M240
+O01 RSI 50 พลิก M5
+O01 RSI 50 พลิก M60
+O01 RSI 50 สถานะ M15
+O01 RSI 50 สถานะ M240
+O01 RSI 50 สถานะ M5
+O01 RSI 50 สถานะ M60
+O03 CMO ±50 เหตุการณ์ M15
+O03 CMO ±50 เหตุการณ์ M240
+O03 CMO ±50 เหตุการณ์ M5
+O03 CMO ±50 เหตุการณ์ M60
+O03 CMO/SMA10 พลิก M15
+O03 CMO/SMA10 พลิก M240
+O03 CMO/SMA10 พลิก M5
+O03 CMO/SMA10 พลิก M60
+O03 CMO/SMA10 สถานะ M15
+O03 CMO/SMA10 สถานะ M240
+O03 CMO/SMA10 สถานะ M5
+O03 CMO/SMA10 สถานะ M60
+O04 Stoch 20/80 เหตุการณ์ M15
+O04 Stoch 20/80 เหตุการณ์ M240
+O04 Stoch 20/80 เหตุการณ์ M5
+O04 Stoch 20/80 เหตุการณ์ M60
+O04 Stoch K/D พลิก M15
+O04 Stoch K/D พลิก M240
+O04 Stoch K/D พลิก M5
+O04 Stoch K/D พลิก M60
+O04 Stoch K/D สถานะ M15
+O04 Stoch K/D สถานะ M240
+O04 Stoch K/D สถานะ M5
+O04 Stoch K/D สถานะ M60
+O05 Williams เหตุการณ์ M15
+O05 Williams เหตุการณ์ M240
+O05 Williams เหตุการณ์ M5
+O05 Williams เหตุการณ์ M60
+O06 KDJ พลิก M15
+O06 KDJ พลิก M240
+O06 KDJ พลิก M5
+O06 KDJ พลิก M60
+O06 KDJ สถานะ M15
+O06 KDJ สถานะ M240
+O06 KDJ สถานะ M5
+O06 KDJ สถานะ M60
+O07 StochRSI 20/80 เหตุการณ์ M15
+O07 StochRSI 20/80 เหตุการณ์ M240
+O07 StochRSI 20/80 เหตุการณ์ M5
+O07 StochRSI 20/80 เหตุการณ์ M60
+O07 StochRSI 50 พลิก M15
+O07 StochRSI 50 พลิก M240
+O07 StochRSI 50 พลิก M5
+O07 StochRSI 50 พลิก M60
+O07 StochRSI 50 สถานะ M15
+O07 StochRSI 50 สถานะ M240
+O07 StochRSI 50 สถานะ M5
+O07 StochRSI 50 สถานะ M60
+O08 CCI กลับ 100 เหตุการณ์ M15
+O08 CCI กลับ 100 เหตุการณ์ M240
+O08 CCI กลับ 100 เหตุการณ์ M5
+O08 CCI กลับ 100 เหตุการณ์ M60
+O08 CCI เกิน 100 เหตุการณ์ M15
+O08 CCI เกิน 100 เหตุการณ์ M240
+O08 CCI เกิน 100 เหตุการณ์ M5
+O08 CCI เกิน 100 เหตุการณ์ M60
+O09 Woodies พลิก M15
+O09 Woodies พลิก M240
+O09 Woodies พลิก M5
+O09 Woodies พลิก M60
+O09 Woodies สถานะ M15
+O09 Woodies สถานะ M240
+O09 Woodies สถานะ M5
+O09 Woodies สถานะ M60
+O10 AO พลิก M15
+O10 AO พลิก M240
+O10 AO พลิก M5
+O10 AO พลิก M60
+O10 AO สถานะ M15
+O10 AO สถานะ M240
+O10 AO สถานะ M5
+O10 AO สถานะ M60
+O11 AC เหตุการณ์ M15
+O11 AC เหตุการณ์ M240
+O11 AC เหตุการณ์ M5
+O11 AC เหตุการณ์ M60
+O12 Momentum ศูนย์ พลิก M15
+O12 Momentum ศูนย์ พลิก M240
+O12 Momentum ศูนย์ พลิก M5
+O12 Momentum ศูนย์ พลิก M60
+O12 Momentum ศูนย์ สถานะ M15
+O12 Momentum ศูนย์ สถานะ M240
+O12 Momentum ศูนย์ สถานะ M5
+O12 Momentum ศูนย์ สถานะ M60
+O12 Momentum เพิ่ม พลิก M15
+O12 Momentum เพิ่ม พลิก M240
+O12 Momentum เพิ่ม พลิก M5
+O12 Momentum เพิ่ม พลิก M60
+O12 Momentum เพิ่ม สถานะ M15
+O12 Momentum เพิ่ม สถานะ M240
+O12 Momentum เพิ่ม สถานะ M5
+O12 Momentum เพิ่ม สถานะ M60
+O13 DeMarker เหตุการณ์ M15
+O13 DeMarker เหตุการณ์ M240
+O13 DeMarker เหตุการณ์ M5
+O13 DeMarker เหตุการณ์ M60
+O14 Vigor พลิก M15
+O14 Vigor พลิก M240
+O14 Vigor พลิก M5
+O14 Vigor พลิก M60
+O14 Vigor สถานะ M15
+O14 Vigor สถานะ M240
+O14 Vigor สถานะ M5
+O14 Vigor สถานะ M60
+O15 Bulls+Bears พลิก M15
+O15 Bulls+Bears พลิก M240
+O15 Bulls+Bears พลิก M5
+O15 Bulls+Bears พลิก M60
+O15 Bulls+Bears สถานะ M15
+O15 Bulls+Bears สถานะ M240
+O15 Bulls+Bears สถานะ M5
+O15 Bulls+Bears สถานะ M60
+O15 Bulls/Bears เหตุการณ์ M15
+O15 Bulls/Bears เหตุการณ์ M240
+O15 Bulls/Bears เหตุการณ์ M5
+O15 Bulls/Bears เหตุการณ์ M60
+O16 Ultimate เหตุการณ์ M15
+O16 Ultimate เหตุการณ์ M240
+O16 Ultimate เหตุการณ์ M5
+O16 Ultimate เหตุการณ์ M60
+O17 Connors เหตุการณ์ M15
+O17 Connors เหตุการณ์ M240
+O17 Connors เหตุการณ์ M5
+O17 Connors เหตุการณ์ M60
+O18 SMI พลิก M15
+O18 SMI พลิก M240
+O18 SMI พลิก M5
+O18 SMI พลิก M60
+O18 SMI สถานะ M15
+O18 SMI สถานะ M240
+O18 SMI สถานะ M5
+O18 SMI สถานะ M60
+O19 Fisher พลิก M15
+O19 Fisher พลิก M240
+O19 Fisher พลิก M5
+O19 Fisher พลิก M60
+O19 Fisher สถานะ M15
+O19 Fisher สถานะ M240
+O19 Fisher สถานะ M5
+O19 Fisher สถานะ M60
+O20 STC เหตุการณ์ M15
+O20 STC เหตุการณ์ M240
+O20 STC เหตุการณ์ M5
+O20 STC เหตุการณ์ M60
+O21 WaveTrend พลิก M15
+O21 WaveTrend พลิก M240
+O21 WaveTrend พลิก M5
+O21 WaveTrend พลิก M60
+O21 WaveTrend สถานะ M15
+O21 WaveTrend สถานะ M240
+O21 WaveTrend สถานะ M5
+O21 WaveTrend สถานะ M60
+O22 Laguerre เหตุการณ์ M15
+O22 Laguerre เหตุการณ์ M240
+O22 Laguerre เหตุการณ์ M5
+O22 Laguerre เหตุการณ์ M60
+O23 Premier เหตุการณ์ M15
+O23 Premier เหตุการณ์ M240
+O23 Premier เหตุการณ์ M5
+O23 Premier เหตุการณ์ M60
+O25 BOP พลิก M15
+O25 BOP พลิก M240
+O25 BOP พลิก M5
+O25 BOP พลิก M60
+O25 BOP สถานะ M15
+O25 BOP สถานะ M240
+O25 BOP สถานะ M5
+O25 BOP สถานะ M60
+O26 Qstick พลิก M15
+O26 Qstick พลิก M240
+O26 Qstick พลิก M5
+O26 Qstick พลิก M60
+O26 Qstick สถานะ M15
+O26 Qstick สถานะ M240
+O26 Qstick สถานะ M5
+O26 Qstick สถานะ M60
+O28 Psych พลิก M15
+O28 Psych พลิก M240
+O28 Psych พลิก M5
+O28 Psych พลิก M60
+O28 Psych สถานะ M15
+O28 Psych สถานะ M240
+O28 Psych สถานะ M5
+O28 Psych สถานะ M60
+O29 Derivative พลิก M15
+O29 Derivative พลิก M240
+O29 Derivative พลิก M5
+O29 Derivative พลิก M60
+O29 Derivative สถานะ M15
+O29 Derivative สถานะ M240
+O29 Derivative สถานะ M5
+O29 Derivative สถานะ M60
+O30 Composite พลิก M15
+O30 Composite พลิก M240
+O30 Composite พลิก M5
+O30 Composite พลิก M60
+O30 Composite สถานะ M15
+O30 Composite สถานะ M240
+O30 Composite สถานะ M5
+O30 Composite สถานะ M60
+O31 CG พลิก M15
+O31 CG พลิก M240
+O31 CG พลิก M5
+O31 CG พลิก M60
+O31 CG สถานะ M15
+O31 CG สถานะ M240
+O31 CG สถานะ M5
+O31 CG สถานะ M60
+O32 Universal พลิก M15
+O32 Universal พลิก M240
+O32 Universal พลิก M5
+O32 Universal พลิก M60
+O32 Universal สถานะ M15
+O32 Universal สถานะ M240
+O32 Universal สถานะ M5
+O32 Universal สถานะ M60
+O33 Forecast พลิก M15
+O33 Forecast พลิก M240
+O33 Forecast พลิก M5
+O33 Forecast พลิก M60
+O33 Forecast สถานะ M15
+O33 Forecast สถานะ M240
+O33 Forecast สถานะ M5
+O33 Forecast สถานะ M60
+O34 DPO พลิก M15
+O34 DPO พลิก M240
+O34 DPO พลิก M5
+O34 DPO พลิก M60
+O34 DPO สถานะ M15
+O34 DPO สถานะ M240
+O34 DPO สถานะ M5
+O34 DPO สถานะ M60
+Q01 OBV พลิก M15
+Q01 OBV พลิก M240
+Q01 OBV พลิก M5
+Q01 OBV พลิก M60
+Q01 OBV สถานะ M15
+Q01 OBV สถานะ M240
+Q01 OBV สถานะ M5
+Q01 OBV สถานะ M60
+Q02 A/D พลิก M15
+Q02 A/D พลิก M240
+Q02 A/D พลิก M5
+Q02 A/D พลิก M60
+Q02 A/D สถานะ M15
+Q02 A/D สถานะ M240
+Q02 A/D สถานะ M5
+Q02 A/D สถานะ M60
+Q03 Chaikin Osc พลิก M15
+Q03 Chaikin Osc พลิก M240
+Q03 Chaikin Osc พลิก M5
+Q03 Chaikin Osc พลิก M60
+Q03 Chaikin Osc สถานะ M15
+Q03 Chaikin Osc สถานะ M240
+Q03 Chaikin Osc สถานะ M5
+Q03 Chaikin Osc สถานะ M60
+Q04 CMF พลิก M15
+Q04 CMF พลิก M240
+Q04 CMF พลิก M5
+Q04 CMF พลิก M60
+Q04 CMF สถานะ M15
+Q04 CMF สถานะ M240
+Q04 CMF สถานะ M5
+Q04 CMF สถานะ M60
+Q05 MFI เหตุการณ์ M15
+Q05 MFI เหตุการณ์ M240
+Q05 MFI เหตุการณ์ M5
+Q05 MFI เหตุการณ์ M60
+Q06 Force พลิก M15
+Q06 Force พลิก M240
+Q06 Force พลิก M5
+Q06 Force พลิก M60
+Q06 Force สถานะ M15
+Q06 Force สถานะ M240
+Q06 Force สถานะ M5
+Q06 Force สถานะ M60
+Q07 EMV พลิก M15
+Q07 EMV พลิก M240
+Q07 EMV พลิก M5
+Q07 EMV พลิก M60
+Q07 EMV สถานะ M15
+Q07 EMV สถานะ M240
+Q07 EMV สถานะ M5
+Q07 EMV สถานะ M60
+Q08 Klinger พลิก M15
+Q08 Klinger พลิก M240
+Q08 Klinger พลิก M5
+Q08 Klinger พลิก M60
+Q08 Klinger สถานะ M15
+Q08 Klinger สถานะ M240
+Q08 Klinger สถานะ M5
+Q08 Klinger สถานะ M60
+Q10 NVI พลิก M15
+Q10 NVI พลิก M240
+Q10 NVI พลิก M5
+Q10 NVI พลิก M60
+Q10 NVI สถานะ M15
+Q10 NVI สถานะ M240
+Q10 NVI สถานะ M5
+Q10 NVI สถานะ M60
+Q11 VWMA30 พลิก M15
+Q11 VWMA30 พลิก M240
+Q11 VWMA30 พลิก M5
+Q11 VWMA30 พลิก M60
+Q11 VWMA30 สถานะ M15
+Q11 VWMA30 สถานะ M240
+Q11 VWMA30 สถานะ M5
+Q11 VWMA30 สถานะ M60
+Q12 VWAP วัน พลิก M15
+Q12 VWAP วัน พลิก M240
+Q12 VWAP วัน พลิก M5
+Q12 VWAP วัน พลิก M60
+Q12 VWAP วัน สถานะ M15
+Q12 VWAP วัน สถานะ M240
+Q12 VWAP วัน สถานะ M5
+Q12 VWAP วัน สถานะ M60
+S01 Donchian20 เหตุการณ์ M15
+S01 Donchian20 เหตุการณ์ M240
+S01 Donchian20 เหตุการณ์ M5
+S01 Donchian20 เหตุการณ์ M60
+S02 Pivot R1/S1 พลิก M15
+S02 Pivot R1/S1 พลิก M5
+S02 Pivot R1/S1 สถานะ M15
+S02 Pivot R1/S1 สถานะ M240
+S02 Pivot R1/S1 สถานะ M5
+S02 Pivot R1/S1 สถานะ M60
+S02 Pivot พลิก M15
+S02 Pivot พลิก M240
+S02 Pivot พลิก M5
+S02 Pivot พลิก M60
+S02 Pivot สถานะ M15
+S02 Pivot สถานะ M240
+S02 Pivot สถานะ M5
+S02 Pivot สถานะ M60
+S04 Fractals เหตุการณ์ M15
+S04 Fractals เหตุการณ์ M240
+S04 Fractals เหตุการณ์ M5
+S04 Fractals เหตุการณ์ M60
+T01 SMA10 พลิก M15
+T01 SMA10 พลิก M240
+T01 SMA10 พลิก M5
+T01 SMA10 พลิก M60
+T01 SMA10 สถานะ M15
+T01 SMA10 สถานะ M240
+T01 SMA10 สถานะ M5
+T01 SMA10 สถานะ M60
+T01 SMA100 พลิก M15
+T01 SMA100 พลิก M240
+T01 SMA100 พลิก M5
+T01 SMA100 พลิก M60
+T01 SMA100 สถานะ M15
+T01 SMA100 สถานะ M240
+T01 SMA100 สถานะ M5
+T01 SMA100 สถานะ M60
+T01 SMA20 พลิก M15
+T01 SMA20 พลิก M240
+T01 SMA20 พลิก M5
+T01 SMA20 พลิก M60
+T01 SMA20 สถานะ M15
+T01 SMA20 สถานะ M240
+T01 SMA20 สถานะ M5
+T01 SMA20 สถานะ M60
+T01 SMA200 พลิก M15
+T01 SMA200 พลิก M240
+T01 SMA200 พลิก M5
+T01 SMA200 พลิก M60
+T01 SMA200 สถานะ M15
+T01 SMA200 สถานะ M240
+T01 SMA200 สถานะ M5
+T01 SMA200 สถานะ M60
+T01 SMA30 พลิก M15
+T01 SMA30 พลิก M240
+T01 SMA30 พลิก M5
+T01 SMA30 พลิก M60
+T01 SMA30 สถานะ M15
+T01 SMA30 สถานะ M240
+T01 SMA30 สถานะ M5
+T01 SMA30 สถานะ M60
+T01 SMA50 พลิก M15
+T01 SMA50 พลิก M240
+T01 SMA50 พลิก M5
+T01 SMA50 พลิก M60
+T01 SMA50 สถานะ M15
+T01 SMA50 สถานะ M240
+T01 SMA50 สถานะ M5
+T01 SMA50 สถานะ M60
+T02 EMA10 พลิก M15
+T02 EMA10 พลิก M240
+T02 EMA10 พลิก M5
+T02 EMA10 พลิก M60
+T02 EMA10 สถานะ M15
+T02 EMA10 สถานะ M240
+T02 EMA10 สถานะ M5
+T02 EMA10 สถานะ M60
+T02 EMA100 พลิก M15
+T02 EMA100 พลิก M240
+T02 EMA100 พลิก M5
+T02 EMA100 พลิก M60
+T02 EMA100 สถานะ M15
+T02 EMA100 สถานะ M240
+T02 EMA100 สถานะ M5
+T02 EMA100 สถานะ M60
+T02 EMA20 พลิก M15
+T02 EMA20 พลิก M240
+T02 EMA20 พลิก M5
+T02 EMA20 พลิก M60
+T02 EMA20 สถานะ M15
+T02 EMA20 สถานะ M240
+T02 EMA20 สถานะ M5
+T02 EMA20 สถานะ M60
+T02 EMA200 พลิก M15
+T02 EMA200 พลิก M240
+T02 EMA200 พลิก M5
+T02 EMA200 พลิก M60
+T02 EMA200 สถานะ M15
+T02 EMA200 สถานะ M240
+T02 EMA200 สถานะ M5
+T02 EMA200 สถานะ M60
+T02 EMA30 พลิก M15
+T02 EMA30 พลิก M240
+T02 EMA30 พลิก M5
+T02 EMA30 พลิก M60
+T02 EMA30 สถานะ M15
+T02 EMA30 สถานะ M240
+T02 EMA30 สถานะ M5
+T02 EMA30 สถานะ M60
+T02 EMA50 พลิก M15
+T02 EMA50 พลิก M240
+T02 EMA50 พลิก M5
+T02 EMA50 พลิก M60
+T02 EMA50 สถานะ M15
+T02 EMA50 สถานะ M240
+T02 EMA50 สถานะ M5
+T02 EMA50 สถานะ M60
+T03 SMA50/200 พลิก M15
+T03 SMA50/200 พลิก M5
+T03 SMA50/200 พลิก M60
+T03 SMA50/200 สถานะ M15
+T03 SMA50/200 สถานะ M240
+T03 SMA50/200 สถานะ M5
+T03 SMA50/200 สถานะ M60
+T04 WMA30 พลิก M15
+T04 WMA30 พลิก M240
+T04 WMA30 พลิก M5
+T04 WMA30 พลิก M60
+T04 WMA30 สถานะ M15
+T04 WMA30 สถานะ M240
+T04 WMA30 สถานะ M5
+T04 WMA30 สถานะ M60
+T05 RMA30 พลิก M15
+T05 RMA30 พลิก M240
+T05 RMA30 พลิก M5
+T05 RMA30 พลิก M60
+T05 RMA30 สถานะ M15
+T05 RMA30 สถานะ M240
+T05 RMA30 สถานะ M5
+T05 RMA30 สถานะ M60
+T06 TRIMA30 พลิก M15
+T06 TRIMA30 พลิก M240
+T06 TRIMA30 พลิก M5
+T06 TRIMA30 พลิก M60
+T06 TRIMA30 สถานะ M15
+T06 TRIMA30 สถานะ M240
+T06 TRIMA30 สถานะ M5
+T06 TRIMA30 สถานะ M60
+T07 DEMA14 เหตุการณ์ M15
+T07 DEMA14 เหตุการณ์ M240
+T07 DEMA14 เหตุการณ์ M5
+T07 DEMA14 เหตุการณ์ M60
+T08 TEMA14 เหตุการณ์ M15
+T08 TEMA14 เหตุการณ์ M240
+T08 TEMA14 เหตุการณ์ M5
+T08 TEMA14 เหตุการณ์ M60
+T09 T3 พลิก M15
+T09 T3 พลิก M240
+T09 T3 พลิก M5
+T09 T3 พลิก M60
+T09 T3 สถานะ M15
+T09 T3 สถานะ M240
+T09 T3 สถานะ M5
+T09 T3 สถานะ M60
+T10 HMA20 พลิก M15
+T10 HMA20 พลิก M240
+T10 HMA20 พลิก M5
+T10 HMA20 พลิก M60
+T10 HMA20 สถานะ M15
+T10 HMA20 สถานะ M240
+T10 HMA20 สถานะ M5
+T10 HMA20 สถานะ M60
+T11 ZLEMA30 พลิก M15
+T11 ZLEMA30 พลิก M240
+T11 ZLEMA30 พลิก M5
+T11 ZLEMA30 พลิก M60
+T11 ZLEMA30 สถานะ M15
+T11 ZLEMA30 สถานะ M240
+T11 ZLEMA30 สถานะ M5
+T11 ZLEMA30 สถานะ M60
+T12 KAMA10 พลิก M15
+T12 KAMA10 พลิก M240
+T12 KAMA10 พลิก M5
+T12 KAMA10 พลิก M60
+T12 KAMA10 สถานะ M15
+T12 KAMA10 สถานะ M240
+T12 KAMA10 สถานะ M5
+T12 KAMA10 สถานะ M60
+T13 FRAMA14 เหตุการณ์ M15
+T13 FRAMA14 เหตุการณ์ M240
+T13 FRAMA14 เหตุการณ์ M5
+T13 FRAMA14 เหตุการณ์ M60
+T14 VIDYA พลิก M15
+T14 VIDYA พลิก M240
+T14 VIDYA พลิก M5
+T14 VIDYA พลิก M60
+T14 VIDYA สถานะ M15
+T14 VIDYA สถานะ M240
+T14 VIDYA สถานะ M5
+T14 VIDYA สถานะ M60
+T15 MAMA/FAMA พลิก M15
+T15 MAMA/FAMA พลิก M240
+T15 MAMA/FAMA พลิก M5
+T15 MAMA/FAMA พลิก M60
+T15 MAMA/FAMA สถานะ M15
+T15 MAMA/FAMA สถานะ M240
+T15 MAMA/FAMA สถานะ M5
+T15 MAMA/FAMA สถานะ M60
+T16 McGinley14 พลิก M15
+T16 McGinley14 พลิก M240
+T16 McGinley14 พลิก M5
+T16 McGinley14 พลิก M60
+T16 McGinley14 สถานะ M15
+T16 McGinley14 สถานะ M240
+T16 McGinley14 สถานะ M5
+T16 McGinley14 สถานะ M60
+T17 ALMA9 พลิก M15
+T17 ALMA9 พลิก M240
+T17 ALMA9 พลิก M5
+T17 ALMA9 พลิก M60
+T17 ALMA9 สถานะ M15
+T17 ALMA9 สถานะ M240
+T17 ALMA9 สถานะ M5
+T17 ALMA9 สถานะ M60
+T18 LSMA14 พลิก M15
+T18 LSMA14 พลิก M240
+T18 LSMA14 พลิก M5
+T18 LSMA14 พลิก M60
+T18 LSMA14 สถานะ M15
+T18 LSMA14 สถานะ M240
+T18 LSMA14 สถานะ M5
+T18 LSMA14 สถานะ M60
+T19 Ribbon พลิก M15
+T19 Ribbon พลิก M5
+T19 Ribbon พลิก M60
+T19 Ribbon สถานะ M15
+T19 Ribbon สถานะ M240
+T19 Ribbon สถานะ M5
+T19 Ribbon สถานะ M60
+T20 MACD/ศูนย์ พลิก M15
+T20 MACD/ศูนย์ พลิก M240
+T20 MACD/ศูนย์ พลิก M5
+T20 MACD/ศูนย์ พลิก M60
+T20 MACD/ศูนย์ สถานะ M15
+T20 MACD/ศูนย์ สถานะ M240
+T20 MACD/ศูนย์ สถานะ M5
+T20 MACD/ศูนย์ สถานะ M60
+T20 MACD/สัญญาณ พลิก M15
+T20 MACD/สัญญาณ พลิก M240
+T20 MACD/สัญญาณ พลิก M5
+T20 MACD/สัญญาณ พลิก M60
+T20 MACD/สัญญาณ สถานะ M15
+T20 MACD/สัญญาณ สถานะ M240
+T20 MACD/สัญญาณ สถานะ M5
+T20 MACD/สัญญาณ สถานะ M60
+T21 DI พลิก M15
+T21 DI พลิก M240
+T21 DI พลิก M5
+T21 DI พลิก M60
+T21 DI สถานะ M15
+T21 DI สถานะ M240
+T21 DI สถานะ M5
+T21 DI สถานะ M60
+T21 DI+ADX>20 พลิก M15
+T21 DI+ADX>20 พลิก M5
+T21 DI+ADX>20 พลิก M60
+T21 DI+ADX>20 สถานะ M15
+T21 DI+ADX>20 สถานะ M240
+T21 DI+ADX>20 สถานะ M5
+T21 DI+ADX>20 สถานะ M60
+T22 Aroon14 พลิก M15
+T22 Aroon14 พลิก M240
+T22 Aroon14 พลิก M5
+T22 Aroon14 พลิก M60
+T22 Aroon14 สถานะ M15
+T22 Aroon14 สถานะ M240
+T22 Aroon14 สถานะ M5
+T22 Aroon14 สถานะ M60
+T23 Vortex14 พลิก M15
+T23 Vortex14 พลิก M240
+T23 Vortex14 พลิก M5
+T23 Vortex14 พลิก M60
+T23 Vortex14 สถานะ M15
+T23 Vortex14 สถานะ M240
+T23 Vortex14 สถานะ M5
+T23 Vortex14 สถานะ M60
+T24 SAR พลิก M15
+T24 SAR พลิก M240
+T24 SAR พลิก M5
+T24 SAR พลิก M60
+T24 SAR สถานะ M15
+T24 SAR สถานะ M240
+T24 SAR สถานะ M5
+T24 SAR สถานะ M60
+T25 SuperTrend พลิก M15
+T25 SuperTrend พลิก M240
+T25 SuperTrend พลิก M5
+T25 SuperTrend พลิก M60
+T25 SuperTrend สถานะ M15
+T25 SuperTrend สถานะ M240
+T25 SuperTrend สถานะ M5
+T25 SuperTrend สถานะ M60
+T26 ATR trail พลิก M15
+T26 ATR trail พลิก M240
+T26 ATR trail พลิก M5
+T26 ATR trail พลิก M60
+T26 ATR trail สถานะ M15
+T26 ATR trail สถานะ M240
+T26 ATR trail สถานะ M5
+T26 ATR trail สถานะ M60
+T28 Chandelier พลิก M15
+T28 Chandelier พลิก M240
+T28 Chandelier พลิก M5
+T28 Chandelier พลิก M60
+T28 Chandelier สถานะ M15
+T28 Chandelier สถานะ M240
+T28 Chandelier สถานะ M5
+T28 Chandelier สถานะ M60
+T29 Kroll พลิก M15
+T29 Kroll พลิก M240
+T29 Kroll พลิก M5
+T29 Kroll พลิก M60
+T29 Kroll สถานะ M15
+T29 Kroll สถานะ M240
+T29 Kroll สถานะ M5
+T29 Kroll สถานะ M60
+T30 Ichimoku C/K พลิก M15
+T30 Ichimoku C/K พลิก M240
+T30 Ichimoku C/K พลิก M5
+T30 Ichimoku C/K พลิก M60
+T30 Ichimoku C/K สถานะ M15
+T30 Ichimoku C/K สถานะ M240
+T30 Ichimoku C/K สถานะ M5
+T30 Ichimoku C/K สถานะ M60
+T30 Ichimoku T/K พลิก M15
+T30 Ichimoku T/K พลิก M240
+T30 Ichimoku T/K พลิก M5
+T30 Ichimoku T/K พลิก M60
+T30 Ichimoku T/K สถานะ M15
+T30 Ichimoku T/K สถานะ M240
+T30 Ichimoku T/K สถานะ M5
+T30 Ichimoku T/K สถานะ M60
+T30 Ichimoku ครบชุด พลิก M15
+T30 Ichimoku ครบชุด พลิก M5
+T30 Ichimoku ครบชุด พลิก M60
+T30 Ichimoku ครบชุด สถานะ M15
+T30 Ichimoku ครบชุด สถานะ M240
+T30 Ichimoku ครบชุด สถานะ M5
+T30 Ichimoku ครบชุด สถานะ M60
+T30 Ichimoku เมฆ พลิก M15
+T30 Ichimoku เมฆ พลิก M240
+T30 Ichimoku เมฆ พลิก M5
+T30 Ichimoku เมฆ พลิก M60
+T30 Ichimoku เมฆ สถานะ M15
+T30 Ichimoku เมฆ สถานะ M240
+T30 Ichimoku เมฆ สถานะ M5
+T30 Ichimoku เมฆ สถานะ M60
+T31 Alligator พลิก M15
+T31 Alligator พลิก M240
+T31 Alligator พลิก M5
+T31 Alligator พลิก M60
+T31 Alligator สถานะ M15
+T31 Alligator สถานะ M240
+T31 Alligator สถานะ M5
+T31 Alligator สถานะ M60
+T32 Heikin-Ashi พลิก M15
+T32 Heikin-Ashi พลิก M240
+T32 Heikin-Ashi พลิก M5
+T32 Heikin-Ashi พลิก M60
+T32 Heikin-Ashi สถานะ M15
+T32 Heikin-Ashi สถานะ M240
+T32 Heikin-Ashi สถานะ M5
+T32 Heikin-Ashi สถานะ M60
+T33 TRIX14 พลิก M15
+T33 TRIX14 พลิก M240
+T33 TRIX14 พลิก M5
+T33 TRIX14 พลิก M60
+T33 TRIX14 สถานะ M15
+T33 TRIX14 สถานะ M240
+T33 TRIX14 สถานะ M5
+T33 TRIX14 สถานะ M60
+T34 KST พลิก M15
+T34 KST พลิก M240
+T34 KST พลิก M5
+T34 KST พลิก M60
+T34 KST สถานะ M15
+T34 KST สถานะ M240
+T34 KST สถานะ M5
+T34 KST สถานะ M60
+T35 Special K พลิก M15
+T35 Special K พลิก M5
+T35 Special K พลิก M60
+T35 Special K สถานะ M15
+T35 Special K สถานะ M240
+T35 Special K สถานะ M5
+T35 Special K สถานะ M60
+T36 Coppock พลิก M15
+T36 Coppock พลิก M240
+T36 Coppock พลิก M5
+T36 Coppock พลิก M60
+T36 Coppock สถานะ M15
+T36 Coppock สถานะ M240
+T36 Coppock สถานะ M5
+T36 Coppock สถานะ M60
+T37 PMO พลิก M15
+T37 PMO พลิก M240
+T37 PMO พลิก M5
+T37 PMO พลิก M60
+T37 PMO สถานะ M15
+T37 PMO สถานะ M240
+T37 PMO สถานะ M5
+T37 PMO สถานะ M60
+T38 TSI พลิก M15
+T38 TSI พลิก M240
+T38 TSI พลิก M5
+T38 TSI พลิก M60
+T38 TSI สถานะ M15
+T38 TSI สถานะ M240
+T38 TSI สถานะ M5
+T38 TSI สถานะ M60
+T39 Slope14 พลิก M15
+T39 Slope14 พลิก M240
+T39 Slope14 พลิก M5
+T39 Slope14 พลิก M60
+T39 Slope14 สถานะ M15
+T39 Slope14 สถานะ M240
+T39 Slope14 สถานะ M5
+T39 Slope14 สถานะ M60
+T40 CTI20 พลิก M15
+T40 CTI20 พลิก M240
+T40 CTI20 พลิก M5
+T40 CTI20 พลิก M60
+T40 CTI20 สถานะ M15
+T40 CTI20 สถานะ M240
+T40 CTI20 สถานะ M5
+T40 CTI20 สถานะ M60
+T44 Hilbert พลิก M15
+T44 Hilbert พลิก M240
+T44 Hilbert พลิก M5
+T44 Hilbert พลิก M60
+T44 Hilbert สถานะ M15
+T44 Hilbert สถานะ M240
+T44 Hilbert สถานะ M5
+T44 Hilbert สถานะ M60
+T45 SSF10 พลิก M15
+T45 SSF10 พลิก M240
+T45 SSF10 พลิก M5
+T45 SSF10 พลิก M60
+T45 SSF10 สถานะ M15
+T45 SSF10 สถานะ M240
+T45 SSF10 สถานะ M5
+T45 SSF10 สถานะ M60
+T49 MACD-V พลิก M15
+T49 MACD-V พลิก M240
+T49 MACD-V พลิก M5
+T49 MACD-V พลิก M60
+T49 MACD-V สถานะ M15
+T49 MACD-V สถานะ M240
+T49 MACD-V สถานะ M5
+T49 MACD-V สถานะ M60
+V01 Bollinger เหตุการณ์ M15
+V01 Bollinger เหตุการณ์ M240
+V01 Bollinger เหตุการณ์ M5
+V01 Bollinger เหตุการณ์ M60
+V02 Keltner เหตุการณ์ M15
+V02 Keltner เหตุการณ์ M240
+V02 Keltner เหตุการณ์ M5
+V02 Keltner เหตุการณ์ M60
+V03 Envelopes เหตุการณ์ M15
+V03 Envelopes เหตุการณ์ M240
+V03 Envelopes เหตุการณ์ M5
+V03 Envelopes เหตุการณ์ M60
+V07 Squeeze เหตุการณ์ M15
+V07 Squeeze เหตุการณ์ M5
+V07 Squeeze เหตุการณ์ M60
+V13 Rel Volatility พลิก M15
+V13 Rel Volatility พลิก M240
+V13 Rel Volatility พลิก M5
+V13 Rel Volatility พลิก M60
+V13 Rel Volatility สถานะ M15
+V13 Rel Volatility สถานะ M240
+V13 Rel Volatility สถานะ M5
+V13 Rel Volatility สถานะ M60

@@ -1,15 +1,17 @@
 """r29 สัญญาณของแถวที่ตัดสินใจทุกกี่นาทีหรือใช้ตลาดอื่น · signals(t, P, V, ตลาดอื่น) → {(แถว, แบบ, เข้า, ชื่อ, ออก): (นาทีตัดสินใจ, ทิศตามสมมติฐาน ±1, นาทีที่ต้องออก)}
 ทิศของแถว learn = ทิศดิบ ตัวรันกลับด้านตามปีก่อนหน้า · ใช้เฉพาะแท่งที่ปิดก่อนนาทีตัดสินใจ · ไม่เข้าช่วง 16:50–18:00 นิวยอร์ก
 ตลาดอื่น = {ชื่อ: (นาทีที่รู้ราคา, log ราคา)} ชื่อ spx wti brent eurusd usdjpy silver · cot = [(วันที่ใช้ได้, สัดส่วนถือสุทธิ)]
-ไม่อยู่ในไฟล์นี้: 189 281 282 (tick) · 54 (ridge) · 235 236 (IN-1) · usage: sig_bars.py --selftest"""
+lead = (นาที, ผลรวมเครื่องหมาย, ความแปรปรวนร่วม) burst = (นาที, ทิศสวน) จาก tick_table.py
+ไม่อยู่ในไฟล์นี้: 54 (ridge) · 235 236 (sig_in1.py) · usage: sig_bars.py --selftest"""
 import datetime as D, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "..", "Scripts")]
 import clock as C, defs as F, sig_clock as S
 import r11_cells as M
 from in2_combo import strong
+from n1_alone import zmax
 DAY, NY = 1440, F.NY
-ROWS = (318, 319, 328, 289, 273, 259, 47, 59, 86, 174, 202, 84, 57, 77, 90, 181, 213, 220)
+ROWS = (318, 319, 328, 289, 273, 259, 47, 59, 86, 174, 202, 84, 57, 77, 90, 181, 213, 220, 281, 282, 189)
 
 
 class Cap:
@@ -48,7 +50,7 @@ def hard(x, d, top): return np.where(strong(np.nan_to_num(x), d, 0, top), np.sig
 
 
 def signals(t, P, V, other=None, rows=ROWS):
-    other = other or {}; O = {n: Other(*x) for n, x in other.items() if n != "cot"}; cap = Cap(t); g = S.Gold(t, P); w = S.Days(g); p = np.log(P[3]); r = np.r_[0., np.diff(p)]; s2 = np.cumsum(np.r_[0., r * r]); out = {}
+    other = other or {}; O = {n: Other(*x) for n, x in other.items() if n not in ("cot", "lead", "burst")}; cap = Cap(t); g = S.Gold(t, P); w = S.Days(g); p = np.log(P[3]); r = np.r_[0., np.diff(p)]; s2 = np.cumsum(np.r_[0., r * r]); out = {}
     X5 = np.vstack([P, V]); q5, q15, q60 = (grid(t, m) for m in (5, 15, 60)); idx = lambda q: np.searchsorted(t, q) - 1; day = lambda q: (q - 1) // DAY
     rv = lambda k, n: np.where(k > n, np.sqrt(np.maximum(s2[k + 1] - s2[np.maximum(k + 1 - n, 0)], 0) / n), np.nan)
 
@@ -135,22 +137,27 @@ def signals(t, P, V, other=None, rows=ROWS):
             for m in (15, 60): a = O[n].ret(q15, m); c = rolling(d, 60, 500, corr, g.ret(q15 - m, q15), a); put(181, f"{v} {m}", q15, np.where(np.isfinite(c), hard(a, d, .05) * np.sign(np.nan_to_num(c)), 0))
     if {213, 220} & set(rows) and "spx" in O:
         h = cap.ny(q5); i = (h >= 585) & (h <= 945); q = q5[i]; s = hard(O["spx"].ret(q, 15), day(q), .01); put(213, "หุ้นลง ซื้อทอง", q, np.where(s < 0, s, 0)); put(213, "หุ้นขึ้น ขายทอง", q, np.where(s > 0, s, 0)); put(220, "", q, np.where(s != 0, np.sign(np.nan_to_num(g.ret(q - 15, q))), 0))
+    if "lead" in other:
+        q, s, c = other["lead"]; put(281, "", q, hard(s.astype(float), day(q), .05)); put(282, "", q, hard(c, day(q), .05))
+    if 189 in rows and "burst" in other and "eurusd" in O:                                                          # ขนาดที่ดอลลาร์ขยับ 5 นาทีที่จบแล้ว เทียบปกติ ค่าที่มากกว่าของสองคู่ (n1_alone.zmax)
+        q, s = other["burst"]; z = zmax({f"{n}_{x}": y for n in ("EURUSD", "USDJPY") for x, y in (("t", O[n.lower()].k - 1), ("p", O[n.lower()].p))}, q); name = next(x for x in F.A if x["rows"][0] == 189)["var"]; put(189, name[0], q, np.where(z < .5, -s, 0)); put(189, name[1], q, np.where(z >= .5, -s, 0))       # put กลับด้านให้แถว fade จึงส่งทิศที่ทองวิ่งเข้าไป
     return {z: v for z, v in out.items() if z[0] in rows}
 
 
 def fake(seed=4, first=15300, n=900):
     g = np.random.default_rng(seed); t = np.arange(first * DAY, (first + n) * DAY); wd = (t // DAY + 3) % 7; t = t[(wd < 5) & (t % DAY >= 60) & (g.random(len(t)) > .01)]; e = g.normal(0, 1, len(t)); z = np.repeat(np.exp(g.normal(0, .5, len(t) // 97 + 1)), 97)[:len(t)]; c = np.log(1500) + np.cumsum(2e-4 * z * e); o = np.r_[c[0], c[:-1]] + g.normal(0, 2e-5, len(t)); o[np.r_[False, np.diff(t) > DAY]] += g.normal(0, .003, int((np.diff(t) > DAY).sum())); u = 5e-5 * g.exponential(1, (2, len(t)))
     P = np.exp(np.stack([o, np.maximum(o, c) + u[0], np.minimum(o, c) - u[1], c])); V = np.round(40 * z * np.exp(g.normal(0, .4, len(t)))) + 1.; mk = lambda b: (t + 1, np.cumsum(2e-4 * z * (b * e + g.normal(0, 1, len(t))))); m5 = lambda x: (x[0][x[0] % 5 == 0], x[1][x[0] % 5 == 0])
-    return t, P, V, dict(silver=mk(.8), eurusd=mk(.4), usdjpy=mk(-.4), spx=m5(mk(-.3)), wti=m5(mk(.2)), brent=m5(mk(.2)), cot=(np.arange(first - 700, first + n, 7) * DAY + 600, np.cumsum(g.normal(0, .02, len(np.arange(first - 700, first + n, 7))))))
+    q5 = grid(t, 5); q = np.sort(g.choice(t[2 * DAY:], 900, replace=False)) + 1
+    return t, P, V, dict(lead=(q5, g.integers(-9, 10, len(q5)), g.normal(0, 1, len(q5))), burst=(q, g.choice([-1, 1], len(q))), silver=mk(.8), eurusd=mk(.4), usdjpy=mk(-.4), spx=m5(mk(-.3)), wti=m5(mk(.2)), brent=m5(mk(.2)), cot=(np.arange(first - 700, first + n, 7) * DAY + 600, np.cumsum(g.normal(0, .02, len(np.arange(first - 700, first + n, 7))))))
 
 
-SAME = {(328, "log(ผันผวน 15/60)"), (77, "ระดับ"), (77, "การเปลี่ยน"), (84, ""), (213, "หุ้นลง ซื้อทอง"), (213, "หุ้นขึ้น ขายทอง"), (273, "")}      # ทิศไม่ขึ้นกับทิศทอง
+SAME = {(328, "log(ผันผวน 15/60)"), (77, "ระดับ"), (77, "การเปลี่ยน"), (84, ""), (213, "หุ้นลง ซื้อทอง"), (213, "หุ้นขึ้น ขายทอง"), (273, ""), (281, ""), (282, ""), (189, "ดอลลาร์ขยับน้อยกว่า 0.5 ความแกว่ง"), (189, "ดอลลาร์ขยับ 0.5 ความแกว่งขึ้นไป")}      # ทิศไม่ขึ้นกับทิศทอง
 
 
 def selftest():
     t, P, V, X = fake(); full = signals(t, P, V, X); bad = []; q = np.random.default_rng(1).integers(t[0], t[-1], 4000); c = Cap(t); assert (c.next(q) == [C.leave(F.END, int(x)) for x in q]).all(); hm = [C.local(NY, x) for x in q]; assert all(a == x.hour * 60 + x.minute or x.weekday() == 5 or x.weekday() == 6 and x.hour < 17 for a, x in zip(c.ny(q), hm))
     for cut in (int(t[0]) + 610 * DAY + 777, int(t[0]) + 800 * DAY + 1001, int(t[0]) + 871 * DAY + 60):
-        k = t < cut; part = signals(t[k], P[:, k], V[k], {n: (a[0][a[0] <= cut], a[1][a[0] <= cut]) for n, a in X.items()})
+        k = t < cut; part = signals(t[k], P[:, k], V[k], {n: tuple(x[a[0] <= cut] for x in a) for n, a in X.items()})
         for n in full:
             a, b = ({int(x): int(s) for x, s in zip(y[0], y[1]) if x <= cut} for y in (full[n], part[n]))
             if a != b: bad.append((cut, n[:2], n[4], len(a), len(set(a.items()) ^ set(b.items()))))
