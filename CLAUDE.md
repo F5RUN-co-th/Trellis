@@ -9,7 +9,7 @@
 > ก่อนเริ่มงานใด ต้องบอกว่างานนี้พาไปถึงข้อไหน อย่างไร · ตอบไม่ได้ = ไม่เริ่ม · SE ตรวจข้อนี้เป็นข้อแรก ไม่ผ่านข้อนี้ = FAIL แม้วัดถูกต้อง
 
 > **Trellis** = โครงระแนงไม้เลื้อย (ที่มาของชื่อ = grid หลายชั้น · strategy ปัจจุบันไม่ใช่ grid แล้ว)
-> **ประเภท:** research DIRECTION edge บน XAUUSD (Stage: TRELLIS-010) — grid-scalp ถูก falsify → pivot candidate = v4 Dual Asian-Range Breakout (trend continuation) · **stage/ผลสด ดู `.claude/status/STATUS.md`**
+> **ประเภท:** research DIRECTION edge บน XAUUSD (Stage: TRELLIS-010) — grid-scalp ถูก falsify → ยังไม่มีสูตรที่พิสูจน์แล้ว · v4 เป็นผลเก่าไว้เทียบเท่านั้น · **stage/ผลสด ดู `.claude/status/STATUS.md`**
 > **โปรเจกต์นี้แยกจาก Gloo โดยสิ้นเชิง** — คนละปรัชญา (Gloo = ICT disciplined / SL ต่อไม้) ห้ามให้ logic ปนกันข้ามโปรเจกต์
 
 ## CRITICAL RULES
@@ -169,7 +169,7 @@ Strategy บน Gold + lot scaling "ระเบิดบัญชี" ง่า
 ## Project Overview
 - **Name:** Trellis — Expert Advisor (EA) for MetaTrader 5
 - **Language:** MQL5 (NOT MQL4)
-- **Strategy:** research DIRECTION edge (TRELLIS-010) · candidate = Dual Asian-Range Breakout (trend continuation) — grid-scalp falsified · stage/ผลสด ดู STATUS.md
+- **Strategy:** research DIRECTION edge (TRELLIS-010) · ยังไม่มีสูตรที่พิสูจน์แล้ว · v4 เป็นผลเก่าไว้เทียบเท่านั้น — grid-scalp falsified · stage/ผลสด ดู STATUS.md
 - **Target markets:** XAUUSD (primary), ทดสอบ NAS100 / EURUSD ภายหลัง
 - **Timeframe:** Entry M1/M5, Trend filter M15
 - **Developer Language:** Thai + English bilingual

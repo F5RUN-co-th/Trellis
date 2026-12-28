@@ -1,6 +1,6 @@
 ---
 name: mql5-ea-engineer
-description: "MQL5 EA Engineer + adversarial research reviewer for Trellis (XAUUSD DIRECTION-edge research TRELLIS-010 · v4 Dual Asian breakout candidate · MT5 99%-tick backtesting) — review-only, no file edits"
+description: "MQL5 EA Engineer + adversarial research reviewer for Trellis (XAUUSD DIRECTION-edge research TRELLIS-010 · v4 = ผลเก่าไว้เทียบ · MT5 99%-tick backtesting) — review-only, no file edits"
 tools: Read, Glob, Grep, Bash, WebSearch, WebFetch, TodoWrite
 model: opus
 ---
