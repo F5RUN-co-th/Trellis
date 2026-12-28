@@ -1,0 +1,24 @@
+A odd, order 1, 60 min | planted 0.175 | seeds 4 | oracle 0.180 | linear share 1.00 | IN2tree +0.169+-0.015 | IN2lin +0.160+-0.007 | MA1tree +0.174+-0.016 | COVERED
+B odd, order 3, move x volatility same window | planted 0.175 | seeds 4 | oracle 0.175 | linear share 0.55 | IN2tree +0.153+-0.021 | IN2lin +0.107+-0.012 | MA1tree +0.165+-0.005 | +T1 +0.159+-0.018 | +J1 +0.158+-0.016 | +V1 +0.160+-0.019(n3) | COVERED
+C odd, order 3, variance after vs before move | planted 0.175 | seeds 4 | oracle 0.183 | linear share 0.11 | IN2tree +0.037+-0.021 | IN2lin +0.047+-0.032 | MA1tree +0.040+-0.016 | +T1 +0.133+-0.021 | +J1 +0.030+-0.033 | +V1 +0.035+-0.031(n3) | partly
+D even, volatility 1h/24h | planted 0.175 | seeds 4 | oracle 0.198 | linear share -0.00 | IN2tree +0.148+-0.026 | IN2lin +0.120+-0.016 | MA1tree +0.001+-0.009 | COVERED
+E even, volatility 15/60 min | planted 0.175 | seeds 4 | oracle 0.162 | linear share -0.00 | IN2tree +0.030+-0.023 | IN2lin +0.018+-0.006 | MA1tree -0.000+-0.008 | HOLE
+F even, tick count 15 min | planted 0.175 | seeds 4 | oracle 0.175 | linear share -0.00 | IN2tree +0.094+-0.020 | IN2lin +0.097+-0.019 | MA1tree +0.007+-0.014 | COVERED
+G price level, $10 cycle | planted 0.175 | seeds 4 | oracle 0.168 | linear share -0.00 | IN2tree -0.010+-0.019 | IN2lin +0.014+-0.023 | MA1tree +0.002+-0.005 | HOLE
+H calendar, weekday x hour | planted 0.175 | seeds 4 | oracle 0.176 | linear share -0.00 | IN2tree -0.003+-0.023 | IN2lin +0.004+-0.013 | MA1tree +0.004+-0.005 | HOLE
+I order 1, same slot yesterday | planted 0.175 | seeds 4 | oracle 0.168 | linear share -0.00 | IN2tree -0.012+-0.021 | IN2lin +0.011+-0.015 | MA1tree +0.008+-0.014 | HOLE
+J odd, slope flips every ~10 days | planted 0.175 | seeds 4 | oracle 0.167 | linear share -0.01 | IN2tree -0.006+-0.026 | IN2lin +0.012+-0.019 | MA1tree +0.009+-0.019 | +T1 +0.008+-0.019 | +J1 +0.093+-0.011 | +V1 +0.001+-0.008(n3) | HOLE
+P odd, order 3, product of three separate moves | planted 0.175 | seeds 4 | oracle 0.169 | linear share -0.00 | IN2tree +0.067+-0.022 | IN2lin +0.058+-0.032 | MA1tree +0.051+-0.011 | partly
+V odd, order 3 long memory, trend x volatility rise | planted 0.175 | seeds 4 | oracle 0.165 | linear share -0.00 | IN2tree +0.016+-0.022 | IN2lin +0.036+-0.015 | MA1tree +0.001+-0.005 | +T1 +0.009+-0.009 | +J1 +0.017+-0.011 | +V1 +0.061+-0.025 | HOLE
+A odd, order 1, 60 min | planted 0.1 | seeds 1 | oracle 0.096 | linear share 0.99 | IN2tree +0.095+-0.000 | IN2lin +0.059+-0.000 | MA1tree +0.086+-0.000 | COVERED
+B odd, order 3, move x volatility same window | planted 0.1 | seeds 1 | oracle 0.098 | linear share 0.56 | IN2tree +0.090+-0.000 | IN2lin +0.044+-0.000 | MA1tree +0.085+-0.000 | +T1 +0.106+-0.000 | +J1 +0.087+-0.000 | COVERED
+C odd, order 3, variance after vs before move | planted 0.1 | seeds 1 | oracle 0.111 | linear share 0.11 | IN2tree -0.000+-0.000 | IN2lin -0.003+-0.000 | MA1tree +0.006+-0.000 | +T1 +0.037+-0.000 | +J1 -0.012+-0.000 | HOLE
+D even, volatility 1h/24h | planted 0.1 | seeds 1 | oracle 0.139 | linear share -0.00 | IN2tree +0.083+-0.000 | IN2lin +0.079+-0.000 | MA1tree +0.006+-0.000 | COVERED
+E even, volatility 15/60 min | planted 0.1 | seeds 1 | oracle 0.083 | linear share -0.00 | IN2tree -0.000+-0.000 | IN2lin +0.011+-0.000 | MA1tree -0.005+-0.000 | HOLE
+F even, tick count 15 min | planted 0.1 | seeds 1 | oracle 0.106 | linear share -0.00 | IN2tree +0.050+-0.000 | IN2lin +0.057+-0.000 | MA1tree -0.004+-0.000 | COVERED
+G price level, $10 cycle | planted 0.1 | seeds 1 | oracle 0.086 | linear share -0.00 | IN2tree -0.001+-0.000 | IN2lin -0.002+-0.000 | MA1tree -0.006+-0.000 | HOLE
+H calendar, weekday x hour | planted 0.1 | seeds 1 | oracle 0.114 | linear share -0.00 | IN2tree +0.009+-0.000 | IN2lin -0.011+-0.000 | MA1tree -0.005+-0.000 | HOLE
+I order 1, same slot yesterday | planted 0.1 | seeds 1 | oracle 0.092 | linear share -0.00 | IN2tree -0.017+-0.000 | IN2lin -0.001+-0.000 | MA1tree +0.005+-0.000 | HOLE
+J odd, slope flips every ~10 days | planted 0.1 | seeds 1 | oracle 0.089 | linear share -0.04 | IN2tree +0.012+-0.000 | IN2lin +0.014+-0.000 | MA1tree +0.008+-0.000 | +T1 -0.000+-0.000 | +J1 +0.025+-0.000 | HOLE
+P odd, order 3, product of three separate moves | planted 0.1 | seeds 1 | oracle 0.116 | linear share -0.00 | IN2tree +0.046+-0.000 | IN2lin +0.037+-0.000 | MA1tree +0.026+-0.000 | partly
+0 no signal | planted 0.0 | seeds 4 | oracle 0.000 | linear share 0.00 | IN2tree -0.006+-0.017 | IN2lin +0.013+-0.012 | MA1tree +0.013+-0.013 | +T1 +0.009+-0.012 | +J1 +0.007+-0.006 | +V1 +0.009+-0.012

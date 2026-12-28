@@ -1,0 +1,16 @@
+seed 2 minutes 2881440 rows 192096 features 674 13s
+MA-1 features 21 25s
+R|2|0 no signal|0.0|0.0000|0.000|-0.0079|0.0161|0.0199|0.0192|0.0134|0.0271
+R|2|A odd, order 1, 60 min|0.175|0.1704|0.995|0.1796|0.1677|0.1586
+R|2|B odd, order 3, move x volatility same window|0.175|0.1587|0.565|0.1606|0.1211|0.1599|0.1346|0.1397|0.1403
+R|2|C odd, order 3, variance after vs before move|0.175|0.2066|0.112|0.0676|0.0712|0.0629|0.1567|0.0693|0.0528
+R|2|P odd, order 3, product of three separate moves|0.175|0.1470|-0.003|0.0764|0.0551|0.0649
+R|2|D even, volatility 1h/24h|0.175|0.1931|-0.001|0.1768|0.1337|0.0064
+R|2|E even, volatility 15/60 min|0.175|0.1498|-0.002|0.0499|0.0231|0.0010
+R|2|F even, tick count 15 min|0.175|0.1736|-0.002|0.1041|0.1154|0.0275
+R|2|G price level, $10 cycle|0.175|0.1655|-0.001|0.0065|0.0177|-0.0042
+R|2|H calendar, weekday x hour|0.175|0.1719|-0.001|-0.0015|0.0088|-0.0019
+R|2|I order 1, same slot yesterday|0.175|0.1641|-0.002|-0.0316|-0.0052|0.0053
+R|2|J odd, slope flips every ~10 days|0.175|0.1666|-0.004|-0.0004|0.0218|0.0290|0.0267|0.1104|0.0050
+R|2|V odd, order 3 long memory, trend x volatility rise|0.175|0.1703|-0.001|0.0242|0.0430|0.0041|0.0202|0.0302|0.0852
+done 600s

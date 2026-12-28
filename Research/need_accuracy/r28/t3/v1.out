@@ -1,0 +1,5 @@
+seed 1 minutes 2881440 rows 192096 features 674 13s
+MA-1 features 21 25s
+R|1|0 no signal|0.0|0.0000|0.000|0.0089|0.0081|-0.0016|0.0132|0.0048|0.0078
+R|1|V odd, order 3 long memory, trend x volatility rise|0.175|0.1602|0.000|0.0182|0.0264|-0.0070|0.0063|0.0141|0.0328
+done 139s
