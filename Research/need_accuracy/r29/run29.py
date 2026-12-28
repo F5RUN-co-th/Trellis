@@ -97,9 +97,25 @@ def year0(y): return int(np.datetime64(f"{y}-01-01", "D").astype(int)) * DAY
 def crit(pool, n, df): return float(stats.t.ppf(1 - SHARE[pool] / (n + PRIOR.get(pool, 0)) / 2, df))
 
 
+def counts(C):
+    """จำนวนการทดสอบต่อชุด · ช่องที่เรียนทิศทดสอบสามทาง จึงนับสอง"""
+    return {p: sum(1 + c.get("learn", False) for c in C if c["pool"] == p and not c.get("report")) for p in "IO"}
+
+
+def power(w, C):
+    """ก่อนเปิดผล: กำไรเล็กสุดที่จับได้ 80% ของทุกช่อง · เก็บเฉพาะจำนวนไม้ ความคลาด และความแกว่ง เฉลี่ยสองฝั่ง ไม่เก็บค่าเฉลี่ยกำไรหรือทิศ"""
+    f = Fill(w); D = w.desk; n = counts(C); out = []
+    for c in C:
+        stop_here(); R, _ = f(c); two = []
+        for v in (1, -1):
+            row, i, g, net, low, x, st = R[v]; k = single(*clockwork(w, c, row, i, x, st)[:2]); k = k[D.t[i[k]] >= year0(c["first"])]; r = T.tally(D, i, g, net, low, k); two.append((r["n"], r["days"], r["se"], r["sd"]))
+        c["one"] = None; m, d, se, sd = np.mean(two, 0); q = crit(c["pool"], n[c["pool"]], d - 1) if d >= 30 else np.nan; out.append(dict(row=c["row"], name=c["name"], n=m, days=d, find=(q + .84) * se, line=core.SURVIVE * sd ** 2))
+    return out
+
+
 def table(w, C, extra=True):
     """→ ตารางผลทุกช่องสองฝั่ง, ผลรวมรายวัน (วัน × ช่อง × ฝั่ง) สำหรับน้ำหนักของระบบรวม"""
-    f = Fill(w); D = w.desk; nd = len(D.days); G, N, HOLD = (np.zeros((nd, len(C), 2), np.float32) for _ in range(3)); rows = []; di = np.searchsorted(D.days, D.day); count = {p: sum(1 + c.get("learn", False) for c in C if c["pool"] == p and not c.get("report")) for p in "IO"}      # ช่องที่เรียนทิศทดสอบสามทาง จึงนับสอง
+    f = Fill(w); D = w.desk; nd = len(D.days); G, N, HOLD = (np.zeros((nd, len(C), 2), np.float32) for _ in range(3)); rows = []; di = np.searchsorted(D.days, D.day); count = counts(C)
     for c in C:
         stop_here(); R, why = f(c); one = {}
         for v, side in ((1, 0), (-1, 1)):
