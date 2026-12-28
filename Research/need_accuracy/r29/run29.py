@@ -17,7 +17,10 @@ class World:
 
 def cells(w, learners=(), names=None):
     """→ [dict(id, row, name, pool, learn, dec, s, out, kind)] ลำดับตาม defs.py · s = ทิศตามสมมติฐาน"""
-    C = []; add = lambda row, name, dec, s, out, kind="plain", pool="O", **k: C.append(dict(id=len(C), row=row, name=name, pool=pool, dec=np.asarray(dec, np.int32), s=np.asarray(s, np.int8), out=np.asarray(out, np.int32), kind=kind, first=k.pop("first", 2012), **k)); side = {id(d): d["side"] for d in F.A}
+    C = []; side = {id(d): d["side"] for d in F.A}; last = int(w.t[-1]) + 1
+    def add(row, name, dec, s, out, kind="plain", pool="O", first=2012, **k):
+        dec, s, out = np.asarray(dec, np.int32), np.asarray(s, np.int8), np.asarray(out, np.int32); u = dec <= last                          # หลังแท่งสุดท้ายไม่มีราคา (คืน 31 ธ.ค. นิวยอร์กเป็นปีใหม่ของ server)
+        C.append(dict(id=len(C), row=row, name=name, pool=pool, dec=dec[u], s=s[u], out=out[u], kind=kind, first=first, **k))
     for (row, var, e, sig, x), (q, s, z) in {**sig_clock.signals(w.t, w.P, w.cal), **sig_bars.signals(w.t, w.P, w.V, w.other)}.items():
         name = f"{row} · {sig} {var} · {e} · {x[0]} {x[-1]}"; kind = "target" if row == 276 and str(var).startswith("stop 1%") or row == 259 and str(var).startswith("ตลาด") else "limit" if row == 259 and str(var).startswith("คำสั่งรอ") else "plain"; add(row, name, q, s, z, kind, learn=row in (328, 289, 259), hold=x[1] if x[0] == "hold" else None)
     if learners:
