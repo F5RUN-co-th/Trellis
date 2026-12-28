@@ -1,0 +1,18 @@
+hold 15 swing $4.26 top 5% n/yr 1165: g central 0.034 upper 0.043 | survival line .39/.28 0.175/0.149 | full need 0.192/0.166
+hold 15 swing $4.26 top 1% n/yr 240: g central 0.042 upper 0.053 | survival line .39/.28 0.175/0.149 | full need 0.259/0.233
+hold 60 swing $7.98 top 5% n/yr 606: g central 0.034 upper 0.053 | survival line .39/.28 0.205/0.191 | full need 0.229/0.215
+hold 60 swing $7.98 top 1% n/yr 141: g central 0.042 upper 0.065 | survival line .39/.28 0.205/0.191 | full need 0.254/0.240
+hold 300 swing $18.27 top 5% n/yr 207: g central 0.036 upper 0.088 | survival line .39/.28 0.379/0.373 | full need 0.419/0.413
+hold 300 swing $18.27 top 1% n/yr 55: g central 0.044 upper 0.109 | survival line .39/.28 0.379/0.373 | full need 0.457/0.451
+R needed at the lowest survival line: {0.05: (0.0748, 0.0632), 0.01: (0.0606, 0.0512), 0.001: (0.0493, 0.0417)}
+R a new independent source must bring next to price 0.0144, top 1%: 0.0589 0.0491
+trades law: tau*sqrt(N)
+  N~1197 tau 0.0210 [0.0121,0.0257] tau*sqrt(N) 0.73 [0.42,0.89]
+  N~6410 tau 0.0096 [0.003,0.012] tau*sqrt(N) 0.77 [0.24,0.96]
+  N~12146 tau 0.0050 [0,0.0075] tau*sqrt(N) 0.55 [0.00,0.83]
+  N~33765 tau 0.0050 [0,0.0062] tau*sqrt(N) 0.92 [0.00,1.14]
+  tau=c/sqrt(N9), c=0.6: 3/yr tau 0.115 need 1.27 10/yr tau 0.063 need 0.71 30/yr tau 0.037 need 0.43 100/yr tau 0.020 need 0.27 300/yr tau 0.012 need 0.21
+  tau=c/sqrt(N9), c=0.8: 3/yr tau 0.154 need 1.27 10/yr tau 0.084 need 0.71 30/yr tau 0.049 need 0.43 100/yr tau 0.027 need 0.27 300/yr tau 0.015 need 0.21
+  tau=c/sqrt(N9), c=1.1: 3/yr tau 0.212 need 1.27 10/yr tau 0.116 need 0.71 30/yr tau 0.067 need 0.43 100/yr tau 0.037 need 0.27 300/yr tau 0.021 need 0.21
+quiet fade cells: $ per trade [('A tick น้อย 20% หน้าต่าง 60 ถือ 15', 0.109), ('B ผันผวน น้อย 20% หน้าต่าง 60 ถือ 15', 0.077), ('A tick น้อย 20% หน้าต่าง 15 ถือ 15', 0.079), ('A tick น้อย 20% หน้าต่าง 15 ถือ 60', 0.218), ('B ผันผวน น้อย 20% หน้าต่าง 15 ถือ 15', 0.057), ('A tick น้อย 20% หน้าต่าง 60 ถือ 60', 0.181), ('B ผันผวน น้อย 20% หน้าต่าง 60 ถือ 60', 0.146), ('B ผันผวน น้อย 20% หน้าต่าง 15 ถือ 60', 0.123)] mean {15: np.float64(0.081), 60: np.float64(0.167)}
+gated two-speed, R upper guess if quiet gate covers 20% of time and nothing is shared: 0.0183 {0.05: 0.043, 0.01: 0.053, 0.001: 0.065}

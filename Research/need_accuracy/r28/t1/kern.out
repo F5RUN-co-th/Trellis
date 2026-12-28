@@ -1,0 +1,153 @@
+sensitivity agreement across worlds (corr per band): [0.91, 0.98, 0.99, 1.0, 1.0, 1.0, 1.0, 1.0, 0.99, 0.93, 0.98]
+--- validation: planted law recovered through one world (world-specific sensitivity) + noise
+  truth [-0.004 -0.003 -0.002 -0.001  0.     0.     0.     0.001  0.001  0.001
+  0.   ]
+  mean  [-0.0041 -0.0029 -0.0021 -0.001   0.      0.     -0.      0.001   0.001
+  0.001   0.    ]
+  cover 95% [0.93 0.94 0.94 0.96 0.95 0.96 0.94 0.93 0.94 0.96 0.95]
+  truth [0. 0. 0. 0. 0. 0. 0. 0. 0. 0. 0.]
+  mean  [-0.0001  0.0002 -0.0001  0.0001 -0.     -0.     -0.      0.     -0.
+ -0.     -0.    ]
+  cover 95% [0.92 0.91 0.94 0.94 0.95 0.93 0.95 0.95 0.93 0.94 0.93]
+ true feedback world w_fade_1.npz: fit [-0.0081 -0.0054 -0.0108 -0.0042 -0.0022  0.0002 -0.0016  0.0009 -0.0017
+  0.001   0.0007] 
+    projected truth [-0.0002 -0.0002 -0.0002 -0.0002 -0.0001 -0.     -0.     -0.     -0.
+ -0.    ]  se [0.0047 0.0028 0.0018 0.001  0.0006 0.0006 0.0006 0.0006 0.0007 0.0008
+ 0.0006] rms t 3.69
+ true feedback world w_fade_2.npz: fit [-0.0022 -0.0095 -0.0093 -0.0055 -0.0019 -0.0017  0.0004  0.0015 -0.0006
+ -0.0001  0.0001] 
+    projected truth [-0.0002 -0.0002 -0.0002 -0.0002 -0.0001 -0.     -0.     -0.     -0.
+ -0.    ]  se [0.0047 0.0028 0.0018 0.001  0.0006 0.0006 0.0006 0.0006 0.0007 0.0008
+ 0.0006] rms t 4.37
+ true feedback world w_trend_1.npz: fit [ 0.0072 -0.0048  0.003   0.0002  0.0006  0.0002  0.0001  0.0006 -0.0001
+ -0.0018  0.0049] 
+    projected truth [0. 0. 0. 0. 0. 0. 0. 0. 0. 0.]  se [0.0085 0.0051 0.003  0.0013 0.0007 0.0007 0.0008 0.0008 0.001  0.0056
+ 0.0041] rms t 1.01
+ true feedback world w_trend_2.npz: fit [ 0.0091 -0.005   0.003   0.0003  0.0003  0.0003  0.0004  0.0003  0.0002
+  0.0001  0.005 ] 
+    projected truth [0. 0. 0. 0. 0. 0. 0. 0. 0. 0.]  se [0.0084 0.0051 0.003  0.0013 0.0007 0.0007 0.0008 0.0008 0.001  0.0056
+ 0.0041] rms t 1.0
+
+--- REAL
+
+IN-1 all bands ridge 0.03: chi2 54.7 on 11 · p 0.0000
+  lag        0-5 min: c -0.01629 ± 0.00460 t -3.54
+  lag       5-15 min: c +0.00327 ± 0.00271 t +1.21
+  lag      15-30 min: c -0.00326 ± 0.00182 t -1.79
+  lag      30-60 min: c -0.00069 ± 0.00094 t -0.74
+  lag     60-120 min: c -0.00022 ± 0.00056 t -0.39
+  lag    120-240 min: c +0.00125 ± 0.00055 t +2.29
+  lag    240-480 min: c +0.00144 ± 0.00057 t +2.51
+  lag   480-1380 min: c +0.00065 ± 0.00058 t +1.11
+  lag  1380-4140 min: c -0.00038 ± 0.00065 t -0.59
+  lag 4140-13800 min: c +0.00055 ± 0.00081 t +0.68
+  lag      const min: c -0.00004 ± 0.00060 t -0.06
+  rms t before 1.266 (null 0.996) after 0.949 | null after: median 0.903 q95 1.047 p 0.2531 | max|resid| 4.61 null q95 3.94
+
+IN-1 all bands ridge 0.1: chi2 47.9 on 11 · p 0.0000
+  lag        0-5 min: c -0.01616 ± 0.00468 t -3.45
+  lag       5-15 min: c +0.00293 ± 0.00276 t +1.07
+  lag      15-30 min: c -0.00311 ± 0.00185 t -1.68
+  lag      30-60 min: c -0.00067 ± 0.00096 t -0.70
+  lag     60-120 min: c -0.00035 ± 0.00059 t -0.59
+  lag    120-240 min: c +0.00103 ± 0.00056 t +1.82
+  lag    240-480 min: c +0.00118 ± 0.00059 t +1.99
+  lag   480-1380 min: c +0.00060 ± 0.00060 t +1.00
+  lag  1380-4140 min: c -0.00042 ± 0.00067 t -0.62
+  lag 4140-13800 min: c +0.00054 ± 0.00083 t +0.66
+  lag      const min: c -0.00012 ± 0.00061 t -0.19
+  rms t before 1.266 (null 0.996) after 0.964 | null after: median 0.892 q95 1.014 p 0.1431 | max|resid| 4.54 null q95 3.92
+
+IN-1 all bands ridge 0.3: chi2 42.3 on 11 · p 0.0000
+  lag        0-5 min: c -0.01732 ± 0.00489 t -3.54
+  lag       5-15 min: c +0.00292 ± 0.00289 t +1.01
+  lag      15-30 min: c -0.00271 ± 0.00193 t -1.41
+  lag      30-60 min: c -0.00068 ± 0.00101 t -0.68
+  lag     60-120 min: c -0.00035 ± 0.00063 t -0.56
+  lag    120-240 min: c +0.00089 ± 0.00060 t +1.49
+  lag    240-480 min: c +0.00089 ± 0.00064 t +1.40
+  lag   480-1380 min: c +0.00056 ± 0.00063 t +0.89
+  lag  1380-4140 min: c -0.00032 ± 0.00070 t -0.45
+  lag 4140-13800 min: c +0.00046 ± 0.00087 t +0.53
+  lag      const min: c -0.00014 ± 0.00062 t -0.22
+  rms t before 1.266 (null 0.996) after 0.979 | null after: median 0.874 q95 0.977 p 0.0472 | max|resid| 4.41 null q95 3.89
+
+IN-1 ridge 0.1: chi2 47.9 on 11 · p 0.0000
+  lag        0-5 min: c -0.01616 ± 0.00468 t -3.45
+  lag       5-15 min: c +0.00293 ± 0.00276 t +1.07
+  lag      15-30 min: c -0.00311 ± 0.00185 t -1.68
+  lag      30-60 min: c -0.00067 ± 0.00096 t -0.70
+  lag     60-120 min: c -0.00035 ± 0.00059 t -0.59
+  lag    120-240 min: c +0.00103 ± 0.00056 t +1.82
+  lag    240-480 min: c +0.00118 ± 0.00059 t +1.99
+  lag   480-1380 min: c +0.00060 ± 0.00060 t +1.00
+  lag  1380-4140 min: c -0.00042 ± 0.00067 t -0.62
+  lag 4140-13800 min: c +0.00054 ± 0.00083 t +0.66
+  lag      const min: c -0.00012 ± 0.00061 t -0.19
+  rms t before 1.266 (null 0.996) after 0.964 | null after: median 0.892 q95 1.014 p 0.1431 | max|resid| 4.54 null q95 3.92
+
+IN-1 hold 60 only ridge 0.1: chi2 39.9 on 11 · p 0.0000
+  lag        0-5 min: c -0.01925 ± 0.00526 t -3.66
+  lag       5-15 min: c +0.00271 ± 0.00306 t +0.89
+  lag      15-30 min: c -0.00108 ± 0.00215 t -0.50
+  lag      30-60 min: c -0.00135 ± 0.00114 t -1.18
+  lag     60-120 min: c -0.00012 ± 0.00069 t -0.17
+  lag    120-240 min: c +0.00080 ± 0.00064 t +1.24
+  lag    240-480 min: c +0.00042 ± 0.00072 t +0.59
+  lag   480-1380 min: c +0.00064 ± 0.00070 t +0.92
+  lag  1380-4140 min: c -0.00004 ± 0.00080 t -0.05
+  lag 4140-13800 min: c +0.00081 ± 0.00103 t +0.78
+  lag      const min: c +0.00057 ± 0.00076 t +0.76
+  rms t before 1.386 (null 0.994) after 1.059 | null after: median 0.855 q95 0.985 p 0.0084 | max|resid| 4.24 null q95 3.65
+
+IN-1 hold 300 only ridge 0.1: chi2 21.7 on 11 · p 0.0319
+  lag        0-5 min: c +0.00750 ± 0.02186 t +0.34
+  lag       5-15 min: c -0.01123 ± 0.01306 t -0.86
+  lag      15-30 min: c +0.00041 ± 0.00812 t +0.05
+  lag      30-60 min: c -0.00342 ± 0.00464 t -0.74
+  lag     60-120 min: c +0.00396 ± 0.00281 t +1.41
+  lag    120-240 min: c -0.00219 ± 0.00153 t -1.43
+  lag    240-480 min: c +0.00240 ± 0.00090 t +2.66
+  lag   480-1380 min: c +0.00045 ± 0.00069 t +0.65
+  lag  1380-4140 min: c -0.00055 ± 0.00077 t -0.72
+  lag 4140-13800 min: c +0.00090 ± 0.00094 t +0.95
+  lag      const min: c -0.00025 ± 0.00067 t -0.37
+  rms t before 1.182 (null 0.994) after 0.857 | null after: median 0.863 q95 1.010 p 0.5375 | max|resid| 2.47 null q95 3.63
+
+MA-1 96 cells ridge 0.1: chi2 49.5 on 11 · p 0.0000
+  lag        0-5 min: c -0.03133 ± 0.01099 t -2.85
+  lag       5-15 min: c +0.00497 ± 0.00431 t +1.15
+  lag      15-30 min: c -0.00473 ± 0.00221 t -2.14
+  lag      30-60 min: c -0.00005 ± 0.00115 t -0.04
+  lag     60-120 min: c +0.00060 ± 0.00105 t +0.57
+  lag    120-240 min: c +0.00146 ± 0.00102 t +1.43
+  lag    240-480 min: c +0.00237 ± 0.00470 t +0.50
+  lag   480-1380 min: c +0.09020 ± 0.04505 t +2.00
+  lag  1380-4140 min: c -0.08332 ± 0.05079 t -1.64
+  lag 4140-13800 min: c +0.01818 ± 0.05226 t +0.35
+  lag      const min: c -0.00806 ± 0.05114 t -0.16
+  rms t before 1.601 (null 0.993) after 1.276 | null after: median 0.852 q95 1.012 p 0.0000 | max|resid| 3.32 null q95 3.10
+
+IN-1 + MA-1 ridge 0.1: chi2 68.7 on 11 · p 0.0000
+  lag        0-5 min: c -0.01598 ± 0.00410 t -3.90
+  lag       5-15 min: c +0.00108 ± 0.00206 t +0.52
+  lag      15-30 min: c -0.00259 ± 0.00133 t -1.95
+  lag      30-60 min: c -0.00071 ± 0.00077 t -0.92
+  lag     60-120 min: c -0.00042 ± 0.00057 t -0.75
+  lag    120-240 min: c +0.00101 ± 0.00055 t +1.83
+  lag    240-480 min: c +0.00119 ± 0.00059 t +2.01
+  lag   480-1380 min: c +0.00065 ± 0.00060 t +1.09
+  lag  1380-4140 min: c -0.00043 ± 0.00067 t -0.64
+  lag 4140-13800 min: c +0.00057 ± 0.00082 t +0.69
+  lag      const min: c -0.00011 ± 0.00060 t -0.18
+  rms t before 1.279 (null 0.996) after 0.999 | null after: median 0.896 q95 1.023 p 0.0819 | max|resid| 4.61 null q95 3.94
+
+MA-1 predicted by IN-1 law: uncentred corr +0.492; noise alone (same bars overlap) median +0.221 q95 +0.529 p 0.081
+
+ceiling of a linear price rule by holding time. raw = plugged estimate (biased up); null = what noise alone gives; upper = largest true R whose estimate would be this low 5% of the time (law shape = estimate or random)
+  hold   5: raw R 0.0248 null median 0.0085 q95 0.0178 p 0.000 debiased 0.0225 upper 0.0347 -> g 5% 0.053/0.081 1% 0.065/0.100 0.1% 0.080/0.123
+  hold  15: raw R 0.0152 null median 0.0088 q95 0.0145 p 0.035 debiased 0.0116 upper 0.0197 -> g 5% 0.027/0.046 1% 0.034/0.057 0.1% 0.041/0.070
+  hold  30: raw R 0.0171 null median 0.0095 q95 0.0142 p 0.000 debiased 0.0138 upper 0.0206 -> g 5% 0.032/0.048 1% 0.040/0.059 0.1% 0.049/0.073
+  hold  60: raw R 0.0180 null median 0.0110 q95 0.0174 p 0.040 debiased 0.0134 upper 0.0216 -> g 5% 0.031/0.051 1% 0.039/0.062 0.1% 0.047/0.077
+  hold 120: raw R 0.0205 null median 0.0139 q95 0.0236 p 0.150 debiased 0.0135 upper 0.0246 -> g 5% 0.032/0.058 1% 0.039/0.071 0.1% 0.048/0.087
+  hold 300: raw R 0.0263 null median 0.0198 q95 0.0345 p 0.215 debiased 0.0150 upper 0.0395 -> g 5% 0.035/0.092 1% 0.043/0.114 0.1% 0.053/0.140

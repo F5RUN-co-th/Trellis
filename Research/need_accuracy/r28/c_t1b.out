@@ -1,0 +1,15 @@
+keys ['f', 'name', 'N', 'sw', 'line', 'mde', 'g', 'lo', 'hi', 'p', 'hold', 'tf', 'late', 'raw', 'half', 'crit', 'se', 't']
+IN-1 2867 cells: one-cell 95% upper bound on |g| reaches 0.05: 673 | expected such cells if all truth were 0: about 591.0
+IN-1 2867 cells: one-cell 95% upper bound on |g| reaches 0.1: 221 | expected such cells if all truth were 0: about 162.2
+IN-1 2867 cells: one-cell 95% upper bound on |g| reaches 0.148: 40 | expected such cells if all truth were 0: about 39.8
+IN-1 2867 cells: one-cell 95% upper bound on |g| reaches 0.175: 12 | expected such cells if all truth were 0: about 16.7
+IN-1 2867 cells: one-cell 95% upper bound on |g| reaches 0.28: 0 | expected such cells if all truth were 0: about 0.2
+ค F ลำดับ มาก 20% หน้าต่าง 15 ถือ 15 g -0.028 swing bp 10.8 $ -0.125 per trade before cost
+ค F ลำดับ มาก 20% หน้าต่าง 60 ถือ 15 g -0.025 swing bp 12.5 $ -0.129 per trade before cost
+ค F ลำดับ มาก 20% หน้าต่าง 15 ถือ 60 g -0.023 swing bp 20.9 $ -0.199 per trade before cost
+ค F ลำดับ น้อย 20% หน้าต่าง 15 ถือ 15 g 0.017 swing bp 10.7 $ +0.075 per trade before cost
+ค F ลำดับ มาก 20% หน้าต่าง 60 ถือ 60 g -0.019 swing bp 21.7 $ -0.170 per trade before cost
+ค F ลำดับ น้อย 20% หน้าต่าง 60 ถือ 15 g 0.01 swing bp 10.4 $ +0.043 per trade before cost
+ค F ลำดับ น้อย 20% หน้าต่าง 15 ถือ 60 g 0.002 swing bp 21.6 $ +0.018 per trade before cost
+ค F ลำดับ น้อย 20% หน้าต่าง 60 ถือ 60 g 0.01 swing bp 20.9 $ +0.086 per trade before cost
+two-sided share beyond z=9.0 2.2571768119076845e-19

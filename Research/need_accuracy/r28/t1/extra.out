@@ -1,0 +1,138 @@
+in1 2867
+in2 12
+ma1 108
+in2 crit 2.8572423079710143
+A. exact feedback worlds (new, stable): kernel c*(1-al)^lag
+  w_fade_1.npz C -0.004 
+   fit   [-0.0081 -0.0054 -0.0108 -0.0042 -0.0022  0.0002 -0.0016  0.0009 -0.0017
+  0.001 ] 
+   truth [-0.0085 -0.0102 -0.0094 -0.008  -0.0042 -0.0009 -0.     -0.     -0.
+ -0.    ] 
+   z     [ 0.1  1.7 -0.8  3.9  3.6  1.9 -2.6  1.4 -2.5  1.2]
+  w_fade_11.npz C -0.001 
+   fit   [-0.0088 -0.0034 -0.002  -0.0009 -0.0009 -0.0006  0.0002  0.0001 -0.0009
+  0.0004] 
+   truth [-0.0021 -0.0025 -0.0023 -0.002  -0.0011 -0.0002 -0.     -0.     -0.
+ -0.    ] 
+   z     [-1.4 -0.3  0.2  1.1  0.2 -0.7  0.4  0.1 -1.4  0.5]
+  w_fade_12.npz C -0.001 
+   fit   [ 0.0087 -0.0066 -0.0023 -0.0023  0.0005  0.      0.0006  0.0002  0.0001
+  0.0004] 
+   truth [-0.0021 -0.0025 -0.0023 -0.002  -0.0011 -0.0002 -0.     -0.     -0.
+ -0.    ] 
+   z     [ 2.3 -1.5  0.  -0.3  2.6  0.4  1.   0.4  0.1  0.4]
+  w_fade_13.npz C -0.001 
+   fit   [-0.0034  0.0013 -0.0053 -0.0011 -0.0004 -0.0008 -0.0005 -0.0012 -0.0021
+  0.0015] 
+   truth [-0.0021 -0.0025 -0.0023 -0.002  -0.0011 -0.0002 -0.     -0.     -0.
+ -0.    ] 
+   z     [-0.3  1.4 -1.6  0.9  1.1 -1.  -0.8 -2.  -3.2  1.8]
+  w_trend_1.npz C 0.0025 
+   fit   [ 0.0072 -0.0048  0.003   0.0002  0.0006  0.0002  0.0001  0.0006 -0.0001
+ -0.0018] 
+   truth [0.0056 0.0078 0.0094 0.013  0.0175 0.0223 0.0256 0.0268 0.008  0.0002] 
+   z     [  0.2  -2.5  -2.1  -9.6 -23.3 -32.8 -33.5 -34.5  -7.9  -0.3]
+  w_trend_11.npz C 0.0002 
+   fit   [-0.0094  0.0022 -0.0003  0.0015  0.0008  0.0008  0.0018  0.0022 -0.0005
+  0.0003] 
+   truth [0.0004 0.0006 0.0008 0.001  0.0014 0.0018 0.0021 0.0021 0.0006 0.    ] 
+   z     [-2.1  0.6 -0.6  0.5 -1.  -1.8 -0.4  0.  -1.7  0.3]
+  w_trend_12.npz C 0.0002 
+   fit   [ 0.0083 -0.0023  0.001  -0.0003  0.0021  0.0013  0.0024  0.002   0.001
+  0.0006] 
+   truth [0.0004 0.0006 0.0008 0.001  0.0014 0.0018 0.0021 0.0021 0.0006 0.    ] 
+   z     [ 1.7 -1.1  0.1 -1.4  1.1 -0.9  0.6 -0.2  0.6  0.7]
+  w_trend_13.npz C 0.0002 
+   fit   [-0.0039  0.0043 -0.0024  0.0011  0.0013  0.0005  0.0011  0.0008 -0.0015
+  0.0016] 
+   truth [0.0004 0.0006 0.0008 0.001  0.0014 0.0018 0.0021 0.0021 0.0006 0.    ] 
+   z     [-0.9  1.3 -1.7  0.  -0.2 -2.3 -1.6 -2.2 -3.2  1.9]
+
+B. how many truly strong cells could hide (random IN-1 cells given true |g|=G, rest zero + same noise). statistic = share with |t|>3.5
+ observed share 0.00308 cells 8
+  true |g|=0.1: at most 1.0% of cells (26)
+  true |g|=0.148: at most 1.0% of cells (26)
+  true |g|=0.175: at most 1.0% of cells (26)
+  true |g|=0.28: at most 1.0% of cells (26)
+  cells where 0.175 would have |t|>3.5 with 80% chance: 2482 of 2595
+
+C. oriented strength: orientation = side relative to the last 60 minutes (from the synthetic sensitivity). + = follow, - = fade
+  last 5-60 min M5 h60: -0.0055 ± 0.0021 t -2.63
+  last 5-60 min M5 h120: -0.0024 ± 0.0025 t -0.98
+  last 5-60 min M5 h300: -0.0047 ± 0.0033 t -1.40
+  last 5-60 min M15 h60: -0.0017 ± 0.0024 t -0.71
+  last 5-60 min M15 h120: +0.0001 ± 0.0030 t +0.03
+  last 5-60 min M15 h300: -0.0035 ± 0.0042 t -0.83
+  last 5-60 min M60 h60: +0.0054 ± 0.0028 t +1.90
+  last 5-60 min M60 h120: +0.0085 ± 0.0038 t +2.27
+  last 5-60 min M60 h300: +0.0076 ± 0.0053 t +1.43
+  last 5-60 min M240 h60: +0.0078 ± 0.0055 t +1.41
+  last 5-60 min M240 h120: +0.0071 ± 0.0053 t +1.34
+  last 5-60 min M240 h300: +0.0147 ± 0.0070 t +2.10
+  last 2-8 hours M5 h60: +0.0031 ± 0.0014 t +2.20
+  last 2-8 hours M5 h120: +0.0040 ± 0.0024 t +1.63
+  last 2-8 hours M5 h300: +0.0056 ± 0.0040 t +1.40
+  last 2-8 hours M15 h60: +0.0033 ± 0.0020 t +1.64
+  last 2-8 hours M15 h120: +0.0048 ± 0.0031 t +1.56
+  last 2-8 hours M15 h300: +0.0060 ± 0.0050 t +1.19
+  last 2-8 hours M60 h60: +0.0061 ± 0.0026 t +2.30
+  last 2-8 hours M60 h120: +0.0093 ± 0.0038 t +2.42
+  last 2-8 hours M60 h300: +0.0100 ± 0.0058 t +1.73
+  last 2-8 hours M240 h60: +0.0075 ± 0.0055 t +1.36
+  last 2-8 hours M240 h120: +0.0071 ± 0.0056 t +1.26
+  last 2-8 hours M240 h300: +0.0161 ± 0.0077 t +2.08
+
+D. spread of true strength (tau) by trade count and by swing, IN-1
+  trades per 9y 227-3818: tau2 +0.000442 p 0.015 tau 90% [0.0121,0.0257]
+  trades per 9y 3818-9130: tau2 +0.000093 p 0.041 tau 90% [0.0030,0.0120]
+  trades per 9y 9130-21984: tau2 +0.000025 p 0.155 tau 90% [0.0000,0.0075]
+  trades per 9y 21984-50860: tau2 +0.000025 p 0.058 tau 90% [0.0000,0.0062]
+
+E. MA-1 states: quiet versus busy runs (follow +, fade -)
+  tick few20 vs many20 window 15 hold 15: first -0.0240±0.0069 second -0.0090±0.0069 diff -0.0150±0.0098 t -1.54 (n 1,1)
+  tick few20 vs many20 window 15 hold 60: first -0.0320±0.0098 second +0.0030±0.0095 diff -0.0350±0.0136 t -2.57 (n 1,1)
+  tick few20 vs many20 window 60 hold 15: first -0.0310±0.0073 second +0.0080±0.0065 diff -0.0390±0.0097 t -4.02 (n 1,1)
+  tick few20 vs many20 window 60 hold 60: first -0.0260±0.0103 second +0.0070±0.0118 diff -0.0330±0.0156 t -2.11 (n 1,1)
+  tick few20 vs many20 window 240 hold 15: first +0.0090±0.0077 second +0.0130±0.0078 diff -0.0040±0.0110 t -0.36 (n 1,1)
+  tick few20 vs many20 window 240 hold 60: first +0.0290±0.0134 second +0.0380±0.0143 diff -0.0090±0.0196 t -0.46 (n 1,1)
+  volatility few20 vs many20 window 15 hold 15: first -0.0200±0.0072 second -0.0020±0.0068 diff -0.0180±0.0098 t -1.84 (n 1,1)
+  volatility few20 vs many20 window 15 hold 60: first -0.0200±0.0086 second +0.0050±0.0093 diff -0.0250±0.0126 t -1.98 (n 1,1)
+  volatility few20 vs many20 window 60 hold 15: first -0.0270±0.0070 second +0.0150±0.0073 diff -0.0420±0.0101 t -4.14 (n 1,1)
+  volatility few20 vs many20 window 60 hold 60: first -0.0240±0.0098 second +0.0160±0.0123 diff -0.0400±0.0157 t -2.55 (n 1,1)
+  volatility few20 vs many20 window 240 hold 15: first -0.0160±0.0078 second +0.0120±0.0078 diff -0.0280±0.0111 t -2.52 (n 1,1)
+  volatility few20 vs many20 window 240 hold 60: first +0.0020±0.0126 second +0.0220±0.0146 diff -0.0200±0.0194 t -1.03 (n 1,1)
+  late speed-up few20 vs many20 window 15 hold 15: first +0.0170±0.0069 second -0.0280±0.0071 diff +0.0450±0.0098 t +4.57 (n 1,1)
+  late speed-up few20 vs many20 window 15 hold 60: first +0.0020±0.0081 second -0.0230±0.0085 diff +0.0250±0.0116 t +2.16 (n 1,1)
+  late speed-up few20 vs many20 window 60 hold 15: first +0.0100±0.0074 second -0.0250±0.0069 diff +0.0350±0.0100 t +3.49 (n 1,1)
+  late speed-up few20 vs many20 window 60 hold 60: first +0.0100±0.0084 second -0.0190±0.0083 diff +0.0290±0.0104 t +2.80 (n 1,1)
+  late speed-up few20 vs many20 window 240 hold 15: first +0.0050±0.0080 second +0.0080±0.0075 diff -0.0030±0.0111 t -0.27 (n 1,1)
+  late speed-up few20 vs many20 window 240 hold 60: first +0.0200±0.0112 second +0.0170±0.0118 diff +0.0030±0.0161 t +0.19 (n 1,1)
+  tick+vol, windows 15,60, holds 15,60: quiet vs busy: first -0.0254±0.0043 second +0.0041±0.0048 diff -0.0294±0.0058 t -5.03 (n 8,8)
+
+F. MA-1 fade cells: strength when entry is one minute later, relative to on-time
+  t<-0, n 28: on time 0.0145 late 0.0190
+  t<-2, n 9: on time 0.0227 late 0.0231
+
+G. ceiling with the last 5 minutes removed, delay, and smallest R this method would have seen
+  joint IN-1+MA-1 law
+  hold 3 all: raw 0.0239 debiased 0.0226 p 0.0037 upper95 0.0335 smallest seen 80% 0.0191
+  hold 3 no last 5m: raw 0.0058 debiased 0.0027 p 0.2360
+  hold 3 1 min late: raw 0.0205 debiased 0.0192 p 0.0037
+  hold 5 all: raw 0.0244 debiased 0.0229 p 0.0037 upper95 0.0342 smallest seen 80% 0.0195
+  hold 5 no last 5m: raw 0.0073 debiased 0.0035 p 0.2285
+  hold 5 1 min late: raw 0.0185 debiased 0.0169 p 0.0037
+  hold 15 all: raw 0.0166 debiased 0.0144 p 0.0000 upper95 0.0182 smallest seen 80% 0.0116
+  hold 15 no last 5m: raw 0.0111 debiased 0.0070 p 0.1011
+  hold 15 1 min late: raw 0.0143 debiased 0.0119 p 0.0075
+  hold 30 all: raw 0.0180 debiased 0.0153 p 0.0000 upper95 0.0199 smallest seen 80% 0.0144
+  hold 30 no last 5m: raw 0.0136 debiased 0.0097 p 0.0300
+  hold 30 1 min late: raw 0.0163 debiased 0.0133 p 0.0000
+  hold 60 all: raw 0.0188 debiased 0.0144 p 0.0150 upper95 0.0225 smallest seen 80% 0.0188
+  hold 60 no last 5m: raw 0.0163 debiased 0.0110 p 0.1011
+  hold 60 1 min late: raw 0.0178 debiased 0.0131 p 0.0337
+  hold 120 all: raw 0.0212 debiased 0.0143 p 0.1161 upper95 0.0275 smallest seen 80% 0.0254
+  hold 120 no last 5m: raw 0.0200 debiased 0.0125 p 0.1685
+  hold 120 1 min late: raw 0.0207 debiased 0.0136 p 0.1386
+  hold 300 all: raw 0.0269 debiased 0.0153 p 0.2285 upper95 0.0377 smallest seen 80% 0.0377
+  hold 300 no last 5m: raw 0.0268 debiased 0.0151 p 0.2322
+  hold 300 1 min late: raw 0.0269 debiased 0.0152 p 0.2285
