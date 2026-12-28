@@ -1,0 +1,88 @@
+T2-B learning while running. 40 rules, 700 chances a year, sigma $4.5, cost $0.39, one 0.01-lot trade per chance, $100, 1 year on paper then 5 years real. 400 worlds.
+CRITERION fixed before run: a method ADDS only if (i) no-signal world: ruin<=2% and mean loss<=$10 over 5y; (ii) ruin<=2% in every world;
+(iii) mean $/yr >= 1.2 x the better of P0,P2 and difference >2 SE in at least two of W1,W5,W6. World favours the learners: gaussian, iid, rule list contains the true rules, paper fills equal real fills.
+
+W0 no signal  (35s)
+  P0 pick best of paper year, keep                 $   -20.0/yr ± 0.0 ruin 100.0% trades/yr   54
+  P1 equal vote                                    $   -20.0/yr ± 0.0 ruin 100.0% trades/yr   53
+  P2 best of last year, always trade               $   -20.0/yr ± 0.0 ruin 100.0% trades/yr   54
+  H1 hedge vote, always trade                      $   -20.0/yr ± 0.0 ruin 100.0% trades/yr   54
+  H2 fixed-share hedge with cash                   $   -16.7/yr ± 0.3 ruin  66.2% trades/yr   47
+  S1 shrunk regression, trade above line           $    -0.2/yr ± 0.1 ruin   0.0% trades/yr    1
+  S2 same, 1y memory                               $    -0.0/yr ± 0.0 ruin   0.0% trades/yr    0
+  E1 e-value start + cusum stop                    $     0.0/yr ± 0.0 ruin   0.0% trades/yr    0
+  P0s P0 + cusum stop, repick best of last year    $   -20.0/yr ± 0.0 ruin 100.0% trades/yr   54
+
+W1 2 of 40 rules at .28 forever  (67s)
+  P0 pick best of paper year, keep                 $   607.8/yr ± 2.8 ruin   0.0% trades/yr  700
+  P1 equal vote                                    $    -8.0/yr ± 1.4 ruin  80.2% trades/yr  246
+  P2 best of last year, always trade               $   607.2/yr ± 2.9 ruin   0.0% trades/yr  700
+  H1 hedge vote, always trade                      $   606.2/yr ± 2.7 ruin   0.0% trades/yr  700
+  H2 fixed-share hedge with cash                   $   605.0/yr ± 2.7 ruin   0.0% trades/yr  699
+  S1 shrunk regression, trade above line           $   710.7/yr ± 2.2 ruin   0.0% trades/yr  400
+  S2 same, 1y memory                               $   697.5/yr ± 2.4 ruin   0.0% trades/yr  390
+  E1 e-value start + cusum stop                    $   607.1/yr ± 2.8 ruin   0.0% trades/yr  700
+  P0s P0 + cusum stop, repick best of last year    $   607.8/yr ± 2.8 ruin   0.0% trades/yr  700
+
+W2 4 rules (b=.12 each), overlap .37  (98s)
+  P0 pick best of paper year, keep                 $   367.4/yr ± 4.0 ruin   1.0% trades/yr  693
+  P1 equal vote                                    $   390.3/yr ± 3.0 ruin   0.2% trades/yr  677
+  P2 best of last year, always trade               $   369.0/yr ± 3.6 ruin   1.2% trades/yr  692
+  H1 hedge vote, always trade                      $   421.8/yr ± 2.5 ruin   0.0% trades/yr  700
+  H2 fixed-share hedge with cash                   $   465.2/yr ± 2.5 ruin   0.0% trades/yr  696
+  S1 shrunk regression, trade above line           $   523.3/yr ± 2.4 ruin   0.0% trades/yr  472
+  S2 same, 1y memory                               $   504.1/yr ± 2.5 ruin   0.0% trades/yr  463
+  E1 e-value start + cusum stop                    $   350.3/yr ± 4.1 ruin   1.0% trades/yr  665
+  P0s P0 + cusum stop, repick best of last year    $   367.2/yr ± 3.9 ruin   1.5% trades/yr  685
+
+W3 all 40 at .05, overlap .37  (130s)
+  P0 pick best of paper year, keep                 $   -19.0/yr ± 0.4 ruin  97.8% trades/yr  139
+  P1 equal vote                                    $     0.7/yr ± 1.8 ruin  67.8% trades/yr  342
+  P2 best of last year, always trade               $   -19.7/yr ± 0.2 ruin  99.2% trades/yr  126
+  H1 hedge vote, always trade                      $   -15.7/yr ± 0.8 ruin  90.0% trades/yr  241
+  H2 fixed-share hedge with cash                   $     0.4/yr ± 1.7 ruin  66.5% trades/yr  335
+  S1 shrunk regression, trade above line           $     7.7/yr ± 1.3 ruin  30.8% trades/yr  142
+  S2 same, 1y memory                               $     9.2/yr ± 1.2 ruin  19.5% trades/yr  110
+  E1 e-value start + cusum stop                    $    -0.0/yr ± 0.0 ruin   0.0% trades/yr    0
+  P0s P0 + cusum stop, repick best of last year    $   -18.7/yr ± 0.4 ruin  95.8% trades/yr  131
+
+W4 all 40 at .05, no overlap  (161s)
+  P0 pick best of paper year, keep                 $   -19.3/yr ± 0.3 ruin  98.5% trades/yr  125
+  P1 equal vote                                    $   549.4/yr ± 2.5 ruin   0.0% trades/yr  612
+  P2 best of last year, always trade               $   -19.7/yr ± 0.2 ruin  98.8% trades/yr  125
+  H1 hedge vote, always trade                      $     2.1/yr ± 1.6 ruin  55.0% trades/yr  509
+  H2 fixed-share hedge with cash                   $   291.4/yr ± 2.6 ruin   1.0% trades/yr  599
+  S1 shrunk regression, trade above line           $   456.1/yr ± 2.3 ruin   0.0% trades/yr  381
+  S2 same, 1y memory                               $   392.4/yr ± 2.8 ruin   0.0% trades/yr  297
+  E1 e-value start + cusum stop                    $    -0.0/yr ± 0.0 ruin   0.0% trades/yr    0
+  P0s P0 + cusum stop, repick best of last year    $   -18.9/yr ± 0.3 ruin  96.0% trades/yr  123
+
+W5 2 good at .28, identity changes, half life 1y  (193s)
+  P0 pick best of paper year, keep                 $    72.8/yr ± 8.3 ruin  62.3% trades/yr  422
+  P1 equal vote                                    $    -6.9/yr ± 1.5 ruin  78.8% trades/yr  254
+  P2 best of last year, always trade               $   429.5/yr ± 8.8 ruin  10.0% trades/yr  635
+  H1 hedge vote, always trade                      $   168.5/yr ± 9.6 ruin  31.0% trades/yr  550
+  H2 fixed-share hedge with cash                   $   431.6/yr ± 7.5 ruin   7.0% trades/yr  651
+  S1 shrunk regression, trade above line           $   281.8/yr ± 5.9 ruin   0.8% trades/yr  369
+  S2 same, 1y memory                               $   356.3/yr ± 5.6 ruin   0.0% trades/yr  295
+  E1 e-value start + cusum stop                    $   291.2/yr ± 8.7 ruin  13.8% trades/yr  490
+  P0s P0 + cusum stop, repick best of last year    $   264.7/yr ± 9.6 ruin  22.0% trades/yr  462
+
+W6 2 at .28 that die after 1st real year  (230s)
+  P0 pick best of paper year, keep                 $   -18.5/yr ± 0.4 ruin  94.5% trades/yr  492
+  P1 equal vote                                    $   -20.0/yr ± 0.0 ruin 100.0% trades/yr  132
+  P2 best of last year, always trade               $   -18.4/yr ± 0.3 ruin  93.5% trades/yr  508
+  H1 hedge vote, always trade                      $   -18.5/yr ± 0.3 ruin  94.8% trades/yr  496
+  H2 fixed-share hedge with cash                   $    24.6/yr ± 1.4 ruin   8.5% trades/yr  380
+  S1 shrunk regression, trade above line           $    56.7/yr ± 1.3 ruin   0.0% trades/yr  280
+  S2 same, 1y memory                               $   113.1/yr ± 1.1 ruin   0.0% trades/yr  118
+  E1 e-value start + cusum stop                    $    95.1/yr ± 1.4 ruin   0.2% trades/yr  199
+  P0s P0 + cusum stop, repick best of last year    $    13.5/yr ± 1.5 ruin  23.0% trades/yr  412
+
+VERDICT
+  H1 hedge vote, always trade                      (i) False (ii) False (iii) 0/3 -> does not meet criterion
+  H2 fixed-share hedge with cash                   (i) False (ii) False (iii) 1/3 -> does not meet criterion
+  S1 shrunk regression, trade above line           (i) True (ii) False (iii) 1/3 -> does not meet criterion
+  S2 same, 1y memory                               (i) True (ii) False (iii) 1/3 -> does not meet criterion
+  E1 e-value start + cusum stop                    (i) True (ii) False (iii) 1/3 -> does not meet criterion
+  P0s P0 + cusum stop, repick best of last year    (i) False (ii) False (iii) 1/3 -> does not meet criterion

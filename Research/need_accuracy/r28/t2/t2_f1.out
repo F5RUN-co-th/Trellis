@@ -1,0 +1,5 @@
+T2-F1. Claim under test: g(S) <= sqrt(E[mu^2|S]/E[y^2|S]) = R/sqrt(q) * (overall rms / rms inside S), R from the FULL conditional mean mu(x); no such bound follows from a measured linear or model correlation.
+CRITERION fixed before run: the claim 'measured R bounds every rule' is broken if one world has measured |corr| < .003 and g(S) > .15.
+1 gated product sign(a*b), equal swing: measured linear corr of f +0.0004 | full R 0.0447 | share 0.050 g 0.1964 | old limit measured/sqrt(q) 0.0019 | full R/sqrt(q) 0.1998 | with inside swing 0.1961
+2 same, selected share is calm (swing .5): measured linear corr of f +0.0000 | full R 0.0228 | share 0.050 g 0.1970 | old limit measured/sqrt(q) 0.0002 | full R/sqrt(q) 0.1019 | with inside swing 0.1961
+3 same forecast a, effect only in its tail and against its middle: measured linear corr of f +0.0063 | full R 0.0633 | share 0.050 g 0.1970 | old limit measured/sqrt(q) 0.0280 | full R/sqrt(q) 0.2833 | with inside swing 0.2784

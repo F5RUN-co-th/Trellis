@@ -1,0 +1,51 @@
+T2-C stopping inside a trade. Full hold = 20 steps, SD $4.5, cost $0.39, mean strength .20 in every signal world. Thresholds are chosen on one half, scored on the other half (2M chances each).
+Score CE = mean[(1-exp(-theta P))/theta] per CHANCE, theta=ln50/100: CE>=0 is exactly the 2% ruin condition at $100. No trade = 0.
+CRITERION fixed before run: a stopping rule ADDS in a world if CE is >=20% and >2SE above plain; and in the no-signal world it must choose no trade (CE<=0 within 2SE). Thresholds tuned per world with the world known = favours the method.
+
+zero: half-to-half correlation inside a trade -0.0010, trades to see it (90%) 8122263
+  plain                          hold20                                     CE $-0.7988 ±0.0047 share traded 1.00 g -0.000 net $/yr at 700 chances -273 
+  best fixed hold                hold4                                      CE $-0.4758 ±0.0021 share traded 1.00 g -0.001 net $/yr at 700 chances -275 
+  early exit                     exit at 4 if move<6.0                      CE $-0.4762 ±0.0021 share traded 1.00 g -0.001 net $/yr at 700 chances -275 
+  late entry after confirmation  enter at 2 if move>6.0, out at 20          CE $+0.0000 ±0.0000 share traded 0.00 g 0.189 net $/yr at 700 chances +0 
+
+const drift, real in 100% of chances: half-to-half correlation inside a trade -0.0025, trades to see it (90%) 1372075
+  plain                          hold20                                     CE $+0.1106 ±0.0045 share traded 1.00 g 0.199 net $/yr at 700 chances +355 
+  best fixed hold                hold40                                     CE $+0.6077 ±0.0063 share traded 1.00 g 0.282 net $/yr at 700 chances +985 
+  early exit                     exit at 4 if move<-6.0                     CE $+0.1099 ±0.0045 share traded 1.00 g 0.199 net $/yr at 700 chances +354 
+  late entry after confirmation  enter at 2 if move>-6.0, out at 40         CE $+0.5599 ±0.0062 share traded 1.00 g 0.275 net $/yr at 700 chances +923 ADDS
+
+const drift, real in 50% of chances: half-to-half correlation inside a trade +0.0198, trades to see it (90%) 21903
+  plain                          hold20                                     CE $+0.1042 ±0.0046 share traded 1.00 g 0.197 net $/yr at 700 chances +362 
+  best fixed hold                hold40                                     CE $+0.5556 ±0.0066 share traded 1.00 g 0.273 net $/yr at 700 chances +992 
+  early exit                     exit at 4 if move<-6.0                     CE $+0.1038 ±0.0046 share traded 1.00 g 0.197 net $/yr at 700 chances +361 
+  late entry after confirmation  enter at 2 if move>-4.5, out at 40         CE $+0.5120 ±0.0064 share traded 1.00 g 0.267 net $/yr at 700 chances +928 ADDS
+
+const drift, real in 25% of chances: half-to-half correlation inside a trade +0.0591, trades to see it (90%) 2452
+  plain                          hold20                                     CE $+0.0676 ±0.0048 share traded 1.00 g 0.189 net $/yr at 700 chances +357 
+  best fixed hold                hold40                                     CE $+0.4353 ±0.0070 share traded 1.00 g 0.254 net $/yr at 700 chances +988 
+  early exit                     exit at 12 if move<-4.0                    CE $+0.0710 ±0.0046 share traded 1.00 g 0.189 net $/yr at 700 chances +347 
+  late entry after confirmation  enter at 2 if move>-2.0, out at 40         CE $+0.4064 ±0.0065 share traded 0.93 g 0.254 net $/yr at 700 chances +884 ADDS
+
+const drift, real in 10% of chances: half-to-half correlation inside a trade +0.1523, trades to see it (90%) 369
+  plain                          hold20                                     CE $-0.0212 ±0.0051 share traded 1.00 g 0.170 net $/yr at 700 chances +352 
+  best fixed hold                hold40                                     CE $+0.1344 ±0.0077 share traded 1.00 g 0.215 net $/yr at 700 chances +979 
+  early exit                     exit at 8 if move<0.0                      CE $+0.0472 ±0.0043 share traded 1.00 g 0.179 net $/yr at 700 chances +314 ADDS
+  late entry after confirmation  enter at 8 if move>1.5, out at 40          CE $+0.5162 ±0.0043 share traded 0.35 g 0.386 net $/yr at 700 chances +676 ADDS
+
+fading drift, real in 100%: half-to-half correlation inside a trade -0.0015, trades to see it (90%) 3809856
+  plain                          hold20                                     CE $+0.1172 ±0.0045 share traded 1.00 g 0.201 net $/yr at 700 chances +359 
+  best fixed hold                hold12                                     CE $+0.1861 ±0.0035 share traded 1.00 g 0.234 net $/yr at 700 chances +297 
+  early exit                     exit at 12 if move<6.0                     CE $+0.1809 ±0.0035 share traded 1.00 g 0.229 net $/yr at 700 chances +299 ADDS
+  late entry after confirmation  enter at 2 if move>5.5, out at 20          CE $-0.0001 ±0.0000 share traded 0.00 g 0.026 net $/yr at 700 chances -0 
+
+fading drift, real in 25%: half-to-half correlation inside a trade +0.0287, trades to see it (90%) 10406
+  plain                          hold20                                     CE $+0.0607 ±0.0048 share traded 1.00 g 0.188 net $/yr at 700 chances +352 
+  best fixed hold                hold12                                     CE $+0.1435 ±0.0037 share traded 1.00 g 0.215 net $/yr at 700 chances +293 
+  early exit                     exit at 8 if move<2.0                      CE $+0.1535 ±0.0036 share traded 1.00 g 0.214 net $/yr at 700 chances +299 ADDS
+  late entry after confirmation  enter at 2 if move>1.0, out at 20          CE $+0.0848 ±0.0025 share traded 0.31 g 0.236 net $/yr at 700 chances +144 ADDS
+
+late drift, real in 25%: half-to-half correlation inside a trade +0.0012, trades to see it (90%) 6405506
+  plain                          hold20                                     CE $+0.0720 ±0.0048 share traded 1.00 g 0.190 net $/yr at 700 chances +361 
+  best fixed hold                hold40                                     CE $+1.0990 ±0.0074 share traded 1.00 g 0.342 net $/yr at 700 chances +1619 
+  early exit                     exit at 4 if move<-6.0                     CE $+0.0711 ±0.0048 share traded 1.00 g 0.190 net $/yr at 700 chances +360 
+  late entry after confirmation  enter at 8 if move>-6.0, out at 40         CE $+1.2257 ±0.0068 share traded 0.98 g 0.366 net $/yr at 700 chances +1589 ADDS

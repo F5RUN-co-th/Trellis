@@ -1,0 +1,76 @@
+T2-A ceiling. CRITERION (fixed before run): (1) simulated R matches sqrt(r'C^-1 r) within 3 SE; (2) cap claim
+'common-volatility tails cap strength at R*sqrt(nu+d)' holds if simulated g at top 0.1% is below cap and within 5% of the formula g(x) average.
+World: gaussian or multivariate-t made-up numbers. No prices.
+mean|z| top 5/2/1/0.1% [2.338, 2.665, 2.892, 3.554]
+
+A1 price shape .0192 + yen .0138 by overlap rho of the two SIGNALS
+ rho +0.4 R 0.0203 x1.06 g5% 0.048 g1% 0.059 g0.1% 0.072
+ rho +0.2 R 0.0217 x1.13 g5% 0.051 g1% 0.063 g0.1% 0.077
+ rho +0.0 R 0.0236 x1.23 g5% 0.055 g1% 0.068 g0.1% 0.084
+ rho -0.1 R 0.0249 x1.30 g5% 0.058 g1% 0.072 g0.1% 0.088
+ rho -0.2 R 0.0263 x1.37 g5% 0.062 g1% 0.076 g0.1% 0.094
+ rho -0.3 R 0.0281 x1.46 g5% 0.066 g1% 0.081 g0.1% 0.100
+ rho -0.4 R 0.0303 x1.58 g5% 0.071 g1% 0.088 g0.1% 0.108
+ rho -0.5 R 0.0331 x1.73 g5% 0.077 g1% 0.096 g0.1% 0.118
+
+A2 k equal signals r=.0138/.0192, overlap rho -> R ; limit r/sqrt(rho)
+0.0138 0 [0.0195, 0.0309, 0.0436, 0.0756, 0.138] limit inf
+0.0138 0.05 [0.019, 0.0282, 0.0362, 0.0483, 0.0566] limit 0.0617
+0.0138 0.1 [0.0186, 0.0261, 0.0317, 0.0383, 0.0418] limit 0.0436
+0.0138 0.2 [0.0178, 0.023, 0.0261, 0.029, 0.0303] limit 0.0309
+0.0138 0.37 [0.0167, 0.0196, 0.021, 0.0221, 0.0225] limit 0.0227
+0.0192 0 [0.0272, 0.0429, 0.0607, 0.1052, 0.192] limit inf
+0.0192 0.05 [0.0265, 0.0392, 0.0504, 0.0672, 0.0787] limit 0.0859
+0.0192 0.1 [0.0259, 0.0363, 0.044, 0.0533, 0.0582] limit 0.0607
+0.0192 0.2 [0.0248, 0.032, 0.0363, 0.0403, 0.0421] limit 0.0429
+0.0192 0.37 [0.0232, 0.0273, 0.0292, 0.0307, 0.0313] limit 0.0316
+
+A3 strength r_new one extra signal must have so that total reaches target g, base R0, overlap rho with the combined base
+ base 0.0237 top 5.0% target g 0.148 total R 0.0633 need r_new at rho .5/.2/0/-.2/-.5: [0.0627, 0.0623, 0.0587, 0.0528, 0.039] x yen 4.3
+ base 0.0237 top 5.0% target g 0.175 total R 0.0749 need r_new at rho .5/.2/0/-.2/-.5: [0.0733, 0.0743, 0.071, 0.0648, 0.0496] x yen 5.1
+ base 0.0237 top 5.0% target g 0.28 total R 0.1198 need r_new at rho .5/.2/0/-.2/-.5: [0.1135, 0.1198, 0.1174, 0.1103, 0.0898] x yen 8.5
+ base 0.0237 top 1.0% target g 0.148 total R 0.0512 need r_new at rho .5/.2/0/-.2/-.5: [0.0511, 0.0492, 0.0454, 0.0397, 0.0274] x yen 3.3
+ base 0.0237 top 1.0% target g 0.175 total R 0.0605 need r_new at rho .5/.2/0/-.2/-.5: [0.0601, 0.0593, 0.0557, 0.0498, 0.0364] x yen 4.0
+ base 0.0237 top 1.0% target g 0.28 total R 0.0968 need r_new at rho .5/.2/0/-.2/-.5: [0.0931, 0.0967, 0.0939, 0.0872, 0.0694] x yen 6.8
+ base 0.0237 top 0.1% target g 0.148 total R 0.0416 need r_new at rho .5/.2/0/-.2/-.5: [0.0415, 0.0383, 0.0342, 0.0288, 0.0178] x yen 2.5
+ base 0.0237 top 0.1% target g 0.175 total R 0.0492 need r_new at rho .5/.2/0/-.2/-.5: [0.0492, 0.047, 0.0432, 0.0375, 0.0255] x yen 3.1
+ base 0.0237 top 0.1% target g 0.28 total R 0.0788 need r_new at rho .5/.2/0/-.2/-.5: [0.0769, 0.0783, 0.0751, 0.0689, 0.0532] x yen 5.4
+ base 0.0303 top 5.0% target g 0.148 total R 0.0633 need r_new at rho .5/.2/0/-.2/-.5: [0.0633, 0.0605, 0.0556, 0.0484, 0.033] x yen 4.0
+ base 0.0303 top 5.0% target g 0.175 total R 0.0749 need r_new at rho .5/.2/0/-.2/-.5: [0.0744, 0.0731, 0.0685, 0.061, 0.0441] x yen 5.0
+ base 0.0303 top 5.0% target g 0.28 total R 0.1198 need r_new at rho .5/.2/0/-.2/-.5: [0.1155, 0.1196, 0.1159, 0.1075, 0.0852] x yen 8.4
+ base 0.0303 top 1.0% target g 0.148 total R 0.0512 need r_new at rho .5/.2/0/-.2/-.5: [0.0509, 0.0465, 0.0412, 0.0343, 0.0206] x yen 3.0
+ base 0.0303 top 1.0% target g 0.175 total R 0.0605 need r_new at rho .5/.2/0/-.2/-.5: [0.0605, 0.0574, 0.0524, 0.0453, 0.0302] x yen 3.8
+ base 0.0303 top 1.0% target g 0.28 total R 0.0968 need r_new at rho .5/.2/0/-.2/-.5: [0.0948, 0.0962, 0.092, 0.084, 0.0645] x yen 6.7
+ base 0.0303 top 0.1% target g 0.148 total R 0.0416 need r_new at rho .5/.2/0/-.2/-.5: [0.0399, 0.034, 0.0286, 0.0219, 0.0096] x yen 2.1
+ base 0.0303 top 0.1% target g 0.175 total R 0.0492 need r_new at rho .5/.2/0/-.2/-.5: [0.0488, 0.0441, 0.0388, 0.032, 0.0185] x yen 2.8
+ base 0.0303 top 0.1% target g 0.28 total R 0.0788 need r_new at rho .5/.2/0/-.2/-.5: [0.0781, 0.0773, 0.0727, 0.0652, 0.0478] x yen 5.3
+
+A4 any rule, even non linear: g_q <= R/sqrt(q)
+0.0192 {'5.0%': 0.086, '2.0%': 0.136, '1.0%': 0.192, '0.5%': 0.272, '0.1%': 0.607}  q needed for .148/.175/.28: ['1.68%', '1.20%', '0.47%']
+0.0237 {'5.0%': 0.106, '2.0%': 0.168, '1.0%': 0.237, '0.5%': 0.335, '0.1%': 0.749}  q needed for .148/.175/.28: ['2.56%', '1.83%', '0.72%']
+0.0303 {'5.0%': 0.136, '2.0%': 0.214, '1.0%': 0.303, '0.5%': 0.429, '0.1%': 0.958}  q needed for .148/.175/.28: ['4.19%', '3.00%', '1.17%']
+0.05 {'5.0%': 0.224, '2.0%': 0.354, '1.0%': 0.5, '0.5%': 0.707, '0.1%': 1.581}  q needed for .148/.175/.28: ['11.41%', '8.16%', '3.19%']
+
+A5 simulated: R and joint tails. r=.05 each of 3 signals, overlap .3
+ gauss R theory 0.0685 sim 0.0682 se 0.0005
+  top 5.0% raw g 0.1631 se 0.0022 gaussian line 0.1601
+  top 1.0% raw g 0.1985 se 0.0050 gaussian line 0.1980
+  top 0.1% raw g 0.2279 se 0.0158 gaussian line 0.2434
+ t df 4 R theory 0.0685 sim 0.0687 se 0.0005
+  cap R*sqrt(nu+d) 0.1811
+  top 5.0% raw g 0.1006 se 0.0022 gaussian line 0.1601 | formula mean m/s of raw pick 0.0997 | pick by g(x) 0.1125
+  top 1.0% raw g 0.1086 se 0.0050 gaussian line 0.1980 | formula mean m/s of raw pick 0.1067 | pick by g(x) 0.1251
+  top 0.1% raw g 0.1143 se 0.0158 gaussian line 0.2434 | formula mean m/s of raw pick 0.1109 | pick by g(x) 0.1547
+ t df 8 R theory 0.0685 sim 0.0687 se 0.0005
+  cap R*sqrt(nu+d) 0.2271
+  top 5.0% raw g 0.1297 se 0.0022 gaussian line 0.1601 | formula mean m/s of raw pick 0.1293 | pick by g(x) 0.1357
+  top 1.0% raw g 0.1436 se 0.0050 gaussian line 0.1980 | formula mean m/s of raw pick 0.1470 | pick by g(x) 0.1492
+  top 0.1% raw g 0.1851 se 0.0158 gaussian line 0.2434 | formula mean m/s of raw pick 0.1613 | pick by g(x) 0.1937
+
+A6 trades needed. sigma $4.5; null = no edge / not above cost .39 / not above survival line .1747. one-sided 5%, power 90%; second = best-of-40 (5%/40)
+ g 0.05: no edge 3426 / 7413 | cost never | line never | real-money mean result per trade $-0.17, SD of 100 trades $45
+ g 0.1: no edge 856 / 1853 | cost 48178 / 104245 | line never | real-money mean result per trade $+0.06, SD of 100 trades $45
+ g 0.2: no edge 214 / 463 | cost 667 / 1443 | line 13381 / 28953 | real-money mean result per trade $+0.51, SD of 100 trades $45
+ g 0.28: no edge 109 / 236 | cost 229 / 496 | line 772 / 1671 | real-money mean result per trade $+0.87, SD of 100 trades $45
+bars, not trades: full information n=8.56/r^2: {0.0138: '44975 bars = 0.65y at 5min, 1.96y at 15min', 0.0192: '23234 bars = 0.34y at 5min, 1.01y at 15min', 0.0237: '15249 bars = 0.22y at 5min, 0.66y at 15min', 0.03: '9517 bars = 0.14y at 5min, 0.41y at 15min', 0.04: '5353 bars = 0.08y at 5min, 0.23y at 15min'}
+share of information kept if only the top q trades are counted (gaussian linear): {0.05: 0.273, 0.01: 0.084, 0.001: 0.013}

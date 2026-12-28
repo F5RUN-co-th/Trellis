@@ -1,0 +1,10 @@
+T2-A2 repeat of A5 with 100M draws because the first run was too small to judge the cap for df 8.
+CRITERION (same as A, fixed): top 0.1% g below cap R*sqrt(nu+d) and within 5% of the formula. Also: dividing every number by a known common volatility before use should restore the gaussian line.
+df 4 cap 0.1811 formula at 0.1%: 0.1105
+  top 5.0% raw 0.0986 ±0.0004 | volatility removed first 0.1578 | gaussian line 0.1601
+  top 1.0% raw 0.1059 ±0.0010 | volatility removed first 0.1947 | gaussian line 0.1980
+  top 0.1% raw 0.1092 ±0.0032 | volatility removed first 0.2445 | gaussian line 0.2434
+df 8 cap 0.2271 formula at 0.1%: 0.1618
+  top 5.0% raw 0.1283 ±0.0004 | volatility removed first 0.1587 | gaussian line 0.1601
+  top 1.0% raw 0.1463 ±0.0010 | volatility removed first 0.1948 | gaussian line 0.1980
+  top 0.1% raw 0.1634 ±0.0032 | volatility removed first 0.2399 | gaussian line 0.2434

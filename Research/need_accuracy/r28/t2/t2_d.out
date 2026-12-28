@@ -1,0 +1,26 @@
+T2-D splitting gold into own part + dollar part (exact covariance algebra, no sampling, no prices).
+CRITERION fixed before run: splitting ADDS only if R rises >=20% over the plain regression on the same raw inputs (gold's own last move + USDJPY + EURUSD), not over gold alone.
+World A: gold follows a hidden dollar move late. World B: gold follows only yen's own part late. World 0: nothing. In A and B size is set so USDJPY alone shows |r|=.0138 and gold's own last move alone shows r_own.
+Loads are ASSUMED (given with each line); measured on gold: corr gold-dollar about .41-.45 (gate_r4_beta.out), USDJPY .0138 all day, EURUSD see FL-1.
+loads JPY 0.6 EUR 0.8 other 0.6 gold 0.55 | gold own last move r 0 | world 0: EURUSD alone would show +0.0000 | R: gold 0.0 +JPY 0.0 +JPY+EUR 0.0 +8 currencies 0.0 true dollar known 0.0 | gain of split over raw +0%, 8 cur +0%
+loads JPY 0.6 EUR 0.8 other 0.6 gold 0.55 | gold own last move r 0 | world A: EURUSD alone would show +0.0184 | R: gold 0.0 +JPY 0.0146 +JPY+EUR 0.0217 +8 currencies 0.0246 true dollar known 0.0275 | gain of split over raw +27%, 8 cur +13%
+loads JPY 0.6 EUR 0.8 other 0.6 gold 0.55 | gold own last move r 0 | world B: EURUSD alone would show +0.0000 | R: gold 0.0 +JPY 0.0146 +JPY+EUR 0.0159 +8 currencies 0.0166 true dollar known 0.0173 | gain of split over raw +9%, 8 cur +4%
+loads JPY 0.6 EUR 0.8 other 0.6 gold 0.55 | gold own last move r -0.0192 | world 0: EURUSD alone would show +0.0000 | R: gold 0.0 +JPY 0.0 +JPY+EUR 0.0 +8 currencies 0.0 true dollar known 0.0 | gain of split over raw +0%, 8 cur +0%
+loads JPY 0.6 EUR 0.8 other 0.6 gold 0.55 | gold own last move r -0.0192 | world A: EURUSD alone would show +0.0184 | R: gold 0.0192 +JPY 0.0287 +JPY+EUR 0.037 +8 currencies 0.0407 true dollar known 0.0445 | gain of split over raw +20%, 8 cur +10%
+loads JPY 0.6 EUR 0.8 other 0.6 gold 0.55 | gold own last move r -0.0192 | world B: EURUSD alone would show +0.0000 | R: gold 0.0192 +JPY 0.0287 +JPY+EUR 0.0287 +8 currencies 0.0287 true dollar known 0.0287 | gain of split over raw +0%, 8 cur +0%
+loads JPY 0.5 EUR 0.9 other 0.7 gold 0.5 | gold own last move r 0 | world 0: EURUSD alone would show +0.0000 | R: gold 0.0 +JPY 0.0 +JPY+EUR 0.0 +8 currencies 0.0 true dollar known 0.0 | gain of split over raw +0%, 8 cur +0%
+loads JPY 0.5 EUR 0.9 other 0.7 gold 0.5 | gold own last move r 0 | world A: EURUSD alone would show +0.0248 | R: gold 0.0 +JPY 0.0143 +JPY+EUR 0.0281 +8 currencies 0.03 true dollar known 0.0319 | gain of split over raw +14%, 8 cur +7%
+loads JPY 0.5 EUR 0.9 other 0.7 gold 0.5 | gold own last move r 0 | world B: EURUSD alone would show +0.0000 | R: gold 0.0 +JPY 0.0143 +JPY+EUR 0.0155 +8 currencies 0.0157 true dollar known 0.0159 | gain of split over raw +3%, 8 cur +1%
+loads JPY 0.5 EUR 0.9 other 0.7 gold 0.5 | gold own last move r -0.0192 | world 0: EURUSD alone would show +0.0000 | R: gold 0.0 +JPY 0.0 +JPY+EUR 0.0 +8 currencies 0.0 true dollar known 0.0 | gain of split over raw +0%, 8 cur +0%
+loads JPY 0.5 EUR 0.9 other 0.7 gold 0.5 | gold own last move r -0.0192 | world A: EURUSD alone would show +0.0248 | R: gold 0.0192 +JPY 0.0272 +JPY+EUR 0.0424 +8 currencies 0.0448 true dollar known 0.0471 | gain of split over raw +11%, 8 cur +6%
+loads JPY 0.5 EUR 0.9 other 0.7 gold 0.5 | gold own last move r -0.0192 | world B: EURUSD alone would show +0.0000 | R: gold 0.0192 +JPY 0.0272 +JPY+EUR 0.0273 +8 currencies 0.0273 true dollar known 0.0273 | gain of split over raw +0%, 8 cur +0%
+loads JPY 0.75 EUR 0.75 other 0.6 gold 0.6 | gold own last move r 0 | world 0: EURUSD alone would show +0.0000 | R: gold 0.0 +JPY 0.0 +JPY+EUR 0.0 +8 currencies 0.0 true dollar known 0.0 | gain of split over raw +0%, 8 cur +0%
+loads JPY 0.75 EUR 0.75 other 0.6 gold 0.6 | gold own last move r 0 | world A: EURUSD alone would show +0.0138 | R: gold 0.0 +JPY 0.0155 +JPY+EUR 0.0181 +8 currencies 0.0205 true dollar known 0.023 | gain of split over raw +27%, 8 cur +13%
+loads JPY 0.75 EUR 0.75 other 0.6 gold 0.6 | gold own last move r 0 | world B: EURUSD alone would show +0.0000 | R: gold 0.0 +JPY 0.0155 +JPY+EUR 0.0173 +8 currencies 0.019 true dollar known 0.0209 | gain of split over raw +21%, 8 cur +10%
+loads JPY 0.75 EUR 0.75 other 0.6 gold 0.6 | gold own last move r -0.0192 | world 0: EURUSD alone would show +0.0000 | R: gold 0.0 +JPY 0.0 +JPY+EUR 0.0 +8 currencies 0.0 true dollar known 0.0 | gain of split over raw +0%, 8 cur +0%
+loads JPY 0.75 EUR 0.75 other 0.6 gold 0.6 | gold own last move r -0.0192 | world A: EURUSD alone would show +0.0138 | R: gold 0.0192 +JPY 0.0316 +JPY+EUR 0.0352 +8 currencies 0.0384 true dollar known 0.042 | gain of split over raw +19%, 8 cur +9%
+loads JPY 0.75 EUR 0.75 other 0.6 gold 0.6 | gold own last move r -0.0192 | world B: EURUSD alone would show +0.0000 | R: gold 0.0192 +JPY 0.0316 +JPY+EUR 0.0317 +8 currencies 0.0317 true dollar known 0.0318 | gain of split over raw +0%, 8 cur +0%
+measured EURUSD 15->15 (FL-1): signed, hours-weighted 15h  0.0049 se about 0.0033 ; same average USDJPY  0.0146
+
+linear identity: gold-own = X - beta*D^ is a fixed mix of columns already in a joint regression, so R cannot change; check:
+ max difference of the two forecasts 1.3877787807814457e-17

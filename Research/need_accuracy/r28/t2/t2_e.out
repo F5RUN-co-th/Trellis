@@ -1,0 +1,8 @@
+T2-E one problem or two steps? 10 inputs, 110,000 training bars (about 5 years of 15 min), test 400,000, true rule linear, trade SD $4.5 median with log-spread .5, cost .39, 40 worlds per case.
+Plain: least squares on sigma-scaled move, then trade top 1% of |forecast|. Two-step: same forecast, decision by money: m-c-theta/2*s^2>0. Two-step half: same with forecast shrunk (James-Stein).
+Joint: weights trained directly on after-cost utility (1-exp(-theta P))/theta with a soft trade switch, started from least squares, step count chosen on a held-out fifth.
+CRITERION fixed before run: joint ADDS if test CE per bar beats two-step half by >=20% and >2SE at any R in .03,.06,.10, and does not trade at a loss (CE<0 by >2SE) at R=0. World favours both equally: linear, known sigma.
+R 0: CE per 10,000 bars $ plain -108.6 two-step +0.0 shrunk +0.0 joint +0.0 truth known +0.0 | joint-shrunk +0.0 ±0.0 | share traded [1. 0. 0. 0. 0.]% | joint does not add
+R 0.03: CE per 10,000 bars $ plain -62.6 two-step +0.0 shrunk +0.0 joint +0.0 truth known +0.0 | joint-shrunk +0.0 ±0.0 | share traded [1. 0. 0. 0. 0.]% | joint does not add
+R 0.06: CE per 10,000 bars $ plain -18.3 two-step +0.1 shrunk +0.3 joint +0.1 truth known +1.6 | joint-shrunk -0.2 ±0.5 | share traded [1.   0.26 0.22 0.12 0.19]% | joint does not add
+R 0.1: CE per 10,000 bars $ plain +42.5 two-step +100.7 shrunk +100.8 joint +87.1 truth known +103.9 | joint-shrunk -13.7 ±3.3 | share traded [1.   5.91 5.74 4.25 5.66]% | joint does not add
