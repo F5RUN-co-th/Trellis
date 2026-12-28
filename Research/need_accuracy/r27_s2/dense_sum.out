@@ -1,0 +1,194 @@
+old cut 3.591 range [3.52 3.62] n 1000
+dense cut 3.622 range [3.59 3.69] n 1000
+
+== state ew r .0138 next bar x1 n 400 | share 0.100 average r 0.0129 next-bar size in state 1.01
+old: found 0.235 match with true state when found 0.11 picks [('|gold 2|<50%', 26), ('|gold 2|<20%', 14), ('|gold 4|<20%', 4), ('|gold 4|<50%', 3)]
+dense: found 0.320 match with true state when found 0.12 picks [('|gold 2|<50%', 19), ('|gold 3|<50%', 17), ('|gold 2|<20%', 12), ('|gold 3|<20%', 10)]
+  plain top 1%: g 0.041±0.004 net $ -0.147±0.027 sd 6.30 n/yr 150 above line 0.000 | top 2%: g 0.034±0.003 net $ -0.188±0.019 sd 6.23 n/yr 300 above line 0.000
+  old   top 1%: g 0.044±0.005 net $ -0.133±0.028 sd 6.18 n/yr 150 above line 0.000 | top 2%: g 0.037±0.003 net $ -0.177±0.019 sd 6.10 n/yr 300 above line 0.000
+  dense top 1%: g 0.044±0.005 net $ -0.138±0.027 sd 6.13 n/yr 150 above line 0.000 | top 2%: g 0.037±0.003 net $ -0.179±0.019 sd 6.04 n/yr 300 above line 0.000
+  true  top 1%: g 0.254±0.004 net $ 1.057±0.026 sd 5.95 n/yr 151 above line 0.790 | top 2%: g 0.206±0.003 net $ 0.750±0.019 sd 5.78 n/yr 301 above line 0.792
+  dense - old top 1%: -0.0005 [-0.0029, +0.0019] ratio 0.99 smallest seen 80% 0.0034
+  dense - old top 2%: +0.0003 [-0.0014, +0.0020] ratio 1.01 smallest seen 80% 0.0024
+
+== state 4 r .0138 next bar x1 n 400 | share 0.100 average r 0.0129 next-bar size in state 1.01
+old: found 0.998 match with true state when found 0.55 picks [('|gold 4|<20%', 231), ('|gold 4|<10%', 155), ('|gold 4|<5%', 11), ('|gold 4|<50%', 2)]
+dense: found 0.998 match with true state when found 0.55 picks [('|gold 4|<20%', 231), ('|gold 4|<10%', 155), ('|gold 4|<5%', 11), ('|gold 4|<50%', 2)]
+  plain top 1%: g 0.041±0.004 net $ -0.146±0.027 sd 6.31 n/yr 150 above line 0.000 | top 2%: g 0.034±0.003 net $ -0.188±0.019 sd 6.23 n/yr 300 above line 0.000
+  old   top 1%: g 0.153±0.005 net $ 0.404±0.025 sd 5.49 n/yr 150 above line 0.040 | top 2%: g 0.129±0.003 net $ 0.255±0.017 sd 5.29 n/yr 300 above line 0.043
+  dense top 1%: g 0.153±0.005 net $ 0.404±0.025 sd 5.49 n/yr 150 above line 0.040 | top 2%: g 0.129±0.003 net $ 0.255±0.017 sd 5.29 n/yr 300 above line 0.043
+  true  top 1%: g 0.254±0.004 net $ 1.063±0.027 sd 5.99 n/yr 151 above line 0.805 | top 2%: g 0.207±0.003 net $ 0.762±0.018 sd 5.81 n/yr 300 above line 0.810
+  dense - old top 1%: +0.0000 [+0.0000, +0.0000] ratio 1.00 smallest seen 80% 0.0000
+  dense - old top 2%: +0.0000 [+0.0000, +0.0000] ratio 1.00 smallest seen 80% 0.0000
+
+== state null r 0 next bar x1 n 400 | share 0.000 average r 0.0001 next-bar size in state 1.00
+old: found 0.050 match with true state when found 0.00 picks [('|gold 16|<5%', 3), ('|yen 4|>80%', 1), ('|yen 4|<50%', 1), ('|yen 4|<20%', 1)]
+dense: found 0.062 match with true state when found 0.00 picks [('|gold 16|<5%', 3), ('|yen 4|<50%', 1), ('|yen 4|>80%', 1), ('|yen 16|>80%', 1)]
+  plain top 1%: g -0.001±0.004 net $ -0.396±0.027 sd 6.24 n/yr 150 above line 0.000 | top 2%: g 0.001±0.003 net $ -0.385±0.019 sd 6.18 n/yr 300 above line 0.000
+  old   top 1%: g -0.002±0.004 net $ -0.401±0.027 sd 6.22 n/yr 150 above line 0.000 | top 2%: g 0.001±0.003 net $ -0.387±0.019 sd 6.16 n/yr 300 above line 0.000
+  dense top 1%: g -0.002±0.004 net $ -0.401±0.028 sd 6.22 n/yr 150 above line 0.000 | top 2%: g 0.001±0.003 net $ -0.386±0.019 sd 6.16 n/yr 300 above line 0.000
+  true  top 1%: g 0.000±0.000 net $ 0.000±0.000 sd 0.00 n/yr 0 above line 0.000 | top 2%: g 0.000±0.000 net $ 0.000±0.000 sd 0.00 n/yr 0 above line 0.000
+  dense - old top 1%: -0.0000 [-0.0007, +0.0007] ratio 1.01 smallest seen 80% 0.0010
+  dense - old top 2%: +0.0002 [-0.0002, +0.0006] ratio 1.40 smallest seen 80% 0.0006
+
+== state avg r .0138 next bar x1 n 400 | share 0.100 average r 0.0129 next-bar size in state 1.00
+old: found 0.055 match with true state when found -0.01 picks [('|yen 4|>80%', 1), ('|yen 4|<50%', 1), ('|yen 4|<20%', 1), ('|yen 16|>80%', 1)]
+dense: found 0.058 match with true state when found -0.01 picks [('|yen 4|>80%', 1), ('|yen 4|<50%', 1), ('|yen 4|<20%', 1), ('|gold 6|<10%', 1)]
+  plain top 1%: g 0.041±0.004 net $ -0.146±0.027 sd 6.24 n/yr 150 above line 0.000 | top 2%: g 0.035±0.003 net $ -0.186±0.019 sd 6.18 n/yr 300 above line 0.000
+  old   top 1%: g 0.040±0.004 net $ -0.151±0.028 sd 6.23 n/yr 150 above line 0.000 | top 2%: g 0.034±0.003 net $ -0.189±0.020 sd 6.17 n/yr 300 above line 0.000
+  dense top 1%: g 0.040±0.005 net $ -0.155±0.028 sd 6.23 n/yr 150 above line 0.000 | top 2%: g 0.034±0.003 net $ -0.191±0.020 sd 6.17 n/yr 300 above line 0.000
+  true  top 1%: g 0.041±0.004 net $ -0.146±0.027 sd 6.24 n/yr 150 above line 0.000 | top 2%: g 0.035±0.003 net $ -0.185±0.019 sd 6.18 n/yr 300 above line 0.000
+  dense - old top 1%: -0.0005 [-0.0012, +0.0003] ratio 0.99 smallest seen 80% 0.0011
+  dense - old top 2%: -0.0002 [-0.0007, +0.0002] ratio 0.99 smallest seen 80% 0.0006
+
+== state noise r .0138 next bar x1 n 400 | share 0.100 average r 0.0114 next-bar size in state 1.72
+old: found 0.048 match with true state when found 0.01 picks [('vol gold 16<20%', 2), ('|yen 4|>80%', 1), ('|yen 4|<50%', 1), ('|yen 4|<20%', 1)]
+dense: found 0.050 match with true state when found 0.02 picks [('vol gold 16<20%', 2), ('|yen 4|<50%', 1), ('|yen 4|>80%', 1), ('|yen 4|<20%', 1)]
+  plain top 1%: g 0.037±0.004 net $ -0.175±0.027 sd 6.20 n/yr 150 above line 0.000 | top 2%: g 0.031±0.003 net $ -0.212±0.019 sd 6.13 n/yr 300 above line 0.000
+  old   top 1%: g 0.036±0.004 net $ -0.183±0.028 sd 6.20 n/yr 150 above line 0.000 | top 2%: g 0.031±0.003 net $ -0.214±0.019 sd 6.13 n/yr 300 above line 0.000
+  dense top 1%: g 0.035±0.004 net $ -0.182±0.028 sd 6.20 n/yr 150 above line 0.000 | top 2%: g 0.031±0.003 net $ -0.214±0.019 sd 6.13 n/yr 300 above line 0.000
+  true  top 1%: g 0.037±0.004 net $ -0.175±0.027 sd 6.20 n/yr 150 above line 0.000 | top 2%: g 0.031±0.003 net $ -0.211±0.019 sd 6.13 n/yr 300 above line 0.000
+  dense - old top 1%: -0.0000 [-0.0003, +0.0003] ratio 1.00 smallest seen 80% 0.0004
+  dense - old top 2%: +0.0001 [-0.0001, +0.0003] ratio 1.00 smallest seen 80% 0.0003
+
+== state 3 r .0138 next bar x1 n 400 | share 0.100 average r 0.0129 next-bar size in state 1.01
+old: found 0.142 match with true state when found 0.06 picks [('|gold 4|<50%', 8), ('|gold 4|<20%', 5), ('|gold 2|<50%', 5), ('|gold 2|<20%', 4)]
+dense: found 1.000 match with true state when found 0.59 picks [('|gold 3|<20%', 204), ('|gold 3|<10%', 187), ('|gold 3|<5%', 8), ('|gold 3|<50%', 1)]
+  plain top 1%: g 0.041±0.004 net $ -0.149±0.027 sd 6.31 n/yr 150 above line 0.000 | top 2%: g 0.034±0.003 net $ -0.189±0.019 sd 6.23 n/yr 300 above line 0.000
+  old   top 1%: g 0.040±0.004 net $ -0.158±0.027 sd 6.25 n/yr 150 above line 0.000 | top 2%: g 0.035±0.003 net $ -0.187±0.020 sd 6.16 n/yr 300 above line 0.000
+  dense top 1%: g 0.170±0.005 net $ 0.480±0.024 sd 5.37 n/yr 150 above line 0.075 | top 2%: g 0.138±0.003 net $ 0.297±0.017 sd 5.23 n/yr 301 above line 0.100
+  true  top 1%: g 0.257±0.004 net $ 1.068±0.026 sd 5.93 n/yr 150 above line 0.823 | top 2%: g 0.209±0.003 net $ 0.763±0.018 sd 5.77 n/yr 300 above line 0.828
+  dense - old top 1%: +0.1298 [+0.1237, +0.1358] ratio 4.25 smallest seen 80% 0.0087
+  dense - old top 2%: +0.1026 [+0.0984, +0.1069] ratio 3.94 smallest seen 80% 0.0061
+
+== state 5 r .0138 next bar x1 n 400 | share 0.100 average r 0.0129 next-bar size in state 1.01
+old: found 0.170 match with true state when found 0.08 picks [('|gold 4|<50%', 19), ('|gold 4|<20%', 9), ('|gold 8|<50%', 5), ('gold 4<10%', 2)]
+dense: found 0.988 match with true state when found 0.52 picks [('|gold 5|<20%', 245), ('|gold 5|<10%', 128), ('|gold 5|<5%', 10), ('|gold 5|<50%', 7)]
+  plain top 1%: g 0.041±0.004 net $ -0.144±0.027 sd 6.31 n/yr 150 above line 0.000 | top 2%: g 0.035±0.003 net $ -0.186±0.019 sd 6.23 n/yr 300 above line 0.000
+  old   top 1%: g 0.041±0.004 net $ -0.155±0.027 sd 6.23 n/yr 150 above line 0.000 | top 2%: g 0.036±0.003 net $ -0.185±0.019 sd 6.15 n/yr 300 above line 0.000
+  dense top 1%: g 0.141±0.005 net $ 0.345±0.024 sd 5.53 n/yr 151 above line 0.025 | top 2%: g 0.117±0.003 net $ 0.206±0.019 sd 5.36 n/yr 302 above line 0.028
+  true  top 1%: g 0.254±0.005 net $ 1.052±0.027 sd 5.96 n/yr 152 above line 0.785 | top 2%: g 0.207±0.003 net $ 0.755±0.018 sd 5.79 n/yr 302 above line 0.800
+  dense - old top 1%: +0.0996 [+0.0935, +0.1056] ratio 3.42 smallest seen 80% 0.0086
+  dense - old top 2%: +0.0816 [+0.0773, +0.0859] ratio 3.29 smallest seen 80% 0.0061
+
+== state 6 r .0138 next bar x1 n 400 | share 0.100 average r 0.0129 next-bar size in state 1.01
+old: found 0.158 match with true state when found 0.04 picks [('|gold 8|<50%', 15), ('|gold 8|>80%', 6), ('|gold 4|<50%', 4), ('|gold 4|<10%', 3)]
+dense: found 0.970 match with true state when found 0.49 picks [('|gold 6|<20%', 260), ('|gold 6|<10%', 101), ('|gold 6|<5%', 10), ('|gold 6|<50%', 7)]
+  plain top 1%: g 0.041±0.004 net $ -0.143±0.027 sd 6.31 n/yr 150 above line 0.000 | top 2%: g 0.035±0.003 net $ -0.186±0.019 sd 6.23 n/yr 300 above line 0.000
+  old   top 1%: g 0.041±0.004 net $ -0.151±0.027 sd 6.25 n/yr 150 above line 0.000 | top 2%: g 0.035±0.003 net $ -0.188±0.019 sd 6.17 n/yr 300 above line 0.000
+  dense top 1%: g 0.133±0.005 net $ 0.305±0.026 sd 5.58 n/yr 151 above line 0.013 | top 2%: g 0.109±0.004 net $ 0.168±0.020 sd 5.42 n/yr 301 above line 0.025
+  true  top 1%: g 0.254±0.005 net $ 1.053±0.026 sd 5.97 n/yr 151 above line 0.785 | top 2%: g 0.207±0.003 net $ 0.753±0.018 sd 5.79 n/yr 301 above line 0.800
+  dense - old top 1%: +0.0918 [+0.0857, +0.0978] ratio 3.24 smallest seen 80% 0.0087
+  dense - old top 2%: +0.0741 [+0.0697, +0.0785] ratio 3.12 smallest seen 80% 0.0063
+
+== state 11 r .0138 next bar x1 n 400 | share 0.100 average r 0.0129 next-bar size in state 1.01
+old: found 0.120 match with true state when found 0.03 picks [('|gold 8|<50%', 8), ('|gold 16|<50%', 5), ('|gold 8|<10%', 4), ('gold 16>80%', 3)]
+dense: found 0.865 match with true state when found 0.40 picks [('|gold 11|<20%', 216), ('|gold 11|<10%', 59), ('|gold 11|<50%', 24), ('|gold 11|<5%', 9)]
+  plain top 1%: g 0.041±0.004 net $ -0.146±0.027 sd 6.30 n/yr 150 above line 0.000 | top 2%: g 0.035±0.003 net $ -0.186±0.019 sd 6.23 n/yr 300 above line 0.000
+  old   top 1%: g 0.040±0.004 net $ -0.155±0.027 sd 6.27 n/yr 150 above line 0.000 | top 2%: g 0.034±0.003 net $ -0.189±0.019 sd 6.19 n/yr 300 above line 0.000
+  dense top 1%: g 0.101±0.005 net $ 0.155±0.030 sd 5.75 n/yr 150 above line 0.007 | top 2%: g 0.084±0.004 net $ 0.052±0.021 sd 5.61 n/yr 300 above line 0.003
+  true  top 1%: g 0.255±0.005 net $ 1.055±0.027 sd 5.96 n/yr 151 above line 0.807 | top 2%: g 0.208±0.003 net $ 0.758±0.019 sd 5.78 n/yr 301 above line 0.815
+  dense - old top 1%: +0.0613 [+0.0554, +0.0672] ratio 2.55 smallest seen 80% 0.0084
+  dense - old top 2%: +0.0495 [+0.0452, +0.0537] ratio 2.45 smallest seen 80% 0.0061
+
+== state 3 r .0192 next bar x1 n 400 | share 0.100 average r 0.0178 next-bar size in state 1.02
+old: found 0.320 match with true state when found 0.10 picks [('|gold 4|<50%', 34), ('|gold 4|<20%', 23), ('|gold 2|<50%', 13), ('|gold 2|<20%', 5)]
+dense: found 1.000 match with true state when found 0.59 picks [('|gold 3|<20%', 242), ('|gold 3|<10%', 158)]
+  plain top 1%: g 0.057±0.004 net $ -0.048±0.028 sd 6.37 n/yr 150 above line 0.003 | top 2%: g 0.049±0.003 net $ -0.103±0.019 sd 6.27 n/yr 300 above line 0.000
+  old   top 1%: g 0.060±0.005 net $ -0.047±0.027 sd 6.20 n/yr 149 above line 0.003 | top 2%: g 0.052±0.003 net $ -0.094±0.019 sd 6.08 n/yr 300 above line 0.000
+  dense top 1%: g 0.230±0.005 net $ 0.810±0.026 sd 5.48 n/yr 150 above line 0.453 | top 2%: g 0.187±0.003 net $ 0.559±0.019 sd 5.31 n/yr 300 above line 0.588
+  true  top 1%: g 0.353±0.005 net $ 1.623±0.028 sd 6.00 n/yr 150 above line 1.000 | top 2%: g 0.287±0.003 net $ 1.205±0.020 sd 5.81 n/yr 300 above line 0.998
+  dense - old top 1%: +0.1700 [+0.1639, +0.1761] ratio 3.83 smallest seen 80% 0.0087
+  dense - old top 2%: +0.1355 [+0.1312, +0.1398] ratio 3.61 smallest seen 80% 0.0062
+
+== state ew r .0192 next bar x1 n 400 | share 0.099 average r 0.0178 next-bar size in state 1.02
+old: found 0.522 match with true state when found 0.17 picks [('|gold 2|<50%', 92), ('|gold 2|<20%', 37), ('|gold 4|<50%', 16), ('|gold 4|<20%', 11)]
+dense: found 0.645 match with true state when found 0.17 picks [('|gold 2|<50%', 70), ('|gold 3|<50%', 44), ('|gold 3|<20%', 32), ('|gold 2|<20%', 29)]
+  plain top 1%: g 0.057±0.004 net $ -0.045±0.028 sd 6.36 n/yr 150 above line 0.000 | top 2%: g 0.049±0.003 net $ -0.100±0.019 sd 6.27 n/yr 300 above line 0.000
+  old   top 1%: g 0.073±0.005 net $ 0.020±0.028 sd 6.05 n/yr 150 above line 0.000 | top 2%: g 0.061±0.003 net $ -0.051±0.020 sd 5.93 n/yr 300 above line 0.000
+  dense top 1%: g 0.079±0.005 net $ 0.048±0.028 sd 5.95 n/yr 150 above line 0.000 | top 2%: g 0.067±0.004 net $ -0.023±0.020 sd 5.82 n/yr 300 above line 0.000
+  true  top 1%: g 0.349±0.005 net $ 1.615±0.028 sd 6.02 n/yr 151 above line 1.000 | top 2%: g 0.285±0.003 net $ 1.194±0.020 sd 5.83 n/yr 301 above line 1.000
+  dense - old top 1%: +0.0060 [+0.0027, +0.0092] ratio 1.08 smallest seen 80% 0.0046
+  dense - old top 2%: +0.0059 [+0.0037, +0.0082] ratio 1.10 smallest seen 80% 0.0032
+
+== state ew r .0138 next bar x.7 n 400 | share 0.107 average r 0.0100 next-bar size in state 0.73
+old: found 0.140 match with true state when found 0.10 picks [('|gold 2|<50%', 10), ('|gold 2|<20%', 7), ('|gold 1|<50%', 4), ('|gold 4|<50%', 2)]
+dense: found 0.155 match with true state when found 0.10 picks [('|gold 2|<50%', 8), ('|gold 2|<20%', 6), ('|gold 3|<50%', 5), ('|gold 1|<50%', 4)]
+  plain top 1%: g 0.030±0.004 net $ -0.210±0.027 sd 6.28 n/yr 150 above line 0.000 | top 2%: g 0.026±0.003 net $ -0.237±0.019 sd 6.21 n/yr 300 above line 0.000
+  old   top 1%: g 0.030±0.004 net $ -0.215±0.027 sd 6.21 n/yr 150 above line 0.000 | top 2%: g 0.026±0.003 net $ -0.239±0.019 sd 6.13 n/yr 300 above line 0.000
+  dense top 1%: g 0.030±0.004 net $ -0.215±0.027 sd 6.21 n/yr 150 above line 0.000 | top 2%: g 0.026±0.003 net $ -0.238±0.019 sd 6.13 n/yr 300 above line 0.000
+  true  top 1%: g 0.258±0.004 net $ 0.676±0.019 sd 4.32 n/yr 151 above line 0.228 | top 2%: g 0.210±0.003 net $ 0.454±0.014 sd 4.21 n/yr 301 above line 0.632
+  dense - old top 1%: +0.0000 [-0.0013, +0.0014] ratio 1.00 smallest seen 80% 0.0019
+  dense - old top 2%: +0.0002 [-0.0006, +0.0010] ratio 1.01 smallest seen 80% 0.0012
+
+== state 4 r .0138 next bar x.7 n 400 | share 0.106 average r 0.0099 next-bar size in state 0.73
+old: found 0.958 match with true state when found 0.56 picks [('|gold 4|<10%', 180), ('|gold 4|<20%', 178), ('|gold 4|<5%', 24), ('|gold 4|<50%', 1)]
+dense: found 0.955 match with true state when found 0.56 picks [('|gold 4|<10%', 179), ('|gold 4|<20%', 175), ('|gold 4|<5%', 24), ('|gold 5|<5%', 1)]
+  plain top 1%: g 0.031±0.004 net $ -0.211±0.027 sd 6.28 n/yr 150 above line 0.000 | top 2%: g 0.026±0.003 net $ -0.239±0.019 sd 6.21 n/yr 300 above line 0.000
+  old   top 1%: g 0.132±0.005 net $ 0.181±0.024 sd 4.68 n/yr 150 above line 0.000 | top 2%: g 0.110±0.004 net $ 0.077±0.016 sd 4.55 n/yr 300 above line 0.010
+  dense top 1%: g 0.131±0.005 net $ 0.176±0.024 sd 4.70 n/yr 150 above line 0.000 | top 2%: g 0.109±0.004 net $ 0.073±0.017 sd 4.57 n/yr 300 above line 0.010
+  true  top 1%: g 0.257±0.004 net $ 0.675±0.019 sd 4.34 n/yr 151 above line 0.205 | top 2%: g 0.210±0.003 net $ 0.459±0.013 sd 4.22 n/yr 300 above line 0.620
+  dense - old top 1%: -0.0012 [-0.0026, +0.0002] ratio 0.99 smallest seen 80% 0.0020
+  dense - old top 2%: -0.0010 [-0.0020, +0.0000] ratio 0.99 smallest seen 80% 0.0015
+
+== state 3 r .0138 next bar x.7 n 400 | share 0.105 average r 0.0098 next-bar size in state 0.73
+old: found 0.115 match with true state when found 0.05 picks [('|gold 2|<50%', 4), ('|gold 4|<20%', 4), ('|gold 4|<50%', 3), ('vol gold 4<10%', 2)]
+dense: found 0.980 match with true state when found 0.60 picks [('|gold 3|<10%', 214), ('|gold 3|<20%', 152), ('|gold 3|<5%', 24), ('|gold 5|>90%', 1)]
+  plain top 1%: g 0.030±0.004 net $ -0.215±0.027 sd 6.28 n/yr 150 above line 0.000 | top 2%: g 0.025±0.003 net $ -0.243±0.019 sd 6.22 n/yr 300 above line 0.000
+  old   top 1%: g 0.029±0.004 net $ -0.219±0.027 sd 6.23 n/yr 150 above line 0.000 | top 2%: g 0.026±0.003 net $ -0.241±0.020 sd 6.16 n/yr 300 above line 0.000
+  dense top 1%: g 0.153±0.005 net $ 0.255±0.021 sd 4.46 n/yr 151 above line 0.007 | top 2%: g 0.123±0.004 net $ 0.121±0.015 sd 4.38 n/yr 301 above line 0.015
+  true  top 1%: g 0.258±0.004 net $ 0.674±0.019 sd 4.31 n/yr 150 above line 0.205 | top 2%: g 0.211±0.003 net $ 0.456±0.013 sd 4.19 n/yr 300 above line 0.603
+  dense - old top 1%: +0.1239 [+0.1175, +0.1303] ratio 5.20 smallest seen 80% 0.0091
+  dense - old top 2%: +0.0977 [+0.0930, +0.1023] ratio 4.79 smallest seen 80% 0.0067
+
+== state 5 r .0138 next bar x.7 n 400 | share 0.107 average r 0.0100 next-bar size in state 0.73
+old: found 0.085 match with true state when found 0.04 picks [('|gold 4|<50%', 3), ('|yen 4|<20%', 2), ('|gold 4|<20%', 2), ('|gold 4|<10%', 2)]
+dense: found 0.907 match with true state when found 0.52 picks [('|gold 5|<20%', 181), ('|gold 5|<10%', 144), ('|gold 5|<5%', 22), ('|gold 5|<50%', 8)]
+  plain top 1%: g 0.031±0.004 net $ -0.208±0.027 sd 6.27 n/yr 150 above line 0.000 | top 2%: g 0.026±0.003 net $ -0.240±0.020 sd 6.21 n/yr 300 above line 0.000
+  old   top 1%: g 0.030±0.004 net $ -0.219±0.027 sd 6.23 n/yr 150 above line 0.000 | top 2%: g 0.025±0.003 net $ -0.245±0.019 sd 6.16 n/yr 300 above line 0.000
+  dense top 1%: g 0.115±0.005 net $ 0.128±0.024 sd 4.88 n/yr 151 above line 0.000 | top 2%: g 0.095±0.004 net $ 0.028±0.018 sd 4.76 n/yr 301 above line 0.003
+  true  top 1%: g 0.256±0.005 net $ 0.668±0.019 sd 4.33 n/yr 151 above line 0.230 | top 2%: g 0.209±0.003 net $ 0.451±0.013 sd 4.20 n/yr 302 above line 0.640
+  dense - old top 1%: +0.0859 [+0.0795, +0.0924] ratio 3.91 smallest seen 80% 0.0092
+  dense - old top 2%: +0.0700 [+0.0652, +0.0749] ratio 3.78 smallest seen 80% 0.0069
+
+== state 6 r .0138 next bar x.7 n 400 | share 0.108 average r 0.0101 next-bar size in state 0.74
+old: found 0.107 match with true state when found 0.05 picks [('|gold 8|<50%', 7), ('|gold 4|<20%', 3), ('|gold 8|<20%', 2), ('agree 16<20%', 2)]
+dense: found 0.873 match with true state when found 0.49 picks [('|gold 6|<20%', 218), ('|gold 6|<10%', 93), ('|gold 6|<5%', 12), ('|gold 6|<50%', 5)]
+  plain top 1%: g 0.032±0.004 net $ -0.203±0.027 sd 6.27 n/yr 150 above line 0.000 | top 2%: g 0.026±0.003 net $ -0.236±0.019 sd 6.21 n/yr 300 above line 0.000
+  old   top 1%: g 0.031±0.004 net $ -0.212±0.027 sd 6.23 n/yr 150 above line 0.000 | top 2%: g 0.027±0.003 net $ -0.235±0.019 sd 6.15 n/yr 300 above line 0.000
+  dense top 1%: g 0.105±0.006 net $ 0.091±0.026 sd 5.04 n/yr 151 above line 0.003 | top 2%: g 0.085±0.004 net $ -0.007±0.019 sd 4.94 n/yr 301 above line 0.007
+  true  top 1%: g 0.256±0.005 net $ 0.671±0.019 sd 4.35 n/yr 151 above line 0.233 | top 2%: g 0.211±0.003 net $ 0.458±0.013 sd 4.22 n/yr 301 above line 0.642
+  dense - old top 1%: +0.0745 [+0.0682, +0.0809] ratio 3.44 smallest seen 80% 0.0091
+  dense - old top 2%: +0.0588 [+0.0543, +0.0633] ratio 3.21 smallest seen 80% 0.0064
+
+== state 11 r .0138 next bar x.7 n 400 | share 0.110 average r 0.0103 next-bar size in state 0.74
+old: found 0.085 match with true state when found 0.02 picks [('|gold 8|<50%', 4), ('|gold 16|<50%', 3), ('|gold 2|<20%', 2), ('|gold 16|>80%', 2)]
+dense: found 0.637 match with true state when found 0.39 picks [('|gold 11|<20%', 144), ('|gold 11|<10%', 43), ('|gold 11|<50%', 17), ('|gold 11|<5%', 14)]
+  plain top 1%: g 0.033±0.004 net $ -0.197±0.027 sd 6.27 n/yr 150 above line 0.000 | top 2%: g 0.027±0.003 net $ -0.231±0.019 sd 6.21 n/yr 300 above line 0.000
+  old   top 1%: g 0.031±0.004 net $ -0.205±0.027 sd 6.24 n/yr 150 above line 0.000 | top 2%: g 0.027±0.003 net $ -0.231±0.019 sd 6.17 n/yr 300 above line 0.000
+  dense top 1%: g 0.068±0.006 net $ -0.049±0.030 sd 5.56 n/yr 150 above line 0.000 | top 2%: g 0.057±0.004 net $ -0.112±0.021 sd 5.46 n/yr 300 above line 0.000
+  true  top 1%: g 0.263±0.005 net $ 0.697±0.021 sd 4.33 n/yr 151 above line 0.255 | top 2%: g 0.214±0.003 net $ 0.473±0.014 sd 4.21 n/yr 301 above line 0.667
+  dense - old top 1%: +0.0370 [+0.0314, +0.0427] ratio 2.18 smallest seen 80% 0.0081
+  dense - old top 2%: +0.0297 [+0.0257, +0.0336] ratio 2.10 smallest seen 80% 0.0056
+
+== state 3 r .0192 next bar x.7 n 400 | share 0.105 average r 0.0136 next-bar size in state 0.74
+old: found 0.188 match with true state when found 0.06 picks [('|gold 4|<50%', 10), ('|gold 4|<20%', 10), ('|gold 2|<50%', 5), ('vol gold 4<10%', 5)]
+dense: found 1.000 match with true state when found 0.60 picks [('|gold 3|<10%', 230), ('|gold 3|<20%', 160), ('|gold 3|<5%', 10)]
+  plain top 1%: g 0.043±0.004 net $ -0.134±0.027 sd 6.31 n/yr 150 above line 0.000 | top 2%: g 0.037±0.003 net $ -0.176±0.020 sd 6.24 n/yr 300 above line 0.000
+  old   top 1%: g 0.044±0.005 net $ -0.136±0.027 sd 6.22 n/yr 150 above line 0.000 | top 2%: g 0.038±0.003 net $ -0.172±0.019 sd 6.13 n/yr 300 above line 0.000
+  dense top 1%: g 0.213±0.005 net $ 0.513±0.021 sd 4.47 n/yr 151 above line 0.068 | top 2%: g 0.173±0.004 net $ 0.329±0.015 sd 4.37 n/yr 301 above line 0.265
+  true  top 1%: g 0.356±0.005 net $ 1.084±0.020 sd 4.35 n/yr 151 above line 0.900 | top 2%: g 0.291±0.003 net $ 0.783±0.014 sd 4.22 n/yr 300 above line 0.998
+  dense - old top 1%: +0.1685 [+0.1620, +0.1750] ratio 4.79 smallest seen 80% 0.0093
+  dense - old top 2%: +0.1351 [+0.1306, +0.1395] ratio 4.53 smallest seen 80% 0.0064
+
+== state ew r .0192 next bar x.7 n 400 | share 0.106 average r 0.0138 next-bar size in state 0.74
+old: found 0.307 match with true state when found 0.13 picks [('|gold 2|<50%', 35), ('|gold 2|<20%', 20), ('|gold 1|<50%', 8), ('|gold 4|<20%', 6)]
+dense: found 0.378 match with true state when found 0.14 picks [('|gold 2|<50%', 25), ('|gold 2|<20%', 19), ('|gold 3|<50%', 18), ('|gold 3|<20%', 11)]
+  plain top 1%: g 0.043±0.004 net $ -0.132±0.027 sd 6.31 n/yr 150 above line 0.000 | top 2%: g 0.037±0.003 net $ -0.171±0.019 sd 6.24 n/yr 300 above line 0.000
+  old   top 1%: g 0.051±0.005 net $ -0.098±0.027 sd 6.10 n/yr 150 above line 0.003 | top 2%: g 0.042±0.003 net $ -0.155±0.019 sd 6.01 n/yr 300 above line 0.000
+  dense top 1%: g 0.053±0.005 net $ -0.095±0.027 sd 6.03 n/yr 150 above line 0.000 | top 2%: g 0.044±0.003 net $ -0.149±0.020 sd 5.94 n/yr 300 above line 0.000
+  true  top 1%: g 0.355±0.005 net $ 1.090±0.020 sd 4.38 n/yr 151 above line 0.880 | top 2%: g 0.289±0.003 net $ 0.781±0.015 sd 4.24 n/yr 301 above line 1.000
+  dense - old top 1%: +0.0015 [-0.0008, +0.0037] ratio 1.03 smallest seen 80% 0.0032
+  dense - old top 2%: +0.0020 [+0.0004, +0.0035] ratio 1.05 smallest seen 80% 0.0023
+false finds old 0.0508 ± 0.0124 n 1200
+false finds dense 0.0567 ± 0.0131 n 1200
