@@ -1,0 +1,244 @@
+cut 3.623 n 1000
+
+SIM ('avg', '0.0138', '0.1', False) 400 found 0.042 held 0.0
+
+SIM ('avg', '0.0192', '0.1', False) 400 found 0.045 held 0.0
+
+SIM ('null', '0.0', '0.1', False) 400 found 0.042 held 0.0
+
+SIM ('noise', '0.0138', '0.1', False) 400 found 0.052 held 0.002
+
+SIM ('noise', '0.0138', '0.2', False) 400 found 0.048 held 0.008
+
+SIM ('gate', '0.0138', '0.5', False) 400 found 0.155 held 0.035
+ held 1% worlds 14 g 0.081 spread between worlds 0.046 pure luck in 3.5 yr 0.043 | line at median: full 0.217 survival only 0.181 | at .28: 0.198 0.162 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.071
+ held 2% worlds 14 g 0.065 spread between worlds 0.031 pure luck in 3.5 yr 0.031 | line at median: full 0.180 survival only 0.180 | at .28: 0.160 0.160 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+
+SIM ('gate', '0.0138', '0.2', False) 400 found 0.875 held 0.84
+ held 1% worlds 336 g 0.120 spread between worlds 0.043 pure luck in 3.5 yr 0.044 | line at median: full 0.234 survival only 0.178 | at .28: 0.213 0.158 | above: .39 full 0.003 surv 0.080 | .28 full 0.018 surv 0.170
+ held 2% worlds 336 g 0.100 spread between worlds 0.032 pure luck in 3.5 yr 0.031 | line at median: full 0.177 survival only 0.177 | at .28: 0.157 0.157 | above: .39 full 0.009 surv 0.009 | .28 full 0.036 surv 0.036
+
+SIM ('gate', '0.0138', '0.15', False) 400 found 0.97 held 0.962
+ held 1% worlds 385 g 0.140 spread between worlds 0.044 pure luck in 3.5 yr 0.044 | line at median: full 0.234 survival only 0.178 | at .28: 0.214 0.158 | above: .39 full 0.013 surv 0.195 | .28 full 0.065 surv 0.332
+ held 2% worlds 385 g 0.115 spread between worlds 0.032 pure luck in 3.5 yr 0.031 | line at median: full 0.177 survival only 0.177 | at .28: 0.156 0.156 | above: .39 full 0.029 surv 0.029 | .28 full 0.109 surv 0.109
+
+SIM ('gate', '0.0138', '0.1', False) 400 found 0.99 held 0.99
+ held 1% worlds 396 g 0.159 spread between worlds 0.044 pure luck in 3.5 yr 0.044 | line at median: full 0.234 survival only 0.178 | at .28: 0.214 0.158 | above: .39 full 0.038 surv 0.331 | .28 full 0.114 surv 0.508
+ held 2% worlds 396 g 0.130 spread between worlds 0.031 pure luck in 3.5 yr 0.031 | line at median: full 0.177 survival only 0.177 | at .28: 0.156 0.156 | above: .39 full 0.056 surv 0.058 | .28 full 0.187 surv 0.189
+
+SIM ('gate', '0.0138', '0.05', False) 400 found 0.995 held 0.995
+ held 1% worlds 398 g 0.171 spread between worlds 0.041 pure luck in 3.5 yr 0.044 | line at median: full 0.228 survival only 0.179 | at .28: 0.209 0.159 | above: .39 full 0.093 surv 0.442 | .28 full 0.209 surv 0.588
+ held 2% worlds 398 g 0.142 spread between worlds 0.030 pure luck in 3.5 yr 0.031 | line at median: full 0.177 survival only 0.177 | at .28: 0.157 0.157 | above: .39 full 0.111 surv 0.113 | .28 full 0.296 surv 0.304
+
+SIM ('gate', '0.0192', '0.5', False) 400 found 0.392 held 0.235
+ held 1% worlds 94 g 0.096 spread between worlds 0.042 pure luck in 3.5 yr 0.044 | line at median: full 0.219 survival only 0.181 | at .28: 0.200 0.162 | above: .39 full 0.000 surv 0.021 | .28 full 0.000 surv 0.043
+ held 2% worlds 94 g 0.081 spread between worlds 0.030 pure luck in 3.5 yr 0.031 | line at median: full 0.180 survival only 0.180 | at .28: 0.160 0.160 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+
+SIM ('gate', '0.0192', '0.2', False) 400 found 0.998 held 0.998
+ held 1% worlds 399 g 0.170 spread between worlds 0.046 pure luck in 3.5 yr 0.044 | line at median: full 0.234 survival only 0.178 | at .28: 0.214 0.158 | above: .39 full 0.105 surv 0.404 | .28 full 0.173 surv 0.564
+ held 2% worlds 399 g 0.139 spread between worlds 0.033 pure luck in 3.5 yr 0.031 | line at median: full 0.177 survival only 0.177 | at .28: 0.157 0.157 | above: .39 full 0.133 surv 0.133 | .28 full 0.303 surv 0.311
+
+SIM ('gate', '0.0192', '0.1', False) 400 found 1.0 held 1.0
+ held 1% worlds 400 g 0.215 spread between worlds 0.044 pure luck in 3.5 yr 0.044 | line at median: full 0.230 survival only 0.179 | at .28: 0.210 0.159 | above: .39 full 0.355 surv 0.777 | .28 full 0.547 surv 0.892
+ held 2% worlds 400 g 0.177 spread between worlds 0.032 pure luck in 3.5 yr 0.031 | line at median: full 0.178 survival only 0.178 | at .28: 0.157 0.157 | above: .39 full 0.475 surv 0.482 | .28 full 0.720 surv 0.723
+
+SIM ('miss', '0.0138', '0.1', False) 400 found 0.168 held 0.03
+ held 1% worlds 12 g 0.085 spread between worlds 0.030 pure luck in 3.5 yr 0.043 | line at median: full 0.204 survival only 0.184 | at .28: 0.186 0.167 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+ held 2% worlds 12 g 0.064 spread between worlds 0.028 pure luck in 3.5 yr 0.031 | line at median: full 0.180 survival only 0.180 | at .28: 0.161 0.161 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+
+SIM ('fade', '0.0138', '0.1', False) 400 found 0.99 held 0.052
+ held 1% worlds 21 g 0.067 spread between worlds 0.028 pure luck in 3.5 yr 0.044 | line at median: full 0.237 survival only 0.178 | at .28: 0.217 0.157 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+ held 2% worlds 21 g 0.042 spread between worlds 0.021 pure luck in 3.5 yr 0.031 | line at median: full 0.176 survival only 0.176 | at .28: 0.155 0.155 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+
+DENSE cut {'old': np.float64(3.5908149999999996), 'dense': np.float64(3.6217200000000003)}
+
+DENSE ('ew', '.0138', '1') 400
+old found 0.235 exact window among all 0.0 g1 0.0444 g2 0.037
+  1% worlds 400 g 0.044 spread between worlds 0.047 pure luck in 3.5 yr 0.044 | line at median: full 0.207 survival only 0.184 | at .28: 0.189 0.166 | above: .39 full 0.000 surv 0.003 | .28 full 0.003 surv 0.007
+  2% worlds 400 g 0.037 spread between worlds 0.032 pure luck in 3.5 yr 0.031 | line at median: full 0.183 survival only 0.183 | at .28: 0.165 0.165 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+dense found 0.32 exact window among all 0.0 g1 0.0439 g2 0.0373
+  1% worlds 400 g 0.044 spread between worlds 0.047 pure luck in 3.5 yr 0.044 | line at median: full 0.210 survival only 0.183 | at .28: 0.191 0.165 | above: .39 full 0.000 surv 0.003 | .28 full 0.000 surv 0.010
+  2% worlds 400 g 0.037 spread between worlds 0.032 pure luck in 3.5 yr 0.031 | line at median: full 0.182 survival only 0.182 | at .28: 0.164 0.164 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+ true 1% worlds 400 g 0.254 spread between worlds 0.045 pure luck in 3.5 yr 0.044 | line at median: full 0.215 survival only 0.182 | at .28: 0.196 0.163 | above: .39 full 0.792 surv 0.940 | .28 full 0.880 surv 0.980
+ diff -0.0005 -0.0029 0.0019 ratio to plain 1.08
+
+DENSE ('4', '.0138', '1') 400
+old found 0.998 exact window among all 0.998 g1 0.1534 g2 0.1285
+  1% worlds 400 g 0.153 spread between worlds 0.046 pure luck in 3.5 yr 0.044 | line at median: full 0.234 survival only 0.178 | at .28: 0.213 0.158 | above: .39 full 0.040 surv 0.312 | .28 full 0.087 surv 0.468
+  2% worlds 400 g 0.129 spread between worlds 0.032 pure luck in 3.5 yr 0.031 | line at median: full 0.177 survival only 0.177 | at .28: 0.156 0.156 | above: .39 full 0.043 surv 0.048 | .28 full 0.172 surv 0.190
+dense found 0.998 exact window among all 0.998 g1 0.1534 g2 0.1285
+  1% worlds 400 g 0.153 spread between worlds 0.046 pure luck in 3.5 yr 0.044 | line at median: full 0.234 survival only 0.178 | at .28: 0.213 0.158 | above: .39 full 0.040 surv 0.312 | .28 full 0.087 surv 0.468
+  2% worlds 400 g 0.129 spread between worlds 0.032 pure luck in 3.5 yr 0.031 | line at median: full 0.177 survival only 0.177 | at .28: 0.156 0.156 | above: .39 full 0.043 surv 0.048 | .28 full 0.172 surv 0.190
+ true 1% worlds 400 g 0.254 spread between worlds 0.045 pure luck in 3.5 yr 0.044 | line at median: full 0.215 survival only 0.182 | at .28: 0.196 0.163 | above: .39 full 0.805 surv 0.925 | .28 full 0.890 surv 0.980
+ diff 0.0 0.0 0.0 ratio to plain 3.75
+
+DENSE ('null', '0', '1') 400
+old found 0.05 exact window among all 0.0 g1 -0.0023 g2 0.0005
+  1% worlds 400 g -0.002 spread between worlds 0.044 pure luck in 3.5 yr 0.044 | line at median: full 0.205 survival only 0.184 | at .28: 0.188 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+  2% worlds 400 g 0.001 spread between worlds 0.031 pure luck in 3.5 yr 0.031 | line at median: full 0.184 survival only 0.184 | at .28: 0.166 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+dense found 0.062 exact window among all 0.0 g1 -0.0023 g2 0.0007
+  1% worlds 400 g -0.002 spread between worlds 0.045 pure luck in 3.5 yr 0.044 | line at median: full 0.205 survival only 0.184 | at .28: 0.187 0.167 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+  2% worlds 400 g 0.001 spread between worlds 0.031 pure luck in 3.5 yr 0.031 | line at median: full 0.184 survival only 0.184 | at .28: 0.166 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+ diff -0.0 -0.0007 0.0007 ratio to plain 
+
+DENSE ('avg', '.0138', '1') 400
+old found 0.055 exact window among all 0.0 g1 0.0404 g2 0.034
+  1% worlds 400 g 0.040 spread between worlds 0.046 pure luck in 3.5 yr 0.044 | line at median: full 0.205 survival only 0.184 | at .28: 0.188 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+  2% worlds 400 g 0.034 spread between worlds 0.032 pure luck in 3.5 yr 0.031 | line at median: full 0.184 survival only 0.184 | at .28: 0.166 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+dense found 0.058 exact window among all 0.0 g1 0.0399 g2 0.0338
+  1% worlds 400 g 0.040 spread between worlds 0.046 pure luck in 3.5 yr 0.044 | line at median: full 0.205 survival only 0.184 | at .28: 0.187 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+  2% worlds 400 g 0.034 spread between worlds 0.032 pure luck in 3.5 yr 0.031 | line at median: full 0.184 survival only 0.184 | at .28: 0.166 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+ true 1% worlds 400 g 0.041 spread between worlds 0.044 pure luck in 3.5 yr 0.044 | line at median: full 0.205 survival only 0.184 | at .28: 0.187 0.167 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+ diff -0.0005 -0.0012 0.0003 ratio to plain 0.97
+
+DENSE ('noise', '.0138', '1') 400
+old found 0.048 exact window among all 0.0 g1 0.0355 g2 0.0305
+  1% worlds 400 g 0.036 spread between worlds 0.045 pure luck in 3.5 yr 0.044 | line at median: full 0.205 survival only 0.184 | at .28: 0.187 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+  2% worlds 400 g 0.031 spread between worlds 0.031 pure luck in 3.5 yr 0.031 | line at median: full 0.183 survival only 0.183 | at .28: 0.166 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+dense found 0.05 exact window among all 0.0 g1 0.0355 g2 0.0306
+  1% worlds 400 g 0.035 spread between worlds 0.045 pure luck in 3.5 yr 0.044 | line at median: full 0.205 survival only 0.184 | at .28: 0.187 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+  2% worlds 400 g 0.031 spread between worlds 0.031 pure luck in 3.5 yr 0.031 | line at median: full 0.183 survival only 0.183 | at .28: 0.166 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+ true 1% worlds 400 g 0.037 spread between worlds 0.044 pure luck in 3.5 yr 0.044 | line at median: full 0.205 survival only 0.184 | at .28: 0.188 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+ diff -0.0 -0.0003 0.0003 ratio to plain 0.97
+
+DENSE ('3', '.0138', '1') 400
+old found 0.142 exact window among all 0.0 g1 0.0399 g2 0.0349
+  1% worlds 400 g 0.040 spread between worlds 0.046 pure luck in 3.5 yr 0.044 | line at median: full 0.205 survival only 0.184 | at .28: 0.187 0.167 | above: .39 full 0.000 surv 0.000 | .28 full 0.003 surv 0.005
+  2% worlds 400 g 0.035 spread between worlds 0.033 pure luck in 3.5 yr 0.031 | line at median: full 0.184 survival only 0.184 | at .28: 0.166 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+dense found 1.0 exact window among all 1.0 g1 0.1697 g2 0.1376
+  1% worlds 400 g 0.170 spread between worlds 0.046 pure luck in 3.5 yr 0.044 | line at median: full 0.238 survival only 0.177 | at .28: 0.218 0.157 | above: .39 full 0.075 surv 0.438 | .28 full 0.185 surv 0.598
+  2% worlds 400 g 0.138 spread between worlds 0.033 pure luck in 3.5 yr 0.031 | line at median: full 0.177 survival only 0.177 | at .28: 0.156 0.156 | above: .39 full 0.100 surv 0.113 | .28 full 0.265 surv 0.280
+ true 1% worlds 400 g 0.257 spread between worlds 0.045 pure luck in 3.5 yr 0.044 | line at median: full 0.214 survival only 0.182 | at .28: 0.196 0.163 | above: .39 full 0.823 surv 0.950 | .28 full 0.910 surv 0.980
+ diff 0.1298 0.1237 0.1358 ratio to plain 4.18
+
+DENSE ('5', '.0138', '1') 400
+old found 0.17 exact window among all 0.0 g1 0.0412 g2 0.0356
+  1% worlds 400 g 0.041 spread between worlds 0.044 pure luck in 3.5 yr 0.044 | line at median: full 0.206 survival only 0.184 | at .28: 0.188 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+  2% worlds 400 g 0.036 spread between worlds 0.032 pure luck in 3.5 yr 0.031 | line at median: full 0.183 survival only 0.183 | at .28: 0.166 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+dense found 0.988 exact window among all 0.975 g1 0.1407 g2 0.1172
+  1% worlds 400 g 0.141 spread between worlds 0.047 pure luck in 3.5 yr 0.043 | line at median: full 0.233 survival only 0.178 | at .28: 0.213 0.158 | above: .39 full 0.025 surv 0.228 | .28 full 0.062 surv 0.365
+  2% worlds 400 g 0.117 spread between worlds 0.036 pure luck in 3.5 yr 0.031 | line at median: full 0.177 survival only 0.177 | at .28: 0.157 0.157 | above: .39 full 0.028 surv 0.030 | .28 full 0.105 surv 0.105
+ true 1% worlds 400 g 0.254 spread between worlds 0.047 pure luck in 3.5 yr 0.043 | line at median: full 0.213 survival only 0.182 | at .28: 0.195 0.163 | above: .39 full 0.785 surv 0.927 | .28 full 0.895 surv 0.970
+ diff 0.0996 0.0935 0.1056 ratio to plain 3.41
+
+DENSE ('6', '.0138', '1') 400
+old found 0.158 exact window among all 0.0 g1 0.0409 g2 0.0349
+  1% worlds 400 g 0.041 spread between worlds 0.045 pure luck in 3.5 yr 0.044 | line at median: full 0.205 survival only 0.184 | at .28: 0.187 0.167 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.003
+  2% worlds 400 g 0.035 spread between worlds 0.032 pure luck in 3.5 yr 0.031 | line at median: full 0.184 survival only 0.184 | at .28: 0.166 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+dense found 0.97 exact window among all 0.945 g1 0.1326 g2 0.109
+  1% worlds 400 g 0.133 spread between worlds 0.050 pure luck in 3.5 yr 0.044 | line at median: full 0.231 survival only 0.178 | at .28: 0.211 0.158 | above: .39 full 0.013 surv 0.177 | .28 full 0.058 surv 0.307
+  2% worlds 400 g 0.109 spread between worlds 0.039 pure luck in 3.5 yr 0.031 | line at median: full 0.178 survival only 0.178 | at .28: 0.157 0.157 | above: .39 full 0.025 surv 0.025 | .28 full 0.095 surv 0.100
+ true 1% worlds 400 g 0.254 spread between worlds 0.047 pure luck in 3.5 yr 0.044 | line at median: full 0.215 survival only 0.182 | at .28: 0.196 0.163 | above: .39 full 0.785 surv 0.935 | .28 full 0.882 surv 0.973
+ diff 0.0918 0.0857 0.0978 ratio to plain 3.2
+
+DENSE ('11', '.0138', '1') 400
+old found 0.12 exact window among all 0.0 g1 0.0396 g2 0.0342
+  1% worlds 400 g 0.040 spread between worlds 0.045 pure luck in 3.5 yr 0.044 | line at median: full 0.204 survival only 0.185 | at .28: 0.186 0.167 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+  2% worlds 400 g 0.034 spread between worlds 0.031 pure luck in 3.5 yr 0.031 | line at median: full 0.184 survival only 0.184 | at .28: 0.166 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+dense found 0.865 exact window among all 0.77 g1 0.1008 g2 0.0837
+  1% worlds 400 g 0.101 spread between worlds 0.055 pure luck in 3.5 yr 0.044 | line at median: full 0.223 survival only 0.180 | at .28: 0.203 0.161 | above: .39 full 0.007 surv 0.068 | .28 full 0.020 surv 0.128
+  2% worlds 400 g 0.084 spread between worlds 0.041 pure luck in 3.5 yr 0.031 | line at median: full 0.179 survival only 0.179 | at .28: 0.159 0.159 | above: .39 full 0.003 surv 0.003 | .28 full 0.022 surv 0.022
+ true 1% worlds 400 g 0.255 spread between worlds 0.046 pure luck in 3.5 yr 0.043 | line at median: full 0.215 survival only 0.181 | at .28: 0.196 0.163 | above: .39 full 0.807 surv 0.935 | .28 full 0.880 surv 0.965
+ diff 0.0613 0.0554 0.0672 ratio to plain 2.46
+
+DENSE ('3', '.0192', '1') 400
+old found 0.32 exact window among all 0.0 g1 0.06 g2 0.0519
+  1% worlds 400 g 0.060 spread between worlds 0.047 pure luck in 3.5 yr 0.044 | line at median: full 0.207 survival only 0.184 | at .28: 0.190 0.166 | above: .39 full 0.003 surv 0.005 | .28 full 0.005 surv 0.015
+  2% worlds 400 g 0.052 spread between worlds 0.033 pure luck in 3.5 yr 0.031 | line at median: full 0.183 survival only 0.183 | at .28: 0.165 0.165 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+dense found 1.0 exact window among all 1.0 g1 0.23 g2 0.1874
+  1% worlds 400 g 0.230 spread between worlds 0.049 pure luck in 3.5 yr 0.044 | line at median: full 0.233 survival only 0.178 | at .28: 0.213 0.158 | above: .39 full 0.453 surv 0.855 | .28 full 0.623 surv 0.927
+  2% worlds 400 g 0.187 spread between worlds 0.036 pure luck in 3.5 yr 0.031 | line at median: full 0.177 survival only 0.177 | at .28: 0.157 0.157 | above: .39 full 0.583 surv 0.590 | .28 full 0.787 surv 0.792
+ true 1% worlds 400 g 0.353 spread between worlds 0.047 pure luck in 3.5 yr 0.044 | line at median: full 0.212 survival only 0.182 | at .28: 0.193 0.164 | above: .39 full 1.000 surv 1.000 | .28 full 1.000 surv 1.000
+ diff 0.17 0.1639 0.1761 ratio to plain 4.04
+
+DENSE ('ew', '.0192', '1') 400
+old found 0.522 exact window among all 0.0 g1 0.0729 g2 0.0615
+  1% worlds 400 g 0.073 spread between worlds 0.050 pure luck in 3.5 yr 0.044 | line at median: full 0.212 survival only 0.182 | at .28: 0.194 0.164 | above: .39 full 0.000 surv 0.018 | .28 full 0.013 surv 0.035
+  2% worlds 400 g 0.061 spread between worlds 0.035 pure luck in 3.5 yr 0.031 | line at median: full 0.181 survival only 0.181 | at .28: 0.163 0.163 | above: .39 full 0.000 surv 0.000 | .28 full 0.003 surv 0.003
+dense found 0.645 exact window among all 0.0 g1 0.0789 g2 0.0674
+  1% worlds 400 g 0.079 spread between worlds 0.051 pure luck in 3.5 yr 0.044 | line at median: full 0.216 survival only 0.181 | at .28: 0.197 0.163 | above: .39 full 0.000 surv 0.015 | .28 full 0.007 surv 0.043
+  2% worlds 400 g 0.067 spread between worlds 0.036 pure luck in 3.5 yr 0.031 | line at median: full 0.180 survival only 0.180 | at .28: 0.161 0.161 | above: .39 full 0.000 surv 0.000 | .28 full 0.005 surv 0.005
+ true 1% worlds 400 g 0.349 spread between worlds 0.047 pure luck in 3.5 yr 0.044 | line at median: full 0.213 survival only 0.182 | at .28: 0.194 0.164 | above: .39 full 1.000 surv 1.000 | .28 full 1.000 surv 1.000
+ diff 0.006 0.0027 0.0092 ratio to plain 1.38
+
+DENSE ('ew', '.0138', '.7') 400
+old found 0.14 exact window among all 0.0 g1 0.0298 g2 0.0258
+  1% worlds 400 g 0.030 spread between worlds 0.045 pure luck in 3.5 yr 0.044 | line at median: full 0.205 survival only 0.184 | at .28: 0.187 0.167 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+  2% worlds 400 g 0.026 spread between worlds 0.031 pure luck in 3.5 yr 0.031 | line at median: full 0.184 survival only 0.184 | at .28: 0.166 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+dense found 0.155 exact window among all 0.0 g1 0.0298 g2 0.026
+  1% worlds 400 g 0.030 spread between worlds 0.045 pure luck in 3.5 yr 0.044 | line at median: full 0.205 survival only 0.184 | at .28: 0.188 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+  2% worlds 400 g 0.026 spread between worlds 0.032 pure luck in 3.5 yr 0.031 | line at median: full 0.183 survival only 0.183 | at .28: 0.165 0.165 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+ true 1% worlds 400 g 0.258 spread between worlds 0.045 pure luck in 3.5 yr 0.044 | line at median: full 0.297 survival only 0.174 | at .28: 0.271 0.148 | above: .39 full 0.228 surv 0.965 | .28 full 0.427 surv 0.988
+ diff 0.0 -0.0013 0.0014 ratio to plain 0.98
+
+DENSE ('4', '.0138', '.7') 400
+old found 0.958 exact window among all 0.958 g1 0.1322 g2 0.1105
+  1% worlds 400 g 0.132 spread between worlds 0.053 pure luck in 3.5 yr 0.044 | line at median: full 0.278 survival only 0.174 | at .28: 0.254 0.150 | above: .39 full 0.000 surv 0.207 | .28 full 0.003 surv 0.390
+  2% worlds 400 g 0.110 spread between worlds 0.037 pure luck in 3.5 yr 0.031 | line at median: full 0.185 survival only 0.175 | at .28: 0.160 0.150 | above: .39 full 0.010 surv 0.018 | .28 full 0.052 surv 0.133
+dense found 0.955 exact window among all 0.948 g1 0.131 g2 0.1095
+  1% worlds 400 g 0.131 spread between worlds 0.054 pure luck in 3.5 yr 0.044 | line at median: full 0.278 survival only 0.174 | at .28: 0.254 0.150 | above: .39 full 0.000 surv 0.205 | .28 full 0.003 surv 0.385
+  2% worlds 400 g 0.109 spread between worlds 0.039 pure luck in 3.5 yr 0.031 | line at median: full 0.185 survival only 0.175 | at .28: 0.160 0.150 | above: .39 full 0.010 surv 0.018 | .28 full 0.052 surv 0.133
+ true 1% worlds 400 g 0.257 spread between worlds 0.044 pure luck in 3.5 yr 0.044 | line at median: full 0.296 survival only 0.174 | at .28: 0.270 0.148 | above: .39 full 0.205 surv 0.968 | .28 full 0.395 surv 0.993
+ diff -0.0012 -0.0026 0.0002 ratio to plain 4.28
+
+DENSE ('3', '.0138', '.7') 400
+old found 0.115 exact window among all 0.0 g1 0.0295 g2 0.0258
+  1% worlds 400 g 0.029 spread between worlds 0.046 pure luck in 3.5 yr 0.044 | line at median: full 0.206 survival only 0.184 | at .28: 0.188 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+  2% worlds 400 g 0.026 spread between worlds 0.032 pure luck in 3.5 yr 0.031 | line at median: full 0.184 survival only 0.184 | at .28: 0.166 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+dense found 0.98 exact window among all 0.978 g1 0.1534 g2 0.1234
+  1% worlds 400 g 0.153 spread between worlds 0.051 pure luck in 3.5 yr 0.044 | line at median: full 0.290 survival only 0.174 | at .28: 0.265 0.149 | above: .39 full 0.007 surv 0.338 | .28 full 0.018 surv 0.547
+  2% worlds 400 g 0.123 spread between worlds 0.039 pure luck in 3.5 yr 0.031 | line at median: full 0.192 survival only 0.175 | at .28: 0.166 0.149 | above: .39 full 0.018 surv 0.090 | .28 full 0.115 surv 0.242
+ true 1% worlds 400 g 0.258 spread between worlds 0.046 pure luck in 3.5 yr 0.044 | line at median: full 0.297 survival only 0.174 | at .28: 0.272 0.148 | above: .39 full 0.205 surv 0.965 | .28 full 0.380 surv 1.000
+ diff 0.1239 0.1175 0.1303 ratio to plain 5.12
+
+DENSE ('5', '.0138', '.7') 400
+old found 0.085 exact window among all 0.0 g1 0.0296 g2 0.0252
+  1% worlds 400 g 0.030 spread between worlds 0.045 pure luck in 3.5 yr 0.044 | line at median: full 0.205 survival only 0.184 | at .28: 0.188 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+  2% worlds 400 g 0.025 spread between worlds 0.032 pure luck in 3.5 yr 0.031 | line at median: full 0.184 survival only 0.184 | at .28: 0.166 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+dense found 0.908 exact window among all 0.888 g1 0.1155 g2 0.0952
+  1% worlds 400 g 0.115 spread between worlds 0.055 pure luck in 3.5 yr 0.043 | line at median: full 0.270 survival only 0.175 | at .28: 0.246 0.151 | above: .39 full 0.000 surv 0.125 | .28 full 0.005 surv 0.260
+  2% worlds 400 g 0.095 spread between worlds 0.041 pure luck in 3.5 yr 0.031 | line at median: full 0.180 survival only 0.175 | at .28: 0.156 0.151 | above: .39 full 0.003 surv 0.013 | .28 full 0.035 surv 0.065
+ true 1% worlds 400 g 0.256 spread between worlds 0.048 pure luck in 3.5 yr 0.043 | line at median: full 0.293 survival only 0.174 | at .28: 0.267 0.149 | above: .39 full 0.230 surv 0.968 | .28 full 0.388 surv 0.995
+ diff 0.0859 0.0795 0.0924 ratio to plain 3.74
+
+DENSE ('6', '.0138', '.7') 400
+old found 0.108 exact window among all 0.0 g1 0.0306 g2 0.0266
+  1% worlds 400 g 0.031 spread between worlds 0.045 pure luck in 3.5 yr 0.044 | line at median: full 0.205 survival only 0.184 | at .28: 0.187 0.167 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+  2% worlds 400 g 0.027 spread between worlds 0.031 pure luck in 3.5 yr 0.031 | line at median: full 0.184 survival only 0.184 | at .28: 0.166 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+dense found 0.872 exact window among all 0.82 g1 0.1051 g2 0.0853
+  1% worlds 400 g 0.105 spread between worlds 0.057 pure luck in 3.5 yr 0.044 | line at median: full 0.262 survival only 0.175 | at .28: 0.239 0.152 | above: .39 full 0.003 surv 0.115 | .28 full 0.007 surv 0.200
+  2% worlds 400 g 0.085 spread between worlds 0.042 pure luck in 3.5 yr 0.031 | line at median: full 0.175 survival only 0.175 | at .28: 0.152 0.152 | above: .39 full 0.007 surv 0.007 | .28 full 0.018 surv 0.035
+ true 1% worlds 400 g 0.256 spread between worlds 0.047 pure luck in 3.5 yr 0.044 | line at median: full 0.294 survival only 0.174 | at .28: 0.269 0.149 | above: .39 full 0.235 surv 0.965 | .28 full 0.393 surv 0.988
+ diff 0.0745 0.0682 0.0809 ratio to plain 3.33
+
+DENSE ('11', '.0138', '.7') 400
+old found 0.085 exact window among all 0.0 g1 0.0314 g2 0.027
+  1% worlds 400 g 0.031 spread between worlds 0.044 pure luck in 3.5 yr 0.044 | line at median: full 0.205 survival only 0.184 | at .28: 0.187 0.167 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+  2% worlds 400 g 0.027 spread between worlds 0.032 pure luck in 3.5 yr 0.031 | line at median: full 0.184 survival only 0.184 | at .28: 0.166 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+dense found 0.638 exact window among all 0.545 g1 0.0684 g2 0.0567
+  1% worlds 400 g 0.068 spread between worlds 0.060 pure luck in 3.5 yr 0.044 | line at median: full 0.231 survival only 0.178 | at .28: 0.211 0.158 | above: .39 full 0.000 surv 0.033 | .28 full 0.000 surv 0.085
+  2% worlds 400 g 0.057 spread between worlds 0.043 pure luck in 3.5 yr 0.031 | line at median: full 0.178 survival only 0.178 | at .28: 0.157 0.157 | above: .39 full 0.000 surv 0.000 | .28 full 0.005 surv 0.005
+ true 1% worlds 400 g 0.263 spread between worlds 0.049 pure luck in 3.5 yr 0.044 | line at median: full 0.294 survival only 0.174 | at .28: 0.269 0.149 | above: .39 full 0.255 surv 0.955 | .28 full 0.440 surv 0.985
+ diff 0.037 0.0314 0.0427 ratio to plain 2.1
+
+DENSE ('3', '.0192', '.7') 400
+old found 0.188 exact window among all 0.0 g1 0.0445 g2 0.0383
+  1% worlds 400 g 0.044 spread between worlds 0.047 pure luck in 3.5 yr 0.044 | line at median: full 0.206 survival only 0.184 | at .28: 0.188 0.166 | above: .39 full 0.000 surv 0.000 | .28 full 0.003 surv 0.005
+  2% worlds 400 g 0.038 spread between worlds 0.032 pure luck in 3.5 yr 0.031 | line at median: full 0.183 survival only 0.183 | at .28: 0.165 0.165 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+dense found 1.0 exact window among all 1.0 g1 0.213 g2 0.1734
+  1% worlds 400 g 0.213 spread between worlds 0.049 pure luck in 3.5 yr 0.044 | line at median: full 0.287 survival only 0.174 | at .28: 0.262 0.149 | above: .39 full 0.068 surv 0.765 | .28 full 0.155 surv 0.887
+  2% worlds 400 g 0.173 spread between worlds 0.036 pure luck in 3.5 yr 0.031 | line at median: full 0.192 survival only 0.175 | at .28: 0.167 0.149 | above: .39 full 0.265 surv 0.470 | .28 full 0.545 surv 0.757
+ true 1% worlds 400 g 0.356 spread between worlds 0.049 pure luck in 3.5 yr 0.044 | line at median: full 0.293 survival only 0.174 | at .28: 0.268 0.149 | above: .39 full 0.900 surv 1.000 | .28 full 0.965 surv 1.000
+ diff 0.1685 0.162 0.175 ratio to plain 4.93
+
+DENSE ('ew', '.0192', '.7') 400
+old found 0.308 exact window among all 0.0 g1 0.0515 g2 0.0419
+  1% worlds 400 g 0.051 spread between worlds 0.047 pure luck in 3.5 yr 0.044 | line at median: full 0.209 survival only 0.183 | at .28: 0.191 0.165 | above: .39 full 0.003 surv 0.005 | .28 full 0.003 surv 0.007
+  2% worlds 400 g 0.042 spread between worlds 0.033 pure luck in 3.5 yr 0.031 | line at median: full 0.182 survival only 0.182 | at .28: 0.164 0.164 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+dense found 0.378 exact window among all 0.0 g1 0.0529 g2 0.0438
+  1% worlds 400 g 0.053 spread between worlds 0.047 pure luck in 3.5 yr 0.044 | line at median: full 0.212 survival only 0.183 | at .28: 0.193 0.164 | above: .39 full 0.000 surv 0.003 | .28 full 0.000 surv 0.007
+  2% worlds 400 g 0.044 spread between worlds 0.035 pure luck in 3.5 yr 0.031 | line at median: full 0.182 survival only 0.182 | at .28: 0.163 0.163 | above: .39 full 0.000 surv 0.000 | .28 full 0.000 surv 0.000
+ true 1% worlds 400 g 0.355 spread between worlds 0.046 pure luck in 3.5 yr 0.043 | line at median: full 0.292 survival only 0.174 | at .28: 0.267 0.149 | above: .39 full 0.880 surv 1.000 | .28 full 0.968 surv 1.000
+ diff 0.0015 -0.0008 0.0037 ratio to plain 1.23
+false old 1200 0.0508
+false dense 1200 0.0567
