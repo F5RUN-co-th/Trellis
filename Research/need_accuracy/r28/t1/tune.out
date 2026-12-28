@@ -1,0 +1,11 @@
+in1 2867
+in2 12
+ma1 108
+in2 crit 2.8572423079710143
+hl 60 sd 0.0: rms log error after common scale 0.100 mean -0.118 | N ratio median 0.94
+hl 30 sd 0.4: rms log error after common scale 0.061 mean -0.097 | N ratio median 0.95
+hl 60 sd 0.4: rms log error after common scale 0.083 mean -0.095 | N ratio median 0.94
+hl 120 sd 0.4: rms log error after common scale 0.112 mean -0.100 | N ratio median 0.94
+hl 60 sd 0.6: rms log error after common scale 0.171 mean -0.060 | N ratio median 0.93
+hl 120 sd 0.6: rms log error after common scale 0.222 mean -0.073 | N ratio median 0.93
+hl 240 sd 0.6: rms log error after common scale 0.264 mean -0.093 | N ratio median 0.93

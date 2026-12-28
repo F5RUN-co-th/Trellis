@@ -1,0 +1,15 @@
+FIXED BEFORE RUNNING (2026-12-28). Inputs: saved result files + synthetic prices only.
+World choice: intraday volatility persistence is tuned ONLY on swing per trade of the 96 MA-1 cells (size, not direction). Chosen = smallest rms log error of swing in the A,B,F few20/many20 cells. No contrast is printed at that step.
+Contrasts (pooled windows 15,60 and holds 15,60, weights 1/se^2): Q = few20 minus many20 of A tick + B volatility. L = few20 minus many20 of F late speed-up.
+F1: family = every pool of conditions {A,B,C,F} x windows {15,60,240} x holds {15,60} (15*7*3 = 315 pools, contains all 18 single contrasts). Luck line = 95% quantile of max|t| over the family on sign-flipped synthetic worlds. Also given for the 18 singles.
+F2: linear share = contrast produced by linear kernel / real contrast. PRIMARY kernel = fitted on IN-1 cells only (not on MA-1). SECONDARY = IN-1+MA-1. Two forms: drift scales with current volatility (z) / raw price sum (raw). Remainder t uses null draws in which the kernel is refitted each time.
+  "one effect, linear" : share >= 70% and remainder |t| < 2 in both forms.
+  "non-linear part exists": remainder |t| >= luck line of the 315 family in both forms with primary kernel.
+  otherwise "cannot tell".
+  Exact check: worlds with the kernel really feeding back must give the same linear contrast within 2 se.
+F3 (runs quiet AND late speed-up, same window): run only if some remainder has |t| >= 2.
+  central = additive: g_both = g_quiet + g_late - g_base, base = mean of few20 and many20 cells of A,B,F at that hold and window. 
+  upper A = g_quiet + g_late (base 0) + 1.645 se. upper B (extreme) = all profit of the quiet cell, or of the late cell, sits in the overlap and the rest earns zero: money of cell / overlap share, the smaller of the two, + 1.645 se.
+  trades per year and swing from synthetic worlds, corrected by real/synthetic ratio of the parent cells.
+  full line = (max(c+0.01956 s^2, 132.5/n + c) + 1.645 s/sqrt(8n))/s, c = 0.39, 0.28.
+  passes on paper: central >= full line. cannot tell: upper B >= full line. otherwise closed on paper.
