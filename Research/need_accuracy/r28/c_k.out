@@ -1,0 +1,49 @@
+files {1: 16, 2: 12, 3: 8} regions ['L1', 'L2', 'L3', 'L4', 'L5', 'B15', 'B60', 'TK', 'C60', 'P', 'C15', 'C240', 'E', 'V', 'J', 'G', 'H', 'I', 'X1', 'X2']
+K1 centre and largest size of the revision-2 interval
+  C60 world 1: none -0.023 max 0.098 | +cube -0.020 max 0.097 | +quiet -0.031 max 0.114 | +both -0.029 max 0.116
+  C60 world 2: none -0.019 max 0.080 | +cube -0.017 max 0.078 | +quiet -0.022 max 0.089 | +both -0.019 max 0.088
+  C60 world 3: none -0.017 max 0.097 | +cube -0.013 max 0.095 | +quiet -0.032 max 0.122 | +both -0.029 max 0.123
+  C15 world 1: none -0.005 max 0.078 | +cube -0.005 max 0.079 | +quiet -0.014 max 0.102 | +both -0.013 max 0.101
+  C15 world 2: none -0.004 max 0.074 | +cube -0.004 max 0.076 | +quiet -0.005 max 0.083 | +both -0.005 max 0.083
+  C15 world 3: none -0.002 max 0.076 | +cube -0.003 max 0.077 | +quiet -0.018 max 0.106 | +both -0.019 max 0.107
+  C240 world 1: none +0.012 max 0.078 | +cube +0.015 max 0.083 | +quiet +0.011 max 0.077 | +both +0.014 max 0.082
+  C240 world 2: none +0.007 max 0.063 | +cube +0.009 max 0.066 | +quiet +0.007 max 0.063 | +both +0.009 max 0.067
+  C240 world 3: none +0.023 max 0.106 | +cube +0.027 max 0.112 | +quiet +0.019 max 0.101 | +both +0.022 max 0.107
+  P world 1: none -0.003 max 0.076 | +cube -0.003 max 0.077 | +quiet +0.003 max 0.079 | +both +0.003 max 0.079
+  P world 2: none -0.009 max 0.108 | +cube -0.010 max 0.108 | +quiet -0.006 max 0.105 | +both -0.007 max 0.107
+  P world 3: none -0.004 max 0.083 | +cube -0.005 max 0.083 | +quiet +0.005 max 0.086 | +both +0.005 max 0.085
+K1 coverage, response world 1, both extras in the fit, data from world 2 and 3 with target and X1, X2, L1 planted together
+  C60 data world 2: -0.10:0.996 +0.00:0.983 +0.10:0.987
+  C60 data world 3: -0.10:0.998 +0.00:0.975 +0.10:0.998
+  C15 data world 2: -0.10:1.000 +0.00:0.979 +0.10:0.999
+  C15 data world 3: -0.10:1.000 +0.00:0.971 +0.10:1.000
+  C240 data world 2: -0.10:0.999 +0.00:0.974 +0.10:0.996
+  C240 data world 3: -0.10:0.998 +0.00:0.967 +0.10:1.000
+  P data world 2: -0.10:0.993 +0.00:0.983 +0.10:0.985
+  P data world 3: -0.10:1.000 +0.00:0.975 +0.10:0.998
+K2 share of the contrast explained by L1-L5
+  contrasts ['F ลำดับ มาก 20% หน้าต่าง 15 ถือ 15', 'F ลำดับ มาก 20% หน้าต่าง 60 ถือ 15', 'F ลำดับ มาก 20% หน้าต่าง 240 ถือ 15', 'F ลำดับ มาก 20% หน้าต่าง 15 ถือ 60', 'F ลำดับ มาก 20% หน้าต่าง 60 ถือ 60', 'F ลำดับ มาก 20% หน้าต่าง 240 ถือ 60']
+  world 1 no F cells none: share 1.15 se 0.24 (contrast -0.0223)
+  world 1 no F cells +cube: share 1.14 se 0.33 (contrast -0.0223)
+  world 1 no F cells +quiet: share 1.96 se 0.73 (contrast -0.0223)
+  world 1 no F cells +both: share 2.04 se 0.83 (contrast -0.0223)
+  world 1 all cells none: share 1.26 se 0.22 (contrast -0.0223)
+  world 1 all cells +cube: share 1.21 se 0.30 (contrast -0.0223)
+  world 1 all cells +quiet: share 1.83 se 0.70 (contrast -0.0223)
+  world 1 all cells +both: share 1.81 se 0.77 (contrast -0.0223)
+  world 2 no F cells none: share 1.31 se 0.28 (contrast -0.0223)
+  world 2 no F cells +cube: share 1.29 se 0.34 (contrast -0.0223)
+  world 2 no F cells +quiet: share 1.88 se 0.72 (contrast -0.0223)
+  world 2 no F cells +both: share 1.92 se 0.79 (contrast -0.0223)
+  world 2 all cells none: share 1.43 se 0.24 (contrast -0.0223)
+  world 2 all cells +cube: share 1.36 se 0.30 (contrast -0.0223)
+  world 2 all cells +quiet: share 1.77 se 0.69 (contrast -0.0223)
+  world 2 all cells +both: share 1.68 se 0.76 (contrast -0.0223)
+  world 3 no F cells none: share 1.26 se 0.25 (contrast -0.0223)
+  world 3 no F cells +cube: share 1.22 se 0.33 (contrast -0.0223)
+  world 3 no F cells +quiet: share 2.33 se 0.67 (contrast -0.0223)
+  world 3 no F cells +both: share 2.40 se 0.76 (contrast -0.0223)
+  world 3 all cells none: share 1.32 se 0.23 (contrast -0.0223)
+  world 3 all cells +cube: share 1.25 se 0.30 (contrast -0.0223)
+  world 3 all cells +quiet: share 2.15 se 0.65 (contrast -0.0223)
+  world 3 all cells +both: share 2.11 se 0.71 (contrast -0.0223)
