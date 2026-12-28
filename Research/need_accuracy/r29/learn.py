@@ -6,7 +6,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "..", "Scripts")]
 import in1_path as Q, in2_combo as I, r11_cells as M, defs as F
 from market import PRICE, vol as vol24
-from sig_bars import Cap, Other, grid
+from sig_bars import Cap, Other, grid, hard
 from scipy.signal import lfilter
 from scipy.special import gammaln
 DAY, SEED, ODD = 1440, 29, np.array([w * 7 + k for w in range(3) for k in (3, 4, 6)])          # คอลัมน์ 21 ตัวที่มีทิศ: ก้าวใหญ่ ไส้ ระยะ
@@ -36,7 +36,7 @@ def walk(q, y, z, ok, fit, last=None):
 def pick(q, s, top):
     """แรงสุด top ของ 60 วันก่อนหน้าที่มีคะแนน"""
     o = np.zeros(len(q), int); k = np.flatnonzero(s != 0); d = (q[k] - 1) // DAY
-    if len(k): o[k] = np.where(I.strong(s[k], d, 0, top), np.sign(s[k]), 0)
+    if len(k): o[k] = hard(s[k], d, top)
     return o
 
 

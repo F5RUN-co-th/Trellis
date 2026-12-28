@@ -8,7 +8,6 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "..", "Scripts")]
 import clock as C, defs as F, sig_clock as S
 import r11_cells as M
-from in2_combo import strong
 from n1_alone import zmax
 DAY, NY = 1440, F.NY
 ROWS = (318, 319, 328, 289, 273, 259, 47, 59, 86, 174, 202, 84, 57, 77, 90, 181, 213, 220, 281, 282, 189)
@@ -46,7 +45,13 @@ def rolling(d, back, least, fn, *x):
 def corr(a, b): a, b = a - a.mean(), b - b.mean(); s = np.sqrt((a * a).sum() * (b * b).sum()); return (a * b).sum() / s if s > 0 else np.nan
 
 
-def hard(x, d, top): return np.where(strong(np.nan_to_num(x), d, 0, top), np.sign(np.nan_to_num(x)), 0)
+def hard(x, d, top, need=60):
+    """ทิศของค่าที่แรงสุด top เทียบกับ need วันก่อนหน้าที่มีค่า · ค่าที่คิดไม่ได้ (nan) ไม่นับและไม่เข้า · ยังไม่ครบ need วัน = ไม่เข้า"""
+    o = np.zeros(len(x)); i = np.flatnonzero(np.isfinite(x))
+    if not len(i): return o
+    y = np.asarray(x, float)[i]; a = np.abs(y); u, f = np.unique(d[i], return_index=True); f = np.r_[f, len(i)]
+    for k in range(need, len(u)): z = slice(f[k], f[k + 1]); o[i[z]] = np.where(a[z] >= np.quantile(a[f[k - need]:f[k]], 1 - top), np.sign(y[z]), 0)
+    return o
 
 
 def signals(t, P, V, other=None, rows=ROWS):
@@ -70,20 +75,20 @@ def signals(t, P, V, other=None, rows=ROWS):
         name = next(x for x in F.A if x["rows"][0] == 328)["var"]; lr = np.log(rv(k, 15) / rv(k, 60)); put(328, name[0], q15, hard(lr - rolling(d, 60, 500, np.mean, lr), d, .05)); put(328, name[1], q15, hard(np.sin(2 * np.pi * P[3][k] / 10), d, .05))
         slot = (q15 // DAY + 3) % 7 * 24 + q15 // 60 % 24; yr = (q15 // DAY).astype("datetime64[D]").astype("datetime64[Y]").astype(int); base = next(x for x in F.A if x["rows"][0] == 328)
         for x in base["leave"]:                                                                                     # ตารางวัน × ชั่วโมงเรียนจากผลที่จบก่อนสิ้นปีก่อนหน้า แยกตามเวลาถือ
-            y = g.ret(q15, q15 + x[1]); s = np.zeros(len(q15))
+            y = g.ret(q15, q15 + x[1]); s = np.full(len(q15), np.nan)
             for Y in np.unique(yr)[1:]:
-                tr = (yr < Y) & np.isfinite(y) & (q15 + x[1] <= q15[yr == Y][0]); n = np.bincount(slot[tr], minlength=168); m = np.bincount(slot[tr], y[tr], 168) / np.maximum(n, 1); s[yr == Y] = np.where(n >= 100, m, 0)[slot[yr == Y]]
+                tr = (yr < Y) & np.isfinite(y) & (q15 + x[1] <= q15[yr == Y][0]); n = np.bincount(slot[tr], minlength=168); m = np.bincount(slot[tr], y[tr], 168) / np.maximum(n, 1); s[yr == Y] = np.where(n >= 100, m, np.nan)[slot[yr == Y]]
             keep = dict(out); put(328, name[2], q15, hard(s, d, .05)); new = [z for z in out if z not in keep or out[z] is not keep[z]]
             for z in new:
                 if z[4] != x: out.pop(z) if z not in keep else out.__setitem__(z, keep[z])
-        lag = q15 - DAY; put(328, name[3], q15, hard(g.ret(lag, lag + 15) / vol, d, .05)); a = k - 27600; tr = np.where(a >= 0, p[k] - p[np.maximum(a, 0)], np.nan) / (vol * 27600 ** .5); put(328, name[4], q15, hard(tr * np.log(rv(k, 240) / rv(k, 6900)), d, .05))
+        lag = q15 - np.where((d + 3) % 7 == 0, 3, 1) * DAY; put(328, name[3], q15, hard(g.ret(lag, lag + 15) / vol, d, .05)); a = k - 27600; tr = np.where(a >= 0, p[k] - p[np.maximum(a, 0)], np.nan) / (vol * 27600 ** .5); put(328, name[4], q15, hard(tr * np.log(rv(k, 240) / rv(k, 6900)), d, .05))
     if 289 in rows:
         for v, zone, a, b in (("โตเกียว 09–15", F.TK, 9, 15), ("ลอนดอน 08–12", F.LN, 8, 12), ("นิวยอร์ก 08–16", NY, 8, 16)):
             u = np.unique(q15 // DAY); lo = np.array([C.server(zone, C.E0 + D.timedelta(int(x)), f"{a:02d}:00") for x in u]); i = np.searchsorted(lo, q15, "right") - 1; inn = (i >= 0) & (q15 - lo[np.maximum(i, 0)] < (b - a) * 60) & cap.open(q15); q = q15[inn]; day0 = i[inn]; z = np.clip(n60[inn], -4, 4)
             for x in next(x for x in F.A if x["rows"][0] == 289)["leave"]:
                 y = np.clip(g.ret(q, q + x[1]) / (vol[inn] * x[1] ** .5), -5, 5); e = np.nan_to_num(z * y); n = np.isfinite(z * y); A = np.bincount(day0, e, len(u)); B = np.bincount(day0, n, len(u)); slope = np.zeros(len(u)); c = m = 0.; f = .5 ** .2   # ครึ่งชีวิต 5 วัน · ผลของวันก่อนจบแล้วเสมอ (หน้าต่างจบก่อน 17:00 นิวยอร์ก)
                 for j in range(len(u)):
-                    slope[j] = c / m if m > 0 else 0.
+                    slope[j] = c / m if m > 0 else np.nan
                     if B[j]: c, m = c * f + A[j], m * f + B[j]
                 keep = dict(out); put(289, v, q, hard(slope[day0] * z, day0, .05))
                 for l in [l for l in out if l[0] == 289 and l[1] == v and l[4] != x]: out.pop(l) if l not in keep else out.__setitem__(l, keep[l])

@@ -1,6 +1,7 @@
 """r29 สัญญาณของแถวที่เข้าตามนาฬิกาหรือปฏิทินข่าว · signals(ทอง, ปฏิทิน) → {(แถว, แบบ, เข้า, ออก): (นาทีตัดสินใจ, ทิศตามสมมติฐาน ±1, นาทีที่ต้องออก)}
 ใช้เฉพาะแท่งที่ปิดก่อนนาทีตัดสินใจ · ทิศ 0 = วันนั้นไม่มีสัญญาณ ตัดออก · usage: sig_clock.py --selftest"""
 import datetime as D, sys
+from zoneinfo import ZoneInfo
 import numpy as np
 import clock as C, defs as F
 NY, LN, FR, SV = F.NY, F.LN, "Europe/Berlin", F.SV
@@ -31,7 +32,7 @@ def holidays():
 class Days:
     """วันทำการนิวยอร์กที่มีราคา: ราคาปิด 17:00 (ใช้ราคาล่าสุดก่อน 17:00)"""
     def __init__(self, g):
-        d = [C.E0 + D.timedelta(k) for k in range(int(g.t[0] // 1440), int(g.t[-1] // 1440) + 2)]; d = [x for x in d if x.weekday() < 5]; q = np.array([nysrv(x, "17:00") for x in d]); c = g.at(q, 300); ok = np.isfinite(c); self.q, self.c = q[ok], c[ok]
+        d = [C.E0 + D.timedelta(k) for k in range(int(g.t[0] // 1440), int(g.t[-1] // 1440) + 2)]; d = [x for x in d if x.weekday() < 5]; q = np.array([nysrv(x, "17:00") for x in d]); c = g.at(q, 300); ok = np.isfinite(c); self.q, self.c = q[ok], c[ok]; s = np.r_[0., np.cumsum(np.r_[0., np.diff(g.c)] ** 2)]; self.v = np.r_[np.nan, np.sqrt(np.diff(s[np.searchsorted(g.t, self.q)]))]                  # v = ความผันผวนของวัน จากการขยับทุกนาทีตั้งแต่ปิดวันก่อน
     def k(self, dec): return np.searchsorted(self.q, dec, "right") - 1                                           # วันล่าสุดที่ปิดแล้ว
     def back(self, dec, n): k = self.k(dec) - n; return np.where(k >= 0, self.c[np.maximum(k, 0)], np.nan)
 
@@ -46,12 +47,16 @@ def sign(row, var, g, w, dec):
     if row == 227: return s(g.at(dec) - w.back(dec, 0))
     if row == 276: return -(np.exp(g.at(dec)) < np.mean([np.exp(w.back(dec, n)) for n in range(5)], 0)).astype(float)
     if row == 329:
-        r = np.r_[np.nan, np.abs(np.diff(w.c))]; k = w.k(dec); out = np.zeros(len(dec))
+        r = w.v; k = w.k(dec); out = np.zeros(len(dec))
         for i, j in enumerate(k):
             if j >= 251 and r[j] >= np.nanquantile(r[j - 250:j], .9): out[i] = s(w.c[j] - w.c[j - 20])
         return out
-    if row in (85, 204, 225): a = {85: 6, 204: 6, 225: 1}[row]; return s(g.ret(dec - a, dec, 2) if row != 85 else g.ret(dec - 6, dec - 1, 2))
+    if row in (85, 204): return s(g.ret(dec - 6, dec - 1, 2))                                              # เข้า 6 นาทีหลังประกาศ ทิศจาก 5 นาทีแรก
+    if row == 225: return s(g.ret(dec - 1, dec, 2))
     raise KeyError(row)
+
+
+def winter(d): return not D.datetime(d.year, d.month, d.day, 19, tzinfo=ZoneInfo(NY)).dst()
 
 
 def prev(d):
@@ -96,7 +101,7 @@ def signals(t, P, cal, rows=None):
         if rows and row not in rows or set(d["data"]) & {"silver", "tick", "spx", "gvz", "cot", "eurusd", "wti"} or row in (189, 59, 86): continue
         for v in d["var"]:
             for ei, e in enumerate(d["enter"]):
-                if e[0] == "at": dec = np.array([x[0] for x in C.schedule(e, [], when=(lambda q: q in cal["gotobi"]) if row == 246 else None, hhmm=hours(d["sig"]))])
+                if e[0] == "at": dec = np.array([x[0] for x in C.schedule(e, [], when=(lambda q: q in cal["gotobi"]) if row == 246 else winter if row == 201 else None, hhmm=hours(d["sig"]))])
                 elif e[0] == "event": dec = event_days(row, v, d["sig"], cal); dec = None if dec is None else np.array(sorted(dec))
                 else: dec = None
                 if dec is None or not len(dec): continue
@@ -113,7 +118,7 @@ def signals(t, P, cal, rows=None):
 
 
 def fake_calendar():
-    W = weekdays(); return dict(jobs=W[4::21], cpi=W[9::21], fomc=[(d, "14:00") for d in W[14::32]], ecb=W[11::30], auction=W[7::5], ip=W[10::21], ip_up={d: 1 if k % 3 else 0 for k, d in enumerate(W[10::21])}, gotobi=C.gotobi(set()))
+    W = weekdays(); return dict(jobs=W[4::21], cpi=W[9::21], fomc=[(d, "14:00") for d in W[14::32]], ecb=W[11::30], auction=W[7::5], ip=W[10::21], ip_up={d: 1 if k % 3 else -1 for k, d in enumerate(W[10::21])}, gotobi=C.gotobi(set()))
 
 
 def selftest():
