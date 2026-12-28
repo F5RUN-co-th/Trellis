@@ -20,15 +20,17 @@ def signals(t, P, V, tfs=Q.TFS):
     X = np.vstack([P, V]); last = int(t[-1]) + 1
     for m in tfs:
         end, o, h, l, c, v = Q.bars(t, X, m)
+        rare = np.zeros(len(end))
         for n, x in formulas(o, h, l, c, v, end).items():
-            if f"{n} M{m}" not in NAMES: continue
+            if f"{n} M{m}" not in NAMES: rare += np.sign(np.nan_to_num(np.asarray(x, float))); continue
             s = np.sign(np.nan_to_num(np.asarray(x, float))).astype(int); k = s != 0; yield f"{n} M{m}", end[k], s[k], flips(end, s, last)[k]
+        s = np.sign(rare).astype(int); k = s != 0; yield f"รวมแบบหายาก M{m}", end[k], s[k], flips(end, s, last)[k]      # แบบที่ IN-1 ไม่ได้เปิดผลเพราะไม้น้อย (125 แบบ) รวมเสียงต่อแท่ง
 
 
 def selftest():
     from sig_bars import fake
     t, P, V, _ = fake(n=60); s = np.array([1, 0, 1, -1, 0, 1]); assert flips(np.arange(6) * 5, s, 99).tolist() == [15, 15, 15, 25, 25, 99] or flips(np.arange(6) * 5, s, 99)[[0, 2, 3, 5]].tolist() == [15, 15, 25, 99]
-    full = {n: (d, x, z) for n, d, x, z in signals(t, P, V)}; assert len(full) == 903, len(full); bad = []; cut = int(t[0]) + 41 * 1440 + 733; cut -= cut % 60; k = t < cut; stop = int(t[k][-1]) + 1                                                              # ปลายข้อมูลของชุดที่ตัด
+    full = {n: (d, x, z) for n, d, x, z in signals(t, P, V)}; assert len(full) == 903 + len(Q.TFS) == len(__import__("defs").A[[d["rows"][0] for d in __import__("defs").A].index(235)]["var"]), len(full); bad = []; cut = int(t[0]) + 41 * 1440 + 733; cut -= cut % 60; k = t < cut; stop = int(t[k][-1]) + 1                                                              # ปลายข้อมูลของชุดที่ตัด
     assert 0 < cut - stop + 1 < 5
     for n, d, x, z in signals(t[k], P[:, k], V[k]):
         a, b, c = full[n]; w = a <= cut; q = d <= cut; d, x, z = d[q], x[q], z[q]                                             # แท่งใหญ่ที่ยังไม่ปิด ณ จุดตัด ยังไม่มีสัญญาณ

@@ -2,7 +2,7 @@
 usage: market.py --selftest"""
 import csv, os, sys
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); DAY, PRICE, K, CAP, WAIT = 1440, 4132.477, 2., 15., 5   # K CAP จาก IN-1
+HERE = os.path.dirname(os.path.abspath(__file__)); DAY, PRICE, K, CAP, WAIT = 1440, float(os.environ.get("R29_PRICE", 4132.477)), 2., 15., 5   # K CAP จาก IN-1 · PRICE = ราคาทองวันที่ 7 ก.ค. 2026 ใช้ตัดสินค่าเดียว · R29_PRICE ใช้รายงานที่ราคา ±25% เท่านั้น
 
 
 def load(folder, years=range(2011, 2021)):

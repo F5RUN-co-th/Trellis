@@ -40,7 +40,7 @@ class Days:
 def sign(row, var, g, w, dec):
     """ทิศดิบของเงื่อนไข (ก่อนตามหรือสวน)"""
     s = np.sign
-    if row == 30: return s(g.ret(dec - 60, dec))
+    if row in (30, 64, 65): return s(g.ret(dec - 60, dec))
     if row == 73: k = w.k(dec); q = w.q[np.maximum(k, 0)]; return s(g.at(q - 10, 300) - w.back(dec, 1))
     if row == 180: return s(g.at(dec) - g.at([nysrv(prev(day(x)), "13:30") for x in dec], 60))
     if row == 216: return s(g.ret(dec - 30, dec))
@@ -75,7 +75,17 @@ def event_days(row, var, sig, cal):
     if row == 223: H = holidays(); return [at(NY, last_day(y, m, H), "09:00") for y in range(2012, 2021) for m in (3, 6, 9, 12)]
     if row == 225: return [at(LN, d, "15:00", 1) if var == "15:00" else at(LN, d, "10:30", 1) for d in weekdays() if not (var == "15:00" and (d.month, d.day) in ((12, 24), (12, 31)))]
     if row == 261: return [at(NY, d, "09:30") for d in cal["ip"]]
+    if row == 305:
+        if sig.startswith("วันหยุด"): return [at(LN, d, "10:30") for d in sorted(uk())]
+        H = holidays(); return [at(NY, d, "09:00") for y in range(2012, 2021) for d in [x for x in weekdays() if x.year == y and x.month == 1 and x not in H][5:10]]
     return None
+
+
+def uk():
+    """วันหยุดธนาคารอังกฤษ 2012–2020 ที่ทองยังซื้อขาย (ไม่รวมคริสต์มาส ปีใหม่ และศุกร์ประเสริฐ ซึ่งทองปิดหรือเกือบปิด)"""
+    S = set(); mon = lambda y, m, n: D.date(y, m, 1) + D.timedelta(-D.date(y, m, 1).weekday() % 7 + 7 * (n - 1)); easter = [x + D.timedelta(3) for x in holidays() if x.month in (3, 4) and x.year > 2011]
+    for y in range(2012, 2021): e = D.date(y, 5, 31); a = D.date(y, 8, 31); S |= {mon(y, 5, 1), e - D.timedelta(e.weekday()), a - D.timedelta(a.weekday())}
+    return (S | set(easter) | {D.date(2012, 6, 4), D.date(2012, 6, 5), D.date(2020, 5, 8)}) - {D.date(2012, 5, 28), D.date(2020, 5, 4)}
 
 
 def last_day(y, m, H):
@@ -98,7 +108,7 @@ def signals(t, P, cal, rows=None):
     g = Gold(t, P); w = Days(g); out = {}
     for d in F.A:
         row = d["rows"][0]
-        if rows and row not in rows or set(d["data"]) & {"silver", "tick", "spx", "gvz", "cot", "eurusd", "wti"} or row in (189, 59, 86): continue
+        if rows and row not in rows or set(d["data"]) & {"silver", "tick", "spx", "gvz", "cot", "eurusd", "wti"} or row in (189, 59, 86, 70, 72, 74, 75): continue
         for v in d["var"]:
             for ei, e in enumerate(d["enter"]):
                 if e[0] == "at": dec = np.array([x[0] for x in C.schedule(e, [], when=(lambda q: q in cal["gotobi"]) if row == 246 else winter if row == 201 else None, hhmm=hours(d["sig"]))])
@@ -133,7 +143,7 @@ def selftest():
         d = next(x for x in F.A if x["rows"][0] == n[0])
         if d["side"] in ("follow", "fade") and n[0] != 276: assert np.array_equal(full[n][0], m[n][0]) and np.array_equal(full[n][1], -m[n][1]), n
         assert (full[n][2] > full[n][0]).all() and (np.diff(full[n][0]) >= 0).all(), n
-    assert len(holidays() & {D.date(2012, 4, 6), D.date(2015, 7, 3), D.date(2019, 11, 28), D.date(2017, 1, 2), D.date(2020, 5, 25), D.date(2016, 12, 26)}) == 6 and D.date(2011, 1, 1) not in holidays()
+    assert {D.date(2015, 5, 4), D.date(2015, 5, 25), D.date(2015, 8, 31), D.date(2015, 4, 6), D.date(2016, 3, 28)} <= uk() and len(uk()) == 37, len(uk()); assert len(holidays() & {D.date(2012, 4, 6), D.date(2015, 7, 3), D.date(2019, 11, 28), D.date(2017, 1, 2), D.date(2020, 5, 25), D.date(2016, 12, 26)}) == 6 and D.date(2011, 1, 1) not in holidays()
     print("SELFTEST PASS ช่อง", len(full), "แถว", len({n[0] for n in full}), sorted({n[0] for n in full}), "ไม้น้อยสุด", min(len(v[0]) for v in full.values()))
 
 

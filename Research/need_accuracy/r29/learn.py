@@ -46,9 +46,9 @@ def late(tr): c = int(len(tr) * .75); return tr[:c], tr[c:]                     
 def gain(s, y, top=.05): a = np.abs(s); k = a >= np.quantile(a, 1 - top); return (np.sign(s[k]) * y[k]).mean()
 
 
-def trees(d, X, holds, turn=True, last=None):
+def trees(d, X, holds, turn=True, last=None, shift=0):
     out = {}; ok = np.isfinite(X[:, :7]).all(1) & (d.way != 0) & np.isfinite(d.u); w = d.way if turn else np.ones(len(d.q))
-    for h in holds: y, z = d.label(d.q, h, d.u); y = y * w; out["", h] = (d.q, walk(d.q, y, z, ok, lambda tr, te, Y: I.tree(X, y, tr, te), last) * w)
+    for h in holds: y, z = d.label(d.q + shift, h, d.u); y = y * w; out["", h] = (d.q, walk(d.q, y, z, ok, lambda tr, te, Y: I.tree(X, y, tr, te), last) * w)
     return out
 
 
@@ -230,10 +230,10 @@ def r255(d): return {**states255(d), **shape255(d), **cause255(d)}
 
 def rl(d, cost=.195, lam=.01956, rounds=8):
     """fitted Q · ค่าของการถือ a ต่อจากนี้ f(s, a) = a × กำไร 15 นาที − lam × a² × ความแกว่ง² + max_b[f(s', b) − cost × |b − a|] · ปิดที่ 16:45 นิวยอร์กหรือก่อนช่องที่ไม่มีแท่งต่อ → ไม้ที่ถือหลังแต่ละจุด (−1 0 1)"""
-    q, w = d.q, d.way; n = len(q); ok = np.isfinite(d.X[:, :7]).all(1) & (w != 0) & (d.u > 0) & d.cap.open(q) & (d.cap.next(q) - q >= 20); a, z, r = Q.fills(d.t, d.P[0], q, 15); g = np.nan_to_num(r) * PRICE; sd2 = (d.u * PRICE) ** 2 * 15; nxt = np.r_[(q[1:] - q[:-1] == 15) & ok[1:], False]; ok &= np.isfinite(r); acts = np.array([-1, 0, 1]); hold = np.zeros(n, int); yr = year(q - 1)
+    q, w = d.q, d.way; n = len(q); ok = np.isfinite(d.X[:, :7]).all(1) & (w != 0) & (d.u > 0) & d.cap.open(q) & (d.cap.next(q) - q >= 20); a, z, r = Q.fills(d.t, d.P[0], q, 15); g = np.nan_to_num(r) * PRICE; sd2 = (d.u * PRICE) ** 2 * 15; nxt = np.r_[(q[1:] - q[:-1] == 15) & ok[1:], False]; have = np.isfinite(r); acts = np.array([-1, 0, 1]); hold = np.zeros(n, int); yr = year(q - 1)
     def best(f, i, pos): return (f[i] - cost * np.abs(acts[None] - pos[:, None])).max(1)
     for Y in np.unique(yr)[1:]:
-        tr = np.flatnonzero((yr >= 2012) & (yr < Y) & ok & (q + 20 < q[yr == Y][0] // DAY * DAY)); te = np.flatnonzero((yr == Y) & ok)
+        tr = np.flatnonzero((yr >= 2012) & (yr < Y) & ok & have & (q + 20 < q[yr == Y][0] // DAY * DAY)); te = np.flatnonzero((yr == Y) & ok)
         if len(np.unique(q[tr] // DAY)) < 200: continue
         al = np.r_[tr, te]; f = np.zeros((n, 3))                                                                    # f[:, k] = ค่าของไม้ acts[k] ตามทิศจริง
         for _ in range(rounds):
@@ -267,22 +267,52 @@ def r286(d, size=1e-3, depth=8):
     return out
 
 
-def r54(d):
-    """17 ตัวแปรของ DE-1 ที่ปลายชั่วโมง 06–21 · หน่วยความเสี่ยงใช้ความแกว่ง 24 ชม. แทนกรอบเอเชีย เพื่อให้คำนวณได้ทุกชั่วโมง · ridge โทษ 1 เท่าของแนวทแยงเฉลี่ย · ถือถึง 16:50 นิวยอร์ก"""
+def base54(d):
+    """17 ตัวแปรของ DE-1 ที่ปลายชั่วโมง 06–21 · หน่วยความเสี่ยงใช้ความแกว่ง 24 ชม. แทนกรอบเอเชีย เพื่อให้คำนวณได้ทุกชั่วโมง → จุดตัดสินใจ, ตัวแปร, เวลาออก 16:50 นิวยอร์ก, เฉลย"""
     from dir_features import FEATS, compute_features, session_derived
     from opportunity_unit_v4 import make_triggers
     use = [i for i, f in enumerate(FEATS) if f not in ("tdir", "tdir_x_ret15")]; q, X = [], []; day = d.t // DAY; u, f = np.unique(day, return_index=True); f = np.r_[f, len(day)]; old = None
     for a, b in zip(f[:-1], f[1:]):
         o, h, l, c = d.P[:, a:b]; tm = d.t[a:b] % DAY
-        if old and b - a > 300:
-            lt, st = make_triggers(h, l, c, *old, "both", 60); S = session_derived(o, h, l, c)
+        if old:                                                                                                      # คำนวณเฉพาะชั่วโมงที่มีแท่งครบ 240 แท่งก่อนหน้า ไม่ดูว่าวันนั้นจะยาวเท่าไร
             for hh in range(6, 22):
                 i = int(np.searchsorted(tm, hh * 60)) - 1
-                if i >= 240 and hh * 60 - tm[i] - 1 <= 5 and d.v[a + i] > 0: q.append(day[a] * DAY + hh * 60); X.append(np.array(compute_features(h, l, c, lt, st, *S, i, *old, d.v[a + i] * DAY ** .5 * c[i], 1), float)[use])
+                if i >= 240 and hh * 60 - tm[i] - 1 <= 5 and d.v[a + i] > 0: S = session_derived(o[:i + 1], h[:i + 1], l[:i + 1], c[:i + 1]); lt, st = make_triggers(h[:i + 1], l[:i + 1], c[:i + 1], *old, "both", 60); q.append(day[a] * DAY + hh * 60); X.append(np.array(compute_features(h[:i + 1], l[:i + 1], c[:i + 1], lt, st, *S, i, *old, d.v[a + i] * DAY ** .5 * c[i], 1), float)[use])
         if b - a > 300: old = (h.max(), l.min())
-    q, X = np.array(q), np.array(X); e = d.cap.next(q); i, j = np.searchsorted(d.t, q), np.searchsorted(d.t, e); good = (j < len(d.t)) & d.cap.open(q); i, j = np.minimum(i, len(d.t) - 1), np.minimum(j, len(d.t) - 1); good &= (d.t[i] - q <= 5) & (d.t[j] - e <= 5); y = np.where(good, np.clip((d.P[0][j] / d.P[0][i] - 1) / (d.vol(q) * np.sqrt(e - q)), -5, 5), np.nan)
+    q, X = np.array(q), np.array(X); e = d.cap.next(q); i, j = np.searchsorted(d.t, q), np.searchsorted(d.t, e); good = (j < len(d.t)) & d.cap.open(q); i, j = np.minimum(i, len(d.t) - 1), np.minimum(j, len(d.t) - 1); good &= (d.t[i] - q <= 5) & (d.t[j] - e <= 5); return q, X, e, np.where(good, np.clip((d.P[0][j] / d.P[0][i] - 1) / (d.vol(q) * np.sqrt(e - q)), -5, 5), np.nan)
+
+
+def ridge1(X, y):
+    """ridge โทษ 1 เท่าของแนวทแยงเฉลี่ย"""
     def fit(tr, te, Y): m, s = X[tr].mean(0), X[tr].std(0) + 1e-9; A = (X[tr] - m) / s; S = A.T @ A; return ((X[te] - m) / s) @ np.linalg.solve(S + np.trace(S) / len(S) * np.eye(len(S)), A.T @ (y[tr] - y[tr].mean()))
-    return {("", "END"): (q, walk(q, y, e, np.isfinite(X).all(1), fit))}
+    return fit
+
+
+def r54(d): q, X, e, y = base54(d); return {("", "END"): (q, walk(q, y, e, np.isfinite(X).all(1), ridge1(X, y)))}
+def r51(d): q, X, e, y = base54(d); X = np.c_[X, q // 60 % 24].astype(np.float32); return {("", "END"): (q, walk(q, y, e, np.isfinite(X).all(1), lambda tr, te, Y: I.tree(X, y, tr, te)))}
+
+
+def r33(d):
+    """เส้นตรงบนการวิ่ง 5 15 60 240 นาที ระยะจากกรอบ ความกว้างกรอบ ผันผวน 60 นาที ชั่วโมง ณ แท่งปิดทะลุ · หันตามฝั่งที่ทะลุ"""
+    from sig_more import events
+    x = np.array([e[:2] for e in events(d.t, d.P)["ทะลุ"]]); x = x[np.argsort(x[:, 0], kind="stable")]; q, s = x[:, 0], x[:, 1].astype(float); u = d.vol(q); k = np.searchsorted(d.t, q) - 1; a = np.searchsorted(d.t, q // DAY * DAY); b = np.searchsorted(d.t, q // DAY * DAY + 480); hi, lo = np.array([d.P[1][i:j].max() for i, j in zip(a, b)]), np.array([d.P[2][i:j].min() for i, j in zip(a, b)]); r = np.r_[0., np.diff(d.p)]
+    X = np.stack([(d.at(q) - d.at(q - n)) * s / (u * n ** .5) for n in (5, 15, 60, 240)] + [np.log(np.where(s > 0, d.P[3][k] / hi, lo / d.P[3][k])) / u, np.log(hi / lo) / u / 480 ** .5, np.array([r[max(i - 59, 0):i + 1].std() for i in k]) / u, q // 60 % 24], 1); y, z = d.label(q, 60, u); y = y * s; return {("", 60): (q, walk(q, y, z, np.isfinite(X).all(1), ridge1(X, y)) * s)}
+
+
+def r304(d): return trees(d, d.X, (15, 60), shift=1)
+
+
+def r241(d):
+    """วิธี ข ของ MA-1: ต้นไม้เดียวเรียนทองกับ EURUSD USDJPY ให้น้ำหนักแต่ละตลาดเท่ากัน · 15 ตัวแปรจากราคาปิด หันตามทิศ 15 นาที"""
+    import lightgbm as lgb, r12_cells as R
+    Ms = [R.market(d.t, d.p, d.q, {})] + [R.market(o.k - 1, o.p, grid(o.k - 1, 15)) for o in (d.other["eurusd"], d.other["usdjpy"])]; B = [R.shape(M) for M in Ms]; out = {}
+    for h in (15, 60):
+        y, z = d.label(d.q, h, d.u); L = [y * B[0][1]] + [np.clip(M["r"][h] * w / (M["V"] * h ** .5), -5, 5) for M, (_, w, _) in zip(Ms[1:], B[1:])]; end = [z] + [M["dec"] + h for M in Ms[1:]]
+        def fit(tr, te, Y):
+            cut = d.q[te[0]] // DAY * DAY; T = [tr] + [np.flatnonzero(b[2] & np.isfinite(l) & (e < cut) & (M["yr"] >= 2012) & (M["yr"] < Y)) for M, b, l, e in zip(Ms[1:], B[1:], L[1:], end[1:])]; T = [(k, i) for k, i in enumerate(T) if len(i)]; n = sum(len(i) for _, i in T); w = np.concatenate([np.full(len(i), n / len(T) / len(i)) for _, i in T])
+            return lgb.train(I.LGB, lgb.Dataset(np.concatenate([B[k][0][i] for k, i in T]), np.concatenate([L[k][i] for k, i in T]), weight=w, params=dict(max_bin=63, verbose=-1)), I.ROUNDS).predict(B[0][0][te], num_threads=1)
+        out["", h] = (d.q, walk(d.q, L[0], z, B[0][2], fit) * B[0][1])
+    return out
 
 
 def linear(d, X, holds, ok):
@@ -308,17 +338,26 @@ def r316(d):
     return {**{("เรียนน้ำหนัก", h): (d.q, s) for h, s in linear(d, X, H, ok).items()}, **{("สวน 5 นาทีล่าสุด", h): (d.q, np.where(ok, -np.nan_to_num(X[:, 0]), 0.)) for h in H}}
 
 
-RUN = {"265": r265, "309": r309, "316": r316, "54": r54, "232": r232, "237": r237, "250": r250, "314": r314, "255": r255, "255RL": rl, "268": r268, "286": r286, "300": r300, "290": r290, "296": r296, "251": r251}
+RUN = {"265": r265, "309": r309, "316": r316, "54": r54, "232": r232, "237": r237, "250": r250, "314": r314, "255": r255, "255RL": rl, "268": r268, "286": r286, "300": r300, "290": r290, "296": r296, "251": r251, "051": r51, "033": r33, "304": r304, "241": r241}
 
 
 def selftest(names):
+    """ตัดข้อมูลพอดีนาทีตัดสินใจสามจุด: คะแนนทุกจุดรวมจุดสุดท้ายต้องเหมือนเดิม · วิธีที่จงใจเห็นอนาคตต้องถูกจับได้"""
     from sig_bars import fake
-    t, P, V, X = fake(first=15300, n=1000); jobs = (np.arange(15310, 16300, 30) * DAY + 930); full, bad = Data(t, P, V, X, jobs), []; cut = int(t[0]) + 760 * DAY + 600; k = t < cut; part = Data(t[k], P[:, k], V[k], {n: tuple(x[a[0] <= cut] for x in a) for n, a in X.items()}, jobs)
-    for n in names or RUN:
-        s = time.time(); a = RUN[n](full); s = time.time() - s; b = RUN[n](part)
-        for key in a:
-            (q, x), (r, y) = a[key], b[key]; r, y = r[r <= cut], y[r <= cut]; i = np.isin(q, r); w = np.isfinite(x).all() and np.array_equal(q[i], r) and np.allclose(x[i][:-8], y[:-8], atol=1e-6); z = pick(q, x, .05); live = float((x != 0).mean()); print(f"{n} {key[0]} {key[1]} · จุด {len(q)} มีคะแนน {live:.2f} เลือก {int((z != 0).sum())} · ซื้อ {float((z[z != 0] > 0).mean()) if z.any() else float('nan'):.2f} · {'ตรง' if w else 'ขึ้นกับอนาคต'} · {s:.0f} วินาที", flush=True); bad += [] if w else [(n, key)]
-    print("SELFTEST", "FAIL" if bad else "PASS", bad)
+    from sig_more import events
+    t, P, V, X = fake(first=15300, n=1000); jobs = (np.arange(15310, 16300, 30) * DAY + 930); full, bad = Data(t, P, V, X, jobs), []; g = np.random.default_rng(5); lo = t[0] + 740 * DAY; ev = np.array([e[0] for e in events(t, P)["ทะลุ"]]); hr = full.q[(full.q % 60 == 0) & (full.q % DAY >= 360) & (full.q % DAY <= 1260)]
+    cuts = [int(g.choice(x[x > lo])) for x in (full.q, hr, ev)]; print("จุดตัด", cuts, flush=True); part = [(cut, Data(t[k], P[:, k], V[k], {n: tuple(x[a[0] <= cut] for x in a) for n, a in X.items()}, jobs)) for cut in cuts for k in [t < cut]]
+    def peek(d): n = len(d.q); return {("", 15): (d.q, np.nan_to_num(d.label(d.q, 15, d.u)[0]))}
+    def peek5(d): return {("", 15): (d.q, np.where(np.isfinite(d.label(d.q, 15, d.u)[0]), 1., 2.))}                 # รู้แค่ว่าจะมีราคาข้างหน้าไหม
+    for n, fn in [("เห็นผล", peek), ("เห็นว่ามีราคา", peek5)] + [(n, RUN[n]) for n in names or RUN]:
+        s = time.time(); a = fn(full); s = time.time() - s; wrong = set()
+        for cut, d in part:
+            for key, (r, y) in fn(d).items():
+                q, x = a[key]; m = r <= cut; r, y = r[m], y[m]; i = np.isin(q, r); ok = np.isfinite(x).all() and (cut not in q or cut in r) and np.array_equal(q[q <= cut], r) and np.allclose(x[i], y, atol=1e-6)
+                if not ok: wrong.add(key)
+        for key, (q, x) in a.items(): z = pick(q, x, .05); print(f"{n} {key[0]} {key[1]} · จุด {len(q)} มีคะแนน {float((x != 0).mean()):.2f} เลือก {int((z != 0).sum())} · ซื้อ {float((z[z != 0] > 0).mean()) if z.any() else float('nan'):.2f} · {'ขึ้นกับอนาคต' if key in wrong else 'ตรง'} · {s:.0f} วินาที", flush=True)
+        bad += ([] if wrong else [(n, "จับไม่ได้")]) if n.startswith("เห็น") else [(n, k) for k in wrong]
+    print("SELFTEST", "FAIL" if bad else "PASS", bad); return 1 if bad else 0
 
 
 def follow_world(b=.05, seed=8):
@@ -342,5 +381,5 @@ def planted(names):
     print("PLANTED", "ไม่เจอ" if bad else "เจอครบ", bad)
 
 
-if __name__ == "__main__" and sys.argv[1:2] == ["--selftest"]: selftest(sys.argv[2:])
+if __name__ == "__main__" and sys.argv[1:2] == ["--selftest"]: sys.exit(selftest(sys.argv[2:]))
 if __name__ == "__main__" and sys.argv[1:2] == ["--planted"]: planted(sys.argv[2:])

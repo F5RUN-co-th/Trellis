@@ -9,7 +9,8 @@ where = collections.defaultdict(set)
 for d in F.A: [where[r].add("ก") for r in d["rows"]]
 for d in F.B: [where[r].add("ข") for r in d["rows"]]
 for k, v in F.OUT.items(): [where[r].add(k) for r in v]; bad += [f"ซ้ำใน {k}"] if len(v) != len(set(v)) else []
-bad += [f"แถว {r} ไม่มีที่อยู่" for r in sorted(todo - set(where))] + [f"แถว {r} ไม่ใช่ข้อค้างในสมุด" for r in sorted(set(where) - todo)] + [f"แถว {r} มีสองที่อยู่ {v}" for r, v in sorted(where.items()) if len(v) > 1]
+found = {i for i, l in enumerate(L, 1) if i > 12 and l.startswith("|") and len(cut(l)) > 1 and cut(l)[1].startswith("พบแต่ยังไม่ยืนยัน")}
+bad += [f"แถว {r} ไม่มีที่อยู่" for r in sorted(todo - set(where))] + [f"แถว {r} ไม่ใช่ข้อค้างในสมุด" for r in sorted(set(where) - todo - found)] + [f"แถว {r} มีสองที่อยู่ {v}" for r, v in sorted(where.items()) if len(v) > 1]
 for d in F.A:
     n = f"แถว {d['rows']} {d['sig'][:30]}"
     if d["side"] not in ("buy", "sell", "follow", "fade", "learn") or not (d["sig"] and d["var"] and d["enter"] and d["leave"]): bad.append(n + " ช่องไม่ครบ")
@@ -43,7 +44,7 @@ late = [f"แถว {d['rows']} {e[2]}" for d in F.A for e in d["enter"] for x i
 by = collections.Counter(); [by.update({"/".join(map(str, d["rows"])): F.cells(d)}) for d in F.A + F.B]
 na, nb = sum(map(F.cells, F.A)), sum(F.cells(d) for d in F.B if d["money"]); dia = sum(F.cells(d) for d in F.B if not d["money"])
 print(f"แถวค้างในสมุด {len(todo)} · ทดสอบกับทอง {len({r for d in F.A + F.B for r in d['rows']})} · ไม่ทดสอบครั้งนี้ {sum(map(len, F.OUT.values()))}"); print("  " + " · ".join(f"{k} {len(v)}" for k, v in F.OUT.items()))
-print(f"ช่อง: กติกาตายตัว {na} (ในนั้นแถว 235 และ 236 = {by['235'] + by['236']}) · วิธีเรียน {nb} · รายงานแรงอย่างเดียว {dia}"); print("  " + " · ".join(f"{k}={v}" for k, v in by.items()))
+print(f"ช่อง: กติกาตายตัว {na} (ในนั้นแถว 235 และ 236 = {by['235'] + by['236/266']}) · วิธีเรียน {nb} · รายงานแรงอย่างเดียว {dia}"); print("  " + " · ".join(f"{k}={v}" for k, v in by.items()))
 print(f"ไม้ตามนาฬิกาที่ไล่ทุกวัน {trades:,} · ข้ามพักหรือข้ามวัน server {cross:,}")
 wait = [f"{d['rows']}: {d['todo']}" for d in F.A + F.B if d["todo"]]; print(f"ต้องตรวจก่อนตรึง {len(wait)}: " + " · ".join(wait))
 need = {x for d in F.A + F.B for x in d["data"]} - set(F.CHECKED); print(f"ข้อมูลที่ยังไม่มีผลตรวจ {len(need)}: " + " ".join(sorted(need)))

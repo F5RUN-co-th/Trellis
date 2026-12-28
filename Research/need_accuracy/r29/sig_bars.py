@@ -59,10 +59,16 @@ def signals(t, P, V, other=None, rows=ROWS):
     X5 = np.vstack([P, V]); q5, q15, q60 = (grid(t, m) for m in (5, 15, 60)); idx = lambda q: np.searchsorted(t, q) - 1; day = lambda q: (q - 1) // DAY
     rv = lambda k, n: np.where(k > n, np.sqrt(np.maximum(s2[k + 1] - s2[np.maximum(k + 1 - n, 0)], 0) / n), np.nan)
 
+    def rank(x, h, hours, back=250):
+        """อันดับเทียบ back วันก่อนหน้าที่ชั่วโมงเดียวกัน −1 ถึง 1"""
+        z = np.full(len(x), np.nan)
+        for o in hours: i = np.flatnonzero(h == o); W = np.lib.stride_tricks.sliding_window_view(x[i], back + 1) if len(i) > back else np.empty((0, back + 1)); last = W[:, -1:]; n = np.isfinite(W[:, :-1]).sum(1); z[i[back:]] = np.where((n >= 200) & np.isfinite(last[:, 0]), ((W[:, :-1] < last).sum(1) - (W[:, :-1] > last).sum(1)) / np.maximum(n, 1), np.nan)
+        return z
+
     def put(row, var, dec, side, enter=None, leave=None):
         d = next(x for x in F.A if x["rows"][0] == row and var in x["var"]); side = np.nan_to_num(side) * (-1 if d["side"] == "fade" else 1); hours = cap.open(dec)
         for x in d["leave"]:
-            z = leave if x[0] == "rule" else dec + x[1] if x[0] == "hold" else cap.next(dec); ok = (side != 0) & hours & (z <= cap.next(dec)); out[(row, var, enter or d["enter"][0][1], d["sig"][:12], x)] = (dec[ok], side[ok].astype(int), z[ok])
+            z = (leave[x[1]] if isinstance(leave, dict) else leave) if x[0] == "rule" else dec + x[1] if x[0] == "hold" else cap.next(dec); ok = (side != 0) & hours & (z <= cap.next(dec)); out[(row, var, enter or d["enter"][0][1], d["sig"][:12], x)] = (dec[ok], side[ok].astype(int), z[ok])
 
     if {318, 319} & set(rows):
         d = day(q5)
@@ -99,7 +105,7 @@ def signals(t, P, V, other=None, rows=ROWS):
     if 47 in rows:
         hi, lo = np.empty(len(q60)), np.empty(len(q60))
         for j, (a, b) in enumerate(zip(first, k6)): hi[j], lo[j] = P[1][a:b + 1].max(), P[2][a:b + 1].min()
-        x = np.where(hi > lo, (P[3][k6] - lo) / np.where(hi > lo, hi - lo, 1), .5); put(47, "", q60, np.where((hh >= 12) & (hh <= 16), (x >= .9 - 1e-12) * 1 - (x <= .1 + 1e-12) * 1, 0))
+        x = np.where(hi > lo, (P[3][k6] - lo) / np.where(hi > lo, hi - lo, 1), .5); q = (hh >= 12) & (hh <= 16); put(47, "ปลายกรอบ", q60, np.where(q, (x >= .9 - 1e-12) * 1 - (x <= .1 + 1e-12) * 1, 0)); put(47, "อันดับ แรงสุด 10%", q60[q], hard(rank(x[q], hh[q], range(12, 17)), d6[q], .1))
     if 59 in rows:
         c0 = np.r_[P[3][0], P[3][:-1]]; seen, ev = set(), []
         up, dn = np.floor(c0 / 10) * 10 + 10, np.ceil(c0 / 10) * 10 - 10; L = np.where(P[1] >= up, up, np.where(P[2] <= dn, dn, 0)); day0 = t // DAY
@@ -112,12 +118,8 @@ def signals(t, P, V, other=None, rows=ROWS):
     if 174 in rows: q = (hh >= 2) & (hh <= 5); x = p[k6] - np.log(P[0][first]); put(174, "", q60[q], hard(x[q], d6[q], .1))
     if 57 in rows:
         q = (hh >= 6) & (hh <= 21); qq, dd, kk, h = q60[q], d6[q], k6[q], hh[q]; J = np.maximum(kk[:, None] - np.arange(59, -1, -1), 0); c = np.arange(60) - 29.5; Xs = [g.ret(qq - n, qq) for n in (5, 15, 60, 240)] + [np.where(np.isfinite(g.ret(qq - 60, qq)), (p[J] * c).sum(1), np.nan)]; score = np.zeros(len(qq))
-        for x in Xs:
-            z = np.full(len(qq), np.nan)
-            for o in range(6, 22):
-                i = np.flatnonzero(h == o); W = np.lib.stride_tricks.sliding_window_view(x[i], 251) if len(i) > 250 else np.empty((0, 251)); last = W[:, -1:]; n = np.isfinite(W[:, :-1]).sum(1); z[i[250:]] = np.where((n >= 200) & np.isfinite(last[:, 0]), ((W[:, :-1] < last).sum(1) - (W[:, :-1] > last).sum(1)) / np.maximum(n, 1), np.nan)
-            score += z
-        s = hard(score, dd, .1); v20 = rv(kk, 27600); med = rolling(dd, 250, 1000, np.median, v20); name = next(x for x in F.A if x["rows"][0] == 57)["var"]; put(57, name[0], qq, np.where(v20 < med, s, 0)); put(57, name[1], qq, np.where(v20 > med, s, 0))
+        for x in Xs: score += rank(x, h, range(6, 22))
+        s = hard(score, dd, .1); v20 = rv(kk, 27600); med = rolling(dd, 250, 1000, np.median, v20); name = next(x for x in F.A if x["rows"][0] == 57)["var"]; put(57, name[0], qq, np.where(v20 < med, s, 0)); put(57, name[1], qq, np.where(v20 > med, s, 0)); far = np.where(kk > 27600, np.abs(p[kk] - p[np.maximum(kk - 27600, 0)]) / (v20 * 27600 ** .5), np.nan); med = rolling(dd, 250, 1000, np.median, far); put(57, name[2], qq, np.where(far < med, s, 0)); put(57, name[3], qq, np.where(far > med, s, 0))
     if 202 in rows:
         for v, n in (("เงิน", "silver"), ("EURUSD", "eurusd")):
             if n not in O: continue
@@ -161,7 +163,7 @@ def signals(t, P, V, other=None, rows=ROWS):
         s = hard(n60, d, .05)
         for m in (15, 30, 60):
             x = g.ret(q15, q15 + m) / (vol * m ** .5); x = np.where(q15 + m <= t[-1] + 1, x, np.nan); go = np.where(np.abs(np.nan_to_num(x)) >= .5, np.sign(np.nan_to_num(x)), 0)
-            for name, way in (("ไปต่อ", s), ("ย้อน", -s)): put(313, f"{name} รอ {m}", q15 + m, np.where(go == way, go, 0), leave=q15 + 2 * m)
+            for name, way in (("ไปต่อ", s), ("ย้อน", -s)): put(313, f"{name} รอ {m}", q15 + m, np.where(go == way, go, 0), leave={"เท่าเวลาที่รอ": q15 + 2 * m, "สี่เท่าเวลาที่รอ": q15 + 5 * m})
     if 323 in rows:
         for n, c in ((15, 15), (60, 12), (240, 12)): h = n // c; J = np.maximum(k, n)[:, None] - np.arange(n - h, -1, -h); B = p[J] - p[J - h]; b2 = B * B; m = b2.mean(1, keepdims=True); e = b2 - m; before = np.cumsum(e, 1); put(323, str(n), q15, hard(np.where((k > n) & (m[:, 0] > 0), (B * (before[:, -1:] - 2 * before + e)).sum(1) / (np.maximum(m[:, 0], 1e-30) ** 1.5 * c), np.nan), d, .05))
     if 324 in rows: put(324, "", q15, hard(g.ret(q15 - 15, q15) * g.ret(q15 - 30, q15 - 15) * g.ret(q15 - 45, q15 - 30) / vol ** 3, d, .05))
@@ -191,10 +193,11 @@ SAME = {(208, ""), (328, "log(ผันผวน 15/60)"), (77, "ระดับ
 
 def selftest():
     t, P, V, X = fake(); full = signals(t, P, V, X); bad = []; q = np.random.default_rng(1).integers(t[0], t[-1], 4000); c = Cap(t); assert (c.next(q) == [C.leave(F.END, int(x)) for x in q]).all(); hm = [C.local(NY, x) for x in q]; assert all(a == x.hour * 60 + x.minute or x.weekday() == 5 or x.weekday() == 6 and x.hour < 17 for a, x in zip(c.ny(q), hm))
-    for cut in (int(t[0]) + 610 * DAY + 777, int(t[0]) + 800 * DAY + 1001, int(t[0]) + 871 * DAY + 60):
+    pool = np.unique(np.concatenate([v[0] for v in full.values() if len(v[0]) < 60000])); pool = pool[pool > t[0] + 560 * DAY]
+    for cut in [int(t[0]) + 610 * DAY + 777] + np.random.default_rng(3).choice(pool, 6, replace=False).tolist():            # หกจุดตัดพอดีนาทีตัดสินใจ: สัญญาณของนาทีนั้นต้องเหมือนเดิม
         k = t < cut; part = signals(t[k], P[:, k], V[k], {n: tuple(x[a[0] <= cut] for x in a) for n, a in X.items()})
         for n in full:
-            a, b = ({int(x): int(s) for x, s in zip(y[0], y[1]) if x <= cut} for y in (full[n], part[n]))
+            a, b = ({int(x): (int(s), int(z) if n[0] != 299 else 0) for x, s, z in zip(*y) if x <= cut} for y in (full[n], part[n]))      # 299 ออกเมื่อความแกว่งครบ จึงรู้เวลาออกทีหลัง
             if a != b: bad.append((cut, n[:2], n[4], len(a), len(set(a.items()) ^ set(b.items()))))
     assert not bad, bad[:8]; Q = P.copy(); Q[[0, 1, 2, 3]] = 1500 ** 2 / P[[0, 2, 1, 3]]; m = signals(t, Q, V, X)
     for n in full:

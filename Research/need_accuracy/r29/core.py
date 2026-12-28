@@ -1,9 +1,16 @@
 """r29 กติการวมสูตรและตัวจัดการไม้ ทำงานทีละแท่ง M1 (โครงเดียวกับที่จะเขียนใน EA) · หน่วย: นาที และดอลลาร์ต่อ 0.01 lot ที่ PRICE
 น้ำหนัก: shrink = กำไรคาดหลังหักโชคของปีก่อนหน้า · decide = รวมเสียงแล้วบอกว่าเข้าไหม · Book = ไม้เดียว ไม่มีไม้หรือโอกาสหายเงียบ"""
+import math
 import numpy as np
 from voices import combine
 GROUPS, SURVIVE, AGE, SHARE, MIN_DAYS, WAIT, TOUCH = (5, 15, 30, 60, 120, 300), .01956, 5, .10, 30, 5, 1e-9   # TOUCH = แตะเส้นพอดีนับว่าถึง ไม่ให้เศษทศนิยมตัดสิน · SURVIVE = −ln(2%) ÷ (2 × $100) · AGE Claude ตั้ง · SHARE และ MIN_DAYS Engineer ตั้ง
 PI, TAU = (.001, .003, .01, .03, .1, .3), (1, 2, 3, 5, 8)
+def after_stop(sd, d):
+    """ความแกว่งของผลไม้เมื่อมี stop ห่าง d (ดอลลาร์ทั้งคู่) · ราคาเดินสุ่มไม่มีแนวโน้ม: ความแปรปรวน = sd² × เวลาเฉลี่ยที่ยังไม่ชน stop ÷ เวลาถือ"""
+    if not 0 < sd < math.inf: return sd
+    a = d / sd; return sd * math.sqrt(max(math.erf(a / 2 ** .5) + a * (2 / math.pi) ** .5 * math.exp(-a * a / 2) - a * a * math.erfc(a / 2 ** .5), 0.))
+
+
 group = lambda hold: int(np.searchsorted(GROUPS, hold))
 max_age = lambda hold: min(AGE, int(SHARE * hold + 1e-9))
 
@@ -18,7 +25,7 @@ def shrink(z, days, per):
 
 
 def decide(sig, now, rho, cost, system):
-    """sig = [(ช่อง, ครอบครัว, ทิศ ±1, กำไรคาดเมื่อตาม, กำไรคาดเมื่อสวน, นาทีที่ออกสัญญาณ, เวลาถือคาด, ความแกว่ง)] · rho(ช่อง, ทิศ, ช่อง, ทิศ) → (ทิศ, ช่องเจ้าของไม้, กลุ่ม, ส่วนเกิน) หรือเหตุที่ไม่เข้า"""
+    """sig = [(ช่อง, ครอบครัว, ทิศ ±1, กำไรคาดเมื่อตาม, กำไรคาดเมื่อสวน, นาทีที่ออกสัญญาณ, เวลาถือคาด, ความแกว่งหลังมี stop)] · rho(ช่อง, ทิศ, ช่อง, ทิศ) → (ทิศ, ช่องเจ้าของไม้, กลุ่ม, ส่วนเกิน) หรือเหตุที่ไม่เข้า"""
     last = {}
     for q in sig:
         if q[5] <= now and (q[0] not in last or q[5] > last[q[0]][5]): last[q[0]] = q
