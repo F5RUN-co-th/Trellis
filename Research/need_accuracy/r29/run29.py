@@ -55,7 +55,7 @@ class Fill:
     def raw(self, q, z, kind, stop=True, delay=0):
         D = self.w.desk; i, j, why = D.open(q, z, delay); ok = why == 0; i, j = i[ok], j[ok]; d = T.distance(D.v[i], (self.w.cap.next(q[ok]) if kind == "flip" else D.t[j]) - D.t[i]); t = None
         if kind == "target": t = np.where(self.fixed, .005, d); d = np.where(self.fixed, .01, d)
-        self.dist = {1: d, -1: d}; return ok, i, D.both(i, j, "trail" if kind == "trail" else "plain", stop, t, d), why
+        return ok, i, D.both(i, j, "trail" if kind == "trail" else "plain", stop, t, d), why, d
     def __call__(self, c, stop=True, delay=0):
         """→ {1: ตาม, −1: สวน} ค่าละ (แถวสัญญาณ, แท่งเข้า, ก่อนต้นทุน, $0.39, $0.28, แท่งออก, stop) , เหตุที่ไม่ได้เข้า"""
         q, s, z = c["dec"].astype(np.int64), c["s"], c["out"].astype(np.int64); self.fixed = c["row"] == 276                       # แถว 276: stop 1% เป้า 0.5%
@@ -63,8 +63,9 @@ class Fill:
         if c["pool"] == "I" and c["kind"] != "flip":
             k = (c["key"], stop, delay)
             if k not in self.memo: g = np.unique(np.concatenate([np.unique((self.w.t // m + 1) * m) for m in sig_in1.Q.TFS])); g = g[self.w.cap.open(g)]; e = self.w.cap.next(g); y = g + int(c["key"][5:]) if c["key"].startswith("hold") else e; g, y = g[y <= e], y[y <= e]; self.memo[k] = (g, *self.raw(g, y, c["kind"], stop, delay))
-            g, ok, i, R, why = self.memo[k]; a = np.searchsorted(g, q); hit = (a < len(g)) & (g[np.minimum(a, len(g) - 1)] == q); assert hit.all(), c["name"]; good = ok[a]; b = (np.cumsum(ok) - 1)[a[good]]; row = np.flatnonzero(good); i = i[b]; R = {v: tuple(x[b] for x in R[v]) for v in R}; why = why[a]
-        else: ok, i, R, why = self.raw(q, z, c["kind"], stop, delay); row = np.flatnonzero(ok)
+            g, ok, i, R, why, d = self.memo[k]; a = np.searchsorted(g, q); hit = (a < len(g)) & (g[np.minimum(a, len(g) - 1)] == q); assert hit.all(), c["name"]; good = ok[a]; b = (np.cumsum(ok) - 1)[a[good]]; row = np.flatnonzero(good); i, d = i[b], d[b]; R = {v: tuple(x[b] for x in R[v]) for v in R}; why = why[a]
+        else: ok, i, R, why, d = self.raw(q, z, c["kind"], stop, delay); row = np.flatnonzero(ok)
+        self.dist = {1: d, -1: d}                                                                    # ระยะ stop ของผลที่เพิ่งคืน เรียงตรงกับแถว
         up = s[row] > 0; mix = lambda a, b: tuple(np.where(up, x, y) for x, y in zip(R[a], R[b])); return {1: (row, i, *mix(1, -1)), -1: (row, i, *mix(-1, 1))}, why
     def wait(self, c, q, z, delay):
         w, D = self.w, self.w.desk; b = np.searchsorted(w.t, q); out = {}
@@ -366,6 +367,9 @@ def selftest():
         if not b: g = np.random.default_rng(0); W[2015] = np.where(g.random(W[2015][0].shape) < .3, g.exponential(.35, W[2015][0].shape), 0) * (np.arange(2) == g.integers(0, 2, (len(C), 1))), W[2015][1]                     # น้ำหนักสุ่ม ให้มีไม้และเหตุครบแบบ
         for which in "AB":
             for delay in (0, 1): s = time.time(); a = system(w, C, W, which, f, sw, ov, delay); s1 = time.time() - s; z = system_slow(w, C, W, which, f, sw, ov, delay); same = {k: (a[1].get(k), v) for k, v in z[1].items() if a[1].get(k) != v}; print(f"seed {seed} {which} ไม้ {len(a[0])} / {len(z[0])} เหตุ {len(a[1])} / {len(z[1])} ต่างเหตุ {len(same)} · เร็ว {s1:.0f} ช้า {time.time() - s - s1:.0f} วินาที", list(same.items())[:3], flush=True); assert a[0] == z[0], next((x, y) for x, y in zip(a[0] + [0], z[0] + [0]) if x != y); assert set(a[1]) == set(z[1]) and all(y[0] == "กำไรคาดไม่ถึงเส้น" and y[1] in ("สองฝั่งเท่ากัน", "ไม่มีสัญญาณ") for y in same.values()), list(same.items())[:5]; total += len(a[0])
+    for y in a[0]:
+        c = C[y[6]]; h = c["hold"] if c["kind"] == "limit" else None; top = w.desk.v[y[0]] * 2 * PRICE
+        assert abs(y[10] - .01 * PRICE) < 1e-6 if c["row"] == 276 and c["kind"] == "target" else abs(y[10] - min(top * h ** .5, 15)) < 1e-6 if h else 0 < y[10] <= 15 + 1e-9 and y[10] <= top * 1440 ** .5 + 1e-6, (c["name"], y)
     text, op = goal(w, a[0], a[1], os.path.join(tempfile.mkdtemp(), "g")); assert "(1) อยู่รอด" in text and all(y[3] in {""} | set(a[1].values()) | {"ไม่มีสัญญาณ"} for y in op); T0 = w.t[[y[0] for y in a[0]]]; assert all(bool(y[3]) or ((T0 < y[1]).any()) for y in op); print(text[-700:])
     assert total > 200, total; print("SELFTEST PASS ไม้", total)
 
