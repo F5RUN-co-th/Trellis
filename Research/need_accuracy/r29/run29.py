@@ -113,15 +113,21 @@ def table(w, C, extra=True):
             k = D.t[i] >= year0(first); i, g, net, low, x, st, q, free, lag = (y[k] for y in (i, g, net, low, x, st, q, free, lag)); k = single(q, free); r = dict(id=c["id"], row=c["row"], pool=c["pool"], name=c["name"], way=label, report=c.get("report", False), same=c.get("same", False), by=way, signals=len(c["dec"]), none=int((why == 1).sum()), years=2021 - first, **T.tally(D, i, g, net, low, k)); q = crit(c["pool"], count[c["pool"]], max(r["days"] - 1, 1)) if r["days"] >= 30 else np.nan
             late = lag[k] > 5; two = k[~w.fresh[i[k]]]; z = T.tally(D, i, g, net, low, two) if len(two) < len(k) else r
             r.update(week=len(k) / max((int(D.t[-1]) - year0(first)) / 10080, 1), chance=w.seen(D.t[i[k]], D.t[x[k]], first), waited=int(late.sum()), waited_max=int(lag[k].max(initial=0)), waited_net=float(net[k][late].sum()), apart=float(net[k][D.t[i[k]] >= year0(int(APART[c["row"]])) + int(APART[c["row"]] % 1 * 365) * DAY].mean()) if c["row"] in APART and len(k) else np.nan)
+            r["nostop"] = bare(w, c, v, f, way)
             r.update(crit=q, lo39=min(r["net"] - q * r["se"], z["net"] - q * z["se"]) if np.isfinite(z["se"]) else -np.inf, find=(q + .84) * r["se"], hi28=r["low"] + q * r["se"], half=stats.norm.ppf(.975) * r["se"], line=core.SURVIVE * r["sd"] ** 2, stops=float((st[k] == 1).mean()) if len(k) else np.nan); rows.append(r)
         if extra: c["one"] = None
     return rows, G, N, HOLD
 
 
-def late(w, c, way, f=None, by=None):
+def bare(w, c, way, f, by):
+    """กำไรสุทธิเฉลี่ยที่ $0.39 แบบไม่มี stop · stop เป็นส่วนหนึ่งของกติกา = ไม่มีค่า"""
+    return np.nan if c["kind"] in ("limit", "trail") or c["row"] == 276 and c["kind"] == "target" else late(w, c, way, f, by, ((False, 0),))[0]
+
+
+def late(w, c, way, f=None, by=None, ways=((True, 1), (True, 2), (False, 0))):
     """เข้าช้า 1 และ 2 นาที และแบบไม่มี stop → กำไรสุทธิเฉลี่ยที่ $0.39 · by = {ปี: ทิศที่เรียนไว้} ใช้ทิศเดิมที่เรียนตอนไม่ช้า"""
     f = f or Fill(w); out = []
-    for stop, delay in ((True, 1), (True, 2), (False, 0)):
+    for stop, delay in ways:
         if c["kind"] in ("limit", "trail") and not stop: out.append(np.nan); continue
         R, use = f(c, stop, delay)[0], []
         for a in (1, -1) if by else (way,):
