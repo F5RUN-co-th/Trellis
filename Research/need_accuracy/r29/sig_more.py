@@ -1,6 +1,6 @@
 """r29 สัญญาณของแถวที่เคยปิดด้วยค่า p โดยไม่ได้วัดกำไร (28 ธ.ค. 2026) · รูปแบบผลเดียวกับ sig_bars.signals · usage: sig_more.py --selftest
 signals(t, P, V, ตลาดอื่น, เท่าของ spread) → {(แถว, แบบ, เข้า, ชื่อ, ออก): (นาทีตัดสินใจ, ทิศตามสมมติฐาน ±1, นาทีที่ต้องออก)} · ใช้เฉพาะแท่งที่ปิดก่อนนาทีตัดสินใจ
-เหตุการณ์ (ทะลุหลอก เลขกลม กลับทิศ) ใช้ฟังก์ชันของใบ EV-1 (Scripts/ev1_events.py) บนราคากลาง"""
+เหตุการณ์ (ทะลุหลอก กลับทิศ) ใช้ฟังก์ชันของใบ EV-1 (Scripts/ev1_events.py) บนราคากลาง"""
 import datetime as D, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "..", "Scripts")]
@@ -10,18 +10,28 @@ ROWS = (35, 36, 45, 48, 50, 58, 60, 61, 62, 63, 70, 72, 74, 75, 78, 81, 82, 83, 
 MARKET = {"เงิน": "silver", "EURUSD": "eurusd", "USDJPY": "usdjpy", "หุ้น": "spx", "น้ำมัน": "wti"}
 
 
+def rounds(c, step=10.):
+    """ราคาปิดถึงหรือเลยเลขกลมจากอีกฝั่ง ครั้งแรกของวันต่อระดับต่อทิศ → [(แท่ง, ทิศ)] · ถึงพอดี = นับทั้งสองทิศเหมือนกัน (ev1_events.crossings นับถึงพอดีเฉพาะขาขึ้น)"""
+    up, dn = np.floor(c / step + 1e-9).astype(int), np.ceil(c / step - 1e-9).astype(int); seen, out = set(), []
+    for i in np.flatnonzero((np.diff(up) > 0) | (np.diff(dn) < 0)) + 1:
+        s = 1 if up[i] > up[i - 1] else -1; k = {(x, s) for x in (range(up[i - 1] + 1, up[i] + 1) if s > 0 else range(dn[i], dn[i - 1]))}
+        if k - seen: out.append((int(i), s))
+        seen |= k
+    return out
+
+
 def events(t, P, V=None, mult=None):
     """เหตุการณ์รายวันของ server → {ชื่อ: [(นาทีตัดสินใจ, ทิศ[, tick เทียบปกติ, spread เทียบปกติ])]}"""
-    from ev1_events import crossings, dc_events, sweep
+    from ev1_events import dc_events, sweep
     u, f = np.unique(t // DAY, return_index=True); f = np.r_[f, len(t)]; out = {k: [] for k in ("หลอกวันก่อน", "หลอกเอเชีย", "เลขกลม", "กลับทิศ", "กระชาก", "ทะลุ")}; old, R5, V1 = None, [], []
     for a, b in zip(f[:-1], f[1:]):
         tm = t[a:b] % DAY; h, l, c = P[1, a:b], P[2, a:b], P[3, a:b]; g = np.flatnonzero(np.r_[True, np.diff(tm // 5) > 0]); last = np.r_[g[1:], b - a] - 1; H5, L5, C5 = np.maximum.reduceat(h, g), np.minimum.reduceat(l, g), c[last]; good = tm[last] % 5 == 4; am = tm < 480; add = lambda n, i, s, *x: out[n].append((int(t[a + i]) + 1, int(s), *x)); lev = []
-        for i, s in crossings(c, 0): add("เลขกลม", i, s)
+        for i, s in rounds(c): add("เลขกลม", i, s)
         if old: lev += [("หลอกวันก่อน", old[0], 1, 0), ("หลอกวันก่อน", old[1], -1, 0)]
         hr = tm // 60; vs, vn = (np.bincount(hr, V[a:b], 24), np.bincount(hr, minlength=24)) if V is not None else (np.zeros(24), np.zeros(24))
         if am.any() and not am.all():
             ah, al, n8 = h[am].max(), l[am].min(), int(am.sum()); f8 = int((tm[g] // 5 < 96).sum()); lev += [("หลอกเอเชีย", ah, 1, f8), ("หลอกเอเชีย", al, -1, f8)]
-            if ah > al: [add("กลับทิศ", i, s) for i, s in dc_events(c.tolist(), .5 * (ah - al)) if tm[i] >= 480]
+            if ah > al: [add("กลับทิศ", i, s) for i, s in dc_events(c.tolist(), .5 * (ah - al) - 1e-9) if tm[i] >= 480]
             past = np.sum(V1[-20:], 0) if len(V1) >= 20 else None
             for s, z in ((1, c[n8:] > ah), (-1, c[n8:] < al)):
                 k = np.flatnonzero(z)
