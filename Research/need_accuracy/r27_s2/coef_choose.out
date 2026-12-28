@@ -1,0 +1,41 @@
+('tree', 0) {'depth': 2, 'rounds': 40, 'leaf': 500} {'gate': 0.54, 'miss': 0.281, 'soft': 0.544} mean 0.4553
+('tree', 1) {'depth': 2, 'rounds': 40, 'leaf': 2000} {'gate': 0.547, 'miss': 0.286, 'soft': 0.552} mean 0.4614
+('tree', 2) {'depth': 2, 'rounds': 120, 'leaf': 500} {'gate': 0.475, 'miss': 0.219, 'soft': 0.485} mean 0.3929
+('tree', 3) {'depth': 2, 'rounds': 120, 'leaf': 2000} {'gate': 0.486, 'miss': 0.227, 'soft': 0.495} mean 0.4025
+('tree', 4) {'depth': 3, 'rounds': 40, 'leaf': 500} {'gate': 0.502, 'miss': 0.248, 'soft': 0.506} mean 0.4186
+('tree', 5) {'depth': 3, 'rounds': 40, 'leaf': 2000} {'gate': 0.52, 'miss': 0.259, 'soft': 0.527} mean 0.4352
+('tree', 6) {'depth': 3, 'rounds': 120, 'leaf': 500} {'gate': 0.423, 'miss': 0.185, 'soft': 0.431} mean 0.3463
+('tree', 7) {'depth': 3, 'rounds': 120, 'leaf': 2000} {'gate': 0.444, 'miss': 0.199, 'soft': 0.454} mean 0.3657
+('ridge', 0) 100.0 {'gate': 0.355, 'miss': 0.145, 'soft': 0.36} mean 0.287
+('ridge', 1) 300.0 {'gate': 0.356, 'miss': 0.15, 'soft': 0.36} mean 0.2884
+('ridge', 2) 1000.0 {'gate': 0.354, 'miss': 0.157, 'soft': 0.356} mean 0.2891
+('ridge', 3) 3000.0 {'gate': 0.355, 'miss': 0.167, 'soft': 0.357} mean 0.2931
+('ridge', 4) 10000.0 {'gate': 0.36, 'miss': 0.185, 'soft': 0.36} mean 0.3013
+('ridge', 5) 30000.0 {'gate': 0.363, 'miss': 0.207, 'soft': 0.363} mean 0.3109
+('tree', 8) {'depth': 1, 'rounds': 5, 'leaf': 2000} {'gate': 0.382, 'miss': 0.322, 'soft': 0.383} mean 0.3623
+('tree', 9) {'depth': 1, 'rounds': 5, 'leaf': 6000} {'gate': 0.385, 'miss': 0.322, 'soft': 0.385} mean 0.3638
+('tree', 10) {'depth': 1, 'rounds': 10, 'leaf': 2000} {'gate': 0.496, 'miss': 0.334, 'soft': 0.499} mean 0.4432
+('tree', 11) {'depth': 1, 'rounds': 10, 'leaf': 6000} {'gate': 0.495, 'miss': 0.334, 'soft': 0.496} mean 0.4415
+('tree', 12) {'depth': 1, 'rounds': 20, 'leaf': 2000} {'gate': 0.551, 'miss': 0.332, 'soft': 0.558} mean 0.4804
+('tree', 13) {'depth': 1, 'rounds': 20, 'leaf': 6000} {'gate': 0.546, 'miss': 0.334, 'soft': 0.55} mean 0.4768
+('tree', 14) {'depth': 1, 'rounds': 40, 'leaf': 2000} {'gate': 0.576, 'miss': 0.316, 'soft': 0.581} mean 0.4908
+('tree', 15) {'depth': 1, 'rounds': 40, 'leaf': 6000} {'gate': 0.568, 'miss': 0.319, 'soft': 0.567} mean 0.4848
+('tree', 16) {'depth': 2, 'rounds': 5, 'leaf': 2000} {'gate': 0.41, 'miss': 0.319, 'soft': 0.408} mean 0.3792
+('tree', 17) {'depth': 2, 'rounds': 5, 'leaf': 6000} {'gate': 0.421, 'miss': 0.32, 'soft': 0.419} mean 0.3868
+('tree', 18) {'depth': 2, 'rounds': 10, 'leaf': 2000} {'gate': 0.505, 'miss': 0.327, 'soft': 0.507} mean 0.4465
+('tree', 19) {'depth': 2, 'rounds': 10, 'leaf': 6000} {'gate': 0.516, 'miss': 0.33, 'soft': 0.512} mean 0.4526
+('tree', 20) {'depth': 2, 'rounds': 20, 'leaf': 2000} {'gate': 0.549, 'miss': 0.315, 'soft': 0.555} mean 0.4733
+('tree', 21) {'depth': 2, 'rounds': 20, 'leaf': 6000} {'gate': 0.551, 'miss': 0.322, 'soft': 0.55} mean 0.4743
+('tree', 22) {'depth': 2, 'rounds': 40, 'leaf': 6000} {'gate': 0.547, 'miss': 0.296, 'soft': 0.549} mean 0.4642
+('tree', 23) {'depth': 3, 'rounds': 5, 'leaf': 2000} {'gate': 0.414, 'miss': 0.315, 'soft': 0.413} mean 0.3806
+('tree', 24) {'depth': 3, 'rounds': 5, 'leaf': 6000} {'gate': 0.43, 'miss': 0.316, 'soft': 0.428} mean 0.3913
+('tree', 25) {'depth': 3, 'rounds': 10, 'leaf': 2000} {'gate': 0.508, 'miss': 0.317, 'soft': 0.505} mean 0.4434
+('tree', 26) {'depth': 3, 'rounds': 10, 'leaf': 6000} {'gate': 0.517, 'miss': 0.324, 'soft': 0.513} mean 0.4515
+('tree', 27) {'depth': 3, 'rounds': 20, 'leaf': 2000} {'gate': 0.534, 'miss': 0.297, 'soft': 0.541} mean 0.4575
+('tree', 28) {'depth': 3, 'rounds': 20, 'leaf': 6000} {'gate': 0.543, 'miss': 0.31, 'soft': 0.543} mean 0.4654
+('tree', 29) {'depth': 3, 'rounds': 40, 'leaf': 6000} {'gate': 0.527, 'miss': 0.279, 'soft': 0.529} mean 0.4449
+('ridge', 6) 100000.0 {'gate': 0.37, 'miss': 0.241, 'soft': 0.37} mean 0.3268
+('ridge', 7) 300000.0 {'gate': 0.377, 'miss': 0.28, 'soft': 0.376} mean 0.3445
+('ridge', 8) 1000000.0 {'gate': 0.377, 'miss': 0.317, 'soft': 0.377} mean 0.3571
+('ridge', 9) 3000000.0 {'gate': 0.363, 'miss': 0.331, 'soft': 0.363} mean 0.3524
+FIXED {"tree": {"depth": 1, "rounds": 40, "leaf": 2000}, "ridge": 1000000.0}
