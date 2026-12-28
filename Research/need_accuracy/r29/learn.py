@@ -30,11 +30,12 @@ def held(q, ok, Y, n=60):
 
 
 def ranks(q, s, n=60):
-    """คะแนน → เครื่องหมาย × อันดับของขนาดเทียบ n วันก่อนหน้าที่มีคะแนน (0 ถึง 1) · 0 = ไม่มีคะแนนหรือยังไม่ครบ n วัน"""
+    """คะแนน → เครื่องหมาย × อันดับของขนาดเทียบ n วันก่อนหน้าที่มีคะแนน (0 ถึง 1) · 0 = ไม่มีคะแนนหรือยังไม่ครบ n วัน
+    คะแนนที่เท่ากันได้อันดับกลางของกลุ่ม: โมเดลที่ให้คะแนนเดียวกันทุกจุดจึงไม่มีจุดไหนเป็น "แรงสุด" """
     o = np.zeros(len(q)); k = np.flatnonzero(s != 0)
     if not len(k): return o
     a = np.abs(s[k]); u, f = np.unique((q[k] - 1) // DAY, return_index=True); f = np.r_[f, len(k)]
-    for j in range(n, len(u)): z = slice(f[j], f[j + 1]); o[k[z]] = np.sign(s[k[z]]) * np.maximum(np.searchsorted(np.sort(a[f[j - n]:f[j]]), a[z], "right") / (f[j] - f[j - n]), 1e-9)
+    for j in range(n, len(u)): z = slice(f[j], f[j + 1]); w = np.sort(a[f[j - n]:f[j]]); o[k[z]] = np.sign(s[k[z]]) * np.maximum((np.searchsorted(w, a[z], "right") + np.searchsorted(w, a[z], "left")) / 2 / len(w), 1e-9)
     return o
 
 
@@ -363,6 +364,8 @@ def selftest(names):
     RL บนราคาสุ่มแทบไม่เปิดไม้เมื่อคิดต้นทุน จึงตรวจซ้ำแบบไม่คิดต้นทุนให้มีไม้จริง"""
     from sig_bars import fake
     from sig_more import events
+    q = np.arange(1, 90 * DAY, 60); g = np.random.default_rng(2); same = ranks(q, np.full(len(q), .3)); two = ranks(q, np.where(np.arange(len(q)) % 20 == 7, .5, -.3)); mix = ranks(q, g.normal(0, 1, len(q))); late60 = q > 60 * DAY
+    assert not pick(q, same, .1).any() and np.array_equal(pick(q, two, .05)[late60] != 0, (np.arange(len(q)) % 20 == 7)[late60]) and abs((pick(q, mix, .05)[late60] != 0).mean() - .05) < .02, "อันดับเมื่อคะแนนเท่ากัน"
     t, P, V, X = fake(first=15300, n=1000); jobs = (np.arange(15310, 16300, 30) * DAY + 930); full, bad = Data(t, P, V, X, jobs), []; g = np.random.default_rng(5); lo = t[0] + 740 * DAY; ev = np.array([e[0] for e in events(t, P)["ทะลุ"]]); hr = full.q[(full.q % 60 == 0) & (full.q % DAY >= 360) & (full.q % DAY <= 1260)]
     cuts = [int(g.choice(x[x > lo])) for x in (full.q, hr, ev)]; print("จุดตัด", cuts, flush=True); part = [(cut, Data(np.r_[t[k], cut], np.c_[P[:, k], np.full(4, P[3][k][-1])], np.r_[V[k], 1.], {n: tuple(x[a[0] <= cut] for x in a) for n, a in X.items()}, jobs)) for cut in cuts for k in [t < cut]]
     def peek(d): n = len(d.q); return {("", 15): (d.q, np.nan_to_num(d.label(d.q, 15, d.u)[0]))}
