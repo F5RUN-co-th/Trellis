@@ -43,6 +43,8 @@ def find(root, words):
     return sorted(hit)
 
 TAG = "แตะปี 2021+"
+FIELD = ("[วัดจากทองจริง]", "[ไม่ใช่คำถามกำไรของทอง]")      # คำปิดต้องบอกสนาม · เครื่องตรวจได้แค่ว่ามีป้าย ความจริงของป้ายผู้ตรวจต้องอ่าน
+RETIRED = re.compile(r"จึงไม่เปิดใบ|เปิดไม่ได้เว้นวิน|ห้ามเปิดครั้ง|ห้ามเปิดเหตุ|(?<!เดิม)ครบ 2 จาก 2|เป็นเหตุไม่เปิดใบได้|ติดโควตา|do-not-rerun|ครบสองครั้งแล้ว|ซึ่งครบแล้ว|ไม่มีเหตุพอเปิดใบ")      # กติกาที่วินยกเลิก 28 ธ.ค. 2026
 def check(root): return check_text(*((root / f).read_text(encoding="utf-8") for f in (BOOK, WEB, LEDGER)))
 def check_text(book, web, ledger):
     err, seen = [], set()
@@ -56,6 +58,8 @@ def check_text(book, web, ledger):
             if f == BOOK:
                 seen |= set(re.findall(r"CLAIM-\d{4}", " ".join(c)))
                 if re.search(r"\b20(2[1-9]|[3-9]\d)\b|2021\+", c[2]) and TAG not in " ".join(c): err.append(f"{f}:{i} ใช้ข้อมูลปี 2021+ แต่ไม่มีป้าย '{TAG}'")
+                if k.startswith(("ไม่พบ", "ติดลบ")) and not any(x in k for x in FIELD): err.append(f"{f}:{i} ปิดด้วย {k[:12]} แต่ไม่บอกสนาม {' หรือ '.join(FIELD)}")
+                if m := RETIRED.search(" ".join(c)): err.append(f"{f}:{i} ใช้กติกาที่วินยกเลิกแล้ว: {m[0]}")
     L = web.splitlines()
     for i, x in enumerate(L):      # คำค้นของรอบ [M6] ขึ้นไปต้องจดข้อความเต็มครบตามจำนวนที่เขียน ห้ามย่อ
         m = re.match(r"- \[M(\d+)\] (.*)", x)
@@ -142,13 +146,13 @@ def selftest():
     bad = []
     with tempfile.TemporaryDirectory() as d:
         r = Path(d); (r / "Plan").mkdir(); (r / "Research").mkdir()
-        good = {LEDGER: "### CLAIM-0001\n- ทองหลังข่าว\n### CLAIM-0002\n- เงิน\n---\n", BOOK: "| คำถาม | a | b | c | d | e |\n|---|---|---|---|---|---|\n| ข่าว (news) | ไม่พบ | x | CLAIM-0001 · CLAIM-0002 | y | z |\n",
+        good = {LEDGER: "### CLAIM-0001\n- ทองหลังข่าว\n### CLAIM-0002\n- เงิน\n---\n", BOOK: "| คำถาม | a | b | c | d | e |\n|---|---|---|---|---|---|\n| ข่าว (news) | ไม่พบ [วัดจากทองจริง] | x | CLAIM-0001 · CLAIM-0002 | y | z |\n",
                 WEB: "| คำถาม | a | b | c | d | e | f |\n|---|---|---|---|---|---|---|\n| news | s | x | y | z | บทคัดย่อ | w |\n"}
         def run(f=None, a="", b=""):
             for k, v in good.items(): (r / k).write_text(v.replace(a, b) if k == f else v, encoding="utf-8")
             return check(r)
         for name, got, want in (("สมุดถูก", run(), 0), ("CLAIM หาย", run(BOOK, " · CLAIM-0002", ""), 1), ("CLAIM ไม่มีจริง", run(BOOK, "0002", "0002 CLAIM-0009"), 1),
-                                ("ช่องว่าง", run(BOOK, "| y |", "| |"), 3), ("คำตอบผิด", run(BOOK, "ไม่พบ", "ตายแล้ว"), 1), ("สถานะอ่านผิด", run(WEB, "บทคัดย่อ", "เต็ม"), 1), ("ไม่มีแถว", run(WEB, "| news", "news"), 1), ("แถวขึ้นต้นว่าคำถามไม่หาย", run(BOOK, "| ข่าว (news) | ไม่พบ |", "| คำถามข่าว (news) | ตายแล้ว |"), 1), ("ปี 2021+ ไม่มีป้าย", run(BOOK, "| x |", "| 2011–2026 |"), 1)):
+                                ("ช่องว่าง", run(BOOK, "| y |", "| |"), 3), ("คำตอบผิด", run(BOOK, "ไม่พบ", "ตายแล้ว"), 1), ("ไม่บอกสนาม", run(BOOK, " [วัดจากทองจริง]", ""), 1), ("กติกาที่ยกเลิก", run(BOOK, "| y |", "| เหตุครบ 2 จาก 2 |"), 1), ("สถานะอ่านผิด", run(WEB, "บทคัดย่อ", "เต็ม"), 1), ("ไม่มีแถว", run(WEB, "| news", "news"), 1), ("แถวขึ้นต้นว่าคำถามไม่หาย", run(BOOK, "| ข่าว (news) | ไม่พบ [วัดจากทองจริง] |", "| คำถามข่าว (news) | ตายแล้ว |"), 1), ("ปี 2021+ ไม่มีป้าย", run(BOOK, "| x |", "| 2011–2026 |"), 1)):
             if len(got) != want: bad.append((name, got))
         for name, tail, want in (("คำค้นครบ", "- [M6] x · ครบ 2 คำ:\n  - a\n  - b\n", 0), ("คำค้นขาด", "- [M6] x · ครบ 3 คำ:\n  - a\n  - b\n", 1), ("คำค้นย่อ", "- [M9] x 21 คำ: a · b\n", 1), ("ไม่เขียนจำนวน", "- [M9] x\n  - a\n", 1), ("คำค้นมีจุดไข่ปลา", "- [M9] x · ครบ 1 คำ:\n  - a …\n", 1), ("คำค้นซ้ำ", "- [M9] x · ครบ 2 คำ:\n  - a\n  - a\n", 1), ("เลขอื่นก่อนจำนวน", "- [M9] ตอบ 2 คำถาม · ครบ 1 คำ:\n  - a\n", 0), ("แถวไม่พบ", "- [M9] ไม่พบ: a\n", 0), ("รอบเก่าไม่บังคับ", "- [M5] x (17 คำ)\n", 0)):
             got = check_text(good[BOOK], good[WEB] + "\n" + tail, good[LEDGER])
