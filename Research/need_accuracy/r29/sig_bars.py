@@ -165,7 +165,7 @@ def signals(t, P, V, other=None, rows=ROWS):
             x = g.ret(q15, q15 + m) / (vol * m ** .5); x = np.where(q15 + m <= t[-1] + 1, x, np.nan); go = np.where(np.abs(np.nan_to_num(x)) >= .5, np.sign(np.nan_to_num(x)), 0)
             for name, way in (("ไปต่อ", s), ("ย้อน", -s)): put(313, f"{name} รอ {m}", q15 + m, np.where(go == way, go, 0), leave={"เท่าเวลาที่รอ": q15 + 2 * m, "สี่เท่าเวลาที่รอ": q15 + 5 * m})
     if 323 in rows:
-        for n, c in ((15, 15), (60, 12), (240, 12)): h = n // c; J = np.maximum(k, n)[:, None] - np.arange(n - h, -1, -h); B = p[J] - p[J - h]; b2 = B * B; m = b2.mean(1, keepdims=True); e = b2 - m; before = np.cumsum(e, 1); put(323, str(n), q15, hard(np.where((k > n) & (m[:, 0] > 0), (B * (before[:, -1:] - 2 * before + e)).sum(1) / (np.maximum(m[:, 0], 1e-30) ** 1.5 * c), np.nan), d, .05))
+        for n, c in ((15, 15), (60, 12), (240, 12)): h = n // c; J = np.maximum(k, n)[:, None] - np.arange(n - h, -1, -h); B = p[J] - p[J - h]; b2 = B * B; m = b2.mean(1, keepdims=True); e = b2 - m; before = np.cumsum(e, 1); put(323, str(n), q15, hard(np.where((k > n) & (t[k] - t[np.maximum(k - n, 0)] <= 1.2 * n) & (m[:, 0] > 0), (B * (before[:, -1:] - 2 * before + e)).sum(1) / (np.maximum(m[:, 0], 1e-30) ** 1.5 * c), np.nan), d, .05))
     if 324 in rows: put(324, "", q15, hard(g.ret(q15 - 15, q15) * g.ret(q15 - 30, q15 - 15) * g.ret(q15 - 45, q15 - 30) / vol ** 3, d, .05))
     if 326 in rows:
         i = np.searchsorted(cap.end, q15, "right"); i -= i[0]; z = np.clip(n60, -4, 4)                               # วันซื้อขาย = 16:50 ถึง 16:50 นิวยอร์ก
