@@ -627,6 +627,10 @@
 | ไฟล์ขายชอร์ตรายไม้ของ FINRA มีปีใด ใช้ได้ไหม (Reg SHO, GLD, IAU) | https://finra.org/filing-reporting/trf/trf-regulation-sho-2009 · https://www.finra.org/terms-of-use | เวลา ราคา จำนวนหุ้นของไม้ขายชอร์ต · เงื่อนไขห้ามใช้กับ machine learning, predictive analytics และห้ามสร้างฐานข้อมูล | ส.ค. 2009 เป็นต้นไป · แตะปี 2021+ | ไม่คิด | อ่านบางส่วน [M14] | ไม่สด และเงื่อนไขห้าม · GLD ในไฟล์เป็นการอนุมาน |
 | ตลาดทองโทเค็นใดให้ป้ายซื้อหรือขายฟรี (PAXG, XAUt) | Kraken https://docs.kraken.com/api/docs/rest-api/get-recent-trades · Bitfinex https://docs.bitfinex.com/reference/rest-public-trades · Binance https://github.com/binance/binance-public-data | มีช่องฝั่งทุกแห่ง ไม่ต้องล็อกอิน · PAXG บน Kraken ประกาศเริ่ม 29 ต.ค. 2019 | 2019 เป็นต้นไป · แตะปี 2021+ | ไม่คิด | อ่านบางส่วน [M14] | ก่อนปี 2021 มีราว 14 เดือน · ปริมาณจริงไม่รู้ |
 | EA รับข้อมูลเว็บสดได้ไหม และทดสอบใน Strategy Tester ได้ไหม (WebRequest) | https://www.mql5.com/en/docs/network/webrequest | รับสดได้เมื่อเพิ่มที่อยู่ในรายการอนุญาต · ใน Strategy Tester ใช้ไม่ได้ | ไม่ใช่ข้อมูลตลาด | ไม่คิด | อ่านบางส่วน [M14] | การทดสอบต้องใส่ข้อมูลเป็นไฟล์ |
+| เมื่อ VIX พุ่ง นักลงทุนการเงินลดของแล้วราคาสินค้าโภคภัณฑ์และทองลงไหม (convective risk flows) | Cheng, Kirilenko, Xiong https://www.cftc.gov/idc/groups/public/@economicanalysis/documents/file/oce_convectiverisk0314.pdf | สัปดาห์เดียวกัน VIX ขึ้น 1 SD: ทอง −0.52% (t −1.17 ไม่ต่างจากสุ่ม) · ธัญพืชราว −1.6 ถึง −2.7% | ก.ย. 2008–มิ.ย. 2011 รายสัปดาห์ · ไม่แตะ | ไม่คิด | อ่านบางส่วน · Claude เปิดตาราง 3 · ค่าสัปดาห์ถัดไปของทองในภาคผนวก A.6 ยืนยันไม่ได้ [M14] | ใช้ทำนายไม่ได้ เป็นผลในสัปดาห์เดียวกัน |
+| กองทุนตามเทรนด์มีส่วนในปริมาณซื้อขายสินค้าโภคภัณฑ์เท่าไร (CTA footprint) | Quantica 2022 https://quantica-capital.com/publications/pdf/2022Q4_QuanticaQuarterlyInsights.pdf | เฉลี่ย 2.3% สูงสุดใน 5 วัน 9.4% | 2020–2022 · แตะปี 2021+ | ไม่คิด | อ่านบางส่วน · โดย T4 · เอกสารการตลาด [M14] | บอกขนาดแรง ไม่บอกทิศ ห้ามใช้เป็นเหตุเลือก |
+| หลังวันที่สินค้าโภคภัณฑ์วิ่งเกิน 2 SD ราคากลับหรือไปต่อ | Mazouz, Wang 2014 https://econpapers.repec.org/RePEc:taf:apfiec:v:24:y:2014:i:14:p:939-948 | ปรับความผันผวนแล้วเกือบทุกตัวไม่เหลือผล | ไม่ระบุในบทคัดย่อ | ไม่ทราบ | บทคัดย่อ · โดย T4 [M14] | ไม่หนุนการสวนวันวิ่งแรง |
+| กองทุนบำนาญปรับพอร์ตดันราคาหุ้นและพันธบัตรเท่าไร | Harvey และคณะ https://www.nber.org/papers/w33554 | ผลค้น: 0.17% วันถัดไป คืนในสองสัปดาห์ | ไม่ระบุ · อาจแตะปี 2021+ | ไม่ทราบ | เปิดไม่ได้ · 403 เห็นเฉพาะผลค้น [M14] | คนละตลาดและคนละเหตุ |
 
 ## คำค้นที่ใช้แล้ว (2026-12-25)
 
@@ -1407,3 +1411,17 @@
   - retail broker leverage cut before weekend close OR news higher margin requirement XAUUSD forced position reduction price effect Friday hours evidence
   - gold spot intraday 2005-2019 per-trade mean return t-statistic trading rule conditional on day type inside day outside day trend day persistence hourly bars academic
   - Ramadan effect gold price returns volatility empirical spot gold futures 1990-2019
+- [M14] กองทุนคุมความผันผวนดันราคาแค่ไหน (T4) · ครบ 13 คำ:
+  - volatility targeting funds deleveraging after volatility spike price impact futures reversal gold
+  - volatility-managed portfolios leverage adjustment predicts returns price pressure "volatility targeting" flows return reversal days estimate equity futures paper
+  - trend-following funds trades predict futures returns market impact CTA position changes reversal after trend followers sell evidence basis points
+  - "The footprint of trend-following" Can CTAs really move the market
+  - risk parity and volatility control funds deleveraging predicts subsequent stock index returns after volatility increase empirical test price reversal working paper Khandani Lo OR "Office of Financial Research" OR Fed notes
+  - commodity futures managed money hedge funds forced position reductions VIX increase price pressure subsequent reversal "Convective risk flows" commodity futures
+  - gold futures return after volatility shock "realized volatility" jump next day next week return trend interaction momentum crash commodity futures momentum high volatility unwinding reversal
+  - "A Tale of Two Premiums" commodity futures speculators position changes liquidity provision weekly return reversal hedgers following week basis points
+  - Nagel "Evaporating liquidity" VIX predicts short-term reversal returns futures contracts commodities currencies liquidity provision returns after volatility rises evidence outside equities
+  - target volatility funds rebalancing demand forecast next-day index futures return "variable annuity" OR "managed volatility" OR "risk control" price impact regression reversal after rebalancing
+  - momentum trend-following losses after volatility jumps commodity futures time series momentum returns following high volatility shock rebound "volatility" gold futures event study hours days price recovery fire sale
+  - commodity futures price reaction to large one-day price changes shocks overreaction underreaction gold Applied Financial Economics abstract
+  - "The Unintended Consequences of Rebalancing" next day return basis points reversal two weeks threshold calendar rebalancing pension target date funds futures abstract
