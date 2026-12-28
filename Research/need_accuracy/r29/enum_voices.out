@@ -1,0 +1,8 @@
+checked {'dup': 34875, 'add': 11625, 'order': 11625, 'zero': 11625, 'low': 11625, 'cont': 11625, 'rho': 50, 'sumcap': 11625}
+failed {'dup': 0, 'add': 0, 'order': 0, 'zero': 0, 'low': 0, 'cont': 0, 'rho': 0, 'sumcap': 0} | not a real correlation, skipped 123
+5 and .5x5 5.500 | 5 and 1x2 6.000 | one 2 of ten 2.000
+1,1,x [np.float64(1.818), np.float64(1.84), np.float64(1.862)]
+checked {'dup': 0, 'add': 0, 'order': 150, 'zero': 0, 'low': 150, 'cont': 0, 'rho': 50, 'sumcap': 150}
+failed {'dup': 0, 'add': 0, 'order': 0, 'zero': 0, 'low': 0, 'cont': 0, 'rho': 0, 'sumcap': 0} | not a real correlation, skipped 0
+5 and .5x5 5.500 | 5 and 1x2 6.000 | one 2 of ten 2.000
+1,1,x [np.float64(1.818), np.float64(1.84), np.float64(1.862)]
