@@ -1,0 +1,99 @@
+none G 0.0 - paths 15 worlds 30 overlap trades/9y 0 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean +0.0015 ±0.0028 sd 0.0125 min -0.032 max +0.027 | above gold upper 0/30 (normal fit 0%) | at or below gold measured 29/30
+   1% mean -0.0012 ±0.0045 sd 0.0243 min -0.081 max +0.036 | above gold upper 0/30 (normal fit 0%) | at or below gold measured 6/30
+A15 G 0.1 K paths 3 worlds 6 overlap trades/9y 4720 outside quiet -0.010 late -0.011 (+ follow)
+   5% mean +0.0040 ±0.0031 sd 0.0076 min -0.010 max +0.013 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean -0.0005 ±0.0078 sd 0.0179 min -0.023 max +0.027 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 1/6
+A15 G 0.1 Z paths 3 worlds 6 overlap trades/9y 4720 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean -0.0001 ±0.0036 sd 0.0087 min -0.016 max +0.008 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean +0.0027 ±0.0101 sd 0.0235 min -0.031 max +0.040 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 1/6
+A15 G 0.15 K paths 3 worlds 6 overlap trades/9y 4720 outside quiet +0.005 late -0.001 (+ follow)
+   5% mean +0.0032 ±0.0033 sd 0.0071 min -0.009 max +0.013 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean -0.0010 ±0.0018 sd 0.0098 min -0.013 max +0.011 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 1/6
+A15 G 0.15 Z paths 3 worlds 6 overlap trades/9y 4720 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean +0.0071 ±0.0027 sd 0.0054 min -0.002 max +0.014 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean +0.0061 ±0.0055 sd 0.0087 min -0.006 max +0.014 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 0/6
+A15 G 0.2 K paths 3 worlds 6 overlap trades/9y 4720 outside quiet +0.020 late +0.009 (+ follow)
+   5% mean +0.0083 ±0.0025 sd 0.0052 min -0.002 max +0.012 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean -0.0009 ±0.0019 sd 0.0132 min -0.016 max +0.018 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 2/6
+A15 G 0.2 Z paths 3 worlds 6 overlap trades/9y 4720 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean +0.0097 ±0.0040 sd 0.0094 min -0.006 max +0.018 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean +0.0027 ±0.0022 sd 0.0093 min -0.007 max +0.021 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 0/6
+A15 G 0.25 K paths 3 worlds 6 overlap trades/9y 4720 outside quiet +0.036 late +0.019 (+ follow)
+   5% mean +0.0148 ±0.0036 sd 0.0079 min +0.001 max +0.021 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean +0.0079 ±0.0038 sd 0.0107 min +0.001 max +0.029 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 0/6
+A15 G 0.25 Z paths 3 worlds 6 overlap trades/9y 4720 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean +0.0230 ±0.0017 sd 0.0040 min +0.018 max +0.029 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 4/6
+   1% mean +0.0242 ±0.0044 sd 0.0086 min +0.010 max +0.035 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 0/6
+A60 G 0.1 K paths 6 worlds 12 overlap trades/9y 4700 outside quiet -0.007 late -0.009 (+ follow)
+   5% mean +0.0032 ±0.0056 sd 0.0139 min -0.017 max +0.032 | above gold upper 0/12 (normal fit 0%) | at or below gold measured 11/12
+   1% mean -0.0006 ±0.0104 sd 0.0265 min -0.043 max +0.034 | above gold upper 0/12 (normal fit 0%) | at or below gold measured 4/12
+A60 G 0.1 Z paths 6 worlds 12 overlap trades/9y 4700 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean +0.0026 ±0.0054 sd 0.0136 min -0.024 max +0.026 | above gold upper 0/12 (normal fit 0%) | at or below gold measured 12/12
+   1% mean -0.0002 ±0.0083 sd 0.0252 min -0.056 max +0.046 | above gold upper 0/12 (normal fit 0%) | at or below gold measured 2/12
+A60 G 0.15 K paths 6 worlds 12 overlap trades/9y 4700 outside quiet +0.009 late +0.003 (+ follow)
+   5% mean +0.0067 ±0.0044 sd 0.0113 min -0.011 max +0.027 | above gold upper 0/12 (normal fit 0%) | at or below gold measured 11/12
+   1% mean +0.0025 ±0.0099 sd 0.0256 min -0.047 max +0.031 | above gold upper 0/12 (normal fit 1%) | at or below gold measured 3/12
+A60 G 0.15 Z paths 6 worlds 12 overlap trades/9y 4700 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean +0.0067 ±0.0050 sd 0.0129 min -0.015 max +0.026 | above gold upper 0/12 (normal fit 0%) | at or below gold measured 11/12
+   1% mean +0.0009 ±0.0125 sd 0.0318 min -0.056 max +0.050 | above gold upper 0/12 (normal fit 2%) | at or below gold measured 5/12
+A60 G 0.2 K paths 6 worlds 12 overlap trades/9y 4700 outside quiet +0.026 late +0.014 (+ follow)
+   5% mean +0.0096 ±0.0050 sd 0.0128 min -0.010 max +0.036 | above gold upper 0/12 (normal fit 0%) | at or below gold measured 11/12
+   1% mean +0.0122 ±0.0112 sd 0.0273 min -0.036 max +0.048 | above gold upper 0/12 (normal fit 2%) | at or below gold measured 3/12
+A60 G 0.2 Z paths 6 worlds 12 overlap trades/9y 4700 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean +0.0169 ±0.0048 sd 0.0120 min -0.001 max +0.036 | above gold upper 0/12 (normal fit 0%) | at or below gold measured 9/12
+   1% mean +0.0171 ±0.0136 sd 0.0326 min -0.030 max +0.081 | above gold upper 1/12 (normal fit 6%) | at or below gold measured 3/12
+A60 G 0.25 K paths 6 worlds 12 overlap trades/9y 4700 outside quiet +0.044 late +0.026 (+ follow)
+   5% mean +0.0190 ±0.0065 sd 0.0162 min -0.004 max +0.044 | above gold upper 0/12 (normal fit 1%) | at or below gold measured 8/12
+   1% mean +0.0219 ±0.0080 sd 0.0217 min -0.031 max +0.045 | above gold upper 0/12 (normal fit 2%) | at or below gold measured 1/12
+A60 G 0.25 Z paths 6 worlds 12 overlap trades/9y 4700 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean +0.0338 ±0.0055 sd 0.0134 min +0.015 max +0.059 | above gold upper 0/12 (normal fit 3%) | at or below gold measured 4/12
+   1% mean +0.0529 ±0.0134 sd 0.0342 min -0.015 max +0.120 | above gold upper 3/12 (normal fit 33%) | at or below gold measured 1/12
+B15 G 0.1 K paths 3 worlds 6 overlap trades/9y 4786 outside quiet -0.007 late -0.012 (+ follow)
+   5% mean -0.0029 ±0.0043 sd 0.0079 min -0.012 max +0.009 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean -0.0112 ±0.0068 sd 0.0173 min -0.044 max +0.001 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 2/6
+B15 G 0.1 Z paths 3 worlds 6 overlap trades/9y 4786 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean -0.0020 ±0.0021 sd 0.0096 min -0.015 max +0.012 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean -0.0093 ±0.0035 sd 0.0197 min -0.037 max +0.017 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 2/6
+B15 G 0.15 K paths 3 worlds 6 overlap trades/9y 4786 outside quiet +0.010 late -0.003 (+ follow)
+   5% mean +0.0008 ±0.0038 sd 0.0063 min -0.005 max +0.009 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean -0.0198 ±0.0039 sd 0.0288 min -0.069 max +0.016 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 3/6
+B15 G 0.15 Z paths 3 worlds 6 overlap trades/9y 4786 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean -0.0025 ±0.0034 sd 0.0124 min -0.017 max +0.012 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean -0.0128 ±0.0028 sd 0.0219 min -0.043 max +0.012 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 3/6
+B15 G 0.2 K paths 3 worlds 6 overlap trades/9y 4786 outside quiet +0.027 late +0.006 (+ follow)
+   5% mean +0.0018 ±0.0019 sd 0.0072 min -0.006 max +0.012 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean -0.0238 ±0.0115 sd 0.0264 min -0.076 max -0.005 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 4/6
+B15 G 0.2 Z paths 3 worlds 6 overlap trades/9y 4786 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean +0.0032 ±0.0006 sd 0.0117 min -0.010 max +0.018 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean -0.0153 ±0.0095 sd 0.0272 min -0.065 max +0.016 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 2/6
+B15 G 0.25 K paths 3 worlds 6 overlap trades/9y 4786 outside quiet +0.045 late +0.015 (+ follow)
+   5% mean +0.0042 ±0.0026 sd 0.0100 min -0.009 max +0.018 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean -0.0148 ±0.0049 sd 0.0212 min -0.043 max +0.005 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 3/6
+B15 G 0.25 Z paths 3 worlds 6 overlap trades/9y 4786 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean +0.0198 ±0.0031 sd 0.0122 min -0.000 max +0.032 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 3/6
+   1% mean -0.0120 ±0.0073 sd 0.0185 min -0.046 max +0.008 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 3/6
+B60 G 0.1 K paths 3 worlds 6 overlap trades/9y 4744 outside quiet -0.004 late -0.012 (+ follow)
+   5% mean +0.0122 ±0.0012 sd 0.0050 min +0.008 max +0.021 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean +0.0053 ±0.0127 sd 0.0252 min -0.029 max +0.032 | above gold upper 0/6 (normal fit 1%) | at or below gold measured 2/6
+B60 G 0.1 Z paths 3 worlds 6 overlap trades/9y 4744 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean +0.0101 ±0.0037 sd 0.0101 min -0.006 max +0.025 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean +0.0116 ±0.0142 sd 0.0304 min -0.027 max +0.052 | above gold upper 0/6 (normal fit 3%) | at or below gold measured 2/6
+B60 G 0.15 K paths 3 worlds 6 overlap trades/9y 4744 outside quiet +0.015 late -0.003 (+ follow)
+   5% mean +0.0112 ±0.0023 sd 0.0085 min +0.001 max +0.023 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 6/6
+   1% mean +0.0164 ±0.0117 sd 0.0269 min -0.020 max +0.054 | above gold upper 0/6 (normal fit 3%) | at or below gold measured 1/6
+B60 G 0.15 Z paths 3 worlds 6 overlap trades/9y 4744 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean +0.0123 ±0.0031 sd 0.0099 min +0.001 max +0.027 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 5/6
+   1% mean +0.0041 ±0.0162 sd 0.0320 min -0.029 max +0.052 | above gold upper 0/6 (normal fit 2%) | at or below gold measured 2/6
+B60 G 0.2 K paths 3 worlds 6 overlap trades/9y 4744 outside quiet +0.034 late +0.006 (+ follow)
+   5% mean +0.0128 ±0.0044 sd 0.0100 min -0.004 max +0.026 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 5/6
+   1% mean +0.0170 ±0.0059 sd 0.0271 min -0.017 max +0.054 | above gold upper 0/6 (normal fit 3%) | at or below gold measured 1/6
+B60 G 0.2 Z paths 3 worlds 6 overlap trades/9y 4744 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean +0.0168 ±0.0032 sd 0.0090 min +0.001 max +0.027 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 5/6
+   1% mean +0.0145 ±0.0075 sd 0.0203 min -0.016 max +0.044 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 1/6
+B60 G 0.25 K paths 3 worlds 6 overlap trades/9y 4744 outside quiet +0.054 late +0.016 (+ follow)
+   5% mean +0.0150 ±0.0055 sd 0.0117 min -0.001 max +0.030 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 4/6
+   1% mean +0.0140 ±0.0064 sd 0.0233 min -0.015 max +0.044 | above gold upper 0/6 (normal fit 1%) | at or below gold measured 1/6
+B60 G 0.25 Z paths 3 worlds 6 overlap trades/9y 4744 outside quiet -0.000 late -0.000 (+ follow)
+   5% mean +0.0289 ±0.0038 sd 0.0067 min +0.019 max +0.037 | above gold upper 0/6 (normal fit 0%) | at or below gold measured 2/6
+   1% mean +0.0275 ±0.0102 sd 0.0292 min -0.016 max +0.068 | above gold upper 1/6 (normal fit 8%) | at or below gold measured 1/6

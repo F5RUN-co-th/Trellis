@@ -1,0 +1,10 @@
+route 1: parent = quiet cell, trades outside the overlap earn like the slow-finish cell | route 2: parent = late speed-up cell, outside earns like the busy cell
+each route: centre, upper with parent error only, upper with both errors | full line at 0.28 / 0.39
+  A tick run 15 hold 15: route 1 0.170 0.222 0.236 | route 2 0.128 0.198 0.216 | 0.196 / 0.231
+  B ผันผวน run 15 hold 15: route 1 0.139 0.189 0.202 | route 2 0.179 0.258 0.277 | 0.218 / 0.258
+  A tick run 60 hold 15: route 1 0.155 0.203 0.216 | route 2 0.180 0.244 0.260 | 0.174 / 0.203
+  B ผันผวน run 60 hold 15: route 1 0.126 0.169 0.181 | route 2 0.250 0.327 0.349 | 0.199 / 0.235
+  A tick run 15 hold 60: route 1 0.099 0.146 0.153 | route 2 0.118 0.183 0.202 | 0.203 / 0.219
+  B ผันผวน run 15 hold 60: route 1 0.071 0.118 0.127 | route 2 0.140 0.213 0.234 | 0.191 / 0.210
+  A tick run 60 hold 60: route 1 0.077 0.117 0.122 | route 2 0.113 0.177 0.205 | 0.210 / 0.225
+  B ผันผวน run 60 hold 60: route 1 0.077 0.120 0.125 | route 2 0.166 0.240 0.275 | 0.194 / 0.212

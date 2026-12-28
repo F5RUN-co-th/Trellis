@@ -1,0 +1,14 @@
+FIXED BEFORE RUNNING (2026-12-28, after reading in2_combo.tree, r11_cells.cells, t3/map2.py; no world has been run).
+Question: would the MA-1 tree have seen an effect that exists only where a run is quiet AND speeds up late (same window)?
+Gold (saved, hold 15): strongest 5% g +0.026, upper 0.060 (9003 trades). strongest 1% g -0.012, upper 0.068 (1829 trades).
+Tree: features, LGB settings, 200 rounds, way, target clip, daily cut-off from 60 days back, one trade at a time, yearly refit on all earlier years (9 years, first only trains) = copied from r11_cells.cells. Nothing simplified.
+World: sim2.path, intraday volatility half life 30 min sd 0.4 (matched on size to gold's cells), 2317 days. No other effect is planted.
+Noise replicas: several day-sign flips of the after-entry returns per price path (features stay, noise is new). Uncertainty is computed over price paths too.
+Plant: after-entry return += side*(-1)*b*v*sqrt(15), v = trailing volatility; b set per world so that trades of the overlap cell have g = G (0.10 0.15 0.20 0.25).
+Outside: Z = zero. K = strengths in quiet-only and late-only rows solved so that the parent cells keep -0.030 (quiet) and -0.025 (late).
+Variants: tick w60 (main, the open one), then vol w60, tick w15, vol w15.
+RULE 1 (as asked): gold closes G when share of worlds with tree g above gold's upper bound is >= 97.5% (95% corrected for two groups) at 5%, or at 1%. "Firm" when also the one-sided 95% Clopper-Pearson lower limit of that share is >= 95%.
+RULE 2 (direct test, second line, less strict because gold's bound already contains noise): gold closes G when <= 2.5% of worlds give tree g at or below gold's MEASURED value, at 5% (0.026) or at 1% (-0.012).
+A variant counts as closed only if both outside versions Z and K close.
+Smallest visible strength: smallest G (linear interpolation between grid points) with >= 80% of worlds above gold's upper bound, per group.
+No-signal world must give mean g within 2 se of 0 and exceed the upper bounds in <= 2.5%.
