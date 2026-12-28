@@ -1,0 +1,32 @@
+w tau hold rho delay | r theory | r sim +-se | g top10% sim
+0.1 4 5 1 0 | 0.1631 | 0.1613 +-0.0016 | 0.3183
+0.1 4 5 1 1 | 0.1270 | 0.1296 +-0.0016 | 0.2562
+0.1 4 5 0.3 0 | 0.0489 | 0.0481 +-0.0016 | 0.1001
+0.1 30 37 1 0 | 0.1481 | 0.1524 +-0.0043 | 0.3196
+0.1 30 37 1 1 | 0.1433 | 0.1449 +-0.0043 | 0.2802
+0.1 30 37 0.3 1 | 0.0430 | 0.0465 +-0.0043 | 0.0972
+0.01 4 5 1 0 | 0.0509 | 0.0505 +-0.0016 | 0.1024
+0.01 30 37 1 0 | 0.0460 | 0.0479 +-0.0043 | 0.0991
+0.3 30 37 1 1 | 0.2593 | 0.2691 +-0.0043 | 0.4860
+0.3 30 37 0.3 1 | 0.0778 | 0.0741 +-0.0043 | 0.1384
+control, permanent impact, w .33 (like gold minute R2 .30-.37)
+tau 4 hold 5 | r -0.0004 +-0.0016 | g -0.0044
+tau 30 hold 37 | r 0.0039 +-0.0043 | g -0.0156
+line g: sigma n | $0.39 | $0.28
+1.45 1000 | 0.379 | 0.303
+1.45 2000 | 0.328 | 0.252
+2.9 700 | 0.222 | 0.184
+4.5 250 | 0.241 | 0.217
+4.5 500 | 0.201 | 0.176
+4.5 1000 | 0.193 | 0.169
+41 250 | 0.848 | 0.846
+needed rho*sqrt(w), best hold no delay, top10% (r*2.024): 
+0.148 r 0.0731  rho*sqrt(w) 0.162  w at rho1 0.026  lowest rho if w=1 0.162
+0.175 r 0.0865  rho*sqrt(w) 0.192  w at rho1 0.037  lowest rho if w=1 0.192
+0.28 r 0.1383  rho*sqrt(w) 0.307  w at rho1 0.094  lowest rho if w=1 0.307
+gold bound from OF-1 one-minute imbalance -> next 5 min; |c|: point .0063 rounding .0255 inflated .158/2.892
+c 0.0063 | tau 2: w 0.0002 g10 best 0.018 late1 0.011 | tau 4: w 0.0004 g10 best 0.020 late1 0.016 | tau 8: w 0.0009 g10 best 0.029 late1 0.026 | tau 15: w 0.0025 g10 best 0.047 late1 0.044 | tau 30: w 0.0084 g10 best 0.085 late1 0.083
+c 0.0255 | tau 2: w 0.0039 g10 best 0.071 late1 0.043 | tau 4: w 0.0064 g10 best 0.082 late1 0.064 | tau 8: w 0.0150 g10 best 0.119 late1 0.105 | tau 15: w 0.0403 g10 best 0.191 late1 0.179 | tau 30: w 0.1370 g10 best 0.354 late1 0.342
+c 0.0546 | tau 2: w 0.0176 g10 best 0.152 late1 0.092 | tau 4: w 0.0291 g10 best 0.176 late1 0.137 | tau 8: w 0.0683 g10 best 0.257 late1 0.227 | tau 15: w 0.1826 g10 best 0.419 late1 0.392 | tau 30: w 0.6146 g10 best 0.861 late1 0.832
+daily information spread evenly: g_hold = g_day*sqrt(h/H); needed g_day for .241 at 36 of 1380 min: 1.49
+smallest r seen (80%, one-sided 5%): 8 ITCH days 5-min 0.100, 37-min 0.278 ; FINRA 137 months 5-min 0.0052

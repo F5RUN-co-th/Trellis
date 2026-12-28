@@ -1,0 +1,53 @@
+cells 162 | null mean abs z max 2.28 | mean corr 0.33
+CHECK planted worlds: recover w (3 runs each)
+ planted 0.03 30 theory/sim mean 0.0020/0.0073 fit lo 0.0000 est 0.0426 hi 0.0926 z0 1.5
+ planted 0.03 30 theory/sim mean 0.0020/0.0078 fit lo 0.0168 est 0.0679 hi 0.1081 z0 2.3
+ planted 0.03 30 theory/sim mean 0.0020/-0.0000 fit lo 0.0000 est 0.0168 hi 0.0679 z0 0.5
+ planted 0.03 120 theory/sim mean 0.0033/0.0007 fit lo 0.0000 est 0.0196 hi 0.0679 z0 0.7
+ planted 0.03 120 theory/sim mean 0.0033/0.0022 fit lo 0.0000 est 0.0365 hi 0.0793 z0 1.1
+ planted 0.03 120 theory/sim mean 0.0033/0.0036 fit lo 0.0000 est 0.0267 hi 0.0793 z0 0.9
+ planted 0.1 120 theory/sim mean 0.0114/0.0143 fit lo 0.0679 est 0.1263 hi 0.1722 z0 4.5
+ planted 0.1 120 theory/sim mean 0.0114/0.0088 fit lo 0.0365 est 0.0926 hi 0.1475 z0 3.2
+ planted 0.1 120 theory/sim mean 0.0114/0.0170 fit lo 0.0581 est 0.1263 hi 0.1722 z0 4.0
+
+F1 what the 5-minute number says about g (rho 1): slope of g per unit c5, and 1 se of c5 (0.0150)
+ tau 4: g = 2 x c5 -> 0.014 +- 0.034 (hold 10)
+ tau 15: g = 7 x c5 -> 0.044 +- 0.104 (hold 20)
+ tau 30: g = 13 x c5 -> 0.083 +- 0.196 (hold 37)
+ tau 60: g = 24 x c5 -> 0.153 +- 0.363 (hold 45)
+ tau 120: g = 48 x c5 -> 0.300 +- 0.714 (hold 90)
+ tau 240: g = 86 x c5 -> 0.544 +- 1.293 (hold 120)
+
+F2 price-only bound per tau (one-sided 95% each side), then with the COMEX number; g at rho, line at same hold, 1 min late, top 10%
+volatility-mix factor 1
+ tau    2 | price z0 +0.85 w lo 0.0000 est 0.0793 hi 0.2012 | comex hi 0.0057 | joint est 0.0003 hi 0.0057 | at hi: hold 5 g by rho 0.1:0.005 0.3:0.014 0.5:0.024 0.7:0.033 1.0:0.048 line .39 0.273 need rho 5.71 | .28 need 4.33 top1% 4.44 | at est g 0.010 need 27.00
+ tau    4 | price z0 +0.82 w lo 0.0000 est 0.0497 hi 0.1475 | comex hi 0.0090 | joint est 0.0005 hi 0.0090 | at hi: hold 10 g by rho 0.1:0.007 0.3:0.021 0.5:0.035 0.7:0.049 1.0:0.069 line .39 0.221 need rho 3.18 | .28 need 2.51 top1% 2.78 | at est g 0.016 need 13.93
+ tau    8 | price z0 +0.65 w lo 0.0000 est 0.0267 hi 0.0926 | comex hi 0.0196 | joint est 0.0014 hi 0.0229 | at hi: hold 15 g by rho 0.1:0.013 0.3:0.038 0.5:0.063 0.7:0.088 1.0:0.126 line .39 0.203 need rho 1.61 | .28 need 1.31 top1% 1.67 | at est g 0.031 need 6.54
+ tau   15 | price z0 +0.38 w lo 0.0000 est 0.0144 hi 0.0679 | comex hi 0.0581 | joint est 0.0042 hi 0.0426 | at hi: hold 20 g by rho 0.1:0.018 0.3:0.055 0.5:0.092 0.7:0.129 1.0:0.184 line .39 0.196 need rho 1.07 | .28 need 0.89 top1% 1.27 | at est g 0.057 need 3.44
+ tau   30 | price z0 +0.04 w lo 0.0000 est 0.0010 hi 0.0497 | comex hi 0.2012 | joint est 0.0042 hi 0.0426 | at hi: hold 37 g by rho 0.1:0.019 0.3:0.056 0.5:0.093 0.7:0.131 1.0:0.187 line .39 0.194 need rho 1.04 | .28 need 0.90 top1% 1.43 | at est g 0.058 need 3.34
+ tau   60 | price z0 -0.31 w lo 0.0000 est 0.0000 hi 0.0365 | comex hi 0.6964 | joint est 0.0010 hi 0.0312 | at hi: hold 45 g by rho 0.1:0.015 0.3:0.046 0.5:0.077 0.7:0.107 1.0:0.153 line .39 0.197 need rho 1.28 | .28 need 1.14 top1% 2.00 | at est g 0.028 need 7.10
+ tau  120 | price z0 -0.62 w lo 0.0000 est 0.0000 hi 0.0312 | comex hi 0.9500 | joint est 0.0001 hi 0.0312 | at hi: hold 90 g by rho 0.1:0.015 0.3:0.046 0.5:0.077 0.7:0.108 1.0:0.154 line .39 0.223 need rho 1.45 | .28 need 1.32 top1% 2.50 | at est g 0.009 need 23.81
+ tau  240 | price z0 -0.88 w lo 0.0000 est 0.0000 hi 0.0267 | comex hi 0.9500 | joint est 0.0000 hi 0.0312 | at hi: hold 120 g by rho 0.1:0.014 0.3:0.042 0.5:0.070 0.7:0.099 1.0:0.141 line .39 0.242 need rho 1.72 | .28 need 1.61 top1% 3.25 | at est g 0.003 need 96.35
+ tau  480 | price z0 -1.07 w lo 0.0000 est 0.0000 hi 0.0267 | comex hi 0.9500 | joint est 0.0000 hi 0.0365 | at hi: hold 180 g by rho 0.1:0.014 0.3:0.042 0.5:0.070 0.7:0.098 1.0:0.140 line .39 0.277 need rho 1.98 | .28 need 1.89 top1% 3.99 | at est g 0.002 need 120.05
+ tau  960 | price z0 -1.18 w lo 0.0000 est 0.0000 hi 0.0312 | comex hi 0.9500 | joint est 0.0000 hi 0.0497 | at hi: hold 240 g by rho 0.1:0.014 0.3:0.042 0.5:0.071 0.7:0.099 1.0:0.142 line .39 0.309 need rho 2.18 | .28 need 2.11 top1% 4.61 | at est g 0.002 need 154.33
+volatility-mix factor 0.8
+ tau    2 | price z0 +0.85 w lo 0.0000 est 0.0926 hi 0.2349 | comex hi 0.0057 | joint est 0.0003 hi 0.0057 | at hi: hold 5 g by rho 0.1:0.004 0.3:0.011 0.5:0.019 0.7:0.027 1.0:0.038 line .39 0.273 need rho 7.14 | .28 need 5.42 top1% 5.55 | at est g 0.008 need 33.75
+ tau    4 | price z0 +0.82 w lo 0.0000 est 0.0581 hi 0.1722 | comex hi 0.0090 | joint est 0.0004 hi 0.0090 | at hi: hold 10 g by rho 0.1:0.006 0.3:0.017 0.5:0.028 0.7:0.039 1.0:0.056 line .39 0.221 need rho 3.98 | .28 need 3.14 top1% 3.48 | at est g 0.012 need 18.82
+ tau    8 | price z0 +0.65 w lo 0.0000 est 0.0365 hi 0.1263 | comex hi 0.0196 | joint est 0.0012 hi 0.0229 | at hi: hold 15 g by rho 0.1:0.010 0.3:0.030 0.5:0.051 0.7:0.071 1.0:0.101 line .39 0.203 need rho 2.01 | .28 need 1.64 top1% 2.09 | at est g 0.023 need 8.84
+ tau   15 | price z0 +0.38 w lo 0.0000 est 0.0168 hi 0.0926 | comex hi 0.0581 | joint est 0.0036 hi 0.0426 | at hi: hold 20 g by rho 0.1:0.015 0.3:0.044 0.5:0.073 0.7:0.103 1.0:0.147 line .39 0.196 need rho 1.33 | .28 need 1.11 top1% 1.59 | at est g 0.042 need 4.65
+ tau   30 | price z0 +0.04 w lo 0.0000 est 0.0014 hi 0.0581 | comex hi 0.2012 | joint est 0.0048 hi 0.0497 | at hi: hold 37 g by rho 0.1:0.016 0.3:0.049 0.5:0.081 0.7:0.113 1.0:0.162 line .39 0.194 need rho 1.20 | .28 need 1.03 top1% 1.65 | at est g 0.050 need 3.87
+ tau   60 | price z0 -0.31 w lo 0.0000 est 0.0000 hi 0.0497 | comex hi 0.6964 | joint est 0.0014 hi 0.0426 | at hi: hold 45 g by rho 0.1:0.014 0.3:0.043 0.5:0.072 0.7:0.101 1.0:0.144 line .39 0.197 need rho 1.37 | .28 need 1.22 top1% 2.14 | at est g 0.026 need 7.60
+ tau  120 | price z0 -0.62 w lo 0.0000 est 0.0000 hi 0.0365 | comex hi 0.9500 | joint est 0.0002 hi 0.0365 | at hi: hold 90 g by rho 0.1:0.013 0.3:0.040 0.5:0.067 0.7:0.093 1.0:0.133 line .39 0.223 need rho 1.68 | .28 need 1.53 top1% 2.89 | at est g 0.009 need 23.58
+ tau  240 | price z0 -0.88 w lo 0.0000 est 0.0000 hi 0.0365 | comex hi 0.9500 | joint est 0.0000 hi 0.0365 | at hi: hold 120 g by rho 0.1:0.012 0.3:0.037 0.5:0.061 0.7:0.085 1.0:0.122 line .39 0.242 need rho 1.99 | .28 need 1.86 top1% 3.75 | at est g 0.002 need 120.44
+ tau  480 | price z0 -1.07 w lo 0.0000 est 0.0000 hi 0.0365 | comex hi 0.9500 | joint est 0.0000 hi 0.0426 | at hi: hold 180 g by rho 0.1:0.012 0.3:0.036 0.5:0.060 0.7:0.085 1.0:0.121 line .39 0.277 need rho 2.29 | .28 need 2.19 top1% 4.61 | at est g 0.002 need 150.06
+ tau  960 | price z0 -1.18 w lo 0.0000 est 0.0000 hi 0.0365 | comex hi 0.9500 | joint est 0.0000 hi 0.0581 | at hi: hold 240 g by rho 0.1:0.012 0.3:0.037 0.5:0.061 0.7:0.086 1.0:0.122 line .39 0.309 need rho 2.52 | .28 need 2.44 top1% 5.33 | at est g 0.002 need 192.91
+
+F4 lowest rho if pressure were nearly all swing (w .99), line at same hold
+ tau 2: $0.39 0.232 (hold 30, line 0.192) | $0.28 0.194 (hold 20, line 0.163)
+ tau 4: $0.39 0.178 (hold 30, line 0.192) | $0.28 0.150 (hold 20, line 0.163)
+ tau 8: $0.39 0.157 (hold 30, line 0.192) | $0.28 0.135 (hold 30, line 0.166)
+ tau 15: $0.39 0.153 (hold 45, line 0.197) | $0.28 0.134 (hold 37, line 0.170)
+ tau 30: $0.39 0.161 (hold 60, line 0.205) | $0.28 0.145 (hold 45, line 0.175)
+ tau 60: $0.39 0.182 (hold 90, line 0.223) | $0.28 0.167 (hold 60, line 0.186)
+ tau 120: $0.39 0.216 (hold 120, line 0.242) | $0.28 0.203 (hold 90, line 0.208)
+ tau 240: $0.39 0.270 (hold 180, line 0.277) | $0.28 0.257 (hold 120, line 0.229)
