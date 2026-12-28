@@ -37,10 +37,15 @@ def events(t, P, V=None, mult=None):
     return {k: sorted(v) for k, v in out.items()}
 
 
+def voters(t, P, V, m):
+    """→ นาทีที่แท่ง m นาทีปิด, {อินดิเคเตอร์ตามแนวโน้ม: ฝั่งของแต่ละแท่ง}"""
+    import in1_path as Q, in1_ind as I
+    end, *x = Q.bars(t, np.vstack([P, V]), m); return end, {n: np.sign(np.nan_to_num(np.asarray(y, float))) for n, y in I.signals(*x, end).items() if n[0] == "T"}
+
+
 def trend(t, P, V, m):
     """เสียงรวมของอินดิเคเตอร์ตามแนวโน้มทุกตัวบนแท่ง m นาที → [(นาทีที่แท่งปิด, ฝั่งใหม่)] เมื่อเสียงข้างมากกลับฝั่ง"""
-    import in1_path as Q, in1_ind as I
-    end, *x = Q.bars(t, np.vstack([P, V]), m); s = np.sign(sum(np.sign(np.nan_to_num(np.asarray(y, float))) for n, y in I.signals(*x, end).items() if n[0] == "T")); k = np.flatnonzero(s != 0); return [(int(end[b]), int(s[b])) for a, b in zip(k[:-1], k[1:]) if s[a] != s[b]]
+    end, v = voters(t, P, V, m); s = np.sign(sum(v.values())); k = np.flatnonzero(s != 0); return [(int(end[b]), int(s[b])) for a, b in zip(k[:-1], k[1:]) if s[a] != s[b]]
 
 
 def dense(t, P, V):
@@ -95,7 +100,7 @@ def signals(t, P, V, other=None, mult=None, rows=ROWS):
             if b - a >= 60: u, v = P[1][a:b + 1], P[2][a:b + 1]; order[j] = (t[a + u.argmax()] - t[a + v.argmin()]) / (t[b] - t[a]); pos[j] = (P[3][b] - v.min()) / (u.max() - v.min()) - .5 if u.max() > v.min() else 0.
     if 63 in rows: put(63, "", q, B.hard(order, d, .1))
     if 45 in rows:                                                                                     # เครื่องหมายของความสัมพันธ์เรียนจากวันซื้อขายที่จบแล้ว W วันล่าสุด
-        i = np.searchsorted(cap.end, q, "right"); i -= i[0]; n = i[-1] + 1; vol = np.sqrt(np.maximum(s2[k + 1] - s2[np.maximum(k + 1 - DAY, 0)], 0) / DAY); live = k > DAY
+        i = np.unique(np.searchsorted(cap.end, q, "right"), return_inverse=True)[1]; n = i[-1] + 1; vol = np.sqrt(np.maximum(s2[k + 1] - s2[np.maximum(k + 1 - DAY, 0)], 0) / DAY); live = k > DAY
         for name, x in (("การวิ่ง 60 นาที", np.where(live, g.ret(q - 60, q) / (vol * 60 ** .5), np.nan)), ("ตำแหน่งในกรอบ", pos)):
             x = np.clip(x, -4, 4); y = np.where(live, (g.at(np.minimum(cap.next(q), t[-1] + 1), 300) - g.at(q)) / vol, np.nan); m = np.isfinite(x * y); A = np.r_[0., np.cumsum(np.bincount(i, np.where(m, x * y, 0), n))]
             for W in (5, 20, 60, 250): s = np.where(np.arange(n) >= W, A[:-1] - A[np.maximum(np.arange(n) - W, 0)], 0); put(45, f"{name} {W} วัน", q, np.sign(s[i]) * B.hard(x, d, .1))
@@ -151,9 +156,14 @@ def selftest():
     low = []
     for n in full:
         a = full[n]; assert (np.diff(a[0]) > 0).all() and (a[2] > a[0]).all(), n
-        if n[0] == 75 or n[0] in (70, 72, 74) and not n[1].startswith("ทอง"): continue                              # 75 ซื้ออย่างเดียว · 70 72 74 ทิศมาจากตลาดอื่นซึ่งไม่ได้กลับ
+        if n[0] in (75, 331) or n[0] in (70, 72, 74) and not n[1].startswith("ทอง"): continue                       # 75 ซื้ออย่างเดียว · 70 72 74 ทิศมาจากตลาดอื่นซึ่งไม่ได้กลับ · 331 ตรวจทีละเสียงข้างล่าง
         x = set(zip(a[0].tolist(), a[1].tolist())); same = [len(x & y) / max(len(x), len(y), 1) for y in (set(zip(m[n][0].tolist(), (-m[n][1]).tolist())) for m in M)]
         if max(same) < .97: low.append((n[:2], n[4], len(x), [round(z, 3) for z in same]))
+    for m in (60, 240):                                                                                    # 331 รวมเสียงจากสูตรทั้งสองแบบ จึงไม่มีการกลับราคาแบบเดียวที่ตรงทุกเสียง: ตรวจทีละเสียง ผลรวมของเครื่องหมายกลับทิศตามเสียงเอง
+        v, *R = [voters(t, x, V, m)[1] for x in (P, 1500 ** 2 / P[[0, 2, 1, 3]], K - P[[0, 2, 1, 3]])]; assert len(v) > 50, len(v)
+        for n in v:
+            on = v[n] != 0; same = [float(((v[n] == -r[n]) & on).sum() / max(on.sum(), (r[n] != 0).sum(), 1)) for r in R]
+            if max(same) < .97: low.append((331, m, n, int(on.sum()), [round(z, 3) for z in same]))
     assert not low, low                                                                                    # กลับราคา = กลับทิศ ทุกสูตรต้องผ่านอย่างน้อยหนึ่งแบบ
     print("SELFTEST PASS ช่อง", len(full), "แถว", len({n[0] for n in full})); print("สัญญาณต่อปีบนราคาจำลอง:", " · ".join(f"{n[0]} {n[1]}={len(v[0]) / (t[-1] - t[0]) * 525600:.0f}" for n, v in full.items() if n[4] == F.END or n[4][1] == 60))
 
