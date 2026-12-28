@@ -149,9 +149,9 @@ def r300(d):
     return out
 
 
-def hmm(r, week, tr_end, iters=50):
-    """สองสถานะ ค่าเฉลี่ยศูนย์ ความแกว่งต่างกัน · ลำดับแยกตามสัปดาห์เริ่มจากสัดส่วนคงที่ · EM บนแถวก่อน tr_end → ความน่าจะเป็นสถานะแกว่งมากของทุกแถว (กรองไปข้างหน้า)"""
-    u, f, n = np.unique(week, return_index=True, return_counts=True); L = n.max(); R = np.full((len(u), L), np.nan); i = np.searchsorted(u, week); R[i, np.arange(len(r)) - f[i]] = r; has = np.isfinite(R); R = np.where(has, R, 0.); use = np.arange(len(u)) < np.searchsorted(f, tr_end, "right") - 1; sd0 = np.sqrt((R[use] ** 2).sum() / has[use].sum()); sd = np.array([.6, 1.6]) * sd0; A = np.array([[.95, .05], [.05, .95]])
+def hmm(r, week, tr_end, iters=50, begin=0):
+    """สองสถานะ ค่าเฉลี่ยศูนย์ ความแกว่งต่างกัน · ลำดับแยกตามสัปดาห์เริ่มจากสัดส่วนคงที่ · EM บนแถวตั้งแต่ begin ถึงก่อน tr_end → ความน่าจะเป็นสถานะแกว่งมากของทุกแถว (กรองไปข้างหน้า)"""
+    u, f, n = np.unique(week, return_index=True, return_counts=True); L = n.max(); R = np.full((len(u), L), np.nan); i = np.searchsorted(u, week); R[i, np.arange(len(r)) - f[i]] = r; has = np.isfinite(R); R = np.where(has, R, 0.); use = (f >= begin) & (np.arange(len(u)) < np.searchsorted(f, tr_end, "right") - 1); sd0 = np.sqrt((R[use] ** 2).sum() / has[use].sum()); sd = np.array([.6, 1.6]) * sd0; A = np.array([[.95, .05], [.05, .95]])
     def forward(E):
         pi = np.array([A[1, 0], A[0, 1]]); pi = pi / pi.sum(); a = np.empty(E.shape); s = np.empty(E.shape[:2]); x = np.tile(pi, (len(E), 1))
         for k in range(E.shape[1]): x = x * E[:, k]; s[:, k] = x.sum(1); x = x / s[:, k:k + 1]; a[:, k] = x; x = x @ A
@@ -167,15 +167,15 @@ def hmm(r, week, tr_end, iters=50):
 def states255(d):
     """HMM และ Kalman · ผลตอบแทน 15 นาที ÷ ผันผวน"""
     x = (d.at(d.q) - d.at(d.q - 15)) / (d.u * 15 ** .5); ok = np.isfinite(x); q, r, u, k = d.q[ok], np.clip(x[ok], -8, 8), d.u[ok], np.arange(ok.sum()); wk = (q // DAY + 3) // 7; out = {}
-    ends = {int(Y): int(np.flatnonzero(year(q - 1) == Y)[0]) for Y in np.unique(year(q - 1))[1:]}; hi = {}; lam = (.001, .01, .1); slope, like = [], []
+    start = int(np.searchsorted(q, 22089600)); ends = {int(Y): int(np.flatnonzero(year(q - 1) == Y)[0]) for Y in np.unique(year(q - 1))[1:]}; hi = {}; lam = (.001, .01, .1); slope, like = [], []
     for l in lam:                                                                                                    # ความชันเดินสุ่ม ผลตอบแทน = ความชัน + เสียง · ค่าคงตัวของตัวกรอง
         p = (l + (l * l + 4 * l) ** .5) / 2; g = p / (p + 1); s = lfilter([g], [1, g - 1], r); e = r - np.r_[0., s[:-1]]; slope.append(s / (p - g * p) ** .5); like.append((e * e / (p + 1), np.log(p + 1)))
     for h in (15, 60):
         y, z = d.label(q, h, u)
         def fh(tr, te, Y):
-            if Y not in hi: hi[Y] = hmm(r, wk, ends[Y])
+            if Y not in hi: hi[Y] = hmm(r, wk, ends[Y], begin=start)
             w = hi[Y]; one = lambda v: (v[tr] * y[tr] * r[tr]).sum() / max((v[tr] * r[tr] ** 2).sum(), 1); a, b = one(w), one(1 - w); return (w[te] * a + (1 - w[te]) * b) * r[te]   # ความชันของการวิ่ง 15 นาทีแยกตามสถานะ จึงสมมาตรขึ้นลง
-        def fk(tr, te, Y): n = ends[Y]; s2 = [(a[:n].mean(), c) for a, c in like]; j = int(np.argmin([np.log(a) + c for a, c in s2])); s = slope[j]; return s[te] * np.sign((s[tr] * y[tr]).sum())
+        def fk(tr, te, Y): n = ends[Y]; s2 = [(a[start:n].mean(), c) for a, c in like]; j = int(np.argmin([np.log(a) + c for a, c in s2])); s = slope[j]; return s[te] * np.sign((s[tr] * y[tr]).sum())
         out["HMM", h] = (q, walk(q, y, z, np.ones(len(q), bool), fh)); out["Kalman", h] = (q, walk(q, y, z, np.ones(len(q), bool), fk))
     return out
 
