@@ -199,7 +199,9 @@ def states255(d):
 def bars0(x):
     """persistence มิติ 0 ของค่าต่ำ (sublevel) ของเส้นหนึ่งมิติ: ความยาวของทุกคู่ (ไม่รวมคู่ที่ไม่จบ)"""
     st, out = [], []                                                                                                # กองซ้อนของ (ต่ำสุดของแอ่ง, สันขวา) · รวมแอ่งที่ตื้นกว่าเมื่อข้ามสัน
-    x = x.tolist(); n = len(x); k = [0] + [i for i in range(1, n - 1) if (x[i] - x[i - 1]) * (x[i + 1] - x[i]) < 0 or x[i] == x[i - 1] and False] + [n - 1]; v = [x[i] for i in k]
+    x = np.asarray(x, float); x = x[np.r_[True, x[1:] != x[:-1]]].tolist(); n = len(x)                              # ราคาเท่ากันติดกันนับเป็นจุดเดียว ไม่งั้นยอดหรือก้นที่แบนหาย
+    if n < 2: return np.array([0.])
+    v = [x[i] for i in [0] + [i for i in range(1, n - 1) if (x[i] - x[i - 1]) * (x[i + 1] - x[i]) < 0] + [n - 1]]
     for i, a in enumerate(v):
         low = (i == 0 or v[i - 1] > a) and (i == len(v) - 1 or v[i + 1] > a); top = 0 < i < len(v) - 1 and v[i - 1] < a and v[i + 1] < a
         if low: st.append([a, None])
@@ -209,6 +211,24 @@ def bars0(x):
             st[-1][1] = a
     while len(st) > 1: m, _ = st.pop(); w, s = st.pop(); out.append(s - max(m, w)); st.append([min(m, w), None])
     return np.sort(np.array(out if out else [0.]))[::-1]
+
+
+def bars0_check():
+    """เทียบ bars0 กับวิธีรวมกลุ่มจากค่าต่ำไปสูง (แอ่งที่ตื้นกว่าจบก่อน) บนเส้นขั้นบันไดที่มีช่วงแบน และเส้นต่อเนื่อง"""
+    g = np.random.default_rng(3)
+    for m in range(600):
+        n = int(g.integers(1, 60)); x = np.cumsum(g.integers(-2, 3, n) if m % 2 else g.normal(0, 1, n)).astype(float); low, out = {}, []
+        def root(i):
+            while up[i] != i: i = up[i]
+            return i
+        up = {}
+        for i in np.argsort(x, kind="stable").tolist():
+            up[i] = i; low[i] = x[i]
+            for j in (i - 1, i + 1):
+                if j in up:
+                    a, b = sorted((root(i), root(j)), key=lambda r: low[r])
+                    if a != b: out += [x[i] - low[b]] if x[i] > low[b] else []; up[b] = a
+        a, b = bars0(x), np.sort(np.array(out or [0.]))[::-1]; assert len(a) == len(b) and np.allclose(a, b), (x.tolist(), a, b)
 
 
 def shape255(d):
@@ -364,7 +384,7 @@ def selftest(names):
     RL บนราคาสุ่มแทบไม่เปิดไม้เมื่อคิดต้นทุน จึงตรวจซ้ำแบบไม่คิดต้นทุนให้มีไม้จริง"""
     from sig_bars import fake
     from sig_more import events
-    q = np.arange(1, 90 * DAY, 60); g = np.random.default_rng(2); same = ranks(q, np.full(len(q), .3)); two = ranks(q, np.where(np.arange(len(q)) % 20 == 7, .5, -.3)); mix = ranks(q, g.normal(0, 1, len(q))); late60 = q > 60 * DAY
+    bars0_check(); q = np.arange(1, 90 * DAY, 60); g = np.random.default_rng(2); same = ranks(q, np.full(len(q), .3)); two = ranks(q, np.where(np.arange(len(q)) % 20 == 7, .5, -.3)); mix = ranks(q, g.normal(0, 1, len(q))); late60 = q > 60 * DAY
     assert not pick(q, same, .1).any() and np.array_equal(pick(q, two, .05)[late60] != 0, (np.arange(len(q)) % 20 == 7)[late60]) and abs((pick(q, mix, .05)[late60] != 0).mean() - .05) < .02, "อันดับเมื่อคะแนนเท่ากัน"
     t, P, V, X = fake(first=15300, n=1000); jobs = (np.arange(15310, 16300, 30) * DAY + 930); full, bad = Data(t, P, V, X, jobs), []; g = np.random.default_rng(5); lo = t[0] + 740 * DAY; ev = np.array([e[0] for e in events(t, P)["ทะลุ"]]); hr = full.q[(full.q % 60 == 0) & (full.q % DAY >= 360) & (full.q % DAY <= 1260)]
     cuts = [int(g.choice(x[x > lo])) for x in (full.q, hr, ev)]; print("จุดตัด", cuts, flush=True); part = [(cut, Data(np.r_[t[k], cut], np.c_[P[:, k], np.full(4, P[3][k][-1])], np.r_[V[k], 1.], {n: tuple(x[a[0] <= cut] for x in a) for n, a in X.items()}, jobs)) for cut in cuts for k in [t < cut]]
@@ -383,10 +403,10 @@ def selftest(names):
 
 def follow_world(b=.05, seed=8):
     """ราคาจำลองที่วิ่ง 15 นาทีแล้วไปต่อ: แรงต่อนาที = b × ความแกว่ง × tanh(การวิ่ง 15 นาที ÷ ความแกว่งของมัน)"""
-    from sig_bars import fake
+    from sig_bars import cents, fake
     t, P, V, X = fake(seed, n=1000); g = np.random.default_rng(seed); n = len(t); z = np.repeat(np.exp(g.normal(0, .4, n // 97 + 1)), 97)[:n]; e = (g.normal(0, 1, n) * z).tolist(); z = z.tolist(); c = [0.] * n; f = 1 / 15 ** .5
     for i in range(1, n): c[i] = c[i - 1] + 2e-4 * (e[i] + b * z[i] * np.tanh((c[i - 1] - c[max(i - 16, 0)]) / 2e-4 / z[i] * f))
-    c = np.log(1500) + np.array(c); o = np.r_[c[0], c[:-1]]; u = 5e-5 * g.exponential(1, (2, n)); return t, np.exp(np.stack([o, np.maximum(o, c) + u[0], np.minimum(o, c) - u[1], c])), V, X
+    c = np.log(1500) + np.array(c); o = np.r_[c[0], c[:-1]]; u = 5e-5 * g.exponential(1, (2, n)); return t, cents(np.exp(np.stack([o, np.maximum(o, c) + u[0], np.minimum(o, c) - u[1], c]))), V, X
 
 
 def planted(names):
