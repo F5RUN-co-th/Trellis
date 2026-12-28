@@ -1,0 +1,301 @@
+"""r29 วิธีเรียน: คะแนนมีทิศของทุกจุดตัดสินใจ สอนด้วยปีก่อนหน้าเท่านั้น (นิยาม defs.LEARN) · ใช้ราคากลาง
+run(ชื่อ, ชุดข้อมูล) → {(แบบ, เวลาถือ): (นาทีตัดสินใจ, คะแนน)} · คะแนน 0 = ยังไม่มีปีสอน · เลือกแรงสุดเทียบ 60 วันก่อนหน้าด้วย pick()
+แถวสอน = ผลที่จบก่อนวันแรกของปีที่ทำนาย · usage: learn.py --selftest [ชื่อ …]"""
+import datetime as D, os, sys, time
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "..", "Scripts")]
+import in1_path as Q, in2_combo as I, r11_cells as M, defs as F
+from market import PRICE, vol as vol24
+from sig_bars import Cap, Other, grid
+from scipy.signal import lfilter
+from scipy.special import gammaln
+DAY, SEED, ODD = 1440, 29, np.array([w * 7 + k for w in range(3) for k in (3, 4, 6)])          # คอลัมน์ 21 ตัวที่มีทิศ: ก้าวใหญ่ ไส้ ระยะ
+year = lambda q: (q // DAY).astype("datetime64[D]").astype("datetime64[Y]").astype(int) + 1970
+
+
+class Data:
+    """ราคา จุดตัดสินใจทุก 15 นาที ตัวแปร 21 ตัว (หันตามทิศ 15 นาที) และเฉลย"""
+    def __init__(self, t, P, V, other=None, jobs=()):
+        self.t, self.P, self.V, self.X5 = t, P, V, np.vstack([P, V]); self.other = {n: Other(*x) for n, x in (other or {}).items() if n in ("spx", "eurusd", "usdjpy", "silver")}; self.jobs = np.array(sorted(jobs)); self.cap = Cap(t); self.v = vol24(P); self.p = np.log(P[3]); self.q, _, (self.X, way, _) = M.signals(t, self.X5); self.way = np.nan_to_num(way); self.k = np.searchsorted(t, self.q) - 1; self.u = self.vol(self.q)
+    def vol(self, q): return self.v[np.minimum(np.searchsorted(self.t, q), len(self.t) - 1)]
+    def label(self, q, h, u=None):
+        """→ เฉลย (ผล ÷ ความแกว่ง ตัด ±5 · nan = ใช้สอนไม่ได้), นาทีที่ผลจบ"""
+        a, z, r = Q.fills(self.t, self.P[0], q, h); u = self.vol(q) if u is None else u; ok = self.cap.open(q) & (q + h <= self.cap.next(q)) & (u > 0); return np.where(ok, np.clip(r / np.where(u > 0, u * h ** .5, 1), -5, 5), np.nan), z
+    def at(self, q): i = np.searchsorted(self.t, q) - 1; j = np.maximum(i, 0); return np.where((i >= 0) & (q - self.t[j] - 1 <= 5), self.p[j], np.nan)
+
+
+def walk(q, y, z, ok, fit, last=None):
+    """fit(แถวสอน, แถวทำนาย, ปี) → คะแนนของแถวทำนาย · last = ใช้เฉพาะกี่ปีล่าสุด · ปีสอนต้องมีอย่างน้อย 200 วัน"""
+    yr = year(q - 1); s = np.zeros(len(q))
+    for Y in np.unique(yr)[1:]:
+        te = np.flatnonzero((yr == Y) & ok); cut = q[yr == Y][0] // DAY * DAY; tr = np.flatnonzero((yr < Y) & (z < cut) & np.isfinite(y) & ok & ((yr >= Y - last) if last else True))
+        if len(te) and len(tr) and len(np.unique(q[tr] // DAY)) >= 200: s[te] = fit(tr, te, int(Y))
+    return s
+
+
+def pick(q, s, top):
+    """แรงสุด top ของ 60 วันก่อนหน้าที่มีคะแนน"""
+    o = np.zeros(len(q), int); k = np.flatnonzero(s != 0); d = (q[k] - 1) // DAY
+    if len(k): o[k] = np.where(I.strong(s[k], d, 0, top), np.sign(s[k]), 0)
+    return o
+
+
+def late(tr): c = int(len(tr) * .75); return tr[:c], tr[c:]                                                  # แถวเรียงตามเวลา
+
+
+def gain(s, y, top=.05): a = np.abs(s); k = a >= np.quantile(a, 1 - top); return (np.sign(s[k]) * y[k]).mean()
+
+
+def trees(d, X, holds, turn=True, last=None):
+    out = {}; ok = np.isfinite(X[:, :7]).all(1) & (d.way != 0) & np.isfinite(d.u); w = d.way if turn else np.ones(len(d.q))
+    for h in holds: y, z = d.label(d.q, h, d.u); y = y * w; out["", h] = (d.q, walk(d.q, y, z, ok, lambda tr, te, Y: I.tree(X, y, tr, te), last) * w)
+    return out
+
+
+def more(d, cols): return np.c_[d.X, np.stack([np.asarray(c, float) for c in cols], 1)].astype(np.float32)
+def moves(d, names, ws): return [d.other[n].ret(d.q, w) / (d.u * w ** .5) * d.way for n in names for w in ws]
+
+
+def r250(d): return trees(d, more(d, moves(d, ("eurusd", "usdjpy", "silver", "spx"), (5, 15, 60, 240))), (15, 60))
+
+
+def r314(d):
+    """ส่วนของดอลลาร์ = ค่าที่ถดถอยทองบนสามตลาดด้วย 20 วันก่อน · ส่วนของทอง = ที่เหลือ · หน้าต่าง 5 15 60"""
+    n = ("eurusd", "usdjpy", "silver"); day = (d.q - 1) // DAY; g = d.at(d.q) - d.at(d.q - 15); A = np.stack([d.other[x].ret(d.q, 15) for x in n], 1); u, f = np.unique(day, return_index=True); f = np.r_[f, len(d.q)]; B = np.full((len(d.q), 3), np.nan)
+    for k in range(20, len(u)):
+        i = slice(f[k - 20], f[k]); a, b = A[i], g[i]; ok = np.isfinite(a).all(1) & np.isfinite(b)
+        if ok.sum() > 500: a, b = a[ok], b[ok]; S = a.T @ a; B[f[k]:f[k + 1]] = np.linalg.solve(S + 1e-3 * np.trace(S) / 3 * np.eye(3), a.T @ b)
+    c = []
+    for w in (5, 15, 60): R = np.stack([d.other[x].ret(d.q, w) for x in n], 1); usd = (B * R).sum(1); own = d.at(d.q) - d.at(d.q - w) - usd; c += [usd / (d.u * w ** .5) * d.way, own / (d.u * w ** .5) * d.way]
+    return trees(d, more(d, c), (15, 60))
+
+
+def r290(d):
+    """ตัวแปรที่ไม่หันตามทิศ + แถวสอนกระจก · ต้นไม้เดิมหันตามทิศอยู่แล้วจึงสมมาตรโดยรูปแบบ ข้อนี้ถามว่าให้เรียนความสมมาตรเองดีกว่าไหม"""
+    X = d.X.copy(); X[:, ODD] *= d.way[:, None].astype(np.float32); R = X.copy(); R[:, ODD] *= -1; n = len(X); Z = np.r_[X, R]; ok = np.isfinite(X[:, :7]).all(1) & (d.way != 0) & np.isfinite(d.u); out = {}
+    for h in (15, 60):
+        y, z = d.label(d.q, h, d.u); yy = np.r_[y, -y]
+        def fit(tr, te, Y): s = I.tree(Z, yy, np.r_[tr, tr + n], np.r_[te, te + n]); return (s[:len(te)] - s[len(te):]) / 2
+        out["", h] = (d.q, walk(d.q, y, z, ok, fit))
+    return out
+
+
+def r296(d):
+    r = lambda n: I.rv(d.P, n)[np.minimum(np.searchsorted(d.t, d.q), len(d.t) - 1)]; i = np.searchsorted(d.jobs, d.q, "right"); far = 60 * DAY; j = np.r_[-far * 9, d.jobs, 9e12]
+    return trees(d, more(d, [d.q // 60 % 24, r(60) / r(1440), np.minimum(d.q - j[i], far), np.minimum(j[i + 1] - d.q, far), (d.q // DAY + 3) % 7]), (15, 60))
+
+
+def r251(d): return {(v, h): x for v, n in (("1", 1), ("2", 2), ("4", 4), ("ทั้งหมด", None)) for (_, h), x in trees(d, d.X, (15,), last=n).items()}
+
+
+def feats(d, tfs):
+    old = Q.TFS; Q.TFS = tfs
+    try: q, X, _, _ = I.feats(d.t, d.X5)
+    finally: Q.TFS = old
+    assert np.array_equal(q, d.q); return np.nan_to_num(X)
+
+
+def r232(d):
+    X = feats(d, Q.TFS); ok = (np.arange(len(d.q)) > 400) & (d.u > 0); out = {}
+    for h in (15, 60, 240): y, z = d.label(d.q, h, d.u); out["", h] = (d.q, walk(d.q, y, z, ok, lambda tr, te, Y: net(X, y, tr, te)))
+    return out
+
+
+def net(X, y, tr, te, epochs=10, width=32, seeds=(29, 30, 31)):
+    """โครงข่ายสองชั้น ReLU · Adam · โทษน้ำหนัก"""
+    m, s = X[tr].mean(0), X[tr].std(0); keep = s > 1e-6; m, s = m[keep], s[keep]; A = np.clip((X[tr][:, keep] - m) / s, -5, 5).astype(np.float32); B = np.clip((X[te][:, keep] - m) / s, -5, 5).astype(np.float32); t = y[tr].astype(np.float32); out = np.zeros(len(te))
+    for seed in seeds:
+        g = np.random.default_rng(seed); n = (A.shape[1], width, width, 1); W = [(g.normal(0, (2 / a) ** .5, (a, b)) * (.1 if b == 1 else 1)).astype(np.float32) for a, b in zip(n, n[1:])] + [np.zeros(b, np.float32) for b in n[1:]]; M1 = [np.zeros_like(w) for w in W]; M2 = [np.zeros_like(w) for w in W]; k = 0
+        for _ in range(epochs):
+            o = g.permutation(len(A))
+            for i in range(0, len(o) - 511, 512):
+                j = o[i:i + 512]; x = A[j]; a = np.maximum(x @ W[0] + W[3], 0); b = np.maximum(a @ W[1] + W[4], 0); e = ((b @ W[2] + W[5])[:, 0] - t[j])[:, None] / 512; gb = (e @ W[2].T) * (b > 0); ga = (gb @ W[1].T) * (a > 0)
+                G = [x.T @ ga + 1e-3 * W[0], a.T @ gb + 1e-3 * W[1], b.T @ e + 1e-3 * W[2], ga.sum(0), gb.sum(0), e.sum(0)]; k += 1; c = 1e-3 * (1 - .999 ** k) ** .5 / (1 - .9 ** k)
+                for w, u, v, f in zip(W, M1, M2, G): u += .1 * (f - u); v += .001 * (f * f - v); w -= c * u / (np.sqrt(v) + 1e-8)
+        out += (np.maximum(np.maximum(B @ W[0] + W[3], 0) @ W[1] + W[4], 0) @ W[2] + W[5])[:, 0] / len(seeds)
+    return out
+
+
+def r237(d):
+    Xs = [feats(d, x) for x in ((8, 30), (15, 60), (30, 120))]; ok = (np.arange(len(d.q)) > 400) & (d.u > 0); out = {}
+    for h in (15, 60):
+        y, z = d.label(d.q, h, d.u)
+        def fit(tr, te, Y): a, b = late(tr); a = a[z[a] < d.q[b[0]]]; best = int(np.argmax([gain(I.tree(X, y, a, b), y[b]) for X in Xs])); return I.tree(Xs[best], y, tr, te)
+        out["", h] = (d.q, walk(d.q, y, z, ok, fit))
+    return out
+
+
+def r268(d):
+    """จุดเรียนและตัดสินใจทุก 1 นาที เฉลย 5 นาที ใช้คะแนนเดียวกันทั้งสองเวลาถือ"""
+    q = grid(d.t, 1); X, way = [], None
+    for w in M.WS:
+        S, dist, _ = M.states(d.t, d.X5, q, w); way = np.nan_to_num(S["A tick"][1]) if way is None else way; X += [(x if n[0] in "ABCF" else x * s * way).astype(np.float32) for n, (x, s) in S.items()] + [(dist * S["A tick"][1] * way).astype(np.float32)]
+    X = np.stack(X, 1); u = d.vol(q); y, z = d.label(q, 5, u); y = y * way; s = walk(q, y, z, np.isfinite(X[:, :7]).all(1) & (way != 0) & (u > 0), lambda tr, te, Y: I.tree(X, y, tr, te)) * way; return {("", h): (q, s) for h in (5, 15)}
+
+
+def r300(d):
+    """แท่ง tick: ปิดเมื่อ tick สะสมครบหนึ่งในสิบห้าของ tick เฉลี่ย 15 นาทีในปีก่อนหน้า (ปีแรกใช้ 90 วันแรกแล้วไม่ทำนาย) · ช่อง tick เปลี่ยนเป็น log(เวลาที่ใช้ ÷ ค่ากลาง 1,440 แท่งก่อน)"""
+    yr = year(d.t); size = np.empty(len(d.t))
+    for Y in np.unique(yr): k = yr == Y - 1; k = k if k.sum() > 50000 else np.arange(len(d.t)) < 90 * 1380; size[yr == Y] = d.V[k].mean()
+    c = np.cumsum(d.V / size); b = np.floor(c).astype(int); e = np.flatnonzero(np.r_[b[1:] != b[:-1], True]); f = np.r_[0, e[:-1] + 1]; O, H, L, C = d.P[0][f], np.maximum.reduceat(d.P[1], f), np.minimum.reduceat(d.P[2], f), d.P[3][e]; T = d.t[e] + 1; p = np.log(np.stack([O, H, L, C])); r = np.r_[0., np.diff(p[3])]; s2 = np.cumsum(r * r); k = np.searchsorted(T, d.q, "right") - 1; X = np.full((len(d.q), 21), np.nan, np.float32); way = np.zeros(len(d.q))
+    dur = np.maximum(np.diff(T, prepend=T[0] - 1), 1); fast = np.minimum(dur, 60).astype(float); cd = np.cumsum(fast)
+    for i, w in enumerate(M.WS):
+        ok = np.flatnonzero((k > w + 1441) & (d.q - T[np.maximum(k, 0)] <= 30))
+        for a in range(0, len(ok), 20000):
+            j = ok[a:a + 20000]; J = k[j][:, None] + np.arange(1 - w, 1); R = r[J]; v = np.sqrt((s2[J[:, 0] - 1] - s2[J[:, 0] - 1441]) / 1440); net_, tot = R.sum(1), np.abs(R).sum(1) + 1e-12; big = R[np.arange(len(j)), np.abs(R).argmax(1)]; lo, hi, o_, c_ = p[2][J].min(1), p[1][J].max(1), p[0][J[:, 0]], p[3][J[:, -1]]; wick = np.minimum(o_, c_) - lo - hi + np.maximum(o_, c_); sg = np.sign(np.round(net_, 12)); way[j] = sg if i == 0 else way[j]; W = way[j]
+            X[j, i * 7:i * 7 + 7] = np.stack([np.log((cd[J[:, -1]] - cd[J[:, 0] - 1]) / ((cd[J[:, 0] - 1] - cd[J[:, 0] - 1441]) / 1440 * w)), np.log(np.sqrt((R * R).mean(1)) / v + 1e-9), np.abs(net_) / tot, big / tot * W, wick / (v * w ** .5) * W, sg * R[:, -(w // 3):].sum(1) / tot, net_ / (v * w ** .5) * W], 1)
+    ok = np.isfinite(X[:, :7]).all(1) & (way != 0) & (d.u > 0); out = {}
+    for h in (15, 60): y, z = d.label(d.q, h, d.u); y = y * way; out["", h] = (d.q, walk(d.q, y, z, ok, lambda tr, te, Y: I.tree(X, y, tr, te)) * way)
+    return out
+
+
+def hmm(r, week, tr_end, iters=50):
+    """สองสถานะ ค่าเฉลี่ยศูนย์ ความแกว่งต่างกัน · ลำดับแยกตามสัปดาห์เริ่มจากสัดส่วนคงที่ · EM บนแถวก่อน tr_end → ความน่าจะเป็นสถานะแกว่งมากของทุกแถว (กรองไปข้างหน้า)"""
+    u, f, n = np.unique(week, return_index=True, return_counts=True); L = n.max(); R = np.full((len(u), L), np.nan); i = np.searchsorted(u, week); R[i, np.arange(len(r)) - f[i]] = r; has = np.isfinite(R); R = np.where(has, R, 0.); use = np.arange(len(u)) < np.searchsorted(f, tr_end, "right") - 1; sd0 = np.sqrt((R[use] ** 2).sum() / has[use].sum()); sd = np.array([.6, 1.6]) * sd0; A = np.array([[.95, .05], [.05, .95]])
+    def forward(E):
+        pi = np.array([A[1, 0], A[0, 1]]); pi = pi / pi.sum(); a = np.empty(E.shape); s = np.empty(E.shape[:2]); x = np.tile(pi, (len(E), 1))
+        for k in range(E.shape[1]): x = x * E[:, k]; s[:, k] = x.sum(1); x = x / s[:, k:k + 1]; a[:, k] = x; x = x @ A
+        return a, s
+    dens = lambda Z, h: np.where(h[..., None], np.exp(-.5 * (Z[..., None] / sd) ** 2) / sd + 1e-300, 1.)
+    for _ in range(iters):
+        Z, h = R[use], has[use]; E = dens(Z, h); a, s = forward(E); b = np.ones((len(Z), 2)); g = np.empty(E.shape); X = np.zeros((2, 2)); g[:, -1] = a[:, -1]
+        for k in range(E.shape[1] - 2, -1, -1): e = E[:, k + 1] * b / s[:, k + 1:k + 2]; X += (a[:, k][:, :, None] * A[None] * e[:, None, :])[h[:, k + 1]].sum(0); b = e @ A.T; g[:, k] = a[:, k] * b
+        A = X / X.sum(1, keepdims=True); w = g * h[..., None]; sd = np.sqrt((w * (Z ** 2)[..., None]).sum((0, 1)) / w.sum((0, 1))); o = np.argsort(sd); sd = sd[o]; A = A[o][:, o]
+    a, _ = forward(dens(R, has)); return a[i, np.arange(len(r)) - f[i], 1]
+
+
+def states255(d):
+    """HMM และ Kalman · ผลตอบแทน 15 นาที ÷ ผันผวน"""
+    x = (d.at(d.q) - d.at(d.q - 15)) / (d.u * 15 ** .5); ok = np.isfinite(x); q, r, u, k = d.q[ok], np.clip(x[ok], -8, 8), d.u[ok], np.arange(ok.sum()); wk = (q // DAY + 3) // 7; out = {}
+    ends = {int(Y): int(np.flatnonzero(year(q - 1) == Y)[0]) for Y in np.unique(year(q - 1))[1:]}; hi = {}; lam = (.001, .01, .1); slope, like = [], []
+    for l in lam:                                                                                                    # ความชันเดินสุ่ม ผลตอบแทน = ความชัน + เสียง · ค่าคงตัวของตัวกรอง
+        p = (l + (l * l + 4 * l) ** .5) / 2; g = p / (p + 1); s = lfilter([g], [1, g - 1], r); e = r - np.r_[0., s[:-1]]; slope.append(s / (p - g * p) ** .5); like.append((e * e / (p + 1), np.log(p + 1)))
+    for h in (15, 60):
+        y, z = d.label(q, h, u)
+        def fh(tr, te, Y):
+            if Y not in hi: hi[Y] = hmm(r, wk, ends[Y])
+            w = hi[Y]; one = lambda v: (v[tr] * y[tr] * r[tr]).sum() / max((v[tr] * r[tr] ** 2).sum(), 1); a, b = one(w), one(1 - w); return (w[te] * a + (1 - w[te]) * b) * r[te]   # ความชันของการวิ่ง 15 นาทีแยกตามสถานะ จึงสมมาตรขึ้นลง
+        def fk(tr, te, Y): n = ends[Y]; s2 = [(a[:n].mean(), c) for a, c in like]; j = int(np.argmin([np.log(a) + c for a, c in s2])); s = slope[j]; return s[te] * np.sign((s[tr] * y[tr]).sum())
+        out["HMM", h] = (q, walk(q, y, z, np.ones(len(q), bool), fh)); out["Kalman", h] = (q, walk(q, y, z, np.ones(len(q), bool), fk))
+    return out
+
+
+def bars0(x):
+    """persistence มิติ 0 ของค่าต่ำ (sublevel) ของเส้นหนึ่งมิติ: ความยาวของทุกคู่ (ไม่รวมคู่ที่ไม่จบ)"""
+    st, out = [], []                                                                                                # กองซ้อนของ (ต่ำสุดของแอ่ง, สันขวา) · รวมแอ่งที่ตื้นกว่าเมื่อข้ามสัน
+    x = x.tolist(); n = len(x); k = [0] + [i for i in range(1, n - 1) if (x[i] - x[i - 1]) * (x[i + 1] - x[i]) < 0 or x[i] == x[i - 1] and False] + [n - 1]; v = [x[i] for i in k]
+    for i, a in enumerate(v):
+        low = (i == 0 or v[i - 1] > a) and (i == len(v) - 1 or v[i + 1] > a); top = 0 < i < len(v) - 1 and v[i - 1] < a and v[i + 1] < a
+        if low: st.append([a, None])
+        elif top:
+            while len(st) > 1 and st[-2][1] <= a:
+                m, _ = st.pop(); w, s = st.pop(); out.append(s - max(m, w)); st.append([min(m, w), None])
+            st[-1][1] = a
+    while len(st) > 1: m, _ = st.pop(); w, s = st.pop(); out.append(s - max(m, w)); st.append([min(m, w), None])
+    return np.sort(np.array(out if out else [0.]))[::-1]
+
+
+def shape255(d):
+    """topology 12 ตัวแปร → ต้นไม้ · transport 19 ระดับ"""
+    n = len(d.q); ok = (d.k > 1700) & (d.t[np.maximum(d.k, 0)] - d.t[np.maximum(d.k - 239, 0)] <= 288) & (d.u > 0) & (d.way != 0); Z = np.full((n, 12), np.nan, np.float32)
+    for i in np.flatnonzero(ok):
+        x = d.p[d.k[i] - 239:d.k[i] + 1] / d.u[i]; c = []
+        for s in (1, -1): b = bars0(s * x); f = b / max(b.sum(), 1e-12); c.append([*np.r_[b, 0, 0, 0][:3], b.sum(), (b > 1).sum(), -(f * np.log(f + 1e-12)).sum()])
+        a, b = (c[0], c[1]) if d.way[i] > 0 else (c[1], c[0]); Z[i] = a + b
+    J = d.k[:, None] - np.arange(60); ok2 = (d.k > 1500) & (d.t[np.maximum(d.k, 0)] - d.t[np.maximum(d.k - 60, 0)] <= 72) & (d.u > 0); r = np.r_[0., np.diff(d.p)]; W = np.zeros((n, 19)); W[ok2] = np.quantile(r[J[ok2]] / d.u[ok2][:, None], np.arange(1, 20) / 20, axis=1).T; out = {}
+    for h in (15, 60):
+        y, z = d.label(d.q, h, d.u); w = y * d.way; out["topology", h] = (d.q, walk(d.q, w, z, ok, lambda tr, te, Y: I.tree(Z, w, tr, te)) * d.way)
+        def ot(tr, te, Y): a, b = np.quantile(y[tr], [.2, .8]); dn, up = W[tr][y[tr] <= a].mean(0), W[tr][y[tr] >= b].mean(0); g = lambda m: np.sqrt(((W[te] - m) ** 2).mean(1)); return g(dn) - g(up)
+        out["transport", h] = (d.q, walk(d.q, y, z, ok2, ot))
+    return out
+
+
+def cause255(d):
+    n = ("eurusd", "usdjpy", "silver"); G = [(d.at(d.q - 5 * i) - d.at(d.q - 5 * i - 5)) for i in range(6)] + [d.other[x].at(d.q - 5 * i, 6) - d.other[x].at(d.q - 5 * i - 5, 6) for x in n for i in range(6)]; X = np.stack(G, 1) / (d.u * 5 ** .5)[:, None]; ok = np.isfinite(X).all(1); X = np.clip(np.nan_to_num(X), -30, 30); out = {}; yr = year(d.q - 1)
+    def coef(j, y): A = np.c_[X[j], np.ones(len(j))]; S = np.linalg.pinv(A.T @ A); b = S @ (A.T @ y[j]); e = y[j] - A @ b; return b[:24], b[:24] / np.sqrt(np.diag(S)[:24] * (e * e).sum() / (len(j) - 25))
+    from scipy.stats import norm
+    for h in (15, 60):
+        y, z = d.label(d.q, h, d.u)
+        def fit(tr, te, Y):
+            b, s = coef(tr, y); pv = 2 * norm.sf(np.abs(s)); o = np.argsort(pv); m = np.flatnonzero(pv[o] <= .05 * np.arange(1, 25) / 24); keep = np.zeros(24, bool); keep[o[:m[-1] + 1] if len(m) else []] = True; U = np.unique(yr[tr]); parts = [tr[yr[tr] == q] for q in U] if len(U) > 1 else np.array_split(tr, 2)
+            same = np.mean([np.sign(coef(j, y)[0]) == np.sign(b) for j in parts if len(j) > 1000], 0); keep &= same >= (.8 if len(U) > 1 else 1)
+            if not keep.any(): return np.zeros(len(te))
+            A = X[tr][:, keep]; S = A.T @ A; return X[te][:, keep] @ np.linalg.solve(S + np.trace(S) / len(S) * .01 * np.eye(len(S)), A.T @ y[tr])
+        out["causal", h] = (d.q, walk(d.q, y, z, ok, fit))
+    return out
+
+
+def r255(d): return {**states255(d), **shape255(d), **cause255(d)}
+
+
+def rl(d, cost=.195, lam=.01956, rounds=8):
+    """fitted Q · ค่าของการถือ a ต่อจากนี้ f(s, a) = a × กำไร 15 นาที − lam × a² × ความแกว่ง² + max_b[f(s', b) − cost × |b − a|] · ปิดที่ 16:45 นิวยอร์กหรือก่อนช่องที่ไม่มีแท่งต่อ → ไม้ที่ถือหลังแต่ละจุด (−1 0 1)"""
+    q, w = d.q, d.way; n = len(q); ok = np.isfinite(d.X[:, :7]).all(1) & (w != 0) & (d.u > 0) & d.cap.open(q) & (d.cap.next(q) - q >= 20); a, z, r = Q.fills(d.t, d.P[0], q, 15); g = np.nan_to_num(r) * PRICE; sd2 = (d.u * PRICE) ** 2 * 15; nxt = np.r_[(q[1:] - q[:-1] == 15) & ok[1:], False]; ok &= np.isfinite(r); acts = np.array([-1, 0, 1]); hold = np.zeros(n, int); yr = year(q - 1)
+    def best(f, i, pos): return (f[i] - cost * np.abs(acts[None] - pos[:, None])).max(1)
+    for Y in np.unique(yr)[1:]:
+        tr = np.flatnonzero((yr < Y) & ok & (q + 20 < q[yr == Y][0] // DAY * DAY)); te = np.flatnonzero((yr == Y) & ok)
+        if len(np.unique(q[tr] // DAY)) < 200: continue
+        al = np.r_[tr, te]; f = np.zeros((n, 3))                                                                    # f[:, k] = ค่าของไม้ acts[k] ตามทิศจริง
+        for _ in range(rounds):
+            new = np.zeros((n, 3))
+            for k, act in enumerate(acts):                                                                           # act = ตามหรือสวนทิศ 15 นาที
+                real = act * w[tr]; j = tr + 1; ahead = np.where(nxt[tr], best(f, np.minimum(j, n - 1), real), -cost * np.abs(real)); y = real * g[tr] - lam * act * act * sd2[tr] + ahead; Yv = np.zeros(n); Yv[tr] = y; s = I.tree(d.X, Yv, tr, al); new[al, (act * w[al] + 1).astype(int)] = s
+            f = new
+        pos = 0
+        for i in te.tolist():
+            pos = pos if i > 0 and nxt[i - 1] else 0; pos = int(acts[np.argmax(f[i] - cost * np.abs(acts - pos))]); hold[i] = pos
+    return {("", "rule"): (q, hold.astype(float))}
+
+
+def r286(d, size=1e-3, depth=8):
+    """แท่งช่วงราคาเท่ากัน · CTW: ความน่าจะเป็นแบบ KT ผสมทุกความลึก นับจากปีสอนพร้อมภาพกระจกขึ้นลงแล้วตรึงตลอดปีที่ทำนาย"""
+    lv, sym, at, p, t = d.p[0], [], [], d.p.tolist(), (d.t + 1).tolist()
+    for x, m in zip(p, t):
+        while x >= lv + size: lv += size; sym.append(1); at.append(m)
+        while x <= lv - size: lv -= size; sym.append(0); at.append(m)
+    s, at = np.array(sym), np.array(at); N = len(s); c = np.zeros(N + 1, int)
+    for i in range(N): c[i + 1] = (c[i] * 2 + s[i]) & (2 ** depth - 1)
+    k = np.searchsorted(at, d.q, "right"); ok = (k > 100) & (d.u > 0); out = {}; yr = year(d.q - 1); P = {}
+    for Y in np.unique(yr)[1:]:
+        n = np.searchsorted(at, d.q[yr == Y][0] // DAY * DAY); lw = pr = None
+        for dep in range(depth, -1, -1):                                                                             # ใบ → ราก
+            i = c[depth:n] & (2 ** dep - 1); one = np.bincount(i, s[depth:n], 2 ** dep); a = np.bincount(i, minlength=2 ** dep) - one; one, a = one + a[::-1], a + one[::-1]; kt = gammaln(a + .5) + gammaln(one + .5) - 2 * gammaln(.5) - gammaln(a + one + 1); e = (one + .5) / (a + one + 1)
+            if lw is None: lw, pr = kt, e
+            else: kid = lw[:2 ** dep] + lw[2 ** dep:]; tot = np.logaddexp(kt, kid); g = np.exp(kt - tot); full = np.arange(2 ** depth) & (2 ** dep - 1); pr = (g * e)[full] + (1 - g)[full] * (pr if len(pr) == 2 ** depth else pr[np.arange(2 ** depth) & (len(pr) - 1)]); lw = tot - np.log(2)
+        P[int(Y)] = pr
+    for h in (15, 60): y, z = d.label(d.q, h, d.u); out["", h] = (d.q, walk(d.q, y, z, ok, lambda tr, te, Y: P[Y][c[k[te]]] - .5))
+    return out
+
+
+def r54(d):
+    """17 ตัวแปรของ DE-1 ที่ปลายชั่วโมง 06–21 · หน่วยความเสี่ยงใช้ความแกว่ง 24 ชม. แทนกรอบเอเชีย เพื่อให้คำนวณได้ทุกชั่วโมง · ridge โทษ 1 เท่าของแนวทแยงเฉลี่ย · ถือถึง 16:50 นิวยอร์ก"""
+    from dir_features import FEATS, compute_features, session_derived
+    from opportunity_unit_v4 import make_triggers
+    use = [i for i, f in enumerate(FEATS) if f not in ("tdir", "tdir_x_ret15")]; q, X = [], []; day = d.t // DAY; u, f = np.unique(day, return_index=True); f = np.r_[f, len(day)]; old = None
+    for a, b in zip(f[:-1], f[1:]):
+        o, h, l, c = d.P[:, a:b]; tm = d.t[a:b] % DAY
+        if old and b - a > 300:
+            lt, st = make_triggers(h, l, c, *old, "both", 60); S = session_derived(o, h, l, c)
+            for hh in range(6, 22):
+                i = int(np.searchsorted(tm, hh * 60)) - 1
+                if i >= 240 and hh * 60 - tm[i] - 1 <= 5 and d.v[a + i] > 0: q.append(day[a] * DAY + hh * 60); X.append(np.array(compute_features(h, l, c, lt, st, *S, i, *old, d.v[a + i] * DAY ** .5 * c[i], 1), float)[use])
+        if b - a > 300: old = (h.max(), l.min())
+    q, X = np.array(q), np.array(X); e = d.cap.next(q); i, j = np.searchsorted(d.t, q), np.searchsorted(d.t, e); good = (j < len(d.t)) & d.cap.open(q); i, j = np.minimum(i, len(d.t) - 1), np.minimum(j, len(d.t) - 1); good &= (d.t[i] - q <= 5) & (d.t[j] - e <= 5); y = np.where(good, np.clip((d.P[0][j] / d.P[0][i] - 1) / (d.vol(q) * np.sqrt(e - q)), -5, 5), np.nan)
+    def fit(tr, te, Y): m, s = X[tr].mean(0), X[tr].std(0) + 1e-9; A = (X[tr] - m) / s; S = A.T @ A; return ((X[te] - m) / s) @ np.linalg.solve(S + np.trace(S) / len(S) * np.eye(len(S)), A.T @ (y[tr] - y[tr].mean()))
+    return {("", "END"): (q, walk(q, y, e, np.isfinite(X).all(1), fit))}
+
+
+RUN = {"54": r54, "232": r232, "237": r237, "250": r250, "314": r314, "255": r255, "255RL": rl, "268": r268, "286": r286, "300": r300, "290": r290, "296": r296, "251": r251}
+
+
+def selftest(names):
+    from sig_bars import fake
+    t, P, V, X = fake(first=15300, n=1000); jobs = (np.arange(15310, 16300, 30) * DAY + 930); full, bad = Data(t, P, V, X, jobs), []; cut = int(t[0]) + 760 * DAY + 600; k = t < cut; part = Data(t[k], P[:, k], V[k], {n: tuple(x[a[0] <= cut] for x in a) for n, a in X.items()}, jobs)
+    for n in names or RUN:
+        s = time.time(); a = RUN[n](full); s = time.time() - s; b = RUN[n](part)
+        for key in a:
+            (q, x), (r, y) = a[key], b[key]; r, y = r[r <= cut], y[r <= cut]; i = np.isin(q, r); w = np.isfinite(x).all() and np.array_equal(q[i], r) and np.allclose(x[i][:-8], y[:-8], atol=1e-6); z = pick(q, x, .05); live = float((x != 0).mean()); print(f"{n} {key[0]} {key[1]} · จุด {len(q)} มีคะแนน {live:.2f} เลือก {int((z != 0).sum())} · ซื้อ {float((z[z != 0] > 0).mean()) if z.any() else float('nan'):.2f} · {'ตรง' if w else 'ขึ้นกับอนาคต'} · {s:.0f} วินาที", flush=True); bad += [] if w else [(n, key)]
+    print("SELFTEST", "FAIL" if bad else "PASS", bad)
+
+
+if __name__ == "__main__" and sys.argv[1:2] == ["--selftest"]: selftest(sys.argv[2:])
