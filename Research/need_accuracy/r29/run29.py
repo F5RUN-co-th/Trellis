@@ -1,5 +1,5 @@
 """r29 ตัวรัน: ช่องทั้งหมด → ตารางผลทุกสูตร → ระบบรวม A และ B · กติกาอยู่ใน ../r29_plan.md และ defs.py
-usage: run29.py --selftest | world <seed> <ไม่มีผล|ฝัง> [quick]     (ราคาจำลอง · quick = ไม่รวมวิธีเรียน)
+usage: run29.py --selftest | --judge | world <seed> <ไม่มีผล|ฝัง> [quick]     (ราคาจำลอง · quick = ไม่รวมวิธีเรียน)
 คำสั่งเปิดทองจริงยังไม่มีในไฟล์นี้ จนกว่า Engineer ผ่านและตรึง sha"""
 import os, re, sys, tempfile, time
 import numpy as np
@@ -288,9 +288,9 @@ def goal(w, tr, miss, folder=None, first=2015):
     q = np.array(sorted(miss)); op = []
     for a, z, v, why in I1.chances(t[k], np.vstack([w.P, w.V])[:, k], rows, start=year0(first)):
         j = int(np.searchsorted(q, a)); op.append((a, z, v, why and (miss[int(q[j])] if j < len(q) and q[j] < z else "ไม่มีสัญญาณ")))
-    folder = folder or os.path.join(tempfile.mkdtemp(), "g"); I1.write(folder, rows, op); out = io.StringIO()
+    folder = folder or os.path.join(tempfile.mkdtemp(), "g"); I1.write(folder, rows, op); out = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n")
     with contextlib.redirect_stdout(out): GOAL.main([os.path.join(folder, "trades.csv"), f"{first}-01-01", "2021-01-01", str(PRICE), os.path.join(folder, "opps.csv")])
-    return out.getvalue(), op
+    out.flush(); return out.buffer.getvalue().decode("utf-8"), op
 
 
 def judge(w, tr, miss, s, first=2015):
@@ -359,6 +359,18 @@ def chain(w, C, n=60000):
     assert {k[1] for k in seen} == {"plain", "flip", "trail", "target", "limit"}, seen; print("การต่อไม้ตรงกับ Book", sum(seen.values()), "ไม้", len(seen), "แบบ", seen, flush=True)
 
 
+def judged():
+    """คำตัดสินของระบบรวมทั้งสายบนราคาจำลอง: ตอบครบสามคำถาม ทุกโอกาสที่ไม่ได้เข้ามีเหตุ และเกณฑ์กำไรคิดซ้ำได้"""
+    w = fake_world(2, span=1500); C = cells(w, names=set(sorted(sig_in1.NAMES)[::60])); rows, G, N, H = table(w, C); W = {2015: weights(G, N, H, w.desk.days, C)[2015]}; f = Fill(w); g = np.random.default_rng(0); m = np.where(g.random(W[2015][0].shape) < .3, g.exponential(.35, W[2015][0].shape), 0) * (np.arange(2) == g.integers(0, 2, (len(C), 1))); W[2015] = m, W[2015][1]; sw, ov = Swing(w), Overlap(w, C, f)
+    tr, miss = system(w, C, W, "B", f, sw, ov); s = score(w, tr); s["late"] = [score(w, system(w, C, W, "B", f, sw, ov, 1)[0])["net"]]; j = judge(w, tr, miss, s); text, op = goal(w, tr, miss)
+    allow = {""} | set(miss.values()) | {"ไม่มีสัญญาณ"}; a = np.array([w.t[y[0]] for y in tr]); z = np.array([w.t[y[1]] for y in tr]); assert set(j["goal"]) == {"1", "2", "3"} and set(j["goal"].values()) <= {GOAL.YES, GOAL.NO, GOAL.UNK}, j; assert op and all(y[3] in allow for y in op)
+    for y in op: assert (y[3] == "") == bool(((a < y[1]) & (z > y[0]) | (a >= y[0]) & (a < y[1])).any()), y
+    for y in tr:
+        c = C[y[6]]; h = c["hold"] if c["kind"] == "limit" else None; top = w.desk.v[y[0]] * 2 * PRICE
+        assert abs(y[10] - .01 * PRICE) < 1e-6 if c["row"] == 276 and c["kind"] == "target" else abs(y[10] - min(top * h ** .5, 15)) < 1e-6 if h else 0 < y[10] <= min(15, top * 1440 ** .5) + 1e-6, (c["name"], y)
+    lo = np.mean([y[4] for y in tr]) - float(stats.t.ppf(1 - .01 / 4, s["days"] - 1)) * s["se"]; assert j["lo39"] <= lo + 1e-9; j.pop("text"); print(text, "\nเหตุที่ไม่ได้เข้า", {k: sum(y[3] == k for y in op) for k in {y[3] for y in op}}, "\n", j, "\nJUDGE PASS โอกาส", len(op), "ไม้", len(tr), flush=True)
+
+
 def selftest():
     """ระบบรวมแบบเร็วต้องได้ไม้เดียวกับแบบเดินทีละนาที · น้ำหนักไม่ขึ้นกับอนาคต"""
     names = set(sorted(sig_in1.NAMES)[::60]); total = 0
@@ -367,10 +379,7 @@ def selftest():
         if not b: g = np.random.default_rng(0); W[2015] = np.where(g.random(W[2015][0].shape) < .3, g.exponential(.35, W[2015][0].shape), 0) * (np.arange(2) == g.integers(0, 2, (len(C), 1))), W[2015][1]                     # น้ำหนักสุ่ม ให้มีไม้และเหตุครบแบบ
         for which in "AB":
             for delay in (0, 1): s = time.time(); a = system(w, C, W, which, f, sw, ov, delay); s1 = time.time() - s; z = system_slow(w, C, W, which, f, sw, ov, delay); same = {k: (a[1].get(k), v) for k, v in z[1].items() if a[1].get(k) != v}; print(f"seed {seed} {which} ไม้ {len(a[0])} / {len(z[0])} เหตุ {len(a[1])} / {len(z[1])} ต่างเหตุ {len(same)} · เร็ว {s1:.0f} ช้า {time.time() - s - s1:.0f} วินาที", list(same.items())[:3], flush=True); assert a[0] == z[0], next((x, y) for x, y in zip(a[0] + [0], z[0] + [0]) if x != y); assert set(a[1]) == set(z[1]) and all(y[0] == "กำไรคาดไม่ถึงเส้น" and y[1] in ("สองฝั่งเท่ากัน", "ไม่มีสัญญาณ") for y in same.values()), list(same.items())[:5]; total += len(a[0])
-    for y in a[0]:
-        c = C[y[6]]; h = c["hold"] if c["kind"] == "limit" else None; top = w.desk.v[y[0]] * 2 * PRICE
-        assert abs(y[10] - .01 * PRICE) < 1e-6 if c["row"] == 276 and c["kind"] == "target" else abs(y[10] - min(top * h ** .5, 15)) < 1e-6 if h else 0 < y[10] <= 15 + 1e-9 and y[10] <= top * 1440 ** .5 + 1e-6, (c["name"], y)
-    text, op = goal(w, a[0], a[1], os.path.join(tempfile.mkdtemp(), "g")); assert "(1) อยู่รอด" in text and all(y[3] in {""} | set(a[1].values()) | {"ไม่มีสัญญาณ"} for y in op); T0 = w.t[[y[0] for y in a[0]]]; assert all(bool(y[3]) or ((T0 < y[1]).any()) for y in op); print(text[-700:])
+    judged()
     assert total > 200, total; print("SELFTEST PASS ไม้", total)
 
 
@@ -378,4 +387,5 @@ if __name__ == "__main__":
     if sys.argv[1:2] == ["world"]:
         seed, kind = int(sys.argv[2]), sys.argv[3]; w = fake_world(seed, effect=.05 if kind == "ฝัง" else 0.); C, rows, S, _, good = whole(w, () if "quick" in sys.argv else tuple(L.RUN)); print("มีกำไรจริง", len(good), "ช่อง"); [print(" ", g["name"], g["way"], g["n"], round(g["net"], 3), round(g["lo39"], 3), g["late"]) for g in good[:15]]
     elif sys.argv[1:] == ["--selftest"]: selftest()
+    elif sys.argv[1:] == ["--judge"]: judged()
     else: print(__doc__)
