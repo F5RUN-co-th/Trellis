@@ -1,0 +1,17 @@
+cut-off that excludes r >= 0.09: V below 1.035
+world 1 no J: mean 0.9997 sd 0.0239 95% point 1.040 | falls below cut-off 0.923
+   H 2: r 0.05 mean 1.039 2.5% point 0.990 below cut-off 0.445 | r 0.07 mean 1.074 2.5% point 1.025 below cut-off 0.070 | r 0.09 mean 1.127 2.5% point 1.073 below cut-off 0.000 | r 0.12 mean 1.221 2.5% point 1.163 below cut-off 0.000
+   H 10: r 0.05 mean 1.040 2.5% point 0.991 below cut-off 0.450 | r 0.07 mean 1.078 2.5% point 1.035 below cut-off 0.030 | r 0.09 mean 1.128 2.5% point 1.079 below cut-off 0.000 | r 0.12 mean 1.222 2.5% point 1.171 below cut-off 0.000
+   H 60: r 0.05 mean 1.041 2.5% point 0.996 below cut-off 0.415 | r 0.07 mean 1.079 2.5% point 1.032 below cut-off 0.035 | r 0.09 mean 1.125 2.5% point 1.079 below cut-off 0.000 | r 0.12 mean 1.218 2.5% point 1.164 below cut-off 0.000
+world 2 no J: mean 1.0000 sd 0.0244 95% point 1.041 | falls below cut-off 0.924
+   H 2: r 0.05 mean 1.038 2.5% point 0.995 below cut-off 0.470 | r 0.07 mean 1.066 2.5% point 1.008 below cut-off 0.135 | r 0.09 mean 1.111 2.5% point 1.062 below cut-off 0.000 | r 0.12 mean 1.195 2.5% point 1.141 below cut-off 0.000
+   H 10: r 0.05 mean 1.033 2.5% point 0.981 below cut-off 0.535 | r 0.07 mean 1.067 2.5% point 1.015 below cut-off 0.130 | r 0.09 mean 1.112 2.5% point 1.065 below cut-off 0.000 | r 0.12 mean 1.195 2.5% point 1.137 below cut-off 0.000
+   H 60: r 0.05 mean 1.037 2.5% point 0.986 below cut-off 0.505 | r 0.07 mean 1.069 2.5% point 1.016 below cut-off 0.085 | r 0.09 mean 1.112 2.5% point 1.052 below cut-off 0.000 | r 0.12 mean 1.196 2.5% point 1.132 below cut-off 0.000
+world 3 no J: mean 0.9982 sd 0.0236 95% point 1.040 | falls below cut-off 0.932
+   H 2: r 0.05 mean 1.043 2.5% point 0.999 below cut-off 0.420 | r 0.07 mean 1.083 2.5% point 1.037 below cut-off 0.015 | r 0.09 mean 1.136 2.5% point 1.083 below cut-off 0.000 | r 0.12 mean 1.243 2.5% point 1.194 below cut-off 0.000
+   H 10: r 0.05 mean 1.043 2.5% point 0.999 below cut-off 0.395 | r 0.07 mean 1.082 2.5% point 1.036 below cut-off 0.025 | r 0.09 mean 1.138 2.5% point 1.083 below cut-off 0.000 | r 0.12 mean 1.241 2.5% point 1.186 below cut-off 0.000
+   H 60: r 0.05 mean 1.043 2.5% point 0.990 below cut-off 0.375 | r 0.07 mean 1.086 2.5% point 1.036 below cut-off 0.015 | r 0.09 mean 1.137 2.5% point 1.086 below cut-off 0.000 | r 0.12 mean 1.241 2.5% point 1.181 below cut-off 0.000
+world 4 no J: mean 1.0007 sd 0.0404 95% point 1.070 | falls below cut-off 0.804
+   H 2: r 0.05 mean 1.044 2.5% point 0.968 below cut-off 0.455 | r 0.07 mean 1.081 2.5% point 1.003 below cut-off 0.155 | r 0.09 mean 1.134 2.5% point 1.046 below cut-off 0.005 | r 0.12 mean 1.234 2.5% point 1.128 below cut-off 0.000
+   H 10: r 0.05 mean 1.043 2.5% point 0.966 below cut-off 0.445 | r 0.07 mean 1.083 2.5% point 0.988 below cut-off 0.110 | r 0.09 mean 1.133 2.5% point 1.035 below cut-off 0.025 | r 0.12 mean 1.233 2.5% point 1.134 below cut-off 0.000
+   H 60: r 0.05 mean 1.034 2.5% point 0.962 below cut-off 0.490 | r 0.07 mean 1.078 2.5% point 1.001 below cut-off 0.155 | r 0.09 mean 1.133 2.5% point 1.053 below cut-off 0.000 | r 0.12 mean 1.228 2.5% point 1.131 below cut-off 0.000
