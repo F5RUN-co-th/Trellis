@@ -32,7 +32,7 @@ def cells(w, learners=(), names=None):
         dec, s, out = np.asarray(dec, np.int32), np.asarray(s, np.int8), np.asarray(out, np.int32); u = dec <= last                          # หลังแท่งสุดท้ายไม่มีราคา (คืน 31 ธ.ค. นิวยอร์กเป็นปีใหม่ของ server)
         C.append(dict(id=len(C), row=row, name=name, pool=pool, dec=dec[u], s=s[u], out=out[u], kind=kind, first=first, **k))
     for (row, var, e, sig, x), (q, s, z) in {**sig_clock.signals(w.t, w.P, w.cal), **sig_bars.signals(w.t, w.P, w.V, w.other)}.items():
-        name = f"{row} · {sig} {var} · {e} · {x[0]} {x[-1]}"; tag = next(d["tag"] for d in F.A if d["rows"][0] == row and d["sig"][:12] == sig and x in d["leave"]); kind = "target" if row == 276 and str(var).startswith("stop 1%") or row == 259 and str(var).startswith("ตลาด") else "limit" if row == 259 and str(var).startswith("คำสั่งรอ") else "plain"; add(row, name, q, s, z, kind, learn=row in (328, 289, 259), same=tag == "same", hold=x[1] if x[0] == "hold" else None)
+        name = f"{row} · {sig} {var} · {e} · {x[0]} {x[-1]}"; tag = next(d["tag"] for d in F.A if d["rows"][0] == row and d["sig"][:12] == sig and x in d["leave"]); kind = "target" if row == 276 and str(var).startswith("stop 1%") or row == 259 and str(var).startswith("ตลาด") else "limit" if row == 259 and str(var).startswith("คำสั่งรอ") else "flip" if row == 299 else "plain"; add(row, name, q, s, z, kind, learn=row in (328, 289, 259), same=tag == "same", hold=x[1] if x[0] == "hold" else None)
     if learners:
         d = L.Data(w.t, w.P, w.V, w.other, w.cal["jobs_min"])
         for n in learners:
@@ -41,12 +41,12 @@ def cells(w, learners=(), names=None):
                 if h == "rule":                                                                      # นโยบาย: ไม้เริ่มเมื่อสถานะเปลี่ยน จบเมื่อเปลี่ยนอีกครั้งหรือ 16:45
                     p = s.astype(int); new = np.r_[True, (p[1:] != p[:-1]) | (np.diff(q) != 15)]; i = np.flatnonzero(new); e = np.r_[q[i[1:]], q[-1] + 15]; e = np.minimum(e, d.cap.next(q[i]) - 5); k = p[i] != 0; add(row, "255 · RL", q[i][k], p[i][k], e[k], first=2015); continue
                 for top in ((.1,) if n == "54" else (.05,) if n == "251" else (.01, .001) if n == "268" else (.05, .01)):
-                    p = L.pick(q, s, top); z = d.cap.next(q) if h == "END" else q + h; k = (p != 0) & d.cap.open(q) & (z <= d.cap.next(q)); add(row, f"{row} · {n} {v} · hold {h} · แรงสุด {top:.1%}", q[k], p[k], z[k], first=2013 if n == "54" else 2015, report=n == "251")
+                    p = L.pick(q, s, top); z = d.cap.next(q) if h == "END" else q + h; k = (p != 0) & d.cap.open(q) & (z <= d.cap.next(q)); add(row, f"{row} · {n} {v} · hold {h} · แรงสุด {top:.1%}", q[k], p[k], z[k], first=2013 if n == "54" else 2015, report=n == "251", same=n == "265" or v.startswith("สวน 5 นาที"))
     grid = None
     for n, q, s, f in sig_in1.signals(w.t, w.P, w.V):
         if names is not None and n not in names: continue
         k = w.cap.open(q); q, s, f = q[k], s[k], f[k]; end = w.cap.next(q)
-        for row, tag, z, kind in ((235, "สัญญาณกลับ", np.minimum(f, end), "flip"), (235, "stop เลื่อน", end, "trail"), (235, "16:50", end, "plain"), (236, "hold 15", q + 15, "plain"), (236, "hold 30", q + 30, "plain")): u = z <= end; add(row, f"{row} · {n} · {tag}", q[u], s[u], z[u], kind, "I", key=tag)
+        for row, tag, z, kind in ((235, "สัญญาณกลับ", np.minimum(f, end), "flip"), (235, "stop เลื่อน", end, "trail"), (235, "16:50", end, "plain"), (236, "hold 5", q + 5, "plain"), (236, "hold 15", q + 15, "plain"), (236, "hold 30", q + 30, "plain")): u = z <= end; add(row, f"{row} · {n} · {tag}", q[u], s[u], z[u], kind, "I", key=tag)
     return C
 
 

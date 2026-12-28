@@ -285,7 +285,30 @@ def r54(d):
     return {("", "END"): (q, walk(q, y, e, np.isfinite(X).all(1), fit))}
 
 
-RUN = {"54": r54, "232": r232, "237": r237, "250": r250, "314": r314, "255": r255, "255RL": rl, "268": r268, "286": r286, "300": r300, "290": r290, "296": r296, "251": r251}
+def linear(d, X, holds, ok):
+    """ridge · โทษเลือกด้วยหนึ่งในสี่ท้ายของปีสอน"""
+    out = {}
+    for h in holds:
+        y, z = d.label(d.q, h, d.u)
+        def solve(tr, te, w): f = np.isfinite(X[tr]); n = np.maximum(f.sum(0), 1); A = np.where(f, X[tr], 0.); m = A.sum(0) / n; s = np.sqrt((np.where(f, A - m, 0.) ** 2).sum(0) / n) + 1e-9; Z = lambda x: np.clip(np.nan_to_num((x - m) / s), -5, 5); A = Z(X[tr]); return Z(X[te]) @ np.linalg.solve(A.T @ A + w * len(A) * np.eye(A.shape[1]), A.T @ (y[tr] - y[tr].mean()))
+        def fit(tr, te, Y): a, b = late(tr); a = a[z[a] < d.q[b[0]]]; W = (.001, .01, .1); return solve(tr, te, W[int(np.argmax([gain(solve(a, b, w), y[b]) for w in W]))])
+        out[h] = walk(d.q, y, z, ok, fit)
+    return out
+
+
+def r265(d):
+    X = feats(d, Q.TFS); y, z = d.label(d.q, 15, d.u); s = walk(d.q, y, z, (np.arange(len(d.q)) > 400) & (d.u > 0), lambda tr, te, Y: I.tree(X, y, tr, te)); return {("", h): (d.q, s) for h in (3, 5)}
+
+
+def r309(d): X = more(d, moves(d, ("usdjpy",), (5, 15, 60, 240))).astype(float); X[:, ODD] *= d.way[:, None]; X[:, 21:] *= d.way[:, None]; return {("", h): (d.q, s) for h, s in linear(d, X, (15, 60), np.isfinite(X[:, :7]).all(1) & (d.way != 0) & (d.u > 0)).items()}
+
+
+def r316(d):
+    B = (0, 5, 15, 30, 60, 120, 240, 480, 960, 1440); P = np.stack([d.p[np.maximum(d.k - b, 0)] for b in B], 1); u = np.where(d.u > 0, d.u, np.nan); X = (P[:, :-1] - P[:, 1:]) / (u[:, None] * np.sqrt(np.diff(B))); ok = (d.k > 1440) & (d.u > 0); H = (5, 15, 60)
+    return {**{("เรียนน้ำหนัก", h): (d.q, s) for h, s in linear(d, X, H, ok).items()}, **{("สวน 5 นาทีล่าสุด", h): (d.q, np.where(ok, -np.nan_to_num(X[:, 0]), 0.)) for h in H}}
+
+
+RUN = {"265": r265, "309": r309, "316": r316, "54": r54, "232": r232, "237": r237, "250": r250, "314": r314, "255": r255, "255RL": rl, "268": r268, "286": r286, "300": r300, "290": r290, "296": r296, "251": r251}
 
 
 def selftest(names):

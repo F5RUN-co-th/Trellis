@@ -47,7 +47,7 @@ def calendar(cal):
 def world(m1, data, fx, ag, old, fake=None):
     from run29 import World, path
     t, P, V, sp = K.load(m1); P = P if fake is None else path(len(t), *fake); assert t[-1] < LAST; z, a = np.load(fx), np.load(ag); cal = os.path.join(data, "cal"); q = [r.rstrip("\n").split(",") for r in open(os.path.join(data, "lead.csv"))]; lead = cut([int(r[0]) for r in q], [int(r[1]) for r in q], [float(r[2]) if r[2] else np.nan for r in q]); b = np.loadtxt(os.path.join(data, "burst.csv"), delimiter=",", dtype=np.int64)
-    X = dict(silver=pair(a, "XAGUSD", 2011), eurusd=pair(z, "EURUSD", 2012), usdjpy=pair(z, "USDJPY", 2012), spx=m5(os.path.join(data, "SPXUSD_M5.csv")), wti=m5(os.path.join(data, "WTIUSD_M5.csv")), brent=m5(os.path.join(data, "BCOUSD_M5.csv")), cot=cot(old, cal), lead=lead, burst=cut(b[:, 0], b[:, 1]))
+    X = dict(silver=pair(a, "XAGUSD", 2011), eurusd=pair(z, "EURUSD", 2012), usdjpy=pair(z, "USDJPY", 2012), spx=m5(os.path.join(data, "SPXUSD_M5.csv")), wti=m5(os.path.join(data, "WTIUSD_M5.csv")), brent=m5(os.path.join(data, "BCOUSD_M5.csv")), cot=cot(old, cal), lead=lead, burst=cut(b[:, 0], b[:, 1]), wide=cut(*np.loadtxt(os.path.join(data, "wide.csv"), delimiter=",", dtype=np.int64, ndmin=2).T))
     hours = np.array([float(r.split(",")[1]) for r in open(os.path.join(HERE, "..", "db1_cost.csv")).read().split()[1:]]); return World(t, P, V, sp, hours, X, calendar(cal))
 
 

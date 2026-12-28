@@ -10,7 +10,7 @@ import clock as C, defs as F, sig_clock as S
 import r11_cells as M
 from n1_alone import zmax
 DAY, NY = 1440, F.NY
-ROWS = (318, 319, 328, 289, 273, 259, 47, 59, 86, 174, 202, 84, 57, 77, 90, 181, 213, 220, 281, 282, 189)
+ROWS = (318, 319, 328, 289, 273, 259, 47, 59, 86, 174, 202, 84, 57, 77, 90, 181, 213, 220, 281, 282, 189, 172, 208, 297, 299, 313, 323, 324, 326)
 
 
 class Cap:
@@ -55,14 +55,14 @@ def hard(x, d, top, need=60):
 
 
 def signals(t, P, V, other=None, rows=ROWS):
-    other = other or {}; O = {n: Other(*x) for n, x in other.items() if n not in ("cot", "lead", "burst")}; cap = Cap(t); g = S.Gold(t, P); w = S.Days(g); p = np.log(P[3]); r = np.r_[0., np.diff(p)]; s2 = np.cumsum(np.r_[0., r * r]); out = {}
+    other = other or {}; O = {n: Other(*x) for n, x in other.items() if n not in ("cot", "lead", "burst", "wide")}; cap = Cap(t); g = S.Gold(t, P); w = S.Days(g); p = np.log(P[3]); r = np.r_[0., np.diff(p)]; s2 = np.cumsum(np.r_[0., r * r]); out = {}
     X5 = np.vstack([P, V]); q5, q15, q60 = (grid(t, m) for m in (5, 15, 60)); idx = lambda q: np.searchsorted(t, q) - 1; day = lambda q: (q - 1) // DAY
     rv = lambda k, n: np.where(k > n, np.sqrt(np.maximum(s2[k + 1] - s2[np.maximum(k + 1 - n, 0)], 0) / n), np.nan)
 
-    def put(row, var, dec, side, enter=None):
+    def put(row, var, dec, side, enter=None, leave=None):
         d = next(x for x in F.A if x["rows"][0] == row and var in x["var"]); side = np.nan_to_num(side) * (-1 if d["side"] == "fade" else 1); hours = cap.open(dec)
         for x in d["leave"]:
-            z = dec + x[1] if x[0] == "hold" else cap.next(dec); ok = (side != 0) & hours & (z <= cap.next(dec)); out[(row, var, enter or d["enter"][0][1], d["sig"][:12], x)] = (dec[ok], side[ok].astype(int), z[ok])
+            z = leave if x[0] == "rule" else dec + x[1] if x[0] == "hold" else cap.next(dec); ok = (side != 0) & hours & (z <= cap.next(dec)); out[(row, var, enter or d["enter"][0][1], d["sig"][:12], x)] = (dec[ok], side[ok].astype(int), z[ok])
 
     if {318, 319} & set(rows):
         d = day(q5)
@@ -146,6 +146,36 @@ def signals(t, P, V, other=None, rows=ROWS):
         q, s, c = other["lead"]; put(281, "", q, hard(s.astype(float), day(q), .05)); put(282, "", q, hard(c, day(q), .05))
     if 189 in rows and "burst" in other and "eurusd" in O:                                                          # ขนาดที่ดอลลาร์ขยับ 5 นาทีที่จบแล้ว เทียบปกติ ค่าที่มากกว่าของสองคู่ (n1_alone.zmax)
         q, s = other["burst"]; z = zmax({f"{n}_{x}": y for n in ("EURUSD", "USDJPY") for x, y in (("t", O[n.lower()].k - 1), ("p", O[n.lower()].p))}, q); name = next(x for x in F.A if x["rows"][0] == 189)["var"]; put(189, name[0], q, np.where(z < .5, -s, 0)); put(189, name[1], q, np.where(z >= .5, -s, 0))       # put กลับด้านให้แถว fade จึงส่งทิศที่ทองวิ่งเข้าไป
+    if 172 in rows: put(172, "", q60, hard(g.ret(q60 - 240, q60), d6, .1))
+    if 208 in rows and "wide" in other: put(208, "", *other["wide"])
+    if 297 in rows and "usdjpy" in O:
+        for n in (5, 15):
+            a, b = g.ret(q15 - n, q15), O["usdjpy"].ret(q15, n); e = rolling(d, 20, 500, lambda x, y: (x * y).sum() / (y * y).sum(), a, b) * b - a
+            for top in (5, 1): put(297, f"{n} นาที แรงสุด {top}%", q15, hard(e, d, top / 100))
+    if 299 in rows:                                                                                                 # s2[j] = ผลรวมกำลังสองของแท่งก่อน j
+        base = rv(k, 27600)
+        for n in (15, 60):
+            put(299, f"นาฬิกา {n}", q15, hard(g.ret(q15 - n, q15) / base, d, .05), leave=np.minimum(q15 + n, cap.next(q15))); need = np.nan_to_num(n * base ** 2, nan=np.inf); j = np.searchsorted(s2, s2[k + 1] - need, "right") - 1; run = np.where(j >= 1, p[k] - p[np.maximum(j, 1) - 1], np.nan) / base
+            m = np.searchsorted(s2, s2[k + 1] + need); end = np.where(m <= len(t), t[np.minimum(m, len(t)) - 1] + 1, 10 ** 12); put(299, f"ความแกว่ง {n}", q15, hard(run, d, .05), leave=np.minimum(end, cap.next(q15)))
+    if 313 in rows:
+        s = hard(n60, d, .05)
+        for m in (15, 30, 60):
+            x = g.ret(q15, q15 + m) / (vol * m ** .5); x = np.where(q15 + m <= t[-1] + 1, x, np.nan); go = np.where(np.abs(np.nan_to_num(x)) >= .5, np.sign(np.nan_to_num(x)), 0)
+            for name, way in (("ไปต่อ", s), ("ย้อน", -s)): put(313, f"{name} รอ {m}", q15 + m, np.where(go == way, go, 0), leave=q15 + 2 * m)
+    if 323 in rows:
+        for n, c in ((15, 15), (60, 12), (240, 12)): h = n // c; J = np.maximum(k, n)[:, None] - np.arange(n - h, -1, -h); B = p[J] - p[J - h]; b2 = B * B; m = b2.mean(1, keepdims=True); e = b2 - m; before = np.cumsum(e, 1); put(323, str(n), q15, hard(np.where((k > n) & (m[:, 0] > 0), (B * (before[:, -1:] - 2 * before + e)).sum(1) / (np.maximum(m[:, 0], 1e-30) ** 1.5 * c), np.nan), d, .05))
+    if 324 in rows: put(324, "", q15, hard(g.ret(q15 - 15, q15) * g.ret(q15 - 30, q15 - 15) * g.ret(q15 - 45, q15 - 30) / vol ** 3, d, .05))
+    if 326 in rows:
+        i = np.searchsorted(cap.end, q15, "right"); i -= i[0]; z = np.clip(n60, -4, 4)                               # วันซื้อขาย = 16:50 ถึง 16:50 นิวยอร์ก
+        for x in (15, 60):
+            y = np.where(cap.open(q15) & (q15 + x <= cap.next(q15)), np.clip(g.ret(q15, q15 + x) / (vol * x ** .5), -5, 5), np.nan); n = np.isfinite(z * y); A = np.bincount(i, np.where(n, z * y, 0)); N = np.bincount(i, n)
+            for life in (2, 10, 60):
+                f, c, m, slope = .5 ** (1 / life), 0., 0., np.full(len(A), np.nan)
+                for j in range(len(A)):
+                    if m > 0: slope[j] = c / m
+                    if N[j]: c, m = c * f + A[j], m * f + N[j]
+                keep = dict(out); v = f"ครึ่งชีวิต {life} วัน"; put(326, v, q15, hard(slope[i] * z, d, .05))
+                for l in [l for l in out if l[:2] == (326, v) and l[4] != ("hold", x)]: out.pop(l) if l not in keep else out.__setitem__(l, keep[l])
     return {z: v for z, v in out.items() if z[0] in rows}
 
 
@@ -153,10 +183,10 @@ def fake(seed=4, first=15300, n=900):
     g = np.random.default_rng(seed); t = np.arange(first * DAY, (first + n) * DAY); wd = (t // DAY + 3) % 7; t = t[(wd < 5) & (t % DAY >= 60) & (g.random(len(t)) > .01)]; e = g.normal(0, 1, len(t)); z = np.repeat(np.exp(g.normal(0, .5, len(t) // 97 + 1)), 97)[:len(t)]; c = np.log(1500) + np.cumsum(2e-4 * z * e); o = np.r_[c[0], c[:-1]] + g.normal(0, 2e-5, len(t)); o[np.r_[False, np.diff(t) > DAY]] += g.normal(0, .003, int((np.diff(t) > DAY).sum())); u = 5e-5 * g.exponential(1, (2, len(t)))
     P = np.exp(np.stack([o, np.maximum(o, c) + u[0], np.minimum(o, c) - u[1], c])); V = np.round(40 * z * np.exp(g.normal(0, .4, len(t)))) + 1.; mk = lambda b: (t + 1, np.cumsum(2e-4 * z * (b * e + g.normal(0, 1, len(t))))); m5 = lambda x: (x[0][x[0] % 5 == 0], x[1][x[0] % 5 == 0])
     q5 = grid(t, 5); q = np.sort(g.choice(t[2 * DAY:], 900, replace=False)) + 1
-    return t, P, V, dict(lead=(q5, g.integers(-9, 10, len(q5)), g.normal(0, 1, len(q5))), burst=(q, g.choice([-1, 1], len(q))), silver=mk(.8), eurusd=mk(.4), usdjpy=mk(-.4), spx=m5(mk(-.3)), wti=m5(mk(.2)), brent=m5(mk(.2)), cot=(np.arange(first - 700, first + n, 7) * DAY + 600, np.cumsum(g.normal(0, .02, len(np.arange(first - 700, first + n, 7))))))
+    return t, P, V, dict(lead=(q5, g.integers(-9, 10, len(q5)), g.normal(0, 1, len(q5))), burst=(q, g.choice([-1, 1], len(q))), wide=(q[::3] + 1, g.choice([-1, 1], len(q[::3]))), silver=mk(.8), eurusd=mk(.4), usdjpy=mk(-.4), spx=m5(mk(-.3)), wti=m5(mk(.2)), brent=m5(mk(.2)), cot=(np.arange(first - 700, first + n, 7) * DAY + 600, np.cumsum(g.normal(0, .02, len(np.arange(first - 700, first + n, 7))))))
 
 
-SAME = {(328, "log(ผันผวน 15/60)"), (77, "ระดับ"), (77, "การเปลี่ยน"), (84, ""), (213, "หุ้นลง ซื้อทอง"), (213, "หุ้นขึ้น ขายทอง"), (273, ""), (281, ""), (282, ""), (189, "ดอลลาร์ขยับน้อยกว่า 0.5 ความแกว่ง"), (189, "ดอลลาร์ขยับ 0.5 ความแกว่งขึ้นไป")}      # ทิศไม่ขึ้นกับทิศทอง
+SAME = {(208, ""), (328, "log(ผันผวน 15/60)"), (77, "ระดับ"), (77, "การเปลี่ยน"), (84, ""), (213, "หุ้นลง ซื้อทอง"), (213, "หุ้นขึ้น ขายทอง"), (273, ""), (281, ""), (282, ""), (189, "ดอลลาร์ขยับน้อยกว่า 0.5 ความแกว่ง"), (189, "ดอลลาร์ขยับ 0.5 ความแกว่งขึ้นไป")}      # ทิศไม่ขึ้นกับทิศทอง
 
 
 def selftest():

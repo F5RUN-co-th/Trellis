@@ -1,6 +1,7 @@
 """r29 ตารางจาก tick สำหรับแถว 189 281 282 · ไม่พิมพ์ทิศและไม่อ่านราคาหลังจุดตัดสินใจ
 usage: tick_table.py lead <ไฟล์ tick หนึ่งปี> <out.csv>    ทุก 5 นาที: ใครขยับก่อน (281) และความแปรปรวนร่วม spread กับราคากลาง (282)
        tick_table.py burst <ไฟล์ tick หนึ่งปี> <out.csv>   เหตุการณ์ DB-1: นาทีที่รู้สัญญาณแล้ว, ทิศสวน (189)
+       tick_table.py wide <ไฟล์ tick หนึ่งปี> <out.csv>    แถว 208: นาทีหลัง spread กลับมาแคบ, ทิศที่ราคาขยับ
        tick_table.py --selftest
 281: bid หรือ ask ขยับฝั่งเดียว แล้วอีกฝั่งขยับทางเดียวกันภายใน 2 วินาทีโดยฝั่งแรกยังไม่ขยับซ้ำ → เครื่องหมายของการขยับ ลงเวลาที่ฝั่งหลังขยับตาม · การขยับหนึ่งครั้งอยู่ได้คู่เดียว · ผลรวม 5 นาที
 282: ทุก 60 วินาทีใน 15 นาที (ครบทั้ง 15) เปลี่ยนแปลง spread × เปลี่ยนแปลงราคากลาง (bp) → ความแปรปรวนร่วม"""
@@ -41,6 +42,29 @@ def burst(path):
     return out
 
 
+def back(x, sp, live, u):
+    """จุดเดียวกับ r5_spread.events พร้อมทิศที่ราคาขยับจากก่อนถ่างถึงตอนกลับมาแคบ → [(ช่อง, ทิศ)]"""
+    import r5_spread as W; w = sp >= W.WIDE * u; start = np.flatnonzero(w[:-1] & w[1:]); i, out = W.m.V + 1, []; calm = np.flatnonzero((sp <= W.BACK * u) & live); hit = set(W.events(x, sp, live, u))
+    while True:
+        z = np.searchsorted(start, i)
+        if z == len(start): break
+        a = int(start[z]); q = np.searchsorted(calm, a + 2)
+        if q == len(calm): break
+        i = int(calm[q]) + 1
+        if i - 1 in hit: out.append((i - 1, int(np.sign(x[i - 1] - x[a - 1]))))
+    assert len(out) == len(hit); return out
+
+
+def wide(path):
+    """แถว 208: นาทีเต็มหลังช่องที่ spread กลับมาแคบจบแล้ว, ทิศที่ราคาขยับ"""
+    import r5_spread as W; B, m = W.B, W.m; k, p, s = B.grid(path); U = W.usual(k, s); cut = np.flatnonzero(np.diff(k) > B.GAP) + 1; out = []
+    for k0, p0, s0 in zip(np.split(k, cut), np.split(p, cut), np.split(s, cut)):
+        if len(k0) < 2 or k0[-1] - k0[0] <= m.V: continue
+        g = np.arange(k0[0], k0[-1] + 1); q = np.searchsorted(k0, g, side="right") - 1; u = np.array([U.get(h, np.nan) for h in (g * 5 // 3600).tolist()])
+        for b, v in back(p0[q], s0[q], k0[q] == g, u): out.append((-(-(int(g[b]) + 2) * 5 // 60), v))
+    return [r for j, r in enumerate(out) if r[1] and (not j or r[0] > out[j - 1][0])]
+
+
 def selftest():
     t = np.array([0, 1000, 1500, 9000, 9500, 20000, 23000, 30000, 30100, 30200]); b = np.array([10, 11, 11, 11, 10, 10, 11, 11, 12, 12.]); a = np.array([12, 12, 13, 12, 12, 11, 11, 12, 12, 13.])
     q, s = follow(t, b, a); assert q.tolist() == [1500, 9500, 30100] and s.tolist() == [1, -1, 1], (q, s)
@@ -57,11 +81,13 @@ def selftest():
     for i in g.integers(0, len(d), 200):
         w = (q >= (d[i] - 5) * MIN) & (q < d[i] * MIN); assert x[i] == s[w].sum(); at = [np.flatnonzero(t < (d[i] - k) * MIN)[-1] for k in range(15, -1, -1)]; m = (a[at] + b[at]) / 2; assert abs(np.cov(np.diff(a[at] - b[at]) / m[:-1] * 1e4, np.diff(np.log(m)) * 1e4, bias=True)[0, 1] - c[i]) < 1e-8
     k = t < d[300] * MIN; e = lead(t[k], b[k], a[k]); j = np.searchsorted(d, e[0]); assert np.array_equal(e[1], x[j]) and np.allclose(e[2], c[j]) and e[0][-1] == d[300]                                       # ไม่เห็นอนาคต
-    u = lead(t, 3000 - a, 3000 - b); assert np.array_equal(u[1], -x); print("SELFTEST PASS", len(d))
+    u = lead(t, 3000 - a, 3000 - b); assert np.array_equal(u[1], -x)
+    x = np.cumsum(.05 * np.random.default_rng(1).normal(size=3000)); x[1000:] += 3; w = np.full(3000, .3); w[995:1005] = 1.5; live, u = np.ones(3000, bool), np.full(3000, .3); e = back(1500 + x, w, live, u); f = back(1500 - x, w, live, u); assert e == [(1005, 1)] and f == [(1005, -1)], (e, f)      # แถว 208: ช่องและทิศ
+    print("SELFTEST PASS", len(d))
 
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--selftest"]: selftest(); sys.exit()
-    how, src, dst = sys.argv[1:]; R = burst(src) if how == "burst" else list(zip(*(z.tolist() for z in lead(*read(src)))))
-    with open(dst, "w", newline="") as h: csv.writer(h, lineterminator="\n").writerows([(r[0], r[1]) if how == "burst" else (r[0], r[1], "" if r[2] != r[2] else f"{r[2]:.5g}") for r in R])
+    how, src, dst = sys.argv[1:]; R = {"burst": burst, "wide": wide}[how](src) if how != "lead" else list(zip(*(z.tolist() for z in lead(*read(src)))))
+    with open(dst, "w", newline="") as h: csv.writer(h, lineterminator="\n").writerows([(r[0], r[1]) if how != "lead" else (r[0], r[1], "" if r[2] != r[2] else f"{r[2]:.5g}") for r in R])
     print(how, os.path.basename(src), "แถว", len(R))
