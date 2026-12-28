@@ -1,0 +1,7 @@
+stop minus no stop · L5 every 1 · 700: drift $-0.32+-0.11/yr · result $-0.65+-0.91/yr · ruin +0.06+-0.14 points · stopped +0.37+-0.03% = 2.6 a year
+stop minus no stop · L5 every 1 · 225: drift $-0.17+-0.11/yr · result $-0.02+-0.59/yr · ruin -0.00+-0.08 points · stopped +0.38+-0.07% = 0.8 a year
+stop minus no stop · L5 every 5 · 700: drift $-1.39+-0.19/yr · result $-1.70+-0.50/yr · ruin +0.93+-0.42 points · stopped +0.40+-0.05% = 2.8 a year
+stop minus no stop · D5 every 1 · 700: drift $-0.34+-0.15/yr · result $-0.44+-1.12/yr · ruin +0.03+-0.12 points · stopped +0.37+-0.04% = 2.6 a year
+L5 every 1 minus every 5, stop, 700: ruin -21.00+-9.09 points · seeds with ruin above 2%: 9 of 24 · late minus on time $-95.36+-2.02/yr · seeds whose worst trade is below -$20: 13
+fade top 5% by result, left at 1/2/4 late: 0.81+-0.03 / 0.64+-0.05 / 0.33+-0.07
+fade top 1% by result, left at 1/2/4 late: 0.82+-0.06 / 0.64+-0.08 / 0.32+-0.10

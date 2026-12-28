@@ -1,0 +1,13 @@
+seeds 24 rows 384
+a paired 114.9 +- 5.5
+b ruin 2.17 +- 0.77 upper 2.95
+c money 153.8 +- 10.0
+L5 worst trade -34.887 seeds with a trade below -$35: 0 below -$50: 0 seeds with ruin above 2%: 9
+D5 worst trade -69.931 seeds with a trade below -$35: 1 below -$50: 1 seeds with ruin above 2%: 4
+gain in strength every 1 / every 5: 1.222
+cost 0.39 spread per trade 2.9: survival line 0.191 | with $132.5 a year at 700 trades 0.200
+cost 0.39 spread per trade 3.3: survival line 0.183 | with $132.5 a year at 700 trades 0.183
+cost 0.28 spread per trade 2.9: survival line 0.153 | with $132.5 a year at 700 trades 0.162
+cost 0.28 spread per trade 3.3: survival line 0.149 | with $132.5 a year at 700 trades 0.149
+gold short label, all years x gain: 0.162 0.072 0.226
+gold hold 5, without 2020 x gain: 0.110 0.013 0.193
