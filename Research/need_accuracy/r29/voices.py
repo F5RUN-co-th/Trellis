@@ -2,6 +2,7 @@
 จำนวนเสียงอิสระของกลุ่ม = 1 ÷ min(p'Rp) เมื่อ p >= 0 และรวมได้ 1 (R = ความซ้ำ, 1 บนแนวทแยง)
 เสียงแรงเท่ากัน k ตัวซ้ำกัน r = k/(1+(k-1)r) · ตัวซ้ำสนิทไม่เพิ่มค่า · เสียงศูนย์ไม่เปลี่ยนค่า · เพิ่มเสียงแล้วค่าไม่ลด · ไม่ขึ้นกับลำดับ"""
 import numpy as np
+SLOW = [0]
 
 
 def psd(R):
@@ -14,12 +15,12 @@ def psd(R):
 def independent(R):
     """จำนวนเสียงอิสระ = max 2·1'x − x'Rx เมื่อ x >= 0 · ปรับทีละตัวจนเงื่อนไขดีที่สุดครบ (เขียนใน MQL5 ได้ตรงตัว)"""
     R = np.asarray(R); n = len(R); x = [0.] * n; g = [1.] * n; rows = R.tolist()                # g = 1 − Rx
-    for _ in range(20000):
+    for _ in range(2000):
         for i in range(n):
             d = max(-x[i], g[i])
             if d: x[i] += d; q = rows[i]; g = [a - d * b for a, b in zip(g, q)]
         if max(g) <= 1e-8 and max(abs(a * b) for a, b in zip(x, g)) <= 1e-8: return sum(x)
-    raise RuntimeError("หาจำนวนเสียงอิสระไม่จบ")
+    SLOW[0] += 1; return 2 * sum(x) - sum(a * (1 - b) for a, b in zip(x, g))                      # เสียงเกือบซ้ำสนิทลู่เข้าช้า: ใช้ขอบล่าง 2·1'x − x'Rx ซึ่งไม่เกินค่าจริง · ตัวรันพิมพ์จำนวน
 
 
 def combine(v, R):

@@ -39,11 +39,13 @@ for d in F.A:
                     cross += mid or not same
                 day += D.timedelta(1)
             if worst: bad.append(f"แถว {d['rows']} {d['sig'][:24]} ถือคร่อมช่วงตลาดปิด: {worst}")
+late = [f"แถว {d['rows']} {e[2]}" for d in F.A for e in d["enter"] for x in d["leave"] if e[0] == "at" and e[1] == F.NY and x[0] == "hold" and int(e[2][:2]) < 17 and int(e[2][:2]) * 60 + int(e[2][3:]) + x[1] > 1010]; bad += [x + " ออกหลัง 16:50 นิวยอร์ก" for x in late]
 by = collections.Counter(); [by.update({"/".join(map(str, d["rows"])): F.cells(d)}) for d in F.A + F.B]
 na, nb = sum(map(F.cells, F.A)), sum(F.cells(d) for d in F.B if d["money"]); dia = sum(F.cells(d) for d in F.B if not d["money"])
 print(f"แถวค้างในสมุด {len(todo)} · ทดสอบกับทอง {len({r for d in F.A + F.B for r in d['rows']})} · ไม่ทดสอบครั้งนี้ {sum(map(len, F.OUT.values()))}"); print("  " + " · ".join(f"{k} {len(v)}" for k, v in F.OUT.items()))
 print(f"ช่อง: กติกาตายตัว {na} (ในนั้นแถว 235 และ 236 = {by['235'] + by['236']}) · วิธีเรียน {nb} · รายงานแรงอย่างเดียว {dia}"); print("  " + " · ".join(f"{k}={v}" for k, v in by.items()))
 print(f"ไม้ตามนาฬิกาที่ไล่ทุกวัน {trades:,} · ข้ามพักหรือข้ามวัน server {cross:,}")
 wait = [f"{d['rows']}: {d['todo']}" for d in F.A + F.B if d["todo"]]; print(f"ต้องตรวจก่อนตรึง {len(wait)}: " + " · ".join(wait))
-if "--freeze" in sys.argv and wait: bad.append("ยังมีข้อต้องตรวจ")
+need = {x for d in F.A + F.B for x in d["data"]} - set(F.CHECKED); print(f"ข้อมูลที่ยังไม่มีผลตรวจ {len(need)}: " + " ".join(sorted(need)))
+if "--freeze" in sys.argv and (wait or need): bad.append("ยังมีข้อต้องตรวจ")
 print("ไม่ผ่าน:\n  " + "\n  ".join(bad) if bad else "ผ่าน"); sys.exit(bool(bad))

@@ -81,7 +81,7 @@ def selftest():
         for s in (1, -1):
             net, raw, x, st = M.result(i, j, d, s, 1e-4)
             for q in range(len(i)):
-                a = i[q]; e = P[0][a]; b = Book(slip=1e-4 * e); b.pend = (t[a] - 1, s, d[q] * e, t[a] + hold[q]); k = a
+                a = i[q]; e = P[0][a]; b = Book(slip=1e-4 * e); b.pend = (t[a] - 1, s, d[q] * e, t[a] + hold[q], {}); k = a
                 while not b.done: b.step((t[k], *P[:3, k], hf[k] * P[0][k] / PRICE)); k += 1
                 z = b.done[0]; n += 1; same += abs(z[3] / e * PRICE - raw[q]) < 1e-6 and z[1] == t[x[q]]; stops += z[4] == "stop"; gaps += z[4] == "ราคาเปิดข้าม stop"
     assert same == n and stops > 100 and gaps > 20, (n, same, stops, gaps)
