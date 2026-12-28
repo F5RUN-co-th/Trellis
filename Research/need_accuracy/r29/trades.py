@@ -45,7 +45,7 @@ class Desk:
             self.cache[key] = lo, up
         T.lo, T.up = self.cache[key]; k = T.hit(i, np.where(st, x, j), lv + side * -TOUCH * e, -side); win = k < np.where(st, x, j); jump = win & (k > i) & (side * (O[k] - e) - hf[k] >= tp * e - TOUCH)
         gap = st & (x > i) & ~win & (side * (O[x] - e) - hf[x] >= tp * e - TOUCH)                                   # เปิดแท่งที่ชน stop เกินเป้าไปแล้ว = ได้เป้าก่อน
-        got = np.where(jump | gap, side * (O[np.where(gap, x, k)] - e), tp * e + hf[k]); return np.where(win | gap, got / e * PRICE, g), np.where(win, k, x), st & ~win & ~gap
+        got = np.where(jump | gap, side * (O[np.where(gap, x, k)] - e), tp * e + hf[k]); return np.where(win | gap, got / e * PRICE, g), np.where(win, k, x), np.where(win | gap, 2, st).astype(np.int8)          # 1 = stop · 2 = ถึงเป้า (รู้ว่าปิดเมื่อแท่งนั้นจบ)
 
     def trail(self, i, j, d, side, slip):
         """stop เลื่อนตามราคาดีสุดของแท่งที่จบแล้ว"""
@@ -71,8 +71,8 @@ class Desk:
 
 
 def one(i, x, st):
-    """ทีละไม้: ไม้ใหม่เข้าที่แท่งเดียวกับที่ไม้เดิมออกตามเวลาได้ · ออกเพราะ stop กลางแท่ง ไม้ใหม่เข้าได้แท่งถัดไป → เลขแถวที่เข้า"""
-    nxt = np.searchsorted(i, x + st).tolist(); k, out, n = 0, [], len(i)
+    """ทีละไม้ · i = แท่งแรกหลังตัดสินใจ (คำสั่งรอ = แท่งที่วางคำสั่ง ไม่ใช่แท่งที่ได้ไม้) · ไม้ใหม่เข้าที่แท่งเดียวกับที่ไม้เดิมออกตามเวลาได้ · ออกเพราะ stop หรือเป้า ไม้ใหม่เข้าได้แท่งถัดไป → เลขแถวที่เข้า"""
+    nxt = np.searchsorted(i, x + (np.asarray(st) > 0)).tolist(); k, out, n = 0, [], len(i)
     while k < n: out.append(k); k = max(nxt[k], k + 1)
     return np.array(out, int)
 
