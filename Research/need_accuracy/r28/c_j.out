@@ -1,0 +1,35 @@
+J1 r a new source needs beside base .0237, top 1% (mean|z| 2.892), hold 15, 240 trades/yr, swing 4.26
+ $0.39: line 0.259 total r 0.0894 | no overlap 0.086 | opposed .5 0.063
+ $0.28: line 0.233 total r 0.0805 | no overlap 0.077 | opposed .5 0.055
+ r .056 earns per year $0.39/$0.28 [86, 113]
+J2 price-only: lowest agreement needed at the price-only upper bound of each tau (t4b_joint.out)
+  tau 2: w hi 0.2012 -> $0.39 0.92 $0.28 0.70
+  tau 4: w hi 0.1475 -> $0.39 0.76 $0.28 0.60
+  tau 8: w hi 0.0926 -> $0.39 0.79 $0.28 0.64
+  tau 15: w hi 0.0679 -> $0.39 0.84 $0.28 0.70
+  tau 30: w hi 0.0497 -> $0.39 0.96 $0.28 0.83
+  tau 60: w hi 0.0365 -> $0.39 1.19 $0.28 1.05
+  tau 120: w hi 0.0312 -> $0.39 1.45 $0.28 1.32
+  tau 240: w hi 0.0267 -> $0.39 1.86 $0.28 1.74
+  tau 480: w hi 0.0267 -> $0.39 2.32 $0.28 2.21
+  tau 960: w hi 0.0312 -> $0.39 2.76 $0.28 2.66
+  tau 15/30 at w 0.0426 [1.07, 0.89, 1.04, 0.9]
+  tau 15/30 at w 0.0497 [0.99, 0.82, 0.96, 0.83]
+  tau 15/30 at w 0.0581 [0.91, 0.76, 0.88, 0.76]
+J5 overlap strength when the non-overlap earns the opposite side, from t1/f123.out F3
+  A tick w15 h15: centre 0.078 upper 0.130 | full 0.231/0.196
+  B ผันผวน w15 h15: centre 0.078 upper 0.129 | full 0.258/0.218
+  A tick w60 h15: centre 0.149 upper 0.197 | full 0.203/0.174
+  B ผันผวน w60 h15: centre 0.140 upper 0.183 | full 0.235/0.199
+  A tick w15 h60: centre 0.101 upper 0.148 | full 0.219/0.203
+  B ผันผวน w15 h60: centre 0.078 upper 0.125 | full 0.21/0.191
+  A tick w60 h60: centre 0.072 upper 0.113 | full 0.225/0.21
+  B ผันผวน w60 h60: centre 0.087 upper 0.129 | full 0.212/0.194
+J7 yearly, trade weighted, windows 15,60 holds 15,60; sign in file: + = fades when the rule is a fade
+  quiet-busy all mean -0.0290 se 0.0075 t -3.8
+  quiet-busy no 2020 mean -0.0246 se 0.0069 t -3.5
+   by year ['2012:+0.004', '2013:-0.042', '2014:-0.029', '2015:-0.055', '2016:-0.024', '2017:-0.026', '2018:-0.024', '2019:+0.000', '2020:-0.064']
+  late few-many all mean 0.0338 se 0.0071 t 4.8
+  late few-many no 2020 mean 0.0276 se 0.0040 t 7.0
+   by year ['2012:+0.020', '2013:+0.021', '2014:+0.048', '2015:+0.021', '2016:+0.037', '2017:+0.023', '2018:+0.016', '2019:+0.035', '2020:+0.083']
+J8 t at the top of the range of the error multiplier: 2.67 3.28 luck line 3.46
