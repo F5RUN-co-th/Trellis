@@ -84,9 +84,9 @@ def run(args, out, extra=()):
 
 def main(a):
     if a[:1] == ["freeze"] and len(a) == 7: json.dump(state(a[1:6]), open(a[6], "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1); print("จดแล้ว", a[6]); return 0
-    if a[:1] == ["power"] and len(a) == 7: return power(a[1:6], a[6])
+    if a[:1] == ["power"] and len(a) == 7: run29.limit_memory(); return power(a[1:6], a[6])
     if a[:1] == ["fake"] and len(a) in (9, 10): return run(a[1:6], a[6], a[7:])
-    if a[:1] == ["_one"]: x = a[7:]; one(a[1:6], a[6], (int(x[0]), float(x[1])) if x else None, "quick" in x); return 0
+    if a[:1] == ["_one"]: run29.limit_memory(); x = a[7:]; one(a[1:6], a[6], (int(x[0]), float(x[1])) if x else None, "quick" in x); return 0
     if a[:1] == ["test"] and len(a) == 7:
         want, got = json.load(open(os.path.join(ROOT, FREEZE), encoding="utf-8")), state(a[1:6]); bad = [f"{k}: {x}" for k in want for x in (sorted(set(want[k].items()) ^ set(got[k].items())) if isinstance(want[k], dict) else [(want[k], got[k])] if want[k] != got[k] else [])]
         if bad or set(want) != set(got) or market.PRICE != BASE: print("STOP ไม่ตรง freeze.json", bad[:10]); return 1

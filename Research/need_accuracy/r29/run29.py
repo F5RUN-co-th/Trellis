@@ -63,7 +63,7 @@ class Fill:
         """→ {1: ตาม, −1: สวน} ค่าละ (แถวสัญญาณ, แท่งเข้า, ก่อนต้นทุน, $0.39, $0.28, แท่งออก, stop) , เหตุที่ไม่ได้เข้า"""
         q, s, z = c["dec"].astype(np.int64), c["s"], c["out"].astype(np.int64); self.fixed = c["row"] == 276                       # แถว 276: stop 1% เป้า 0.5%
         if c["kind"] == "limit": return self.wait(c, q, z, delay)
-        if c["pool"] == "I" and c["kind"] != "flip":
+        if c["pool"] == "I" and c["kind"] != "flip" and len(q) != 1:                                  # ไม้เดียวคิดตรง ไม่สร้างตารางทั้งช่วงต่อทุกนาทีที่เข้าช้า
             k = (c["key"], stop, delay)
             if k not in self.memo: g = np.unique(np.concatenate([np.unique((self.w.t // m + 1) * m) for m in sig_in1.Q.TFS])); g = g[self.w.cap.open(g)]; e = self.w.cap.next(g); y = g + int(c["key"][5:]) if c["key"].startswith("hold") else e; g, y = g[y <= e], y[y <= e]; self.memo[k] = (g, *self.raw(g, y, c["kind"], stop, delay))
             g, ok, i, R, why, d = self.memo[k]; a = np.searchsorted(g, q); hit = (a < len(g)) & (g[np.minimum(a, len(g) - 1)] == q); assert hit.all(), c["name"]; good = ok[a]; b = (np.cumsum(ok) - 1)[a[good]]; row = np.flatnonzero(good); i, d = i[b], d[b]; R = {v: tuple(x[b] for x in R[v]) for v in R}; why = why[a]
@@ -84,6 +84,11 @@ def clockwork(w, c, row, i, x, st):
 
 
 def single(q, free): return T.one(q, free, np.zeros(len(q), int))
+
+
+def limit_memory(gb=14):
+    """เครื่อง .19 ใช้ร่วมกับงานอื่น: เกินเพดาน = โปรแกรมนี้ล้มเองพร้อมข้อความ ไม่กินหน่วยความจำของเครื่องจนหมด"""
+    if os.name == "posix": import resource; resource.setrlimit(resource.RLIMIT_AS, (gb << 30, gb << 30))
 
 
 def stop_here():
@@ -209,19 +214,39 @@ class Risk:
 
 
 class Overlap:
-    """ความซ้ำของสองช่องในปีก่อนหน้า จากสถานะรายนาทีที่ถือจริง"""
+    """ความซ้ำของสองช่องในปีก่อนหน้า จากสถานะรายนาทีที่ถือจริง · เก็บไม้ทุกปีครั้งเดียวต่อช่อง: ไม้เรียงเวลาและไม่ซ้อนกัน ไม้ที่จบก่อนปี Y จึงเป็นส่วนต้นเสมอ ตัดที่แท่งเข้าของไม้ถัดไป"""
     def __init__(self, w, C, fill): self.w, self.C, self.f, self.hold, self.memo = w, C, fill, {}, {}
-    def pos(self, c, v, Y):
-        k = (c, v, Y)
+    def pos(self, c, v):
+        k = (c, v)
         if k not in self.hold:
-            row, i, _, _, _, x, st = self.f(self.C[c])[0][v]; q = single(*clockwork(self.w, self.C[c], row, i, x, st)[:2]); q = q[self.w.t[x[q]] < year0(Y)]; s = self.C[c]["s"][row[q]].astype(int) * v; p = np.zeros(len(self.w.t) + 1, np.int32); np.add.at(p, i[q], s); np.add.at(p, x[q] + (st[q] > 0), -s); p = np.cumsum(p)[:-1]; assert np.abs(p).max(initial=0) <= 1; m = -len(p) % 64; bits = lambda y: np.packbits(np.r_[y, np.zeros(m, bool)]).view(np.uint64)      # หนึ่งบิตต่อนาที
+            row, i, _, _, _, x, st = self.f(self.C[c])[0][v]; q = single(*clockwork(self.w, self.C[c], row, i, x, st)[:2]); s = self.C[c]["s"][row[q]].astype(int) * v; i, x, z = i[q], x[q], x[q] + (st[q] > 0); assert (i[1:] >= z[:-1]).all() and (z > i).all(); p = np.zeros(len(self.w.t) + 1, np.int32); np.add.at(p, i, s); np.add.at(p, z, -s); p = np.cumsum(p)[:-1]; m = -len(p) % 64; bits = lambda y: np.packbits(np.r_[y, np.zeros(m, bool)])      # หนึ่งบิตต่อนาที
             if len(self.hold) > 1500: self.hold.pop(next(iter(self.hold)))
-            self.hold[k] = bits(p > 0), bits(p < 0), int(np.abs(p).sum())
+            self.hold[k] = bits(p > 0), bits(p < 0), self.w.t[x], np.r_[i, len(self.w.t)], np.r_[0, np.cumsum(np.minimum(z, len(self.w.t)) - i)]
         return self.hold[k]
     def __call__(self, a, va, b, vb, Y):
         k = (min((a, va), (b, vb)), max((a, va), (b, vb)), Y)
-        if k not in self.memo: (p, r, n), (q, s, m) = self.pos(a, va, Y), self.pos(b, vb, Y); f = lambda x, y: int(np.bitwise_count(x & y).sum()); self.memo[k] = max(0., (f(p, q) + f(r, s) - f(p, s) - f(r, q)) / (n * m) ** .5) if n * m > 0 else 0.
+        if k not in self.memo:
+            (p, r, e, i, n), (q, s, g, j, m) = self.pos(a, va), self.pos(b, vb); y, z = (int(np.searchsorted(u, year0(Y))) for u in (e, g)); n, m, cut = n[y], m[z], int(min(i[y], j[z])); h, u = cut // 64 * 8, (cut + 7) // 8
+            def f(x, y): t = x[h:u] & y[h:u]; t[-1:] &= np.uint8(255 << (-cut % 8) & 255); return int(np.bitwise_count(x[:h].view(np.uint64) & y[:h].view(np.uint64)).sum()) + int(np.bitwise_count(t).sum())
+            self.memo[k] = max(0., (f(p, q) + f(r, s) - f(p, s) - f(r, q)) / (int(n) * int(m)) ** .5) if n * m > 0 else 0.
         return self.memo[k]
+
+
+def same_fast(w, C, f, ov, seed=6):
+    """ทางลัดต้องได้ค่าเดิม: ไม้เดียวเทียบกับตารางร่วม · ความซ้ำเทียบกับการนับรายนาที"""
+    g = np.random.default_rng(seed); I = [c for c in C if c["pool"] == "I" and c["kind"] != "flip" and len(c["dec"]) > 5]; n = 0
+    for c in [I[k] for k in g.integers(0, len(I), 60)]:
+        k = np.sort(g.choice(len(c["dec"]), 5, replace=False)); d = int(g.integers(0, 4)); cut = lambda k: dict(c, dec=c["dec"][k], s=c["s"][k], out=c["out"][k]); R, _ = f(cut(k), True, d); dist = f.dist
+        for m in range(5):
+            r, _ = f(cut(k[m:m + 1]), True, d); r = {v: r[v] for v in r}; one = f.dist
+            for v in (1, -1):
+                at = np.flatnonzero(R[v][0] == m); assert len(at) == len(r[v][0]), c["name"]
+                if len(at): assert all(x[at[0]] == y[0] for x, y in zip(R[v][1:], r[v][1:])) and dist[v][at[0]] == one[v][0], (c["name"], d, v); n += 1
+    def slow(c, v, Y): row, i, _, _, _, x, st = f(C[c])[0][v]; q = single(*clockwork(w, C[c], row, i, x, st)[:2]); q = q[w.t[x[q]] < year0(Y)]; s = C[c]["s"][row[q]].astype(int) * v; p = np.zeros(len(w.t) + 1, np.int64); np.add.at(p, i[q], s); np.add.at(p, x[q] + (st[q] > 0), -s); return np.cumsum(p)[:-1]
+    hit = 0; big = [k for k, c in enumerate(C) if len(c["dec"]) > 200]
+    for _ in range(80):
+        (a, b), (va, vb), Y = g.choice(big, 2, replace=False).tolist(), g.choice([1, -1], 2).tolist(), int(g.integers(2013, 2017)); p, q = slow(a, va, Y), slow(b, vb, Y); u = float(np.abs(p).sum()) * float(np.abs(q).sum()); want = max(0., float((p * q).sum()) / u ** .5) if u else 0.; got = ov(a, va, b, vb, Y); assert abs(got - want) < 1e-12, (C[a]["name"], C[b]["name"], Y, got, want); hit += got > 0
+    assert n > 200 and hit > 15, (n, hit); print("ทางลัดตรงกับวิธีเดิม ไม้เดียว", n, "ความซ้ำ 80 คู่ มากกว่าศูนย์", hit, flush=True)
 
 
 def enter_one(w, C, fill, delay, c, t0, x, sd, side, m):
@@ -249,7 +274,9 @@ def system(w, C, W, which, fill, swing, over, delay=0):
         stop_here(); best = mu.max(1); v = np.where(mu[:, 1] > mu[:, 0], -1, 1); hb = np.where(v > 0, hold[:, 0], hold[:, 1]); k = np.flatnonzero(best > 0)
         ev = [(C[c]["dec"], np.full(len(C[c]["dec"]), c, np.int32), C[c]["s"], C[c]["out"]) for c in k for a in [0]]
         if not ev: continue
-        q, ch, s, out = (np.concatenate(x) for x in zip(*ev)); z = (q >= year0(Y)) & (q < year0(Y + 1)); q, ch, s, out = q[z].astype(int), ch[z], s[z].astype(int), out[z].astype(int); h = np.maximum(np.where(rule[ch], hb[ch], out - q), 1.); g = np.searchsorted(core.GROUPS, h)
+        q, ch, s, out = (np.concatenate(x) for x in zip(*ev)); z = (q >= year0(Y)) & (q < year0(Y + 1))
+        if not z.any(): continue
+        q, ch, s, out = q[z].astype(int), ch[z], s[z].astype(int), out[z].astype(int); h = np.maximum(np.where(rule[ch], hb[ch], out - q), 1.); g = np.searchsorted(core.GROUPS, h)
         o = np.lexsort((q, ch)); after = np.full(len(q), 10 ** 12); same = ch[o][1:] == ch[o][:-1]; after[o[:-1][same]] = q[o[1:]][same]; end = np.minimum(np.minimum(q + np.minimum(core.AGE, (core.SHARE * h + 1e-9).astype(int)), after - 1), 10 ** 12)      # ใช้ได้ถึงนาทีไหน: หมดอายุ หรือช่องเดิมออกสัญญาณใหม่
         now = np.unique(q); a, b = np.searchsorted(now, q), np.searchsorted(now, end, "right"); n = b - a; e = np.repeat(np.arange(len(q)), n); at = np.repeat(a, n) + np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n); val = best[ch[e]] * (1 - (now[at] - q[e]) / h[e]); side = s[e] * v[ch[e]]
         key = (at * 7 + g[e]) * 2 + (side > 0); o = np.lexsort((ch[e], -val, fam[ch[e]], key)); e, at, val, key = e[o], at[o], val[o], key[o]; f = fam[ch[e]]; top = np.r_[True, (key[1:] != key[:-1]) | (f[1:] != f[:-1])]; e, at, val, key = e[top], at[top], val[top], key[top]
@@ -480,7 +507,7 @@ def selftest():
     """ระบบรวมแบบเร็วต้องได้ไม้เดียวกับแบบเดินทีละนาที · น้ำหนักไม่ขึ้นกับอนาคต"""
     names = set(sorted(sig_in1.NAMES)[::60]); total = 0
     for seed, b in ((1, .15), (2, 0.)):
-        w = fake_world(seed, effect=b, span=1500); C = cells(w, names=names); chain(w, C, 200000); rows, G, N, H = table(w, C); days = w.desk.days; W = weights(G, N, H, days, C); G2 = G.copy(); k = days >= year0(2015) // DAY; G2[k] = -3 * G2[k]; assert np.array_equal(weights(G2, N, H, days, C)[2015][0], W[2015][0]); W = {2015: W[2015]}; f = Fill(w); sw, ov = Swing(w), Overlap(w, C, f)
+        w = fake_world(seed, effect=b, span=1500); C = cells(w, names=names); chain(w, C, 200000); rows, G, N, H = table(w, C); days = w.desk.days; W = weights(G, N, H, days, C); G2 = G.copy(); k = days >= year0(2015) // DAY; G2[k] = -3 * G2[k]; assert np.array_equal(weights(G2, N, H, days, C)[2015][0], W[2015][0]); W = {2015: W[2015]}; f = Fill(w); sw, ov = Swing(w), Overlap(w, C, f); same_fast(w, C, f, ov)
         if not b: g = np.random.default_rng(0); W[2015] = np.where(g.random(W[2015][0].shape) < .3, g.exponential(.35, W[2015][0].shape), 0) * (np.arange(2) == g.integers(0, 2, (len(C), 1))), W[2015][1]                     # น้ำหนักสุ่ม ให้มีไม้และเหตุครบแบบ
         for which in "ABC":
             for delay in (0, 1): s = time.time(); a = system(w, C, W, which, f, sw, ov, delay); s1 = time.time() - s; z = system_slow(w, C, W, which, f, sw, ov, delay); same = {k: (a[1].get(k), v) for k, v in z[1].items() if a[1].get(k) != v}; print(f"seed {seed} {which} ไม้ {len(a[0])} / {len(z[0])} เหตุ {len(a[1])} / {len(z[1])} ต่างเหตุ {len(same)} · เร็ว {s1:.0f} ช้า {time.time() - s - s1:.0f} วินาที", list(same.items())[:3], flush=True); assert a[0] == z[0], next((x, y) for x, y in zip(a[0] + [0], z[0] + [0]) if x != y); assert set(a[1]) == set(z[1]) and all(y[0] == "กำไรคาดไม่ถึงเส้น" and y[1] in ("สองฝั่งเท่ากัน", "ไม่มีสัญญาณ") for y in same.values()), list(same.items())[:5]; total += len(a[0])
@@ -489,6 +516,7 @@ def selftest():
 
 
 if __name__ == "__main__":
+    limit_memory()
     if sys.argv[1:2] == ["world"]:
         seed, kind = int(sys.argv[2]), sys.argv[3]; w = fake_world(seed, effect=.05 if kind == "ฝัง" else 0.); C, rows, S, _, good = whole(w, () if "quick" in sys.argv else tuple(L.RUN)); print("มีกำไรจริง", len(good), "ช่อง"); [print(" ", g["name"], g["way"], g["n"], round(g["net"], 3), round(g["lo39"], 3), g["late"]) for g in good[:15]]
     elif sys.argv[1:] == ["--selftest"]: selftest()
