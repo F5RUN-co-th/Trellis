@@ -146,6 +146,30 @@ eq("swing over news", at(49, 900, 60.), .02)
 eq("swing, 11 news before", at(41, 900, 60.), np.nan)
 eq("swing, 60 min after news", at(41, 960, 60.), np.nan)
 eq("swing, 61 min after news", at(41, 961, 60.), .001 * math.sqrt(60))
+# news days 10,12..34 (13 releases) and 41; signal 30 minutes after the release of day 41, hold 10:
+# the latest 12 moved 1%, the 13th (day 10) 50% and the release of day 41 itself 30% -> .01
+def news_case(days, minute, hold, moved):
+    O = np.full(n, 1000.)
+    for d, v in moved.items(): O[d * 1440 + minute] = 1000 * math.exp(-v)
+    q = Fake(); q.t, q.n, q.O, q.vol = np.arange(n) + START, n, O, np.full(n, .0001)
+    return B.Swing(q, [START + np.array(days) * 1440 + 900, [], []])(START + 41 * 1440 + minute, float(hold)) / P
+old = list(range(10, 35, 2))
+eq("news just out, 12 before it", news_case(old + [41], 930, 10, {**{d: .01 for d in old}, 10: .5, 41: .3}), .01)
+# hold 1500 minutes: the release of day 40 is not over at the signal (ends day 41 16:00), so the 12 before it count
+eq("news, latest one not over", news_case(old + [40, 41], 900, 1500, {**{d: .02 for d in old}, 10: .5, 40: .4}), .02)
+eq("news, 12 before but only 11 over", news_case(old[2:] + [40, 41], 900, 1500, {d: .02 for d in old}), np.nan)
+# learned side, one signal each March 2011-2016. gross with: 99, 5, -20, 100, 7 (none in 2012); against = minus that
+def learn_case(ok_with, ok_against):
+    te = np.array([B.ymin(y) + 90000 for y in (2011, 2013, 2014, 2015, 2016)]); g = np.array([99., 5, -20, 100, 7])
+    al = [dict(ok=np.array(o, bool), te=te, tx=te + 60, e=np.arange(5), gross=v * g, n39=v * g, n28=v * g, free=te + 60)
+          for v, o in ((1, ok_with), (-1, ok_against))]
+    mix, k = B.learned(al, te)
+    return np.r_[k, mix["gross"][k]]
+# 2013: nothing since 2012, no trade. 2014: with (5). 2015: mean -7.5, against. 2016: mean 28.3, with
+eq("learned side by year", learn_case([1] * 5, [1] * 5), [2, 3, 4, -20, -100, 7])
+# against has no result in 2013, so 2014 has nothing to compare; 2015 then knows with -7.5, against +20
+eq("learned side, one side without results", learn_case([1] * 5, [1, 0, 1, 1, 1]), [3, 4, -100, 7])
+eq("learned side, nothing ever", learn_case([1, 0, 0, 0, 0], [1, 0, 0, 0, 0]), [])
 # whole decisions on a flat market; channel: 0 and 1 same family, 2 and 3 others
 def system(chs, w, risk=False, R=None, sw=lambda a, b: 1., n=4000):
     M = flat(n); M.vol[:] = 1.5 / P / 2

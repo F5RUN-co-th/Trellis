@@ -426,8 +426,8 @@ class Swing:
             top = max(top, math.sqrt((r ** 2).mean()))
         for ev in s.news:
             for k in range(int(np.searchsorted(ev, sig - 60)), int(np.searchsorted(ev, sig + h))):
-                a = ev[:k] + (sig - ev[k])
-                a = a[a + h <= sig][-12:]
+                a = ev[:k] + (sig - ev[k])                   # same distance from each release before this one
+                a = a[a + h <= sig][-12:]                    # the latest 12 whose window has ended by the signal
                 if len(a) < 12:
                     return np.nan
                 r = s.moves(a, h, sig)
@@ -510,6 +510,20 @@ def run_system(M, C, W, hold, fuse, swing, special, risk, Y=2015, tell=""):
     return out
 
 
+def learned(al, dec):
+    """al = every signal alone, [with, against]; each year takes the side that was better before that year"""
+    use = np.zeros((2, len(dec)), bool)
+    for Y in range(2013, 2021):
+        past = [r["gross"][r["ok"] & (r["te"] >= ymin(2012)) & (r["tx"] < ymin(Y))] for r in al]
+        if not (len(past[0]) and len(past[1])):              # nothing to learn from: no trade that year
+            continue
+        j = 1 if past[1].mean() > past[0].mean() else 0
+        use[j] |= al[j]["ok"] & (al[j]["te"] >= ymin(Y)) & (al[j]["te"] < ymin(Y + 1))
+    use[1] &= ~use[0]
+    mix = {a: np.where(use[1], al[1][a], al[0][a]) for a in ("e", "gross", "n39", "n28", "free")}
+    return mix, one_at_a_time(dec, mix["free"], use[0] | use[1])
+
+
 def load_slip(path):
     with open(path) as f:
         h = [float(a) for a in f.readline().strip().split(",")[1:]]
@@ -531,7 +545,7 @@ def main(src, dst):
     a276 = [i for i, c in enumerate(C) if str(c["row"]) == "276" and c["kind"] == "target"]
     special = set(a276[:1])
     say("row 276 target channels", [C[i]["id"] for i in a276], "1% stop:", [C[i]["id"] for i in special])
-    trades, table, own, y0, y1 = {}, {}, [], ymin(2012), ymin(2021)
+    trades, table, own, y1 = {}, {}, [], ymin(2021)
     for i, c in enumerate(C):
         dec, s, out = (np.asarray(c[k], np.int64) for k in ("dec", "s", "out"))
         share, al, mine = SHARE[c["pool"]] / Z["count"][c["pool"]], [], []
@@ -546,17 +560,7 @@ def main(src, dst):
             table[c["id"], "ตาม" if v > 0 else "สวน"] = summary(M, *(r[a][k] for a in ("e", "gross", "n39", "n28")), share)
         own.append(mine)
         if c.get("learn"):
-            use = np.zeros((2, len(dec)), bool)
-            for Y in range(2013, 2021):
-                m = []
-                for r in al:
-                    k = r["ok"] & (r["te"] >= y0) & (r["tx"] < ymin(Y))
-                    m.append(r["gross"][k].mean() if k.any() else np.nan)
-                j = 1 if m[1] > m[0] else 0
-                use[j] |= al[j]["ok"] & (al[j]["te"] >= ymin(Y)) & (al[j]["te"] < ymin(Y + 1))
-            use[1] &= ~use[0]
-            mix = {a: np.where(use[1], al[1][a], al[0][a]) for a in ("e", "gross", "n39", "n28", "free")}
-            k = one_at_a_time(dec, mix["free"], use[0] | use[1])
+            mix, k = learned(al, dec)
             table[c["id"], "ทิศเรียนปีก่อนหน้า"] = summary(M, *(mix[a][k] for a in ("e", "gross", "n39", "n28")), share)
         if i % 25 == 24:
             say("channels done", i + 1)
