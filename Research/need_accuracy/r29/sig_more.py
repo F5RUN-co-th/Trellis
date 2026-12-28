@@ -140,20 +140,21 @@ def turn(dec):
 
 
 def selftest():
-    t, P, V, X = B.fake(); g = np.random.default_rng(7); mult = np.maximum(1, g.normal(1.1, .2, len(t))); full = signals(t, P, V, X, mult); bad = []; pool = np.unique(np.concatenate([v[0] for n, v in full.items() if n[0] in (36, 45, 58, 60, 61, 62, 83)])); pool = pool[pool > t[0] + 560 * DAY]
-    for cut in g.choice(pool, 6, replace=False).tolist():                                              # ตัดพอดีนาทีตัดสินใจ: สัญญาณของนาทีนั้นต้องเหมือนเดิม
+    t, P, V, X = B.fake(); g = np.random.default_rng(7); mult = np.maximum(1, g.normal(1.1, .2, len(t))); full = signals(t, P, V, X, mult); bad = []; pool = [np.unique(np.concatenate([v[0] for n, v in full.items() if n[0] == r])) for r in (36, 45, 58, 60, 61, 62, 83, 331, 332)]
+    for cut in [int(g.choice(x[x > t[0] + 560 * DAY])) for x in pool]:                                              # ตัดพอดีนาทีตัดสินใจ: สัญญาณของนาทีนั้นต้องเหมือนเดิม
         k = t < cut; part = signals(t[k], P[:, k], V[k], {n: tuple(x[a[0] <= cut] for x in a) for n, a in X.items()}, mult[k])
         for n in full:
             a, b = ({int(x): (int(s), int(z)) for x, s, z in zip(*y) if x <= cut} for y in (full[n], part[n]))
             if a != b: bad.append((cut, n[:2], n[4], len(a), len(set(a.items()) ^ set(b.items()))))
     assert not bad, bad[:8]; want = {(d["rows"][0], v, x) for d in F.A if d["rows"][0] in ROWS for v in d["var"] for x in d["leave"]}; got = {(n[0], n[1], n[4]) for n in full}; assert got == want, got ^ want
-    Q = P.copy(); Q[[0, 1, 2, 3]] = 1500 ** 2 / P[[0, 2, 1, 3]]; m = signals(t, Q, V, X, mult)
+    K = np.ceil((P[1].max() + P[2].min()) / 10) * 10; M = [signals(t, x, V, X, mult) for x in (1500 ** 2 / P[[0, 2, 1, 3]], K - P[[0, 2, 1, 3]])]     # กลับราคาสองแบบ: ส่วนกลับ (สูตรที่คิดเป็นสัดส่วน) และบวกลบ (สูตรที่คิดเป็นดอลลาร์ · K หารสิบลงตัว เลขกลมจึงยังกลม)
+    low = []
     for n in full:
-        a, b = full[n], m[n]; assert (np.diff(a[0]) > 0).all() and (a[2] > a[0]).all(), n
-        if n[0] in (58, 60, 62, 75) or n[0] in (70, 72, 74) and not n[1].startswith("ทอง"): continue
-        x, y = set(zip(a[0].tolist(), a[1].tolist())), set(zip(b[0].tolist(), (-b[1]).tolist())); assert len(x & y) >= .97 * max(len(x), len(y)) > 0, (n[:2], n[4], len(x), len(y), len(x & y))      # กลับราคา = กลับทิศ
-    K = P[1].max() + P[2].min(); a, b = events(t, P), events(t, K - P[[0, 2, 1, 3]])                                          # กลับราคาแบบบวกลบ: เหตุการณ์ที่วัดเป็นดอลลาร์ต้องกลับทิศเป๊ะ (เลขกลมไม่กลับ)
-    for n in ("หลอกวันก่อน", "หลอกเอเชีย", "กลับทิศ", "กระชาก", "ทะลุ"): x, y = {(q, s) for q, s, *_ in a[n]}, {(q, -s) for q, s, *_ in b[n]}; assert len(x & y) >= .99 * max(len(x), len(y)) > 0, (n, len(x), len(y), len(x & y))
+        a = full[n]; assert (np.diff(a[0]) > 0).all() and (a[2] > a[0]).all(), n
+        if n[0] == 75 or n[0] in (70, 72, 74) and not n[1].startswith("ทอง"): continue                              # 75 ซื้ออย่างเดียว · 70 72 74 ทิศมาจากตลาดอื่นซึ่งไม่ได้กลับ
+        x = set(zip(a[0].tolist(), a[1].tolist())); same = [len(x & y) / max(len(x), len(y), 1) for y in (set(zip(m[n][0].tolist(), (-m[n][1]).tolist())) for m in M)]
+        if max(same) < .97: low.append((n[:2], n[4], len(x), [round(z, 3) for z in same]))
+    assert not low, low                                                                                    # กลับราคา = กลับทิศ ทุกสูตรต้องผ่านอย่างน้อยหนึ่งแบบ
     print("SELFTEST PASS ช่อง", len(full), "แถว", len({n[0] for n in full})); print("สัญญาณต่อปีบนราคาจำลอง:", " · ".join(f"{n[0]} {n[1]}={len(v[0]) / (t[-1] - t[0]) * 525600:.0f}" for n, v in full.items() if n[4] == F.END or n[4][1] == 60))
 
 
