@@ -81,10 +81,10 @@ def signals(t, P, V, other=None, rows=ROWS):
         name = next(x for x in F.A if x["rows"][0] == 328)["var"]; lr = np.log(rv(k, 15) / rv(k, 60)); put(328, name[0], q15, hard(lr - rolling(d, 60, 500, np.mean, lr), d, .05)); put(328, name[1], q15, hard(np.sin(2 * np.pi * P[3][k] / 10), d, .05))
         slot = (q15 // DAY + 3) % 7 * 24 + q15 // 60 % 24; yr = (q15 // DAY).astype("datetime64[D]").astype("datetime64[Y]").astype(int); base = next(x for x in F.A if x["rows"][0] == 328)
         for x in base["leave"]:                                                                                     # ตารางวัน × ชั่วโมงเรียนจากผลที่จบก่อนสิ้นปีก่อนหน้า แยกตามเวลาถือ
-            y = g.ret(q15, q15 + x[1]); s = np.full(len(q15), np.nan)
+            y = g.ret(q15, q15 + x[1]); s = np.zeros(len(q15))
             for Y in np.unique(yr)[1:]:
-                tr = (yr >= 42) & (yr < Y) & np.isfinite(y) & (q15 + x[1] <= q15[yr == Y][0]); n = np.bincount(slot[tr], minlength=168); m = np.bincount(slot[tr], y[tr], 168) / np.maximum(n, 1); s[yr == Y] = np.where(n >= 100, m, np.nan)[slot[yr == Y]]
-            keep = dict(out); put(328, name[2], q15, hard(s, d, .05)); new = [z for z in out if z not in keep or out[z] is not keep[z]]
+                tr = (yr >= 42) & (yr < Y) & np.isfinite(y) & (q15 + x[1] <= q15[yr == Y][0]); n = np.bincount(slot[tr], minlength=168); m = np.bincount(slot[tr], y[tr], 168) / np.maximum(n, 1); two = np.flatnonzero((yr == Y) | (yr == Y - 1)); s[yr == Y] = hard(np.where(n >= 100, m, np.nan)[slot[two]], d[two], .05)[yr[two] == Y]      # ตารางเดียวกันตั้งเส้นจาก 60 วันก่อนหน้า
+            keep = dict(out); put(328, name[2], q15, s); new = [z for z in out if z not in keep or out[z] is not keep[z]]
             for z in new:
                 if z[4] != x: out.pop(z) if z not in keep else out.__setitem__(z, keep[z])
         lag = q15 - np.where((d + 3) % 7 == 0, 3, 1) * DAY; put(328, name[3], q15, hard(g.ret(lag, lag + 15) / vol, d, .05)); a = k - 27600; tr = np.where(a >= 0, p[k] - p[np.maximum(a, 0)], np.nan) / (vol * 27600 ** .5); put(328, name[4], q15, hard(tr * np.log(rv(k, 240) / rv(k, 6900)), d, .05))
