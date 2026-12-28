@@ -1,7 +1,7 @@
 """r29 สัญญาณของแถวที่ตัดสินใจทุกกี่นาทีหรือใช้ตลาดอื่น · signals(t, P, V, ตลาดอื่น) → {(แถว, แบบ, เข้า, ชื่อ, ออก): (นาทีตัดสินใจ, ทิศตามสมมติฐาน ±1, นาทีที่ต้องออก)}
 ทิศของแถว learn = ทิศดิบ ตัวรันกลับด้านตามปีก่อนหน้า · ใช้เฉพาะแท่งที่ปิดก่อนนาทีตัดสินใจ · ไม่เข้าช่วง 16:50–18:00 นิวยอร์ก
 ตลาดอื่น = {ชื่อ: (นาทีที่รู้ราคา, log ราคา)} ชื่อ spx wti brent eurusd usdjpy silver · cot = [(วันที่ใช้ได้, สัดส่วนถือสุทธิ)]
-lead = (นาที, ผลรวมเครื่องหมาย, ความแปรปรวนร่วม) burst = (นาที, ทิศสวน) จาก tick_table.py
+lead = (นาที, ผลรวมเครื่องหมาย, ความแปรปรวนร่วม, psi) burst = (นาที, ทิศสวน) จาก tick_table.py
 ไม่อยู่ในไฟล์นี้: 54 (ridge) · 235 236 (sig_in1.py) · usage: sig_bars.py --selftest"""
 import datetime as D, os, sys
 import numpy as np
@@ -145,7 +145,7 @@ def signals(t, P, V, other=None, rows=ROWS):
     if {213, 220} & set(rows) and "spx" in O:
         h = cap.ny(q5); i = (h >= 585) & (h <= 945); q = q5[i]; s = hard(O["spx"].ret(q, 15), day(q), .01); put(213, "หุ้นลง ซื้อทอง", q, np.where(s < 0, s, 0)); put(213, "หุ้นขึ้น ขายทอง", q, np.where(s > 0, s, 0)); put(220, "", q, np.where(s != 0, np.sign(np.nan_to_num(g.ret(q - 15, q))), 0))
     if "lead" in other:
-        q, s, c = other["lead"]; put(281, "", q, hard(s.astype(float), day(q), .05)); put(282, "", q, hard(c, day(q), .05))
+        q, s, c, psi = other["lead"]; put(281, "", q, hard(s.astype(float), day(q), .05)); put(282, "", q, hard(c, day(q), .05)); put(282, "psi", q, hard(psi, day(q), .05))
     if 189 in rows and "burst" in other and "eurusd" in O:                                                          # ขนาดที่ดอลลาร์ขยับ 5 นาทีที่จบแล้ว เทียบปกติ ค่าที่มากกว่าของสองคู่ (n1_alone.zmax)
         q, s = other["burst"]; z = zmax({f"{n}_{x}": y for n in ("EURUSD", "USDJPY") for x, y in (("t", O[n.lower()].k - 1), ("p", O[n.lower()].p))}, q); name = next(x for x in F.A if x["rows"][0] == 189)["var"]; put(189, name[0], q, np.where(z < .5, -s, 0)); put(189, name[1], q, np.where(z >= .5, -s, 0))       # put กลับด้านให้แถว fade จึงส่งทิศที่ทองวิ่งเข้าไป
     if 172 in rows: put(172, "", q60, hard(g.ret(q60 - 240, q60), d6, .1))
@@ -185,10 +185,10 @@ def fake(seed=4, first=15300, n=900):
     g = np.random.default_rng(seed); t = np.arange(first * DAY, (first + n) * DAY); wd = (t // DAY + 3) % 7; t = t[(wd < 5) & (t % DAY >= 60) & (g.random(len(t)) > .01)]; e = g.normal(0, 1, len(t)); z = np.repeat(np.exp(g.normal(0, .5, len(t) // 97 + 1)), 97)[:len(t)]; c = np.log(1500) + np.cumsum(2e-4 * z * e); o = np.r_[c[0], c[:-1]] + g.normal(0, 2e-5, len(t)); o[np.r_[False, np.diff(t) > DAY]] += g.normal(0, .003, int((np.diff(t) > DAY).sum())); u = 5e-5 * g.exponential(1, (2, len(t)))
     P = np.exp(np.stack([o, np.maximum(o, c) + u[0], np.minimum(o, c) - u[1], c])); V = np.round(40 * z * np.exp(g.normal(0, .4, len(t)))) + 1.; mk = lambda b: (t + 1, np.cumsum(2e-4 * z * (b * e + g.normal(0, 1, len(t))))); m5 = lambda x: (x[0][x[0] % 5 == 0], x[1][x[0] % 5 == 0])
     q5 = grid(t, 5); q = np.sort(g.choice(t[2 * DAY:], 900, replace=False)) + 1
-    return t, P, V, dict(lead=(q5, g.integers(-9, 10, len(q5)), g.normal(0, 1, len(q5))), burst=(q, g.choice([-1, 1], len(q))), wide=(q[::3] + 1, g.choice([-1, 1], len(q[::3]))), silver=mk(.8), eurusd=mk(.4), usdjpy=mk(-.4), spx=m5(mk(-.3)), wti=m5(mk(.2)), brent=m5(mk(.2)), cot=(np.arange(first - 700, first + n, 7) * DAY + 600, np.cumsum(g.normal(0, .02, len(np.arange(first - 700, first + n, 7))))))
+    return t, P, V, dict(lead=(q5, g.integers(-9, 10, len(q5)), g.normal(0, 1, len(q5)), g.normal(0, 1, len(q5))), burst=(q, g.choice([-1, 1], len(q))), wide=(q[::3] + 1, g.choice([-1, 1], len(q[::3]))), silver=mk(.8), eurusd=mk(.4), usdjpy=mk(-.4), spx=m5(mk(-.3)), wti=m5(mk(.2)), brent=m5(mk(.2)), cot=(np.arange(first - 700, first + n, 7) * DAY + 600, np.cumsum(g.normal(0, .02, len(np.arange(first - 700, first + n, 7))))))
 
 
-SAME = {(208, ""), (328, "log(ผันผวน 15/60)"), (77, "ระดับ"), (77, "การเปลี่ยน"), (84, ""), (213, "หุ้นลง ซื้อทอง"), (213, "หุ้นขึ้น ขายทอง"), (273, ""), (281, ""), (282, ""), (189, "ดอลลาร์ขยับน้อยกว่า 0.5 ความแกว่ง"), (189, "ดอลลาร์ขยับ 0.5 ความแกว่งขึ้นไป")}      # ทิศไม่ขึ้นกับทิศทอง
+SAME = {(208, ""), (328, "log(ผันผวน 15/60)"), (77, "ระดับ"), (77, "การเปลี่ยน"), (84, ""), (213, "หุ้นลง ซื้อทอง"), (213, "หุ้นขึ้น ขายทอง"), (273, ""), (281, ""), (282, ""), (282, "psi"), (189, "ดอลลาร์ขยับน้อยกว่า 0.5 ความแกว่ง"), (189, "ดอลลาร์ขยับ 0.5 ความแกว่งขึ้นไป")}      # ทิศไม่ขึ้นกับทิศทอง
 
 
 def selftest():

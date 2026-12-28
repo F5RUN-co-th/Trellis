@@ -18,11 +18,16 @@ def follow(t, b, a, wait=2000):
     ok = (first[:-1] > 0) & (first[1:] > 0) & (first[:-1] != first[1:]) & (s[:-1] == s[1:]) & (np.diff(T) <= wait); i = np.arange(len(ok)); ok &= (i - np.maximum.accumulate(np.where(ok, -1, i))) % 2 == 1; return T[1:][ok], s[:-1][ok].astype(int)
 
 
+def steps(t, b, a, m0, n):
+    """ผลรวมสะสมต่อนาที: ก้าว ask ขึ้น (จำนวน, เซนต์) และก้าว bid ลง (จำนวน, เซนต์) เฉพาะก้าวที่อีกฝั่งนิ่ง ตั้งแต่ 1 เซนต์"""
+    x, y = (np.round(np.diff(z.astype(np.float64)) * 100, 1) for z in (b, a)); m = (t[1:] // MIN - m0).astype(int); u, d = (x == 0) & (y >= 1), (y == 0) & (x <= -1); return [np.concatenate([[0], np.cumsum(np.bincount(m[k], w[k], n))]) for k, w in ((u, np.ones(len(m))), (u, y), (d, np.ones(len(m))), (d, -x))]
+
+
 def lead(t, b, a):
-    """→ นาทีตัดสินใจ (หาร 5 ลงตัว), ผลรวมเครื่องหมาย 5 นาที, ความแปรปรวนร่วม 15 นาที (nan = ไม่ครบ)"""
+    """→ นาทีตัดสินใจ (หาร 5 ลงตัว), ผลรวมเครื่องหมาย 5 นาที, ความแปรปรวนร่วม 15 นาที (nan = ไม่ครบ), psi 5 นาที (nan = ฝั่งใดไม่ถึง 5 ก้าว)"""
     m0, m1 = t[0] // MIN, t[-1] // MIN + 1; n = int(m1 - m0) + 1; q, s = follow(t, b, a); S = np.concatenate([[0], np.cumsum(np.bincount((q // MIN - m0).astype(int), s, n))]); live = np.concatenate([[0], np.cumsum(np.bincount((t // MIN - m0).astype(int), minlength=n) > 0)])
     e = np.arange(m0, m1 + 1) * MIN; i = np.searchsorted(t, e, "left") - 1; ok = (i >= 0) & (e - t[np.maximum(i, 0)] <= MIN); i = np.maximum(i, 0); mid = np.where(ok, (a[i] + b[i]) / 2, np.nan); sp = np.where(ok, a[i] - b[i], np.nan); x, y = np.diff(sp) / mid[:-1] * 1e4, np.diff(np.log(mid)) * 1e4      # ช่อง j = นาที m0+j
-    dec = np.arange((m0 // 5 + 1) * 5, m1 + 1, 5); j = (dec - m0).astype(int); dec, j = dec[(j >= 15) & (j <= len(x))], j[(j >= 15) & (j <= len(x))]; J = j[:, None] - np.arange(1, 16); X, Y = x[J], y[J]; cov = ((X - X.mean(1, keepdims=True)) * (Y - Y.mean(1, keepdims=True))).mean(1); ok = live[j] - live[j - 5] == 5; return dec[ok], (S[j] - S[j - 5])[ok].astype(int), cov[ok]
+    dec = np.arange((m0 // 5 + 1) * 5, m1 + 1, 5); j = (dec - m0).astype(int); dec, j = dec[(j >= 15) & (j <= len(x))], j[(j >= 15) & (j <= len(x))]; J = j[:, None] - np.arange(1, 16); X, Y = x[J], y[J]; cov = ((X - X.mean(1, keepdims=True)) * (Y - Y.mean(1, keepdims=True))).mean(1); ok = live[j] - live[j - 5] == 5; N = [z[j] - z[j - 5] for z in steps(t, b, a, m0, n)]; many = (N[0] >= 5) & (N[2] >= 5); psi = np.full(len(j), np.nan); psi[many] = np.log(N[1][many] / N[0][many] / (N[3][many] / N[2][many])); return dec[ok], (S[j] - S[j - 5])[ok].astype(int), cov[ok], psi[ok]
 
 
 def read(path):
@@ -77,11 +82,15 @@ def selftest():
             if now and hold and now[0] != hold[0] and now[1] == hold[1] and now[2] - hold[2] <= 2000: out.append((int(t[i]), int(now[1]))); hold = None
             else: hold = now
         return out
-    g = np.random.default_rng(3); n = 400000; t = np.cumsum(g.integers(1, 700, n)).astype(np.int64) + 7 * MIN; mid = 1500 + np.cumsum(g.choice([-.01, .01], n)); sp = .3 + .02 * g.integers(0, 5, n); b, a = np.round(mid - sp / 2, 2), np.round(mid + sp / 2, 2); d, x, c = lead(t, b, a); q, s = follow(t, b, a); h = slice(0, 40000); w = follow(t[h], b[h], a[h]); assert list(zip(w[0].tolist(), w[1].tolist())) == slow(t[h], b[h], a[h])
+    g = np.random.default_rng(3); n = 400000; t = np.cumsum(g.integers(1, 700, n)).astype(np.int64) + 7 * MIN; mid = 1500 + np.cumsum(g.choice([-.01, .01], n)); sp = .3 + .02 * g.integers(0, 5, n); b, a = np.round(mid - sp / 2, 2), np.round(mid + sp / 2, 2); d, x, c, psi = lead(t, b, a); q, s = follow(t, b, a); h = slice(0, 40000); w = follow(t[h], b[h], a[h]); assert list(zip(w[0].tolist(), w[1].tolist())) == slow(t[h], b[h], a[h])
     for i in g.integers(0, len(d), 200):
         w = (q >= (d[i] - 5) * MIN) & (q < d[i] * MIN); assert x[i] == s[w].sum(); at = [np.flatnonzero(t < (d[i] - k) * MIN)[-1] for k in range(15, -1, -1)]; m = (a[at] + b[at]) / 2; assert abs(np.cov(np.diff(a[at] - b[at]) / m[:-1] * 1e4, np.diff(np.log(m)) * 1e4, bias=True)[0, 1] - c[i]) < 1e-8
-    k = t < d[300] * MIN; e = lead(t[k], b[k], a[k]); j = np.searchsorted(d, e[0]); assert np.array_equal(e[1], x[j]) and np.allclose(e[2], c[j]) and e[0][-1] == d[300]                                       # ไม่เห็นอนาคต
-    u = lead(t, 3000 - a, 3000 - b); assert np.array_equal(u[1], -x)
+        up, dn = [], []
+        for y in np.flatnonzero((t >= (d[i] - 5) * MIN) & (t < d[i] * MIN)): p, r = round((b[y] - b[y - 1]) * 100, 1), round((a[y] - a[y - 1]) * 100, 1); up += [r] if p == 0 and r >= 1 else []; dn += [-p] if r == 0 and p <= -1 else []
+        assert np.isnan(psi[i]) if min(len(up), len(dn)) < 5 else abs(np.log(np.mean(up) / np.mean(dn)) - psi[i]) < 1e-9, (up, dn, psi[i])
+    assert np.isfinite(psi).mean() > .2, np.isfinite(psi).mean()
+    k = t < d[300] * MIN; e = lead(t[k], b[k], a[k]); j = np.searchsorted(d, e[0]); assert np.array_equal(e[1], x[j]) and np.allclose(e[2], c[j]) and np.allclose(e[3], psi[j], equal_nan=True) and e[0][-1] == d[300]                                       # ไม่เห็นอนาคต
+    u = lead(t, 3000 - a, 3000 - b); assert np.array_equal(u[1], -x) and np.allclose(u[3], -psi, equal_nan=True)
     x = np.cumsum(.05 * np.random.default_rng(1).normal(size=3000)); x[1000:] += 3; w = np.full(3000, .3); w[995:1005] = 1.5; live, u = np.ones(3000, bool), np.full(3000, .3); e = back(1500 + x, w, live, u); f = back(1500 - x, w, live, u); assert e == [(1005, 1)] and f == [(1005, -1)], (e, f)      # แถว 208: ช่องและทิศ
     print("SELFTEST PASS", len(d))
 
@@ -89,5 +98,5 @@ def selftest():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--selftest"]: selftest(); sys.exit()
     how, src, dst = sys.argv[1:]; R = {"burst": burst, "wide": wide}[how](src) if how != "lead" else list(zip(*(z.tolist() for z in lead(*read(src)))))
-    with open(dst, "w", newline="") as h: csv.writer(h, lineterminator="\n").writerows([(r[0], r[1]) if how != "lead" else (r[0], r[1], "" if r[2] != r[2] else f"{r[2]:.5g}") for r in R])
+    with open(dst, "w", newline="") as h: csv.writer(h, lineterminator="\n").writerows([(r[0], r[1]) if how != "lead" else (r[0], r[1], *("" if v != v else f"{v:.5g}" for v in r[2:])) for r in R])
     print(how, os.path.basename(src), "แถว", len(R))

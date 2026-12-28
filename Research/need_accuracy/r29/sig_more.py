@@ -6,7 +6,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "..", "Scripts")]
 import clock as C, defs as F, sig_bars as B, sig_clock as S
 DAY, NY = 1440, F.NY
-ROWS = (35, 36, 45, 48, 50, 58, 60, 61, 62, 63, 70, 72, 74, 75, 78, 81, 82, 83)
+ROWS = (35, 36, 45, 48, 50, 58, 60, 61, 62, 63, 70, 72, 74, 75, 78, 81, 82, 83, 331, 332)
 MARKET = {"เงิน": "silver", "EURUSD": "eurusd", "USDJPY": "usdjpy", "หุ้น": "spx", "น้ำมัน": "wti"}
 
 
@@ -37,6 +37,26 @@ def events(t, P, V=None, mult=None):
     return {k: sorted(v) for k, v in out.items()}
 
 
+def trend(t, P, V, m):
+    """เสียงรวมของอินดิเคเตอร์ตามแนวโน้มทุกตัวบนแท่ง m นาที → [(นาทีที่แท่งปิด, ฝั่งใหม่)] เมื่อเสียงข้างมากกลับฝั่ง"""
+    import in1_path as Q, in1_ind as I
+    end, *x = Q.bars(t, np.vstack([P, V]), m); s = np.sign(sum(np.sign(np.nan_to_num(np.asarray(y, float))) for n, y in I.signals(*x, end).items() if n[0] == "T")); k = np.flatnonzero(s != 0); return [(int(end[b]), int(s[b])) for a, b in zip(k[:-1], k[1:]) if s[a] != s[b]]
+
+
+def dense(t, P, V):
+    """แตะ high (หรือ low) 60 แท่งก่อน + 0.1 × ช่วงแท่งเฉลี่ย → นาทีที่แท่งแตะปิด, ฝั่ง × ความหนาแน่นของ stop · สูตรของ r26_stopmap.side หน่วยที่ 1 ใช้แท่งก่อนแท่งที่แตะเท่านั้น"""
+    from r26_stopmap import HALF, MED, SD, W, past, pmax
+    out = []
+    for sg in (1, -1):
+        H, L, C = (P[1], P[2], P[3]) if sg > 0 else (-P[2], -P[1], -P[3]); r = np.abs(np.diff(C, prepend=C[0])); A = np.maximum(past(H - L, 60) / 60, 1e-6); x = pmax(H, 60) + .1 * A; p60, n60 = past(r, 60), past(V, 60); last = -99
+        for i in np.flatnonzero(H >= x):
+            if i < W + 60 or i - last < 15 or t[i] - t[i - 60] > 75 or p60[i] <= 0 or n60[i] <= 0: continue
+            h = np.flatnonzero(H[i - W:i] >= x[i]); u = np.arange(i - W + (h[-1] + 1 if len(h) else 0), i)
+            if len(u) < 5: continue
+            last = i; z = np.maximum((x[i] - C[u]) / A[u], 1e-9); f = np.exp(-.5 * (np.log(z / MED) / SD) ** 2) / (z * SD * np.sqrt(2 * np.pi)) / A[u]; out.append((int(t[i]) + 1, sg * float((V[u] * 2. ** (-(t[i] - t[u]) / HALF) * f).sum() * p60[i] / n60[i])))
+    out.sort(); q, s = np.array([a for a, _ in out], np.int64), np.array([b for _, b in out]); k = np.r_[True, q[1:] != q[:-1]] & np.r_[q[1:] != q[:-1], True]; return q[k], s[k]
+
+
 def merge(ev):
     """เหตุการณ์นาทีเดียวกันทิศเดียวกันนับครั้งเดียว · สองทิศพร้อมกัน = ไม่เข้า"""
     by = {}
@@ -65,6 +85,8 @@ def signals(t, P, V, other=None, mult=None, rows=ROWS):
         for row, var, n in ((61, "กรอบวันก่อน", "หลอกวันก่อน"), (61, "กรอบเอเชีย", "หลอกเอเชีย"), (58, "", "เลขกลม"), (60, "", "กลับทิศ"), (62, "", "กระชาก")): put(row, var, *merge(E[n]))
         x = np.array(E["ทะลุ"], float).reshape(-1, 4); q, s = x[:, 0].astype(np.int64), x[:, 1]
         for row, j, a, b in ((35, 2, "tick มาก", "tick น้อย"), (36, 3, "spread กว้าง", "spread แคบ")): k = split(x[:, j]); put(row, a, q, np.where(k > 0, s, 0)); put(row, b, q, np.where(k < 0, s, 0))
+    if 331 in rows: [put(331, n, *merge(trend(t, P, V, x))) for n, x in (("H1", 60), ("H4", 240))]
+    if 332 in rows: q, s = dense(t, P, V); [put(332, f"หนาแน่น {x}%", q, B.hard(s, day(q), x / 100)) for x in (5, 1)]
     q60 = B.grid(t, 60); hh = q60 // 60 % 24; q = q60[(hh >= 6) & (hh <= 21)]; d, k = day(q), np.searchsorted(t, q) - 1
     if 48 in rows: [put(48, f"{n} นาที", q, B.hard(g.ret(q - n, q), d, .1)) for n in (5, 15, 60, 240)]
     a0 = np.searchsorted(t, d * DAY); order, pos = np.full(len(q), np.nan), np.full(len(q), np.nan)
@@ -128,8 +150,10 @@ def selftest():
     Q = P.copy(); Q[[0, 1, 2, 3]] = 1500 ** 2 / P[[0, 2, 1, 3]]; m = signals(t, Q, V, X, mult)
     for n in full:
         a, b = full[n], m[n]; assert (np.diff(a[0]) > 0).all() and (a[2] > a[0]).all(), n
-        if n[0] in (58, 75) or n[0] in (70, 72, 74) and not n[1].startswith("ทอง"): continue
+        if n[0] in (58, 60, 75) or n[0] in (70, 72, 74) and not n[1].startswith("ทอง"): continue
         x, y = set(zip(a[0].tolist(), a[1].tolist())), set(zip(b[0].tolist(), (-b[1]).tolist())); assert len(x & y) >= .97 * max(len(x), len(y)) > 0, (n[:2], n[4], len(x), len(y), len(x & y))      # กลับราคา = กลับทิศ
+    K = P[1].max() + P[2].min(); a, b = events(t, P), events(t, K - P[[0, 2, 1, 3]])                                          # กลับราคาแบบบวกลบ: เหตุการณ์ที่วัดเป็นดอลลาร์ต้องกลับทิศเป๊ะ (เลขกลมไม่กลับ)
+    for n in ("หลอกวันก่อน", "หลอกเอเชีย", "กลับทิศ", "กระชาก", "ทะลุ"): x, y = {(q, s) for q, s, *_ in a[n]}, {(q, -s) for q, s, *_ in b[n]}; assert len(x & y) >= .99 * max(len(x), len(y)) > 0, (n, len(x), len(y), len(x & y))
     print("SELFTEST PASS ช่อง", len(full), "แถว", len({n[0] for n in full})); print("สัญญาณต่อปีบนราคาจำลอง:", " · ".join(f"{n[0]} {n[1]}={len(v[0]) / (t[-1] - t[0]) * 525600:.0f}" for n, v in full.items() if n[4] == F.END or n[4][1] == 60))
 
 

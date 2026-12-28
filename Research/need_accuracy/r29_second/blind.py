@@ -160,8 +160,8 @@ def simulate(M, kind, special, side, now, sig, out, hold):
     x = np.where(ok, x, 0)
     vol = M.vol[e]
     ok &= np.isfinite(vol)
-    plan = t[x] - t[e]
-    T = M.next_ny(sig) - t[e] if kind == "flip" else hold if kind == "limit" else plan
+    # minutes known at entry: the planned exit minute, never the bar that turned out to be the exit
+    T = M.next_ny(sig) - t[e] if kind == "flip" else hold if kind == "limit" else close - t[e]
     d = np.minimum(2 * vol * np.sqrt(np.maximum(T, 0)), 15 / PRICE)
     if special:
         d = np.full(N, 0.01)
@@ -173,7 +173,7 @@ def simulate(M, kind, special, side, now, sig, out, hold):
     s, ee, xx, EE = side[J], e[J], x[J], E[J]
     D = d[J] * EE
     gross, why, xo = s * (M.O[xx] - EE), np.zeros(len(J), int), xx.copy()
-    more = M.through(ee, (hold if kind == "limit" else plan)[J]) * EE
+    more = M.through(ee, np.broadcast_to(T, (N,))[J]) * EE
     if kind == "trail":
         best, act, i = s * EE, np.arange(len(J)), ee.copy()
         while True:
@@ -437,6 +437,22 @@ class Swing:
         return float(top * PRICE)
 
 
+def hold_of(q, k):
+    return float(np.broadcast_to(q["hold"], (len(q["dec"]),))[k])
+
+
+def cut_by_stop(sd, d):
+    """spread of a driftless walk of size sd at the horizon once it is absorbed at -d (d, sd in dollars):
+    variance = expected time alive share of sd^2 = integral over u in 0..1 of P(not yet at -d by u)"""
+    from scipy.integrate import quad
+    from scipy.special import erf
+    if not (np.isfinite(sd) and sd > 0):
+        return sd
+    if not np.isfinite(d):
+        return np.nan
+    return sd * math.sqrt(quad(lambda u: 2 * u * erf(d / (sd * u * math.sqrt(2))), 0, 1, epsabs=1e-13, epsrel=1e-12, limit=200)[0])
+
+
 def run_system(M, C, W, hold, fuse, swing, special, risk, Y=2015, tell=""):
     N = len(C)
     pick = np.where(W[:, 1] > W[:, 0], 1, 0)
@@ -472,6 +488,11 @@ def run_system(M, C, W, hold, fuse, swing, special, risk, Y=2015, tell=""):
                 continue
             val = w[c] * (1 - age / H)
             sw = swing(sg, H)
+            if np.isfinite(sw):
+                far = M.next_ny(np.array([sg]))[0] - sg if q["kind"] in ("flip", "trail") else hold_of(q, k) if q["kind"] == "limit" else H
+                vol = M.vol[min(int(np.searchsorted(M.t, sg)), M.n - 1)]
+                room = .01 * PRICE if c in special else min(2 * vol * math.sqrt(max(far, 1)) * PRICE, 15.) if np.isfinite(vol) else np.nan
+                sw = cut_by_stop(sw, room)
             if not val > 0 or not np.isfinite(sw):
                 continue
             b = int(np.searchsorted(CAPS, hold[c, pick[c]] if OPT["avggroup"] else H))
