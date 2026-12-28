@@ -1,0 +1,70 @@
+"""r29 อ่านข้อมูลจริง 2011–2020 เป็น World ของ run29 · ไม่พิมพ์ราคา ทิศ หรือกำไร
+usage: real.py blind <M1> <data> <fx.npz> <ag.npz> <cot_gold.csv>     นับสัญญาณและความครบของข้อมูลเท่านั้น
+หลักกันอนาคต: เวลาทุกแถวของตลาดอื่น = นาทีที่รู้ราคาแล้ว (แท่ง M1 รู้เมื่อจบ = เริ่ม + 1) · COT ใช้วันถัดจากวันประกาศจริงหรือช้ากว่า · ทุกอนุกรมตัดก่อนปี 2021
+ค่าเงินใช้ตั้งแต่ปี 2012 (คู่ค่าเงินกับทองก่อน 2012 ยังไม่เคยเปิด เก็บไว้) แถว 90 จึงเริ่มมีสัญญาณปี 2013"""
+import csv, datetime as D, os, sys
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "..", "Scripts")]
+import clock as C, defs as F, market as K, sig_clock as S
+DAY, LAST = 1440, int(np.datetime64("2021-01-01", "D").astype(int)) * 1440
+day = D.date.fromisoformat
+
+
+def rows(path): return list(csv.DictReader(open(path, encoding="utf-8", newline="")))
+
+
+def cut(t, *x, first=2011):
+    """ตัดปี 2021 ขึ้นไปและก่อนปีแรก · เวลาต้องเรียงและไม่ซ้ำ"""
+    t = np.asarray(t, np.int64); a, b = np.searchsorted(t, [int(np.datetime64(f"{first}-01-01", "D").astype(int)) * DAY, LAST]); assert (np.diff(t) > 0).all() and b > a; return (t[a:b], *(np.asarray(y)[a:b] for y in x))
+
+
+def m5(path):
+    x = np.loadtxt(path, delimiter=",", skiprows=1, ndmin=2); x = x[(x[:, 2] <= 5) & (x[:, 1] > 0)]; return cut(x[:, 0], np.log(x[:, 1]))            # แท่งสุดท้ายเก่ากว่า 5 นาที = ไม่มีราคา
+
+
+def pair(z, name, first): t, p = cut(z[name + "_t"] + 1, z[name + "_p"], first=first); assert (p > 0).all(); return t, np.log(p)
+
+
+def cot(old, cal):
+    """→ (นาทีที่เริ่มใช้ได้, สัดส่วนถือสุทธิ) · รายงานปกติใช้กฎของใบ CT-1 · ช่วงหน่วยงานปิดใช้วันประกาศจริง + 1 วัน"""
+    from ct1_positions import known
+    R = {day(r["asof"]): (float(r["nc_long"]) - float(r["nc_short"])) / float(r["oi"]) for r in rows(old) if "2009" < r["asof"] < "2017"}; new = {day(r["report_date"]): (float(r["noncomm_long"]) - float(r["noncomm_short"])) / float(r["open_interest"]) for r in rows(os.path.join(cal, "cot_gold_futonly_2017_2020.csv"))}
+    late = {day(r["report_date"]): day(r["release_date"]) + D.timedelta(1) for r in rows(os.path.join(cal, "cot_delayed_release_2018_2019.csv"))}; assert not set(R) & set(new); R.update(new); a = sorted(R); assert max((y - x).days for x, y in zip(a, a[1:])) <= 14 and set(late) <= set(a)
+    n = lambda d: (d - C.E0).days * DAY; use = np.maximum.accumulate([n(max(known(D.datetime(d.year, d.month, d.day)).date(), late.get(d, d))) for d in a]); keep = np.r_[use[1:] > use[:-1], True]; keep &= use < LAST; return use[keep], np.array([R[d] for d in a])[keep]
+
+
+def calendar(cal):
+    from m4_news_spread import payroll
+    f = lambda n: rows(os.path.join(cal, n)); ip = [(day(r["release_date"]), float(r["first_mom_pct"])) for r in f("ip_first_print_2011_2020.csv")]; assert ip == sorted(ip); up = {}
+    for k, (d, x) in enumerate(ip):
+        if d.year >= 2012: assert k >= 12; up[d] = int(np.sign(round(x - np.mean([y for _, y in ip[k - 12:k]]), 9)))
+    jobs = sorted(payroll()); cpi = [day(r["date"]) for r in f("cpi_release_dates_2012_2020.csv") if r["time_ny"] == "08:30"]; fomc = [(day(r["date"]), r["time_ny"]) for r in f("fomc_statements_2012_2020.csv")]; ecb = [day(r["date"]) for r in f("ecb_decisions_2012_2020.csv") if r["decision_time_frankfurt"] == "13:45"]
+    auction = sorted({day(r["date"]) for r in f("treasury_auctions_1300_2012_2020.csv") if r["close_time_ny"] == "13:00"}); g17 = {day(r["date"]) for r in f("g17_release_dates_2012_2020.csv")}; assert set(up) <= g17, sorted(set(up) - g17)[:3]; m = lambda d, h: C.server(F.NY, d, h)
+    out = dict(jobs=jobs, cpi=cpi, fomc=fomc, ecb=ecb, auction=auction, ip=sorted(up), ip_up=up, gotobi=C.gotobi({day(r["date"]) for r in f("jp_holidays_2012_2020.csv")})); out["news"] = [[m(d, "08:30") for d in jobs], [m(d, "08:30") for d in cpi], [m(d, h) for d, h in fomc]]; out["jobs_min"] = out["news"][0]; return out
+
+
+def world(m1, data, fx, ag, old):
+    from run29 import World
+    t, P, V, sp = K.load(m1); assert t[-1] < LAST; z, a = np.load(fx), np.load(ag); cal = os.path.join(data, "cal"); q = [r.rstrip("\n").split(",") for r in open(os.path.join(data, "lead.csv"))]; lead = cut([int(r[0]) for r in q], [int(r[1]) for r in q], [float(r[2]) if r[2] else np.nan for r in q]); b = np.loadtxt(os.path.join(data, "burst.csv"), delimiter=",", dtype=np.int64)
+    X = dict(silver=pair(a, "XAGUSD", 2011), eurusd=pair(z, "EURUSD", 2012), usdjpy=pair(z, "USDJPY", 2012), spx=m5(os.path.join(data, "SPXUSD_M5.csv")), wti=m5(os.path.join(data, "WTIUSD_M5.csv")), brent=m5(os.path.join(data, "BCOUSD_M5.csv")), cot=cot(old, cal), lead=lead, burst=cut(b[:, 0], b[:, 1]))
+    hours = np.array([float(r.split(",")[1]) for r in open(os.path.join(HERE, "..", "db1_cost.csv")).read().split()[1:]]); return World(t, P, V, sp, hours, X, calendar(cal))
+
+
+def blind(w):
+    """จำนวนสัญญาณต่อช่องและต่อปี และเหตุที่ไม่มีไม้ · ไม่มีทิศ ไม่มีกำไร"""
+    from run29 import cells
+    yr = lambda q: np.asarray(q, "M8[m]").astype("M8[Y]").astype(int) + 1970; print("ทอง", len(w.t), "แท่ง", dict(zip(*(x.tolist() for x in np.unique(yr(w.t), return_counts=True)))))
+    for n, x in w.other.items(): print(n, len(x[0]), "จุด ปี", int(yr(x[0][0])), "–", int(yr(x[0][-1])))
+    for n in ("jobs", "cpi", "fomc", "ecb", "auction", "ip", "gotobi"): print(n, len(w.cal[n]))
+    C_ = cells(w); by = {}
+    for c in C_: by.setdefault(c["row"], []).append(c)
+    want = {}
+    for d in F.A: want[d["rows"][0]] = want.get(d["rows"][0], 0) + len(d["var"]) * len(d["enter"]) * len(d["leave"])
+    for r in sorted(by):
+        q = by[r]; n = [len(c["dec"]) for c in q]; ys = np.unique(np.concatenate([yr(c["dec"]) for c in q])) if sum(n) else [0]; px = [int((w.desk.open(c["dec"].astype(np.int64), c["out"].astype(np.int64))[2] > 0).sum()) for c in q] if r not in (235, 236) else [0]; print(f"แถว {r} ช่อง {len(q)} / นิยาม {want.get(r)} · สัญญาณ {min(n)}–{max(n)} · ปี {ys[0]}–{ys[-1]} · ไม่ได้เข้าเพราะราคา {max(px)}")
+    print("แถวในนิยามที่ไม่มีช่อง", sorted(set(want) - set(by))); assert all(yr(c["dec"][-1]) < 2021 for c in C_ if len(c["dec"]))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["blind"]: blind(world(*sys.argv[2:7]))
+    else: print(__doc__)
