@@ -28,7 +28,7 @@ def walk(q, y, z, ok, fit, last=None):
     """fit(แถวสอน, แถวทำนาย, ปี) → คะแนนของแถวทำนาย · last = ใช้เฉพาะกี่ปีล่าสุด · ปีสอนต้องมีอย่างน้อย 200 วัน"""
     yr = year(q - 1); s = np.zeros(len(q))
     for Y in np.unique(yr)[1:]:
-        te = np.flatnonzero((yr == Y) & ok); cut = q[yr == Y][0] // DAY * DAY; tr = np.flatnonzero((yr < Y) & (z < cut) & np.isfinite(y) & ok & ((yr >= Y - last) if last else True))
+        te = np.flatnonzero((yr == Y) & ok); cut = q[yr == Y][0] // DAY * DAY; tr = np.flatnonzero((yr >= 2012) & (yr < Y) & (z < cut) & np.isfinite(y) & ok & ((yr >= Y - last) if last else True))
         if len(te) and len(tr) and len(np.unique(q[tr] // DAY)) >= 200: s[te] = fit(tr, te, int(Y))
     return s
 
@@ -233,7 +233,7 @@ def rl(d, cost=.195, lam=.01956, rounds=8):
     q, w = d.q, d.way; n = len(q); ok = np.isfinite(d.X[:, :7]).all(1) & (w != 0) & (d.u > 0) & d.cap.open(q) & (d.cap.next(q) - q >= 20); a, z, r = Q.fills(d.t, d.P[0], q, 15); g = np.nan_to_num(r) * PRICE; sd2 = (d.u * PRICE) ** 2 * 15; nxt = np.r_[(q[1:] - q[:-1] == 15) & ok[1:], False]; ok &= np.isfinite(r); acts = np.array([-1, 0, 1]); hold = np.zeros(n, int); yr = year(q - 1)
     def best(f, i, pos): return (f[i] - cost * np.abs(acts[None] - pos[:, None])).max(1)
     for Y in np.unique(yr)[1:]:
-        tr = np.flatnonzero((yr < Y) & ok & (q + 20 < q[yr == Y][0] // DAY * DAY)); te = np.flatnonzero((yr == Y) & ok)
+        tr = np.flatnonzero((yr >= 2012) & (yr < Y) & ok & (q + 20 < q[yr == Y][0] // DAY * DAY)); te = np.flatnonzero((yr == Y) & ok)
         if len(np.unique(q[tr] // DAY)) < 200: continue
         al = np.r_[tr, te]; f = np.zeros((n, 3))                                                                    # f[:, k] = ค่าของไม้ acts[k] ตามทิศจริง
         for _ in range(rounds):
@@ -257,9 +257,9 @@ def r286(d, size=1e-3, depth=8):
     for i in range(N): c[i + 1] = (c[i] * 2 + s[i]) & (2 ** depth - 1)
     k = np.searchsorted(at, d.q, "right"); ok = (k > 100) & (d.u > 0); out = {}; yr = year(d.q - 1); P = {}
     for Y in np.unique(yr)[1:]:
-        n = np.searchsorted(at, d.q[yr == Y][0] // DAY * DAY); lw = pr = None
+        n = np.searchsorted(at, d.q[yr == Y][0] // DAY * DAY); lw = pr = None; e0 = max(depth, int(np.searchsorted(at, 22089600)))      # 22089600 = 1 ม.ค. 2012: ปี 2011 ไม่ใช้สอน
         for dep in range(depth, -1, -1):                                                                             # ใบ → ราก
-            i = c[depth:n] & (2 ** dep - 1); one = np.bincount(i, s[depth:n], 2 ** dep); a = np.bincount(i, minlength=2 ** dep) - one; one, a = one + a[::-1], a + one[::-1]; kt = gammaln(a + .5) + gammaln(one + .5) - 2 * gammaln(.5) - gammaln(a + one + 1); e = (one + .5) / (a + one + 1)
+            i = c[e0:n] & (2 ** dep - 1); one = np.bincount(i, s[e0:n], 2 ** dep); a = np.bincount(i, minlength=2 ** dep) - one; one, a = one + a[::-1], a + one[::-1]; kt = gammaln(a + .5) + gammaln(one + .5) - 2 * gammaln(.5) - gammaln(a + one + 1); e = (one + .5) / (a + one + 1)
             if lw is None: lw, pr = kt, e
             else: kid = lw[:2 ** dep] + lw[2 ** dep:]; tot = np.logaddexp(kt, kid); g = np.exp(kt - tot); full = np.arange(2 ** depth) & (2 ** dep - 1); pr = (g * e)[full] + (1 - g)[full] * (pr if len(pr) == 2 ** depth else pr[np.arange(2 ** depth) & (len(pr) - 1)]); lw = tot - np.log(2)
         P[int(Y)] = pr

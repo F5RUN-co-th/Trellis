@@ -77,7 +77,7 @@ def signals(t, P, V, other=None, rows=ROWS):
         for x in base["leave"]:                                                                                     # ตารางวัน × ชั่วโมงเรียนจากผลที่จบก่อนสิ้นปีก่อนหน้า แยกตามเวลาถือ
             y = g.ret(q15, q15 + x[1]); s = np.full(len(q15), np.nan)
             for Y in np.unique(yr)[1:]:
-                tr = (yr < Y) & np.isfinite(y) & (q15 + x[1] <= q15[yr == Y][0]); n = np.bincount(slot[tr], minlength=168); m = np.bincount(slot[tr], y[tr], 168) / np.maximum(n, 1); s[yr == Y] = np.where(n >= 100, m, np.nan)[slot[yr == Y]]
+                tr = (yr >= 42) & (yr < Y) & np.isfinite(y) & (q15 + x[1] <= q15[yr == Y][0]); n = np.bincount(slot[tr], minlength=168); m = np.bincount(slot[tr], y[tr], 168) / np.maximum(n, 1); s[yr == Y] = np.where(n >= 100, m, np.nan)[slot[yr == Y]]
             keep = dict(out); put(328, name[2], q15, hard(s, d, .05)); new = [z for z in out if z not in keep or out[z] is not keep[z]]
             for z in new:
                 if z[4] != x: out.pop(z) if z not in keep else out.__setitem__(z, keep[z])

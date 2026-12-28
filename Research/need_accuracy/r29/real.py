@@ -1,5 +1,6 @@
 """r29 อ่านข้อมูลจริง 2011–2020 เป็น World ของ run29 · ไม่พิมพ์ราคา ทิศ หรือกำไร
 usage: real.py blind <M1> <data> <fx.npz> <ag.npz> <cot_gold.csv>     นับสัญญาณและความครบของข้อมูลเท่านั้น
+       real.py fake <M1> <data> <fx.npz> <ag.npz> <cot_gold.csv> <seed> <แรงที่ฝัง> [quick]     รันทั้งสายบนวันเวลา spread ปฏิทิน และตลาดอื่นของจริง แต่แทนราคาทองทั้งเส้นด้วยราคาจำลอง (ไม่เห็นผลทอง)
 หลักกันอนาคต: เวลาทุกแถวของตลาดอื่น = นาทีที่รู้ราคาแล้ว (แท่ง M1 รู้เมื่อจบ = เริ่ม + 1) · COT ใช้วันถัดจากวันประกาศจริงหรือช้ากว่า · ทุกอนุกรมตัดก่อนปี 2021
 ค่าเงินใช้ตั้งแต่ปี 2012 (คู่ค่าเงินกับทองก่อน 2012 ยังไม่เคยเปิด เก็บไว้) แถว 90 จึงเริ่มมีสัญญาณปี 2013"""
 import csv, datetime as D, os, sys
@@ -43,9 +44,9 @@ def calendar(cal):
     out = dict(jobs=jobs, cpi=cpi, fomc=fomc, ecb=ecb, auction=auction, ip=sorted(up), ip_up=up, gotobi=C.gotobi({day(r["date"]) for r in f("jp_holidays_2012_2020.csv")})); out["news"] = [[m(d, "08:30") for d in jobs], [m(d, "08:30") for d in cpi], [m(d, h) for d, h in fomc]]; out["jobs_min"] = out["news"][0]; return out
 
 
-def world(m1, data, fx, ag, old):
-    from run29 import World
-    t, P, V, sp = K.load(m1); assert t[-1] < LAST; z, a = np.load(fx), np.load(ag); cal = os.path.join(data, "cal"); q = [r.rstrip("\n").split(",") for r in open(os.path.join(data, "lead.csv"))]; lead = cut([int(r[0]) for r in q], [int(r[1]) for r in q], [float(r[2]) if r[2] else np.nan for r in q]); b = np.loadtxt(os.path.join(data, "burst.csv"), delimiter=",", dtype=np.int64)
+def world(m1, data, fx, ag, old, fake=None):
+    from run29 import World, path
+    t, P, V, sp = K.load(m1); P = P if fake is None else path(len(t), *fake); assert t[-1] < LAST; z, a = np.load(fx), np.load(ag); cal = os.path.join(data, "cal"); q = [r.rstrip("\n").split(",") for r in open(os.path.join(data, "lead.csv"))]; lead = cut([int(r[0]) for r in q], [int(r[1]) for r in q], [float(r[2]) if r[2] else np.nan for r in q]); b = np.loadtxt(os.path.join(data, "burst.csv"), delimiter=",", dtype=np.int64)
     X = dict(silver=pair(a, "XAGUSD", 2011), eurusd=pair(z, "EURUSD", 2012), usdjpy=pair(z, "USDJPY", 2012), spx=m5(os.path.join(data, "SPXUSD_M5.csv")), wti=m5(os.path.join(data, "WTIUSD_M5.csv")), brent=m5(os.path.join(data, "BCOUSD_M5.csv")), cot=cot(old, cal), lead=lead, burst=cut(b[:, 0], b[:, 1]))
     hours = np.array([float(r.split(",")[1]) for r in open(os.path.join(HERE, "..", "db1_cost.csv")).read().split()[1:]]); return World(t, P, V, sp, hours, X, calendar(cal))
 
@@ -67,4 +68,9 @@ def blind(w):
 
 if __name__ == "__main__":
     if sys.argv[1:2] == ["blind"]: blind(world(*sys.argv[2:7]))
+    elif sys.argv[1:2] == ["fake"]:
+        from collections import Counter
+        from run29 import L, whole
+        w = world(*sys.argv[2:7], fake=(int(sys.argv[7]), float(sys.argv[8]))); _, rows, S, _, good = whole(w, () if "quick" in sys.argv else tuple(L.RUN), lambda x: print("[ราคาจำลอง]", x, flush=True)); print("[ราคาจำลอง] คำตัดสิน", Counter(r["real"] for r in rows), "ออกช้าเกิน 5 นาที", sum(r["waited"] for r in rows), "ไม้ นานสุด", max(r["waited_max"] for r in rows), "นาที")
+        for g in good[:20]: print("  ", g["name"][:90], g["way"], g["n"], round(g["net"], 3), round(g["lo39"], 3), g["late"], g["alone"])
     else: print(__doc__)
