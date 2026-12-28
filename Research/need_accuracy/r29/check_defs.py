@@ -11,6 +11,8 @@ for d in F.B: [where[r].add("ข") for r in d["rows"]]
 for k, v in F.OUT.items(): [where[r].add(k) for r in v]; bad += [f"ซ้ำใน {k}"] if len(v) != len(set(v)) else []
 found = {i for i, l in enumerate(L, 1) if i > 12 and l.startswith("|") and len(cut(l)) > 1 and cut(l)[1].startswith("พบแต่ยังไม่ยืนยัน")}
 bad += [f"แถว {r} ไม่มีที่อยู่" for r in sorted(todo - set(where))] + [f"แถว {r} ไม่ใช่ข้อค้างในสมุด" for r in sorted(set(where) - todo - found)] + [f"แถว {r} มีสองที่อยู่ {v}" for r, v in sorted(where.items()) if len(v) > 1]
+tested = {r for d in F.A + F.B for r in d["rows"]}; must = {43, 139, 152, 240, 266, 313, 316} | set(F.OUT["แถวอื่นรับคำตอบ"])        # แถวที่ต้องบอกว่าตอบส่วนไหนและเหลืออะไร
+bad += [f"แถว {r} ไม่บอกว่าตอบส่วนไหน แถวใดรับ และเหลืออะไร" for r in sorted(must - set(F.PART))] + [f"แถว {r} ส่วนที่ตอบหรือที่เหลือว่าง" for r, (x, _, y) in F.PART.items() if not (x.strip() and y.strip())] + [f"แถว {r} ผู้รับ {k} ไม่ได้ทดสอบในใบนี้" for r, (_, v, _) in F.PART.items() for k in v or ["ไม่มี"] if k != "ระบบรวม" and k not in tested] + [f"แถว {r} ใน PART ไม่มีที่อยู่" for r in F.PART if r not in where]
 for d in F.A:
     n = f"แถว {d['rows']} {d['sig'][:30]}"
     if d["side"] not in ("buy", "sell", "follow", "fade", "learn") or not (d["sig"] and d["var"] and d["enter"] and d["leave"]): bad.append(n + " ช่องไม่ครบ")

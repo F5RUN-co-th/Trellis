@@ -60,6 +60,7 @@ def report(out, say=print):
         q = by[n]; c = lambda s: sum(r["real"].startswith(s) for r in q); f = lambda r, k: float(r[k]) if r[k] not in ("", "nan") else float("nan"); ok = [r for r in q if r["days"] and int(r["days"]) >= 30]; b = max(ok, key=lambda r: f(r, "net")) if ok else None
         L.append(f"| {n} | {len(q)} | {c('มีกำไรจริง')} | {c('มีกำไร แต่')} | {c('ไม่มีกำไร')} | {c('บอกไม่ได้') + c('รายงาน')} | {sum(r['flip'] for r in q)} | " + (" | ".join(dollars(f(b, k)) for k in ("net", "lo39", "hi28", "find")) if b else "ไม้น้อยกว่า 30 วัน | | |") + " |")
     for k in S["ฐาน"]["systems"]: a = [S[n]["systems"][k].get("real") for n in S]; x = S["ฐาน"]["systems"][k]; L.append(f"- ระบบ {k}: {a[0]} · {x.get('use')} · {x.get('goal')} · ไม้ {x.get('n')} · สุทธิ {dollars(x.get('net'))}" + (" · **ขึ้นกับราคาทอง**" if len(set(a)) > 1 else ""))
+    L += ["", "| แถวที่ตอบได้บางส่วน | ส่วนที่ใบนี้ตอบ | อ่านคำตอบที่ | ยังเหลือ |", "|---|---|---|---|"] + [f"| {r} | {x} | {', '.join(map(str, v))} | {y} |" for r, (x, v, y) in sorted(defs.PART.items())]
     open(os.path.join(out, "report.md"), "x", encoding="utf-8").write("\n".join(L) + "\n"); [say(x) for x in L]
 
 
