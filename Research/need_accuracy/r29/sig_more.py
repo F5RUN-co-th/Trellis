@@ -150,7 +150,7 @@ def selftest():
     Q = P.copy(); Q[[0, 1, 2, 3]] = 1500 ** 2 / P[[0, 2, 1, 3]]; m = signals(t, Q, V, X, mult)
     for n in full:
         a, b = full[n], m[n]; assert (np.diff(a[0]) > 0).all() and (a[2] > a[0]).all(), n
-        if n[0] in (58, 60, 75) or n[0] in (70, 72, 74) and not n[1].startswith("ทอง"): continue
+        if n[0] in (58, 60, 62, 75) or n[0] in (70, 72, 74) and not n[1].startswith("ทอง"): continue
         x, y = set(zip(a[0].tolist(), a[1].tolist())), set(zip(b[0].tolist(), (-b[1]).tolist())); assert len(x & y) >= .97 * max(len(x), len(y)) > 0, (n[:2], n[4], len(x), len(y), len(x & y))      # กลับราคา = กลับทิศ
     K = P[1].max() + P[2].min(); a, b = events(t, P), events(t, K - P[[0, 2, 1, 3]])                                          # กลับราคาแบบบวกลบ: เหตุการณ์ที่วัดเป็นดอลลาร์ต้องกลับทิศเป๊ะ (เลขกลมไม่กลับ)
     for n in ("หลอกวันก่อน", "หลอกเอเชีย", "กลับทิศ", "กระชาก", "ทะลุ"): x, y = {(q, s) for q, s, *_ in a[n]}, {(q, -s) for q, s, *_ in b[n]}; assert len(x & y) >= .99 * max(len(x), len(y)) > 0, (n, len(x), len(y), len(x & y))

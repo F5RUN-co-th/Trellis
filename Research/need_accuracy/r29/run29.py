@@ -120,7 +120,7 @@ def table(w, C, extra=True):
             late = lag[k] > 5; two = k[~w.fresh[i[k]]]; z = T.tally(D, i, g, net, low, two) if len(two) < len(k) else r
             r.update(week=len(k) / max((int(D.t[-1]) - year0(first)) / 10080, 1), chance=w.seen(D.t[i[k]], D.t[x[k]], first), waited=int(late.sum()), waited_max=int(lag[k].max(initial=0)), waited_net=float(net[k][late].sum()), apart=float(net[k][D.t[i[k]] >= year0(int(APART[c["row"]])) + int(APART[c["row"]] % 1 * 365) * DAY].mean()) if c["row"] in APART and len(k) else np.nan)
             r["nostop"] = bare(w, c, v, f, way)
-            r.update(crit=q, lo39=min(r["net"] - q * r["se"], z["net"] - q * z["se"]) if np.isfinite(z["se"]) else -np.inf, find=(q + .84) * r["se"], hi28=r["low"] + q * r["se"], half=stats.norm.ppf(.975) * r["se"], line=core.SURVIVE * r["sd"] ** 2, stops=float((st[k] == 1).mean()) if len(k) else np.nan); rows.append(r)
+            r.update(crit=q, lo39=min(r["net"] - q * r["se"], z["net"] - q * z["se"]) if np.isfinite(z["se"]) else -np.inf, find=(q + .84) * r["se"], hi28=r["low"] + q * r["se"], vol=(r["gross"] - r["low"]) / (r["gross"] + q * r["se"]) if r["gross"] + q * r["se"] > 0 else np.inf, half=stats.norm.ppf(.975) * r["se"], line=core.SURVIVE * r["sd"] ** 2, stops=float((st[k] == 1).mean()) if len(k) else np.nan); rows.append(r)
         if extra: c["one"] = None
     return rows, G, N, HOLD
 

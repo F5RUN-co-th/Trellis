@@ -122,6 +122,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `exhaustion_fade` :: EXPERIMENT=live→CLAIM-0003
 - `fade_dataset` :: EXPERIMENT=live→CLAIM-0003
 - `fx1_dollar_lead` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0031(card FX-1 · แนวโน้มดอลลาร์ทายทิศทองวันถัดไปเกินกว่าแนวโน้มทอง · 2026-12-23)
+- `ga1_open` :: EXPERIMENT=self-test(คำสั่งเปิดผลของใบ GA-1 · ยังไม่เปิดผล ยังไม่มี claim)
 - `gate1_mi_ceiling` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0007
 - `gate2_population` :: EXPERIMENT=live→CLAIM-0007
 - `gate_c_wf` :: ASSET(imported 5) :: EXPERIMENT=live→CLAIM-0007

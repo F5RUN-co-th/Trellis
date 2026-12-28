@@ -74,7 +74,7 @@ def schema(rec):
 
 def needed(root, script):
     """→ (ไฟล์ใน Scripts/ ที่ script โหลดจริงตอน import, ชื่อ card ที่ script ใช้ได้: CARD ของตัวเองถ้ามี ไม่มีจึงเป็น CARD ของทุกไฟล์ที่โหลด)"""
-    c = "import os,sys; d=os.path.join(sys.argv[1],'Scripts'); sys.path.insert(0,d); __import__(sys.argv[2]); import json; M=[m for m in list(sys.modules.values()) if getattr(m,'__file__',None) and os.path.dirname(os.path.abspath(m.__file__))==os.path.abspath(d)]; own=getattr(sys.modules[sys.argv[2]],'CARD',None); print('@@'+json.dumps([sorted({'Scripts/'+os.path.basename(m.__file__) for m in M}),sorted({os.path.basename(str(c)) for c in ([own] if own else [getattr(m,'CARD',None) for m in M]) if c})]))"
+    c = "import os,sys; root=os.path.realpath(sys.argv[1]); d=os.path.join(root,'Scripts'); sys.path.insert(0,d); __import__(sys.argv[2]); import json; rel=lambda m: os.path.relpath(os.path.realpath(m.__file__),root).replace(os.sep,'/'); M=[m for m in list(sys.modules.values()) if getattr(m,'__file__',None) and m.__file__.endswith('.py') and os.path.realpath(m.__file__).startswith(root+os.sep) and not any(x in rel(m) for x in ('site-packages','python/'))]; own=getattr(sys.modules[sys.argv[2]],'CARD',None); print('@@'+json.dumps([sorted({rel(m) for m in M}|set(getattr(sys.modules[sys.argv[2]],'NEEDS',()))),sorted({os.path.basename(str(c)) for c in ([own] if own else [getattr(m,'CARD',None) for m in M]) if c})]))"
     r = subprocess.run([sys.executable, "-B", "-c", c, root, os.path.splitext(os.path.basename(script))[0]], capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, PYTHONUTF8="1"))
     if r.returncode or "@@" not in r.stdout: raise RuntimeError("โหลด script ไม่ได้: " + r.stderr[-200:])
     return json.loads(r.stdout.split("@@")[-1])
@@ -82,14 +82,15 @@ def needed(root, script):
 
 def lazy(root, use):
     """→ use + ไฟล์ใน Scripts/ ที่ไฟล์เหล่านั้น import แบบเขียนชื่อตรง รวมที่อยู่ในฟังก์ชันซึ่ง needed() มองไม่เห็น · ไม่ครอบ importlib และ __import__"""
-    seen, todo = set(), list(use)
+    seen, todo = set(), list(use); near = {"Scripts"} | {os.path.dirname(f) for f in use}                      # โฟลเดอร์ของไฟล์ที่โหลดจริง
     while todo:
         f = todo.pop()
         if f in seen: continue
         seen.add(f)
+        if not f.endswith(".py"): continue
         for n in ast.walk(ast.parse(io.open(os.path.join(root, f), encoding="utf-8").read())):
             names = [a.name for a in n.names] if isinstance(n, ast.Import) else [n.module] if isinstance(n, ast.ImportFrom) and n.module else []
-            todo += [g for g in ("Scripts/" + x.split(".")[0] + ".py" for x in names) if os.path.isfile(os.path.join(root, g))]
+            todo += [g for g in (f"{b}/{x.split('.')[0]}.py" for x in names for b in sorted(near)) if os.path.isfile(os.path.join(root, g))]
     return sorted(seen)
 
 
@@ -165,6 +166,8 @@ def selftest():
         for m0 in ("Y", "", None): s["rounds"][0]["findings"][0]["material"] = m0; put(s); b = check(p, "zz_t.py", d); ok(f"ตกเพราะแผนนิ่งกับ material {m0!r} อย่างเดียว", len(b) == 1 and "stable_plan ไม่ได้" in b[0])
         s["rounds"][0]["win_override"] = "วินสั่ง"; put(s); ok("แผนนิ่งกับ material ไม่ใช่ N + คำสั่งวิน = ผ่าน", check(p, "zz_t.py", d) == [])
         w("Scripts/zz_in.py", "B = 1\n"); w("Scripts/zz_dep.py", "A = 1\ndef f():\n    from zz_in import B\n    return B\n"); s = copy.deepcopy(good); s["rounds"][0]["files"]["Scripts/zz_dep.py"] = sha(os.path.join(d, "Scripts/zz_dep.py")); put(s); b = check(p, "zz_t.py", d); ok("ตกเพราะไฟล์ที่ import ในฟังก์ชันอย่างเดียว", len(b) == 1 and "Scripts/zz_in.py ถูกใช้โดย test" in b[0])
+        w("Other/zz_far.py", "def f():\n    import zz_far2\n"); w("Other/zz_far2.py", "C = 1\n"); w("Other/zz.json", "{}"); w("Scripts/zz_out.py", "import os, sys\nsys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'Other'))\nimport zz_far\nCARD, NEEDS = 'x/Plan/c.md', ('Other/zz.json',)\n"); q = copy.deepcopy(good); q["script"] = "Scripts/zz_out.py"; q["rounds"][0]["files"] = {f: sha(os.path.join(d, f), f == "Plan/c.md") for f in ("Scripts/zz_out.py", "Plan/c.md")}; put(q); b = check(p, "zz_out.py", d); ok("ตกเพราะไฟล์นอก Scripts ที่โหลดจริง ที่ import ในฟังก์ชัน และที่ประกาศใน NEEDS", len(b) == 3 and all(any(f in x for x in b) for f in ("Other/zz_far.py", "Other/zz_far2.py", "Other/zz.json")))
+        q["rounds"][0]["files"].update({f: sha(os.path.join(d, f)) for f in ("Other/zz_far.py", "Other/zz_far2.py", "Other/zz.json")}); put(q); ok("ใส่ไฟล์นอก Scripts ครบ = ผ่าน", check(p, "zz_out.py", d) == [])
         s["rounds"][0]["files"]["Scripts/zz_in.py"] = sha(os.path.join(d, "Scripts/zz_in.py")); put(s); ok("ใส่ไฟล์ที่ import ในฟังก์ชันแล้ว = ผ่าน", check(p, "zz_t.py", d) == []); w("Scripts/zz_dep.py", "A = 1\n"); put(good)
         put(good); z = "ZZ-FREEZE sha256 " + "a" * 64
         for n1, c, y in (("เพิ่ม FREEZE", f"card\n{z}\n", 1), ("เพิ่มบรรทัดว่าง + FREEZE", f"card\n\n{z}\n", 1), ("CRLF", f"card\r\n\r\n{z}\r\n", 1), ("FREEZE แล้วมีข้อความต่อท้าย", f"card\n\n{z}\nx\n", 0), ("ข้อความในบรรทัด FREEZE", f"card\n{z} x\n", 0)):
