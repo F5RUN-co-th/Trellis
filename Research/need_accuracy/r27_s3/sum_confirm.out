@@ -1,0 +1,49 @@
+
+-- decay 0.05 · about 225 trades a year · hold 5 · seeds 461-463 n 3 · t intervals
+  L5  every 5   227/yr · g drift +0.111+-0.007 · spread $2.18 · net $-0.15 · survive -1.62+-0.75 · $-34+-9/yr (minus L5 every 5 +0+-0) · ruin +79.57+-52.75% worst 97.2% · median path $-20+-0/yr · one minute late $-44/yr · at $0.55 $-70/yr ruin 99.9%
+  L5  every 1   227/yr · g drift +0.111+-0.005 · spread $2.29 · net $-0.14 · survive -1.35+-0.71 · $-31+-8/yr (minus L5 every 5 +3+-5) · ruin +69.15+-64.78% worst 95.1% · median path $-18+-9/yr · one minute late $-41/yr · at $0.55 $-67/yr ruin 99.4%
+  D5  every 5   218/yr · g drift +0.115+-0.010 · spread $2.48 · net $-0.10 · survive -0.93+-1.12 · $-23+-19/yr (minus L5 every 5 +11+-12) · ruin +69.17+-47.03% worst 90.5% · median path $-20+-0/yr · one minute late $-35/yr · at $0.55 $-58/yr ruin 99.4%
+  D5  every 1   221/yr · g drift +0.104+-0.004 · spread $2.73 · net $-0.11 · survive -0.83+-1.13 · $-24+-19/yr (minus L5 every 5 +10+-13) · ruin +57.48+-63.01% worst 79.5% · median path $-16+-18/yr · one minute late $-33/yr · at $0.55 $-59/yr ruin 97.6%
+  SKD every 5   218/yr · g drift +0.116+-0.003 · spread $2.43 · net $-0.11 · survive -1.02+-1.32 · $-24+-17/yr (minus L5 every 5 +10+-11) · ruin +60.08+-72.98% worst 94.0% · median path $-16+-10/yr · one minute late $-34/yr · at $0.55 $-59/yr ruin 98.3%
+  SKD every 1   223/yr · g drift +0.105+-0.008 · spread $2.71 · net $-0.11 · survive -0.83+-1.10 · $-24+-16/yr (minus L5 every 5 +10+-9) · ruin +56.53+-60.33% worst 81.8% · median path $-16+-18/yr · one minute late $-32/yr · at $0.55 $-60/yr ruin 97.2%
+
+-- decay 0.05 · about 700 trades a year · hold 5 · seeds 461-463 n 3 · t intervals
+  L5  every 5   706/yr · g drift +0.095+-0.006 · spread $2.06 · net $-0.19 · survive -2.36+-1.09 · $-136+-28/yr (minus L5 every 5 +0+-0) · ruin +100.00+-0.00% worst 100.0% · median path $-20+-0/yr · one minute late $-164/yr · at $0.55 $-249/yr ruin 100.0%
+  L5  every 1   701/yr · g drift +0.094+-0.004 · spread $2.22 · net $-0.18 · survive -1.92+-0.94 · $-128+-31/yr (minus L5 every 5 +9+-9) · ruin +99.98+-0.07% worst 100.0% · median path $-20+-0/yr · one minute late $-151/yr · at $0.55 $-240/yr ruin 100.0%
+  D5  every 5   699/yr · g drift +0.098+-0.010 · spread $2.29 · net $-0.17 · survive -1.64+-0.78 · $-116+-24/yr (minus L5 every 5 +20+-12) · ruin +99.97+-0.07% worst 100.0% · median path $-20+-0/yr · one minute late $-147/yr · at $0.55 $-228/yr ruin 100.0%
+  D5  every 1   695/yr · g drift +0.092+-0.014 · spread $2.50 · net $-0.16 · survive -1.39+-0.92 · $-113+-22/yr (minus L5 every 5 +23+-15) · ruin +98.13+-5.15% worst 100.0% · median path $-20+-0/yr · one minute late $-136/yr · at $0.55 $-224/yr ruin 100.0%
+  SKD every 5   702/yr · g drift +0.097+-0.011 · spread $2.29 · net $-0.17 · survive -1.67+-0.94 · $-118+-32/yr (minus L5 every 5 +18+-26) · ruin +99.93+-0.29% worst 100.0% · median path $-20+-0/yr · one minute late $-147/yr · at $0.55 $-231/yr ruin 100.0%
+  SKD every 1   700/yr · g drift +0.092+-0.016 · spread $2.50 · net $-0.16 · survive -1.36+-0.81 · $-114+-25/yr (minus L5 every 5 +23+-26) · ruin +99.80+-0.66% worst 100.0% · median path $-20+-0/yr · one minute late $-135/yr · at $0.55 $-226/yr ruin 100.0%
+
+-- mix 0.08 · about 225 trades a year · hold 5 · seeds 461-466 n 6 · t intervals
+  L5  every 5   228/yr · g drift +0.185+-0.008 · spread $3.24 · net $+0.21 · survive +1.02+-0.14 · $+48+-8/yr (minus L5 every 5 +0+-0) · ruin +1.75+-1.99% worst 5.3% · median path $+56+-19/yr · one minute late $+15/yr · at $0.55 $+11/yr ruin 18.2%
+  L5  every 1   224/yr · g drift +0.212+-0.012 · spread $3.64 · net $+0.38 · survive +1.47+-0.17 · $+86+-9/yr (minus L5 every 5 +38+-4) · ruin +1.11+-1.74% worst 3.6% · median path $+92+-36/yr · one minute late $+48/yr · at $0.55 $+50/yr ruin 7.2%
+  D5  every 5   225/yr · g drift +0.188+-0.012 · spread $3.37 · net $+0.24 · survive +1.09+-0.14 · $+54+-4/yr (minus L5 every 5 +6+-10) · ruin +1.33+-1.42% worst 3.0% · median path $+61+-20/yr · one minute late $+20/yr · at $0.55 $+18/yr ruin 13.9%
+  D5  every 1   226/yr · g drift +0.214+-0.017 · spread $3.76 · net $+0.41 · survive +1.51+-0.22 · $+92+-7/yr (minus L5 every 5 +44+-13) · ruin +0.60+-1.03% worst 2.5% · median path $+95+-23/yr · one minute late $+54/yr · at $0.55 $+56/yr ruin 4.5%
+  SKD every 5   227/yr · g drift +0.185+-0.015 · spread $3.18 · net $+0.20 · survive +1.01+-0.18 · $+44+-5/yr (minus L5 every 5 -4+-10) · ruin +1.15+-0.97% worst 2.3% · median path $+54+-15/yr · one minute late $+14/yr · at $0.55 $+8/yr ruin 15.3%
+  SKD every 1   223/yr · g drift +0.212+-0.010 · spread $3.49 · net $+0.35 · survive +1.48+-0.14 · $+78+-7/yr (minus L5 every 5 +30+-7) · ruin +0.27+-0.31% worst 0.6% · median path $+86+-19/yr · one minute late $+43/yr · at $0.55 $+43/yr ruin 3.4%
+
+-- mix 0.08 · about 700 trades a year · hold 5 · seeds 461-466 n 6 · t intervals
+  L5  every 5   705/yr · g drift +0.154+-0.007 · spread $2.92 · net $+0.06 · survive +0.36+-0.13 · $+42+-16/yr (minus L5 every 5 +0+-0) · ruin +15.26+-8.58% worst 27.4% · median path $+60+-30/yr · one minute late $-38/yr · at $0.55 $-71/yr ruin 89.0%
+  L5  every 1   702/yr · g drift +0.187+-0.007 · spread $3.30 · net $+0.23 · survive +1.07+-0.12 · $+160+-25/yr (minus L5 every 5 +118+-10) · ruin +1.25+-1.30% worst 3.3% · median path $+185+-51/yr · one minute late $+65/yr · at $0.55 $+48/yr ruin 19.6%
+  D5  every 5   706/yr · g drift +0.158+-0.005 · spread $3.00 · net $+0.08 · survive +0.48+-0.06 · $+60+-8/yr (minus L5 every 5 +18+-14) · ruin +13.27+-12.82% worst 29.0% · median path $+72+-37/yr · one minute late $-25/yr · at $0.55 $-53/yr ruin 82.4%
+  D5  every 1   699/yr · g drift +0.190+-0.008 · spread $3.42 · net $+0.26 · survive +1.14+-0.10 · $+181+-13/yr (minus L5 every 5 +139+-22) · ruin +1.25+-1.27% worst 3.2% · median path $+195+-43/yr · one minute late $+82/yr · at $0.55 $+69/yr ruin 16.0%
+  SKD every 5   706/yr · g drift +0.155+-0.007 · spread $2.86 · net $+0.05 · survive +0.34+-0.09 · $+38+-11/yr (minus L5 every 5 -4+-16) · ruin +19.88+-13.57% worst 43.1% · median path $+44+-28/yr · one minute late $-37/yr · at $0.55 $-75/yr ruin 94.2%
+  SKD every 1   699/yr · g drift +0.187+-0.012 · spread $3.25 · net $+0.22 · survive +1.05+-0.18 · $+151+-23/yr (minus L5 every 5 +109+-30) · ruin +1.03+-1.14% worst 2.9% · median path $+174+-37/yr · one minute late $+60/yr · at $0.55 $+39/yr ruin 20.2%
+  VERDICT FAIL
+
+-- quote 0.08 · about 225 trades a year · hold 5 · seeds 461-463 n 3 · t intervals
+  L5  every 5   221/yr · g drift +0.174+-0.024 · spread $3.83 · net $+0.28 · survive +0.97+-0.29 · $+61+-14/yr (minus L5 every 5 +0+-0) · ruin +5.02+-20.19% worst 14.4% · median path $+68+-93/yr · one minute late $+27/yr · at $0.55 $+26/yr ruin 19.6%
+  L5  every 1   227/yr · g drift +0.206+-0.012 · spread $4.43 · net $+0.52 · survive +1.37+-0.18 · $+118+-22/yr (minus L5 every 5 +57+-7) · ruin +2.40+-5.25% worst 4.2% · median path $+93+-76/yr · one minute late $+74/yr · at $0.55 $+82/yr ruin 10.5%
+  D5  every 5   222/yr · g drift +0.175+-0.024 · spread $3.57 · net $+0.23 · survive +0.94+-0.27 · $+51+-4/yr (minus L5 every 5 -10+-18) · ruin +2.70+-6.17% worst 5.3% · median path $+55+-49/yr · one minute late $+20/yr · at $0.55 $+16/yr ruin 20.2%
+  D5  every 1   224/yr · g drift +0.202+-0.046 · spread $4.01 · net $+0.42 · survive +1.34+-0.59 · $+93+-22/yr (minus L5 every 5 +32+-36) · ruin +0.75+-1.97% worst 1.7% · median path $+83+-34/yr · one minute late $+54/yr · at $0.55 $+57/yr ruin 6.8%
+  SKD every 5   221/yr · g drift +0.179+-0.039 · spread $3.31 · net $+0.20 · survive +0.94+-0.53 · $+44+-17/yr (minus L5 every 5 -17+-31) · ruin +1.88+-4.04% worst 3.6% · median path $+50+-35/yr · one minute late $+14/yr · at $0.55 $+9/yr ruin 20.0%
+  SKD every 1   220/yr · g drift +0.204+-0.040 · spread $3.74 · net $+0.37 · survive +1.37+-0.53 · $+81+-16/yr (minus L5 every 5 +20+-29) · ruin +0.82+-1.70% worst 1.6% · median path $+75+-36/yr · one minute late $+45/yr · at $0.55 $+46/yr ruin 7.3%
+
+-- quote 0.08 · about 700 trades a year · hold 5 · seeds 461-463 n 3 · t intervals
+  L5  every 5   699/yr · g drift +0.143+-0.007 · spread $3.29 · net $+0.08 · survive +0.38+-0.12 · $+56+-24/yr (minus L5 every 5 +0+-0) · ruin +26.43+-54.28% worst 50.7% · median path $+42+-140/yr · one minute late $-21/yr · at $0.55 $-55/yr ruin 89.2%
+  L5  every 1   701/yr · g drift +0.180+-0.007 · spread $3.88 · net $+0.31 · survive +1.04+-0.09 · $+215+-41/yr (minus L5 every 5 +159+-17) · ruin +1.38+-1.07% worst 1.8% · median path $+225+-48/yr · one minute late $+109/yr · at $0.55 $+103/yr ruin 10.7%
+  D5  every 5   696/yr · g drift +0.139+-0.004 · spread $3.20 · net $+0.06 · survive +0.28+-0.04 · $+39+-9/yr (minus L5 every 5 -17+-20) · ruin +34.05+-64.10% worst 60.1% · median path $+29+-132/yr · one minute late $-33/yr · at $0.55 $-72/yr ruin 92.5%
+  D5  every 1   700/yr · g drift +0.177+-0.019 · spread $3.69 · net $+0.26 · survive +0.99+-0.23 · $+184+-31/yr (minus L5 every 5 +128+-41) · ruin +1.47+-1.39% worst 2.1% · median path $+194+-47/yr · one minute late $+83/yr · at $0.55 $+72/yr ruin 16.7%
+  SKD every 5   697/yr · g drift +0.154+-0.016 · spread $2.87 · net $+0.05 · survive +0.32+-0.29 · $+36+-33/yr (minus L5 every 5 -21+-54) · ruin +18.15+-18.08% worst 23.4% · median path $+42+-32/yr · one minute late $-39/yr · at $0.55 $-76/yr ruin 96.8%
+  SKD every 1   695/yr · g drift +0.182+-0.031 · spread $3.32 · net $+0.21 · survive +0.99+-0.47 · $+147+-67/yr (minus L5 every 5 +91+-89) · ruin +1.57+-0.90% worst 1.8% · median path $+154+-12/yr · one minute late $+57/yr · at $0.55 $+36/yr ruin 28.3%

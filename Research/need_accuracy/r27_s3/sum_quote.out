@@ -1,0 +1,20 @@
+SIGN|mix|451|lag one correlation of one-minute steps -0.0013
+SIGN|mix|452|lag one correlation of one-minute steps -0.0015
+SIGN|mix|453|lag one correlation of one-minute steps -0.0013
+SIGN|mix|454|lag one correlation of one-minute steps -0.0014
+SIGN|quote|451|lag one correlation of one-minute steps -0.0770
+SIGN|quote|452|lag one correlation of one-minute steps -0.0772
+SIGN|quote|453|lag one correlation of one-minute steps -0.0766
+SIGN|quote|454|lag one correlation of one-minute steps -0.0776
+mix 0.08 · L5 · corr 0.595 · against L5 x1.000 [1.000, 1.000] · drift g top 1% 0.150 (diff +0.000+-0.000) · seeds 4 (t interval)
+mix 0.08 · D5 · corr 0.647 · against L5 x1.088 [1.061, 1.115] · drift g top 1% 0.155 (diff +0.006+-0.009) · seeds 4 (t interval)
+mix 0.08 · O5 · corr 0.670 · against L5 x1.126 [1.099, 1.152] · drift g top 1% 0.161 (diff +0.011+-0.008) · seeds 4 (t interval)
+mix 0.08 · SK5 · corr 0.544 · against L5 x0.914 [0.877, 0.954] · drift g top 1% 0.140 (diff -0.009+-0.008) · seeds 4 (t interval)
+mix 0.08 · SK5T · corr 0.554 · against L5 x0.930 [0.894, 0.969] · drift g top 1% 0.143 (diff -0.006+-0.007) · seeds 4 (t interval)
+mix 0.08 · SKD5 · corr 0.627 · against L5 x1.054 [1.026, 1.082] · drift g top 1% 0.155 (diff +0.006+-0.010) · seeds 4 (t interval)
+quote 0.08 · L5 · corr 0.436 · against L5 x1.000 [1.000, 1.000] · drift g top 1% 0.140 (diff +0.000+-0.000) · seeds 4 (t interval)
+quote 0.08 · D5 · corr 0.378 · against L5 x0.867 [0.835, 0.901] · drift g top 1% 0.141 (diff +0.002+-0.005) · seeds 4 (t interval)
+quote 0.08 · O5 · corr 0.640 · against L5 x1.466 [1.399, 1.537] · drift g top 1% 0.158 (diff +0.018+-0.010) · seeds 4 (t interval)
+quote 0.08 · SK5 · corr 0.515 · against L5 x1.179 [1.146, 1.213] · drift g top 1% 0.139 (diff -0.001+-0.007) · seeds 4 (t interval)
+quote 0.08 · SK5T · corr 0.525 · against L5 x1.202 [1.166, 1.240] · drift g top 1% 0.140 (diff +0.001+-0.011) · seeds 4 (t interval)
+quote 0.08 · SKD5 · corr 0.604 · against L5 x1.386 [1.319, 1.456] · drift g top 1% 0.151 (diff +0.012+-0.013) · seeds 4 (t interval)

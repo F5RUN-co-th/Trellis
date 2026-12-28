@@ -1,0 +1,6 @@
+turn 0.08 · L5 · half life None years · corr 0.096 +-0.283 · seeds 3 · each [-0.123  0.369  0.043]
+turn 0.08 · O5 · half life None years · corr 0.076 +-0.338 · seeds 3 · each [-0.165  0.41  -0.016]
+turn 0.08 · L5 · half life 1.0 years · corr 0.294 +-0.101 · seeds 3 · each [0.226 0.395 0.26 ]
+turn 0.08 · D5 · half life 1.0 years · corr -0.063 +-0.382 · seeds 3 · each [-0.398  0.276 -0.066]
+turn 0.08 · O5 · half life 1.0 years · corr 0.421 +-0.076 · seeds 3 · each [0.428 0.485 0.35 ]
+turn 0.08 · L5 · half life 0.5 years · corr 0.318 +-0.044 · seeds 3 · each [0.294 0.363 0.297]
