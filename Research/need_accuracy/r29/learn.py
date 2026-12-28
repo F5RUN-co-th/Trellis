@@ -298,4 +298,26 @@ def selftest(names):
     print("SELFTEST", "FAIL" if bad else "PASS", bad)
 
 
+def follow_world(b=.05, seed=8):
+    """ราคาจำลองที่วิ่ง 15 นาทีแล้วไปต่อ: แรงต่อนาที = b × ความแกว่ง × tanh(การวิ่ง 15 นาที ÷ ความแกว่งของมัน)"""
+    from sig_bars import fake
+    t, P, V, X = fake(seed, n=1000); g = np.random.default_rng(seed); n = len(t); z = np.repeat(np.exp(g.normal(0, .4, n // 97 + 1)), 97)[:n]; e = (g.normal(0, 1, n) * z).tolist(); z = z.tolist(); c = [0.] * n; f = 1 / 15 ** .5
+    for i in range(1, n): c[i] = c[i - 1] + 2e-4 * (e[i] + b * z[i] * np.tanh((c[i - 1] - c[max(i - 16, 0)]) / 2e-4 / z[i] * f))
+    c = np.log(1500) + np.array(c); o = np.r_[c[0], c[:-1]]; u = 5e-5 * g.exponential(1, (2, n)); return t, np.exp(np.stack([o, np.maximum(o, c) + u[0], np.minimum(o, c) - u[1], c])), V, X
+
+
+def planted(names):
+    """ทุกวิธีต้องหารูปแบบที่ฝังไว้เจอ: ผลเฉลี่ยของไม้แรงสุด 5% (หน่วยความแกว่ง) เกิน 3 เท่าของความคลาด"""
+    d = Data(*follow_world(.15), jobs=np.arange(15310, 16300, 30) * DAY + 930); bad = []; r = np.nan_to_num((d.at(d.q) - d.at(d.q - 15)) / d.u); late_ = year(d.q - 1) > year(d.q[:1])[0]
+    RUN["สูตรที่รู้คำตอบ"] = lambda d: {("", h): (d.q, np.where(late_, r, 0)) for h in (15, 60, 240, "END")}
+    for n in ["สูตรที่รู้คำตอบ"] + (names or [x for x in RUN if x[0] != "ส"]):
+        for (v, h), (q, s) in RUN[n](d).items():
+            if h == "rule": z, y = s.astype(int), d.label(q, 15)[0]
+            elif h == "END": e = d.cap.next(q); i, j = (np.minimum(np.searchsorted(d.t, x), len(d.t) - 1) for x in (q, e)); y = (d.P[0][j] / d.P[0][i] - 1) / (d.vol(q) * np.sqrt(e - q)); z = pick(q, s, .1)
+            else: z, y = pick(q, s, .05), d.label(q, h)[0]
+            k = (z != 0) & np.isfinite(y); x = (z * y)[k]; day = q[k] // DAY; m = x.mean() if len(x) else 0.; c = np.unique(day, return_inverse=True)[1] if len(x) else []; se = np.sqrt((np.bincount(c, x - m) ** 2).sum()) / len(x) if len(x) else 9.; ok = m > 3 * se; bad += [] if ok else [(n, v, h)]; print(f"{n} {v} {h} · ไม้ {len(x)} · เฉลี่ย {m:.3f} · คลาด {se:.3f} · {'เจอ' if ok else 'ไม่เจอ'}", flush=True)
+    print("PLANTED", "ไม่เจอ" if bad else "เจอครบ", bad)
+
+
 if __name__ == "__main__" and sys.argv[1:2] == ["--selftest"]: selftest(sys.argv[2:])
+if __name__ == "__main__" and sys.argv[1:2] == ["--planted"]: planted(sys.argv[2:])
