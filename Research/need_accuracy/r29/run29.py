@@ -444,13 +444,17 @@ def swap(w, z, cut):
 
 def nofuture(cuts=6, learners=("255RL", "316", "54", "051", "033"), fault=None):
     """เปลี่ยนอนาคตตั้งแต่นาทีตัดสินใจ: สัญญาณ ทิศ เวลาออกตามแผน ระยะ stop และไม้ของระบบรวมที่เข้าก่อนจุดนั้นต้องเหมือนเดิมทุกตัว
-    fault = ใส่ข้อผิดที่รู้ (RL บอกเวลาออกล่วงหน้า · stop จากแท่งที่ออกจริง) ต้องถูกจับได้"""
+    fault = ใส่ข้อผิดที่รู้ (RL บอกเวลาออกล่วงหน้า · stop จากแท่งที่ออกจริง) ต้องถูกจับได้ · RL ใช้แบบไม่คิดต้นทุน เพราะบนราคาสุ่มแบบคิดต้นทุนแทบไม่เปิดไม้ให้ตรวจ"""
+    if L.RUN["255RL"] is L.rl:
+        L.RUN["255RL"] = lambda d: L.rl(d, 0, 0)
+        try: return nofuture(cuts, learners, fault)
+        finally: L.RUN["255RL"] = L.rl
     names = set(sorted(sig_in1.NAMES)[::60]); a, z = (fake_world(s, span=1500) for s in (2, 3)); g = np.random.default_rng(11); bad = []; total = 0
     def build(w):
         C = cells(w, learners, names=names); f = Fill(w)
         if fault == "RL": [c.update(kind="plain") for c in C if c["name"] == "255 · RL"]
         return C, f
-    A, fa = build(a); n = len(A); m = np.where(g.random((n, 2)) < .3, g.exponential(.35, (n, 2)), 0) * (np.arange(2) == g.integers(0, 2, (n, 1))); H = g.uniform(3, 400, (n, 2)); rare = np.unique(np.concatenate([c["dec"] for c in A if 30 < len(c["dec"]) < 3000])); rl = next(c["dec"] for c in A if c["name"] == "255 · RL"); mid = lambda x: x[(x > year0(2015) + 60 * DAY) & (x < year0(2015) + 300 * DAY)]; at = np.concatenate([g.choice(mid(rare), cuts // 2, replace=False), g.choice(mid(rl), cuts - cuts // 2, replace=False)]) if len(mid(rl)) >= cuts else g.choice(mid(rare), cuts, replace=False)
+    A, fa = build(a); n = len(A); m = np.where(g.random((n, 2)) < .3, g.exponential(.35, (n, 2)), 0) * (np.arange(2) == g.integers(0, 2, (n, 1))); H = g.uniform(3, 400, (n, 2)); rare = np.unique(np.concatenate([c["dec"] for c in A if 30 < len(c["dec"]) < 3000])); rl = next(c["dec"] for c in A if c["name"] == "255 · RL"); mid = lambda x: x[(x > year0(2015) + 60 * DAY) & (x < year0(2015) + 300 * DAY)]; at = np.concatenate([g.choice(mid(rare), cuts // 2, replace=False), g.choice(mid(rl), cuts - cuts // 2, replace=False)]); assert len(rl) > 1000, ("RL ไม่มีไม้ให้ตรวจ", len(rl))
     one = {k: system(a, A, {2015: (m, H)}, k, fa, Swing(a), Overlap(a, A, fa)) for k in "ABC"} if not fault else {}
     for cut in map(int, at):
         b = swap(a, z, cut); B, fb = build(b); assert [c["name"] for c in A] == [c["name"] for c in B]

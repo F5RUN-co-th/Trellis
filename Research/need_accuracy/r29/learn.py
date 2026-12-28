@@ -149,10 +149,10 @@ def r268(d):
 
 
 def r300(d):
-    """แท่ง tick: ปิดเมื่อ tick สะสมครบหนึ่งในสิบห้าของ tick เฉลี่ย 15 นาทีในปีก่อนหน้า (ปีแรกใช้ 90 วันแรกแล้วไม่ทำนาย) · ช่อง tick เปลี่ยนเป็น log(เวลาที่ใช้ ÷ ค่ากลาง 1,440 แท่งก่อน)"""
+    """แท่ง tick: ปิด ณ นาทีที่ tick สะสมครบ (ไม่ดูนาทีถัดไป) หนึ่งในสิบห้าของ tick เฉลี่ย 15 นาทีในปีก่อนหน้า (ปีแรกใช้ 90 วันแรกแล้วไม่ทำนาย) · ช่อง tick เปลี่ยนเป็น log(เวลาที่ใช้ ÷ ค่ากลาง 1,440 แท่งก่อน)"""
     yr = year(d.t); size = np.empty(len(d.t))
     for Y in np.unique(yr): k = yr == Y - 1; k = k if k.sum() > 50000 else np.arange(len(d.t)) < 90 * 1380; size[yr == Y] = d.V[k].mean()
-    c = np.cumsum(d.V / size); b = np.floor(c).astype(int); e = np.flatnonzero(np.r_[b[1:] != b[:-1], True]); f = np.r_[0, e[:-1] + 1]; O, H, L, C = d.P[0][f], np.maximum.reduceat(d.P[1], f), np.minimum.reduceat(d.P[2], f), d.P[3][e]; T = d.t[e] + 1; p = np.log(np.stack([O, H, L, C])); r = np.r_[0., np.diff(p[3])]; s2 = np.cumsum(r * r); k = np.searchsorted(T, d.q, "right") - 1; X = np.full((len(d.q), 21), np.nan, np.float32); way = np.zeros(len(d.q))
+    c = np.cumsum(d.V / size); b = np.floor(c).astype(int); e = np.flatnonzero(np.diff(b, prepend=0) > 0); f = np.r_[0, e[:-1] + 1]; n = e[-1] + 1; O, H, L, C = d.P[0][f], np.maximum.reduceat(d.P[1][:n], f), np.minimum.reduceat(d.P[2][:n], f), d.P[3][e]; T = d.t[e] + 1; p = np.log(np.stack([O, H, L, C])); r = np.r_[0., np.diff(p[3])]; s2 = np.cumsum(r * r); k = np.searchsorted(T, d.q, "right") - 1; X = np.full((len(d.q), 21), np.nan, np.float32); way = np.zeros(len(d.q))
     dur = np.maximum(np.diff(T, prepend=T[0] - 1), 1); fast = np.minimum(dur, 60).astype(float); cd = np.cumsum(fast)
     for i, w in enumerate(M.WS):
         ok = np.flatnonzero((k > w + 1441) & (d.q - T[np.maximum(k, 0)] <= 30))
@@ -359,15 +359,16 @@ RUN = {"265": r265, "309": r309, "316": r316, "54": r54, "232": r232, "237": r23
 
 
 def selftest(names):
-    """ตัดข้อมูลพอดีนาทีตัดสินใจสามจุด: คะแนนทุกจุดรวมจุดสุดท้ายต้องเหมือนเดิม · วิธีที่จงใจเห็นอนาคตต้องถูกจับได้"""
+    """ตัดข้อมูลพอดีนาทีตัดสินใจสามจุด เหลือแท่งที่เพิ่งเปิด (ราคาปิดล่าสุด 1 tick): คะแนนทุกจุดรวมจุดสุดท้ายต้องเหมือนเดิม · วิธีที่จงใจเห็นอนาคตต้องถูกจับได้
+    RL บนราคาสุ่มแทบไม่เปิดไม้เมื่อคิดต้นทุน จึงตรวจซ้ำแบบไม่คิดต้นทุนให้มีไม้จริง"""
     from sig_bars import fake
     from sig_more import events
     t, P, V, X = fake(first=15300, n=1000); jobs = (np.arange(15310, 16300, 30) * DAY + 930); full, bad = Data(t, P, V, X, jobs), []; g = np.random.default_rng(5); lo = t[0] + 740 * DAY; ev = np.array([e[0] for e in events(t, P)["ทะลุ"]]); hr = full.q[(full.q % 60 == 0) & (full.q % DAY >= 360) & (full.q % DAY <= 1260)]
-    cuts = [int(g.choice(x[x > lo])) for x in (full.q, hr, ev)]; print("จุดตัด", cuts, flush=True); part = [(cut, Data(t[k], P[:, k], V[k], {n: tuple(x[a[0] <= cut] for x in a) for n, a in X.items()}, jobs)) for cut in cuts for k in [t < cut]]
+    cuts = [int(g.choice(x[x > lo])) for x in (full.q, hr, ev)]; print("จุดตัด", cuts, flush=True); part = [(cut, Data(np.r_[t[k], cut], np.c_[P[:, k], np.full(4, P[3][k][-1])], np.r_[V[k], 1.], {n: tuple(x[a[0] <= cut] for x in a) for n, a in X.items()}, jobs)) for cut in cuts for k in [t < cut]]
     def peek(d): n = len(d.q); return {("", 15): (d.q, np.nan_to_num(d.label(d.q, 15, d.u)[0]))}
     def peek5(d): return {("", 15): (d.q, np.where(np.isfinite(d.label(d.q, 15, d.u)[0]), 1., 2.))}                 # รู้แค่ว่าจะมีราคาข้างหน้าไหม
-    for n, fn in [("เห็นผล", peek), ("เห็นว่ามีราคา", peek5)] + [(n, RUN[n]) for n in names or RUN]:
-        s = time.time(); a = fn(full); s = time.time() - s; wrong = set()
+    for n, fn in [("เห็นผล", peek), ("เห็นว่ามีราคา", peek5)] + [(n, RUN[n]) for n in names or RUN] + ([("RL ไม่คิดต้นทุน", lambda d: rl(d, 0, 0))] if not names or "255RL" in names else []):
+        s = time.time(); a = fn(full); s = time.time() - s; wrong = set(); assert not n.startswith("RL") or (a["", "rule"][1] != 0).mean() > .2, "RL ไม่มีไม้ให้ตรวจ"
         for cut, d in part:
             for key, (r, y) in fn(d).items():
                 q, x = a[key]; m = r <= cut; r, y = r[m], y[m]; i = np.isin(q, r); ok = np.isfinite(x).all() and (cut not in q or cut in r) and np.array_equal(q[q <= cut], r) and np.allclose(x[i], y, atol=1e-6)
