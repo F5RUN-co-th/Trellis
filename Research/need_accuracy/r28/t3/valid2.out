@@ -1,0 +1,92 @@
+C60 world 2 new seeds planted +0.000: mean -0.001 coverage 0.984 ok
+C60 world 2 new seeds planted +0.050: mean +0.060 coverage 0.996 ok
+C60 world 2 new seeds planted -0.050: mean -0.061 coverage 0.995 ok
+C60 world 2 new seeds planted +0.100: mean +0.121 coverage 1.000 ok
+C60 world 2 new seeds planted -0.100: mean -0.120 coverage 0.998 ok
+C60 world 2 new seeds planted +0.175: mean +0.211 coverage 0.998 ok
+C60 world 2 new seeds planted -0.175: mean -0.209 coverage 0.998 ok
+C60 world 2 new seeds only L1 -0.05: mean -0.002 excludes 0 in 0.016 ok
+C60 world 2 new seeds only L1 -0.10: mean -0.002 excludes 0 in 0.020 ok
+C60 world 2 new seeds only L3 -0.05: mean +0.003 excludes 0 in 0.026 ok
+C60 world 2 new seeds only L3 -0.10: mean +0.007 excludes 0 in 0.018 ok
+C60 world 3 planted +0.000: mean -0.000 coverage 0.973 ok
+C60 world 3 planted +0.050: mean +0.045 coverage 0.995 ok
+C60 world 3 planted -0.050: mean -0.046 coverage 0.998 ok
+C60 world 3 planted +0.100: mean +0.091 coverage 1.000 ok
+C60 world 3 planted -0.100: mean -0.091 coverage 0.999 ok
+C60 world 3 planted +0.175: mean +0.159 coverage 1.000 ok
+C60 world 3 planted -0.175: mean -0.161 coverage 1.000 ok
+C60 world 3 only L1 -0.05: mean -0.003 excludes 0 in 0.037 ok
+C60 world 3 only L1 -0.10: mean -0.004 excludes 0 in 0.025 ok
+C60 world 3 only L3 -0.05: mean -0.001 excludes 0 in 0.024 ok
+C60 world 3 only L3 -0.10: mean -0.004 excludes 0 in 0.036 ok
+== C60: VALID under revision 2
+C15 world 2 new seeds planted +0.000: mean +0.001 coverage 0.974 ok
+C15 world 2 new seeds planted +0.050: mean +0.053 coverage 0.993 ok
+C15 world 2 new seeds planted -0.050: mean -0.054 coverage 0.995 ok
+C15 world 2 new seeds planted +0.100: mean +0.107 coverage 1.000 ok
+C15 world 2 new seeds planted -0.100: mean -0.108 coverage 1.000 ok
+C15 world 2 new seeds planted +0.175: mean +0.189 coverage 1.000 ok
+C15 world 2 new seeds planted -0.175: mean -0.188 coverage 0.999 ok
+C15 world 2 new seeds only L1 -0.05: mean -0.005 excludes 0 in 0.035 ok
+C15 world 2 new seeds only L1 -0.10: mean -0.010 excludes 0 in 0.034 ok
+C15 world 2 new seeds only L3 -0.05: mean -0.001 excludes 0 in 0.022 ok
+C15 world 2 new seeds only L3 -0.10: mean -0.000 excludes 0 in 0.025 ok
+C15 world 3 planted +0.000: mean +0.001 coverage 0.976 ok
+C15 world 3 planted +0.050: mean +0.049 coverage 0.994 ok
+C15 world 3 planted -0.050: mean -0.048 coverage 0.990 ok
+C15 world 3 planted +0.100: mean +0.099 coverage 1.000 ok
+C15 world 3 planted -0.100: mean -0.099 coverage 0.999 ok
+C15 world 3 planted +0.175: mean +0.174 coverage 1.000 ok
+C15 world 3 planted -0.175: mean -0.172 coverage 1.000 ok
+C15 world 3 only L1 -0.05: mean -0.004 excludes 0 in 0.018 ok
+C15 world 3 only L1 -0.10: mean -0.007 excludes 0 in 0.035 ok
+C15 world 3 only L3 -0.05: mean -0.002 excludes 0 in 0.020 ok
+C15 world 3 only L3 -0.10: mean -0.002 excludes 0 in 0.021 ok
+== C15: VALID under revision 2
+C240 world 2 new seeds planted +0.000: mean +0.001 coverage 0.979 ok
+C240 world 2 new seeds planted +0.050: mean +0.062 coverage 0.996 ok
+C240 world 2 new seeds planted -0.050: mean -0.061 coverage 0.993 ok
+C240 world 2 new seeds planted +0.100: mean +0.123 coverage 0.994 ok
+C240 world 2 new seeds planted -0.100: mean -0.122 coverage 0.995 ok
+C240 world 2 new seeds planted +0.175: mean +0.216 coverage 1.000 ok
+C240 world 2 new seeds planted -0.175: mean -0.215 coverage 1.000 ok
+C240 world 2 new seeds only L1 -0.05: mean -0.000 excludes 0 in 0.018 ok
+C240 world 2 new seeds only L1 -0.10: mean -0.001 excludes 0 in 0.028 ok
+C240 world 2 new seeds only L3 -0.05: mean -0.002 excludes 0 in 0.022 ok
+C240 world 2 new seeds only L3 -0.10: mean -0.002 excludes 0 in 0.020 ok
+C240 world 3 planted +0.000: mean -0.001 coverage 0.976 ok
+C240 world 3 planted +0.050: mean +0.042 coverage 0.996 ok
+C240 world 3 planted -0.050: mean -0.041 coverage 0.990 ok
+C240 world 3 planted +0.100: mean +0.083 coverage 1.000 ok
+C240 world 3 planted -0.100: mean -0.083 coverage 1.000 ok
+C240 world 3 planted +0.175: mean +0.146 coverage 1.000 ok
+C240 world 3 planted -0.175: mean -0.144 coverage 1.000 ok
+C240 world 3 only L1 -0.05: mean -0.003 excludes 0 in 0.021 ok
+C240 world 3 only L1 -0.10: mean -0.003 excludes 0 in 0.018 ok
+C240 world 3 only L3 -0.05: mean -0.002 excludes 0 in 0.028 ok
+C240 world 3 only L3 -0.10: mean -0.002 excludes 0 in 0.018 ok
+== C240: VALID under revision 2
+P world 2 new seeds planted +0.000: mean -0.001 coverage 0.965 ok
+P world 2 new seeds planted +0.050: mean +0.038 coverage 0.989 ok
+P world 2 new seeds planted -0.050: mean -0.036 coverage 0.989 ok
+P world 2 new seeds planted +0.100: mean +0.071 coverage 0.986 ok
+P world 2 new seeds planted -0.100: mean -0.073 coverage 0.989 ok
+P world 2 new seeds planted +0.175: mean +0.126 coverage 0.990 ok
+P world 2 new seeds planted -0.175: mean -0.126 coverage 0.989 ok
+P world 2 new seeds only L1 -0.05: mean -0.000 excludes 0 in 0.035 ok
+P world 2 new seeds only L1 -0.10: mean -0.002 excludes 0 in 0.025 ok
+P world 2 new seeds only L3 -0.05: mean +0.001 excludes 0 in 0.026 ok
+P world 2 new seeds only L3 -0.10: mean +0.004 excludes 0 in 0.022 ok
+P world 3 planted +0.000: mean +0.001 coverage 0.971 ok
+P world 3 planted +0.050: mean +0.047 coverage 0.999 ok
+P world 3 planted -0.050: mean -0.049 coverage 0.993 ok
+P world 3 planted +0.100: mean +0.099 coverage 1.000 ok
+P world 3 planted -0.100: mean -0.096 coverage 1.000 ok
+P world 3 planted +0.175: mean +0.170 coverage 1.000 ok
+P world 3 planted -0.175: mean -0.171 coverage 1.000 ok
+P world 3 only L1 -0.05: mean +0.002 excludes 0 in 0.036 ok
+P world 3 only L1 -0.10: mean +0.001 excludes 0 in 0.030 ok
+P world 3 only L3 -0.05: mean +0.001 excludes 0 in 0.040 ok
+P world 3 only L3 -0.10: mean +0.003 excludes 0 in 0.048 ok
+== P: VALID under revision 2

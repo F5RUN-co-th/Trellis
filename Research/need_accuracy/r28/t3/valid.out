@@ -1,0 +1,96 @@
+(3) C60 same world planted +0.000: mean -0.001 bias -0.001 spread 0.021 stated se 0.024 coverage 0.976 ok
+(3) C60 same world planted +0.100: mean +0.100 bias -0.000 spread 0.021 stated se 0.024 coverage 0.979 ok
+(3) C60 same world planted -0.100: mean -0.099 bias +0.001 spread 0.021 stated se 0.024 coverage 0.976 ok
+(3) C60 same world planted +0.175: mean +0.174 bias -0.001 spread 0.021 stated se 0.024 coverage 0.969 ok
+(3) C60 same world planted -0.175: mean -0.175 bias -0.000 spread 0.021 stated se 0.024 coverage 0.971 ok
+(4) C60 same world only L1 -0.05: mean estimate -0.000 excludes 0 in 0.018 ok
+(4) C60 same world only L1 -0.10: mean estimate -0.001 excludes 0 in 0.025 ok
+(4) C60 same world only L3 -0.05: mean estimate -0.001 excludes 0 in 0.028 ok
+(4) C60 same world only L3 -0.10: mean estimate -0.003 excludes 0 in 0.022 ok
+(challenge) C60 same world only X1 -0.10: mean estimate -0.023 excludes 0 in 0.131
+(challenge) C60 same world only X2 -0.10: mean estimate -0.012 excludes 0 in 0.039
+(challenge) C60 same world only V -0.10: mean estimate -0.001 excludes 0 in 0.024
+(3) C60 second world planted +0.000: mean +0.000 bias +0.000 spread 0.020 stated se 0.024 coverage 0.983 ok
+(3) C60 second world planted +0.100: mean +0.122 bias +0.022 spread 0.020 stated se 0.024 coverage 0.892 FAIL
+(3) C60 second world planted -0.100: mean -0.123 bias -0.023 spread 0.020 stated se 0.024 coverage 0.873 FAIL
+(3) C60 second world planted +0.175: mean +0.212 bias +0.037 spread 0.021 stated se 0.024 coverage 0.674 FAIL
+(3) C60 second world planted -0.175: mean -0.213 bias -0.038 spread 0.021 stated se 0.024 coverage 0.674 FAIL
+(4) C60 second world only L1 -0.05: mean estimate -0.001 excludes 0 in 0.018 ok
+(4) C60 second world only L1 -0.10: mean estimate -0.001 excludes 0 in 0.022 ok
+(4) C60 second world only L3 -0.05: mean estimate +0.004 excludes 0 in 0.023 ok
+(4) C60 second world only L3 -0.10: mean estimate +0.006 excludes 0 in 0.031 ok
+(challenge) C60 second world only X1 -0.10: mean estimate -0.024 excludes 0 in 0.138
+(challenge) C60 second world only X2 -0.10: mean estimate -0.009 excludes 0 in 0.034
+(challenge) C60 second world only V -0.10: mean estimate -0.001 excludes 0 in 0.027
+(3) C15 same world planted +0.000: mean -0.001 bias -0.001 spread 0.022 stated se 0.025 coverage 0.972 ok
+(3) C15 same world planted +0.100: mean +0.100 bias +0.000 spread 0.022 stated se 0.025 coverage 0.974 ok
+(3) C15 same world planted -0.100: mean -0.099 bias +0.001 spread 0.022 stated se 0.025 coverage 0.979 ok
+(3) C15 same world planted +0.175: mean +0.175 bias -0.000 spread 0.023 stated se 0.025 coverage 0.969 ok
+(3) C15 same world planted -0.175: mean -0.174 bias +0.001 spread 0.022 stated se 0.025 coverage 0.977 ok
+(4) C15 same world only L1 -0.05: mean estimate +0.000 excludes 0 in 0.026 ok
+(4) C15 same world only L1 -0.10: mean estimate -0.000 excludes 0 in 0.029 ok
+(4) C15 same world only L3 -0.05: mean estimate +0.000 excludes 0 in 0.022 ok
+(4) C15 same world only L3 -0.10: mean estimate -0.001 excludes 0 in 0.023 ok
+(challenge) C15 same world only X1 -0.10: mean estimate +0.002 excludes 0 in 0.026
+(challenge) C15 same world only X2 -0.10: mean estimate -0.018 excludes 0 in 0.079
+(challenge) C15 same world only V -0.10: mean estimate +0.000 excludes 0 in 0.024
+(3) C15 second world planted +0.000: mean +0.000 bias +0.000 spread 0.022 stated se 0.026 coverage 0.972 ok
+(3) C15 second world planted +0.100: mean +0.107 bias +0.007 spread 0.022 stated se 0.026 coverage 0.973 ok
+(3) C15 second world planted -0.100: mean -0.108 bias -0.008 spread 0.023 stated se 0.026 coverage 0.963 ok
+(3) C15 second world planted +0.175: mean +0.189 bias +0.014 spread 0.023 stated se 0.026 coverage 0.943 ok
+(3) C15 second world planted -0.175: mean -0.188 bias -0.013 spread 0.023 stated se 0.026 coverage 0.953 ok
+(4) C15 second world only L1 -0.05: mean estimate -0.004 excludes 0 in 0.020 ok
+(4) C15 second world only L1 -0.10: mean estimate -0.009 excludes 0 in 0.039 ok
+(4) C15 second world only L3 -0.05: mean estimate -0.001 excludes 0 in 0.019 ok
+(4) C15 second world only L3 -0.10: mean estimate -0.001 excludes 0 in 0.022 ok
+(challenge) C15 second world only X1 -0.10: mean estimate +0.011 excludes 0 in 0.027
+(challenge) C15 second world only X2 -0.10: mean estimate -0.019 excludes 0 in 0.068
+(challenge) C15 second world only V -0.10: mean estimate +0.000 excludes 0 in 0.030
+(3) C240 same world planted +0.000: mean -0.001 bias -0.001 spread 0.019 stated se 0.022 coverage 0.977 ok
+(3) C240 same world planted +0.100: mean +0.100 bias +0.000 spread 0.020 stated se 0.022 coverage 0.975 ok
+(3) C240 same world planted -0.100: mean -0.100 bias -0.000 spread 0.019 stated se 0.022 coverage 0.983 ok
+(3) C240 same world planted +0.175: mean +0.175 bias -0.000 spread 0.020 stated se 0.022 coverage 0.973 ok
+(3) C240 same world planted -0.175: mean -0.174 bias +0.001 spread 0.019 stated se 0.022 coverage 0.977 ok
+(4) C240 same world only L1 -0.05: mean estimate -0.001 excludes 0 in 0.021 ok
+(4) C240 same world only L1 -0.10: mean estimate -0.001 excludes 0 in 0.027 ok
+(4) C240 same world only L3 -0.05: mean estimate -0.001 excludes 0 in 0.024 ok
+(4) C240 same world only L3 -0.10: mean estimate -0.002 excludes 0 in 0.022 ok
+(challenge) C240 same world only X1 -0.10: mean estimate -0.015 excludes 0 in 0.064
+(challenge) C240 same world only X2 -0.10: mean estimate -0.005 excludes 0 in 0.030
+(challenge) C240 same world only V -0.10: mean estimate -0.001 excludes 0 in 0.022
+(3) C240 second world planted +0.000: mean +0.001 bias +0.001 spread 0.019 stated se 0.023 coverage 0.977 ok
+(3) C240 second world planted +0.100: mean +0.121 bias +0.021 spread 0.020 stated se 0.023 coverage 0.876 FAIL
+(3) C240 second world planted -0.100: mean -0.120 bias -0.020 spread 0.019 stated se 0.023 coverage 0.896 FAIL
+(3) C240 second world planted +0.175: mean +0.212 bias +0.037 spread 0.020 stated se 0.023 coverage 0.621 FAIL
+(3) C240 second world planted -0.175: mean -0.212 bias -0.037 spread 0.021 stated se 0.023 coverage 0.621 FAIL
+(4) C240 second world only L1 -0.05: mean estimate +0.001 excludes 0 in 0.022 ok
+(4) C240 second world only L1 -0.10: mean estimate +0.001 excludes 0 in 0.020 ok
+(4) C240 second world only L3 -0.05: mean estimate -0.003 excludes 0 in 0.018 ok
+(4) C240 second world only L3 -0.10: mean estimate -0.004 excludes 0 in 0.030 ok
+(challenge) C240 second world only X1 -0.10: mean estimate -0.015 excludes 0 in 0.066
+(challenge) C240 second world only X2 -0.10: mean estimate -0.000 excludes 0 in 0.022
+(challenge) C240 second world only V -0.10: mean estimate -0.002 excludes 0 in 0.022
+(3) P same world planted +0.000: mean +0.000 bias +0.000 spread 0.024 stated se 0.026 coverage 0.967 ok
+(3) P same world planted +0.100: mean +0.098 bias -0.002 spread 0.023 stated se 0.026 coverage 0.975 ok
+(3) P same world planted -0.100: mean -0.099 bias +0.001 spread 0.024 stated se 0.026 coverage 0.961 ok
+(3) P same world planted +0.175: mean +0.172 bias -0.003 spread 0.024 stated se 0.026 coverage 0.966 ok
+(3) P same world planted -0.175: mean -0.172 bias +0.003 spread 0.024 stated se 0.026 coverage 0.968 ok
+(4) P same world only L1 -0.05: mean estimate +0.000 excludes 0 in 0.031 ok
+(4) P same world only L1 -0.10: mean estimate +0.001 excludes 0 in 0.035 ok
+(4) P same world only L3 -0.05: mean estimate +0.001 excludes 0 in 0.026 ok
+(4) P same world only L3 -0.10: mean estimate +0.000 excludes 0 in 0.036 ok
+(challenge) P same world only X1 -0.10: mean estimate +0.002 excludes 0 in 0.032
+(challenge) P same world only X2 -0.10: mean estimate +0.009 excludes 0 in 0.033
+(challenge) P same world only V -0.10: mean estimate +0.001 excludes 0 in 0.033
+(3) P second world planted +0.000: mean +0.001 bias +0.001 spread 0.022 stated se 0.026 coverage 0.983 ok
+(3) P second world planted +0.100: mean +0.074 bias -0.026 spread 0.024 stated se 0.026 coverage 0.857 FAIL
+(3) P second world planted -0.100: mean -0.074 bias +0.026 spread 0.024 stated se 0.026 coverage 0.852 FAIL
+(3) P second world planted +0.175: mean +0.132 bias -0.043 spread 0.025 stated se 0.026 coverage 0.636 FAIL
+(3) P second world planted -0.175: mean -0.130 bias +0.045 spread 0.024 stated se 0.026 coverage 0.617 FAIL
+(4) P second world only L1 -0.05: mean estimate -0.001 excludes 0 in 0.019 ok
+(4) P second world only L1 -0.10: mean estimate -0.004 excludes 0 in 0.038 ok
+(4) P second world only L3 -0.05: mean estimate +0.001 excludes 0 in 0.032 ok
+(4) P second world only L3 -0.10: mean estimate -0.001 excludes 0 in 0.028 ok
+(challenge) P second world only X1 -0.10: mean estimate -0.005 excludes 0 in 0.023
+(challenge) P second world only X2 -0.10: mean estimate +0.009 excludes 0 in 0.038
+(challenge) P second world only V -0.10: mean estimate +0.000 excludes 0 in 0.024

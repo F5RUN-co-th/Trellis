@@ -1,0 +1,18 @@
+gold se / synthetic se, median 1.01
+C60 48 cells joint: -0.023 [-0.069, +0.023] largest size 0.069 revision-2 interval [-0.098, +0.032] misfit p 0.959 | L1 -0.029(0.007) L2 -0.004(0.007) L3 -0.018(0.014) L4 -0.006(0.010) L5 +0.012(0.008) B15 +0.000(0.012) B60 -0.000(0.023) TK +0.040(0.022) P -0.003(0.026)
+C60 48 cells alone: -0.056 [-0.089, -0.023] largest size 0.089 revision-2 interval [-0.127, -0.018] misfit p 0.022
+C60 96 cells joint: -0.021 [-0.061, +0.019] largest size 0.061 revision-2 interval [-0.087, +0.027] misfit p 0.999 | L1 -0.029(0.007) L2 -0.005(0.007) L3 -0.018(0.012) L4 -0.008(0.009) L5 +0.013(0.007) B15 +0.002(0.012) B60 -0.004(0.022) TK +0.041(0.021) P -0.004(0.025)
+C60 96 cells alone: -0.050 [-0.081, -0.019] largest size 0.081 revision-2 interval [-0.115, -0.015] misfit p 0.369
+C15 48 cells joint: -0.005 [-0.055, +0.046] largest size 0.055 revision-2 interval [-0.078, +0.065] misfit p 0.944 | L1 -0.031(0.008) L2 -0.008(0.007) L3 -0.014(0.013) L4 -0.006(0.010) L5 +0.012(0.008) B15 -0.001(0.012) B60 +0.000(0.023) TK +0.040(0.022) P -0.002(0.026)
+C15 48 cells alone: -0.050 [-0.088, -0.012] largest size 0.088 revision-2 interval [-0.126, -0.010] misfit p 0.009
+C15 96 cells joint: -0.004 [-0.054, +0.046] largest size 0.054 revision-2 interval [-0.077, +0.065] misfit p 0.999 | L1 -0.031(0.008) L2 -0.008(0.007) L3 -0.016(0.012) L4 -0.007(0.009) L5 +0.013(0.007) B15 +0.002(0.012) B60 -0.004(0.022) TK +0.041(0.021) P -0.003(0.025)
+C15 96 cells alone: -0.049 [-0.086, -0.011] largest size 0.086 revision-2 interval [-0.123, -0.008] misfit p 0.278
+C240 48 cells joint: +0.012 [-0.031, +0.055] largest size 0.055 revision-2 interval [-0.044, +0.078] misfit p 0.949 | L1 -0.032(0.007) L2 -0.008(0.007) L3 -0.015(0.013) L4 -0.008(0.010) L5 +0.013(0.008) B15 -0.001(0.012) B60 -0.000(0.023) TK +0.040(0.022) P -0.006(0.027)
+C240 48 cells alone: -0.024 [-0.056, +0.007] largest size 0.056 revision-2 interval [-0.080, +0.010] misfit p 0.003
+C240 96 cells joint: +0.011 [-0.023, +0.045] largest size 0.045 revision-2 interval [-0.033, +0.065] misfit p 0.999 | L1 -0.032(0.007) L2 -0.009(0.007) L3 -0.016(0.012) L4 -0.009(0.009) L5 +0.014(0.007) B15 +0.001(0.012) B60 -0.004(0.022) TK +0.041(0.021) P -0.006(0.026)
+C240 96 cells alone: -0.021 [-0.048, +0.007] largest size 0.048 revision-2 interval [-0.069, +0.010] misfit p 0.189
+P 48 cells joint: -0.003 [-0.053, +0.048] largest size 0.053 revision-2 interval [-0.076, +0.069] misfit p 0.959 | L1 -0.029(0.007) L2 -0.004(0.007) L3 -0.018(0.014) L4 -0.006(0.010) L5 +0.012(0.008) B15 +0.000(0.012) B60 -0.000(0.023) TK +0.040(0.022) C60 -0.023(0.023)
+P 48 cells alone: -0.023 [-0.073, +0.027] largest size 0.073 revision-2 interval [-0.105, +0.038] misfit p 0.002
+P 96 cells joint: -0.004 [-0.053, +0.046] largest size 0.053 revision-2 interval [-0.076, +0.066] misfit p 0.999 | L1 -0.029(0.007) L2 -0.005(0.007) L3 -0.018(0.012) L4 -0.008(0.009) L5 +0.013(0.007) B15 +0.002(0.012) B60 -0.004(0.022) TK +0.041(0.021) C60 -0.021(0.020)
+P 96 cells alone: -0.025 [-0.074, +0.024] largest size 0.074 revision-2 interval [-0.105, +0.034] misfit p 0.170
+IN-1 k=3 M15 hold 60 every trade, gold g -0.001: share of synthetic draws at or below it, by planted |P|: 0.000:0.421(mean +0.000) 0.025:0.369(mean +0.001) 0.050:0.258(mean +0.002) 0.075:0.128(mean +0.005) 0.100:0.039(mean +0.008) 0.125:0.013(mean +0.010) 0.150:0.005(mean +0.014) 0.175:0.000(mean +0.017) 0.200:0.000(mean +0.020)
