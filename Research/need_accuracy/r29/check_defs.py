@@ -1,0 +1,49 @@
+"""ตรวจตารางนิยาม: ทุกแถวค้างมีที่อยู่เดียว · ช่องครบ · ไม้ตามนาฬิกาเปิดปิดในเวลาตลาดเปิดทุกวัน 2012–2020 · usage: check_defs.py [--freeze]"""
+import collections, datetime as D, os, re, sys
+from zoneinfo import ZoneInfo as Z
+import defs as F
+HERE = os.path.dirname(os.path.abspath(__file__)); bad = []
+L = open(os.path.join(HERE, "..", "..", "RESEARCH_REGISTER.md"), encoding="utf-8").read().split("\n"); cut = lambda l: [c.strip() for c in l.strip().strip("|").split("|")]
+todo = {i for i, l in enumerate(L, 1) if i > 12 and l.startswith("|") and len(cut(l)) > 1 and re.match("ยังไม่ทดสอบ|ไม่แน่ใจ", cut(l)[1])}
+where = collections.defaultdict(set)
+for d in F.A: [where[r].add("ก") for r in d["rows"]]
+for d in F.B: [where[r].add("ข") for r in d["rows"]]
+for k, v in F.OUT.items(): [where[r].add(k) for r in v]; bad += [f"ซ้ำใน {k}"] if len(v) != len(set(v)) else []
+bad += [f"แถว {r} ไม่มีที่อยู่" for r in sorted(todo - set(where))] + [f"แถว {r} ไม่ใช่ข้อค้างในสมุด" for r in sorted(set(where) - todo)] + [f"แถว {r} มีสองที่อยู่ {v}" for r, v in sorted(where.items()) if len(v) > 1]
+for d in F.A:
+    n = f"แถว {d['rows']} {d['sig'][:30]}"
+    if d["side"] not in ("buy", "sell", "follow", "fade", "learn") or not (d["sig"] and d["var"] and d["enter"] and d["leave"]): bad.append(n + " ช่องไม่ครบ")
+    if len({str(x) for x in d["var"]}) != len(d["var"]): bad.append(n + " แบบย่อยซ้ำ")
+    for e in d["enter"]:
+        if e[0] not in ("at", "bar", "event"): bad.append(n + " เข้าไม่รู้จัก")
+    for x in d["leave"]:
+        if x[0] not in ("hold", "clock", "rule"): bad.append(n + " ออกไม่รู้จัก")
+ny, sv = Z(F.NY), Z(F.SV)
+def shut(x):                                                                                                   # ตลาดปิด: ศุกร์ 17:00 → อาทิตย์ 18:00 และพักวันละชั่วโมง 17:00–18:00 นิวยอร์ก
+    n = x.astimezone(ny); w, h = n.weekday(), n.hour; return w == 5 or (w == 4 and h >= 17) or (w == 6 and h < 18) or h == 17
+trades = cross = 0
+for d in F.A:
+    for e in d["enter"]:
+        if e[0] != "at": continue
+        for x in d["leave"]:
+            if x[0] == "rule": bad.append(f"แถว {d['rows']} เข้าเวลาแต่ออกตามกติกา"); continue
+            day, worst = D.date(2012, 1, 2), None
+            while day < D.date(2020, 12, 31):
+                if day.weekday() in e[3]:
+                    h, m = map(int, e[2].split(":")); h -= d["sig"].startswith("MCX") and day > D.date(2018, 12, 30); s = D.datetime(day.year, day.month, day.day, h, m, tzinfo=Z(e[1])).astimezone(D.timezone.utc)
+                    if x[0] == "hold": z = s + D.timedelta(minutes=x[1])
+                    else:
+                        q = s.astimezone(Z(x[1])); hh, mm = map(int, x[2].split(":")); c = D.datetime(q.year, q.month, q.day, hh, mm, tzinfo=Z(x[1])); c = c if c.astimezone(D.timezone.utc) > s else D.datetime.combine(q.date() + D.timedelta(1), D.time(hh, mm), Z(x[1])); z = c.astimezone(D.timezone.utc)
+                    trades += 1; mid = any(shut(s + D.timedelta(minutes=k)) for k in range(0, int((z - s).total_seconds() / 60), 5)) or shut(z - D.timedelta(minutes=1)); same = s.astimezone(sv).date() == (z - D.timedelta(minutes=1)).astimezone(sv).date()
+                    if mid and d["tag"] != "ข้ามพัก": worst = worst or f"{day} เข้า {s:%H:%M} ออก {z:%H:%M} UTC"
+                    cross += mid or not same
+                day += D.timedelta(1)
+            if worst: bad.append(f"แถว {d['rows']} {d['sig'][:24]} ถือคร่อมช่วงตลาดปิด: {worst}")
+by = collections.Counter(); [by.update({"/".join(map(str, d["rows"])): F.cells(d)}) for d in F.A + F.B]
+na, nb = sum(map(F.cells, F.A)), sum(F.cells(d) for d in F.B if d["money"]); dia = sum(F.cells(d) for d in F.B if not d["money"])
+print(f"แถวค้างในสมุด {len(todo)} · ทดสอบกับทอง {len({r for d in F.A + F.B for r in d['rows']})} · ไม่ทดสอบครั้งนี้ {sum(map(len, F.OUT.values()))}"); print("  " + " · ".join(f"{k} {len(v)}" for k, v in F.OUT.items()))
+print(f"ช่อง: กติกาตายตัว {na} (ในนั้นแถว 235 และ 236 = {by['235'] + by['236']}) · วิธีเรียน {nb} · รายงานแรงอย่างเดียว {dia}"); print("  " + " · ".join(f"{k}={v}" for k, v in by.items()))
+print(f"ไม้ตามนาฬิกาที่ไล่ทุกวัน {trades:,} · ข้ามพักหรือข้ามวัน server {cross:,}")
+wait = [f"{d['rows']}: {d['todo']}" for d in F.A + F.B if d["todo"]]; print(f"ต้องตรวจก่อนตรึง {len(wait)}: " + " · ".join(wait))
+if "--freeze" in sys.argv and wait: bad.append("ยังมีข้อต้องตรวจ")
+print("ไม่ผ่าน:\n  " + "\n  ".join(bad) if bad else "ผ่าน"); sys.exit(bool(bad))
