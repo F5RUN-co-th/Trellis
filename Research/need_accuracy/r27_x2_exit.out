@@ -1,0 +1,21 @@
+controls with NO volatility clustering: ratio A, ratio L, kurtosis
+ normal  A x1.007 L x1.007 kurt 3.0->2.8
+ t5      A x1.015 L x1.019 kurt 3.2->2.8
+ t3      A x1.027 L x1.045 kurt 13.4->11.2
+2013 real A x1.212 L x1.324 | shuffled gold A x1.038 L x1.050 kurt 5->4 | hold set at entry from past vol L x1.114 kurt 15.5 mean hold 23 | gaps kept L x1.324 kurt 29.3->4.9 rms $8.32->$5.04
+     rms and survival line: clock $8.39 line 0.211 | $4.30 budget $4.98 line 0.176 hold 34 | past-vol hold $4.55 line 0.175 hold 22
+2014 real A x1.188 L x1.245 | shuffled gold A x1.029 L x1.040 kurt 6->5 | hold set at entry from past vol L x1.058 kurt 9.9 mean hold 53 | gaps kept L x1.246 kurt 17.2->3.5 rms $5.72->$5.82
+     rms and survival line: clock $5.71 line 0.180 | $4.30 budget $4.73 line 0.175 hold 47 | past-vol hold $4.64 line 0.175 hold 34
+2015 real A x1.185 L x1.264 | shuffled gold A x1.033 L x1.046 kurt 23->18 | hold set at entry from past vol L x0.991 kurt 131.1 mean hold 28 | gaps kept L x1.227 kurt 38.3->30.9 rms $6.14->$4.69
+     rms and survival line: clock $5.99 line 0.182 | $4.30 budget $4.51 line 0.175 hold 44 | past-vol hold $4.76 line 0.175 hold 30
+2016 real A x1.173 L x1.237 | shuffled gold A x1.027 L x1.040 kurt 5->4 | hold set at entry from past vol L x1.047 kurt 28.9 mean hold 28 | gaps kept L x1.227 kurt 20.4->5.3 rms $6.48->$4.82
+     rms and survival line: clock $6.48 line 0.187 | $4.30 budget $4.73 line 0.175 hold 39 | past-vol hold $4.58 line 0.175 hold 27
+2017 real A x1.143 L x1.195 | shuffled gold A x1.026 L x1.038 kurt 12->12 | hold set at entry from past vol L x1.026 kurt 12.1 mean hold 63 | gaps kept L x1.193 kurt 23.2->8.9 rms $4.32->$5.02
+     rms and survival line: clock $4.18 line 0.175 | $4.30 budget $4.50 line 0.175 hold 70 | past-vol hold $4.58 line 0.175 hold 52
+2018 real A x1.109 L x1.159 | shuffled gold A x1.022 L x1.028 kurt 4->3 | hold set at entry from past vol L x1.041 kurt 8.1 mean hold 29 | gaps kept L x1.157 kurt 9.8->3.3 rms $4.05->$3.40
+     rms and survival line: clock $4.08 line 0.175 | $4.30 budget $4.42 line 0.175 hold 61 | past-vol hold $4.45 line 0.175 hold 50
+2019 real A x1.179 L x1.220 | shuffled gold A x1.027 L x1.042 kurt 6->6 | hold set at entry from past vol L x1.073 kurt 12.5 mean hold 32 | gaps kept L x1.207 kurt 20.9->13.3 rms $4.85->$3.80
+     rms and survival line: clock $4.86 line 0.175 | $4.30 budget $4.60 line 0.175 hold 60 | past-vol hold $4.65 line 0.175 hold 50
+2020 real A x1.197 L x1.267 | shuffled gold A x1.035 L x1.050 kurt 5->4 | hold set at entry from past vol L x1.122 kurt 12.7 mean hold 13 | gaps kept L x1.251 kurt 17.9->9.3 rms $8.12->$4.06
+     rms and survival line: clock $8.04 line 0.206 | $4.30 budget $4.69 line 0.175 hold 30 | past-vol hold $4.19 line 0.175 hold 21
+mean of years: real A 1.173 L 1.239 | shuffled A 1.030 L 1.042 | hold from past vol L 1.059 | gaps kept L 1.229

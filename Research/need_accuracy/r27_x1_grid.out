@@ -1,0 +1,31 @@
+## B1 seeds 20 minutes 3.8
+  as in fair.py  ('VV_raw', 1.0, 1.0) 0.1856 vs ('C_norm', 1.0, 19) 0.2218 ratio 0.837 diff -0.0362 [-0.0471, -0.0253] | rms $3.82 vs $4.44 gross $0.694 vs $1.004
+  clock tuned    ('VV_raw', 1.0, 1.0) 0.1856 vs ('C_norm', 1.6, 19) 0.2281 ratio 0.813 diff -0.0425 [-0.0549, -0.0302] | rms $3.82 vs $4.61 gross $0.694 vs $1.060
+  variance tuned ('VV_raw', 0.35, 2.0) 0.1926 vs ('C_norm', 1.0, 19) 0.2218 ratio 0.869 diff -0.0291 [-0.0436, -0.0146] | rms $4.82 vs $4.44 gross $0.945 vs $1.004
+  both tuned     ('VV_raw', 0.35, 2.0) 0.1926 vs ('C_norm', 1.6, 19) 0.2281 ratio 0.845 diff -0.0355 [-0.0521, -0.0188] | rms $4.82 vs $4.61 gross $0.945 vs $1.060
+  top5 all seeds: ('C_norm', 1.6, 19) 0.2301 ('C_norm', 1.6, 35) 0.2271 ('C_norm', 1.0, 19) 0.2263 ('C_norm', 1.0, 35) 0.2250 ('C_norm', 0.6, 35) 0.2132
+  top5 all seeds: ('VV_raw', 0.6, 2.0) 0.1981 ('VV_raw', 0.35, 2.0) 0.1958 ('VV_raw', 1.0, 2.0) 0.1910 ('VV_raw', 0.6, 1.0) 0.1910 ('VV_raw', 0.35, 1.0) 0.1893
+## H seeds 20 minutes 4.0
+  as in fair.py  ('VV_raw', 1.0, 1.0) 0.1074 vs ('C_raw', 1.0, 19) 0.0724 ratio 1.482 diff +0.0349 [+0.0237, +0.0461] | rms $4.70 vs $6.41 gross $0.523 vs $0.468
+  clock tuned    ('VV_raw', 1.0, 1.0) 0.1074 vs ('C_raw', 1.6, 10) 0.0851 ratio 1.261 diff +0.0222 [+0.0126, +0.0319] | rms $4.70 vs $5.12 gross $0.523 vs $0.439
+  variance tuned ('VV_raw', 1.0, 1.0) 0.1074 vs ('C_raw', 1.0, 19) 0.0724 ratio 1.482 diff +0.0349 [+0.0237, +0.0461] | rms $4.70 vs $6.41 gross $0.523 vs $0.468
+  both tuned     ('VV_raw', 1.0, 1.0) 0.1074 vs ('C_raw', 1.6, 10) 0.0851 ratio 1.261 diff +0.0222 [+0.0126, +0.0319] | rms $4.70 vs $5.12 gross $0.523 vs $0.439
+  top5 all seeds: ('C_raw', 1.6, 10) 0.0857 ('C_raw', 1.6, 19) 0.0816 ('C_raw', 1.0, 10) 0.0757 ('C_raw', 1.0, 19) 0.0727 ('C_norm', 1.6, 19) 0.0704
+  top5 all seeds: ('VV_raw', 1.6, 0.5) 0.1125 ('VV_raw', 1.0, 0.5) 0.1118 ('VV_raw', 1.0, 1.0) 0.1114 ('VV_raw', 1.6, 1.0) 0.1100 ('VV_raw', 0.6, 0.5) 0.1077
+## B6 seeds 100 minutes 19.2
+  as in fair.py  ('VV_raw', 1.0, 1.0) 0.0615 vs ('C_norm', 1.0, 19) 0.0433 ratio 1.419 diff +0.0182 [+0.0121, +0.0243] | rms $3.84 vs $4.45 gross $0.233 vs $0.201
+  clock tuned    ('VV_raw', 1.0, 1.0) 0.0615 vs ('C_norm', 1.6, 10) 0.0470 ratio 1.309 diff +0.0145 [+0.0085, +0.0206] | rms $3.84 vs $3.44 gross $0.233 vs $0.168
+  variance tuned ('VV_raw', 1.0, 1.0) 0.0615 vs ('C_norm', 1.0, 19) 0.0433 ratio 1.419 diff +0.0182 [+0.0121, +0.0243] | rms $3.84 vs $4.45 gross $0.233 vs $0.201
+  both tuned     ('VV_raw', 1.0, 1.0) 0.0615 vs ('C_norm', 1.6, 10) 0.0470 ratio 1.309 diff +0.0145 [+0.0085, +0.0206] | rms $3.84 vs $3.44 gross $0.233 vs $0.168
+  top5 all seeds: ('C_norm', 1.6, 10) 0.0490 ('C_norm', 1.0, 10) 0.0482 ('C_raw', 1.6, 10) 0.0472 ('C_norm', 1.6, 19) 0.0461 ('C_norm', 1.0, 19) 0.0452
+  top5 all seeds: ('VV_raw', 1.0, 1.0) 0.0607 ('VV_raw', 1.6, 1.0) 0.0597 ('VV_raw', 1.0, 0.5) 0.0595 ('VV_raw', 1.6, 0.5) 0.0593 ('VV_raw', 0.6, 1.0) 0.0577
+## M seeds 60 minutes 11.6
+  as in fair.py  ('VV_raw', 1.0, 1.0) 0.0596 vs ('C_norm', 1.0, 19) 0.0513 ratio 1.161 diff +0.0083 [+0.0004, +0.0161] | rms $3.83 vs $4.49 gross $0.213 vs $0.240
+  clock tuned    ('VV_raw', 1.0, 1.0) 0.0596 vs ('C_norm', 1.0, 10) 0.0513 ratio 1.162 diff +0.0083 [-0.0009, +0.0175] | rms $3.83 vs $3.28 gross $0.213 vs $0.177
+  variance tuned ('VV_raw', 0.6, 2.0) 0.0556 vs ('C_norm', 1.0, 19) 0.0513 ratio 1.083 diff +0.0043 [-0.0031, +0.0116] | rms $4.95 vs $4.49 gross $0.276 vs $0.240
+  both tuned     ('VV_raw', 0.6, 2.0) 0.0556 vs ('C_norm', 1.0, 10) 0.0513 ratio 1.084 diff +0.0043 [-0.0039, +0.0125] | rms $4.95 vs $3.28 gross $0.276 vs $0.177
+  top5 all seeds: ('C_norm', 1.0, 10) 0.0540 ('C_norm', 1.6, 19) 0.0539 ('C_norm', 1.6, 10) 0.0536 ('C_norm', 1.0, 19) 0.0535 ('C_norm', 1.0, 35) 0.0511
+  top5 all seeds: ('VV_raw', 0.6, 1.0) 0.0582 ('VV_raw', 0.6, 0.5) 0.0563 ('VV_raw', 0.6, 2.0) 0.0557 ('VV_raw', 1.0, 1.0) 0.0555 ('VV_raw', 1.0, 0.5) 0.0540
+exit 0
+
+[exited with code 0]
