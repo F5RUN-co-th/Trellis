@@ -17,7 +17,7 @@ class World:
 
 def cells(w, learners=(), names=None):
     """→ [dict(id, row, name, pool, learn, dec, s, out, kind)] ลำดับตาม defs.py · s = ทิศตามสมมติฐาน"""
-    C = []; side = {id(d): d["side"] for d in F.A}; last = int(w.t[-1]) + 1
+    C = []; last = int(w.t[-1]) + 1
     def add(row, name, dec, s, out, kind="plain", pool="O", first=2012, **k):
         dec, s, out = np.asarray(dec, np.int32), np.asarray(s, np.int8), np.asarray(out, np.int32); u = dec <= last                          # หลังแท่งสุดท้ายไม่มีราคา (คืน 31 ธ.ค. นิวยอร์กเป็นปีใหม่ของ server)
         C.append(dict(id=len(C), row=row, name=name, pool=pool, dec=dec[u], s=s[u], out=out[u], kind=kind, first=first, **k))
@@ -291,7 +291,7 @@ def chain(w, C, n=60000):
                 if y is not None:
                     s = int(c["s"][y]) * v; z = int(c["out"][y])
                     if c["kind"] == "limit":
-                        u = at.get(y); p = (w.P[2] if s > 0 else w.P[1])[b - 59:b + 1]; p = float(p.min() if s > 0 else p.max()); e = i[u] if u is not None else b; offer = (s, float(T.distance(D.v[e:e + 1], np.array([c["hold"]]))[0]) * p if u is not None else 1e9, int(cap[y]), {"limit": p, "until": int(t[b]) + WAIT - 1, "hold": c["hold"]})
+                        u = at.get(y); p = (w.P[2] if s > 0 else w.P[1])[b - 59:b + 1]; p = float(p.min() if s > 0 else p.max()); e = i[u] if u is not None else b; o, hf = float(w.P[0][e]), float(D.path.hf[e]); px = o if s * (p - o) - hf >= -T.TOUCH else p - s * hf; offer = (s, float(T.distance(D.v[e:e + 1], np.array([c["hold"]]))[0]) * px if u is not None else 1e9, int(cap[y]), {"limit": p, "until": int(t[b]) + WAIT - 1, "hold": c["hold"]})
                     elif y in at:
                         e = i[at[y]]; j = min(int(np.searchsorted(t, z)), len(t) - 1); q = (cap[y] if c["kind"] == "flip" else t[j]) - t[e]; d = float(T.distance(D.v[e:e + 1], np.array([q]))[0]); g = {"trail": True} if c["kind"] == "trail" else {}
                         if c["kind"] == "target": g = {"target": (.005 if c["row"] == 276 else d) * w.P[0][e]}; d = .01 if c["row"] == 276 else d
