@@ -1,5 +1,5 @@
 """r29 คำตอบของแถวคณิตศาสตร์ที่ไม่ใช่ "สูตรนี้มีกำไรไหม" บนทองจริงชุดเดียวกับ GA-1 · แผน ../r29_math.md หัวข้อ 2 3 4 5 6 7 8
-study(w, C, rows, G, N, trades, ส่วน) → บรรทัดคำตอบ · เรียกจาก Scripts/ga1_open.py · usage: maths.py fake <seed> <ส่วน หรือ look> [ปี]     ซ้อมบนราคาจำลอง · look = ตรวจว่าตัดสินใจโดยไม่เห็นอนาคต"""
+study(w, C, rows, G, N, trades, ส่วน) → บรรทัดคำตอบ · เรียกจาก Scripts/ga1_open.py · usage: maths.py fake <seed> <ส่วน หรือ look> [ปี] | --words     ซ้อมบนราคาจำลอง · look = ตรวจว่าตัดสินใจโดยไม่เห็นอนาคต"""
 import os, sys, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -249,6 +249,18 @@ def pooled(w, C):
     f = R.Fill(w); c = max(fixed(C, (60,)), key=lambda c: len(c["dec"])); row, i, g, net, low, x, st = f(c)[0][1]; k = np.flatnonzero(w.t[i] >= R.year0(2015)); k = k[np.r_[True, np.diff(i[k]) > 300]]; v = w.desk.v[i[k]] * 300 ** .5 * PRICE; stop = np.minimum(2 * v, 15.); T_ = [(int(i[a]), int(x[a]), 1, float(g[a]), float(net[a]), float(low[a]), 0, 0., 0., 0., float(z), 300.) for a, z in zip(k, stop)]; D = owned(w, T_); line, r = tell("ระบบรวม B", D, R.year0(2016) / DAY, R.year0(2021) / DAY, n=300); capped = (stop == 15).mean(); ok = len(T_) > 100 and capped > .05 and np.allclose(D[2], np.maximum(v, .05)) and not np.allclose(D[2], stop / 2) and set(r) == {"ไม่มีตัวคุม", *GU.METHODS}; print(f"ระบบรวมในตัวคุม: ไม้ {len(T_)} stop ติดเพดาน {capped:.0%} · {line} ·", "PASS" if ok else "FAIL"); return ok
 
 
+def worded():
+    """คำตอบของ 310/311 (r29_worth_plan.md §5) กับกรณีที่คิดมือได้ · โค้ดผิดโดยตั้งใจ = เส้นเก็บรายได้ 0% และไม่ดูสูตรที่แย่ลง ต้องถูกจับ"""
+    import inspect
+    v = lambda short, ruin, year, n=50: dict(n=n, short=short, starts=72, ruin=ruin, year=year); one = lambda a, b, real="": {"ไม่มีตัวคุม": v(*a), "S3s": v(*b), "จริง": real}; G_ = "มีกำไรจริง"
+    want = [([], "ไม่มีสูตรให้วัด"), ([one((9, .5, 50), (0, 0., 0, 0))], "ไม่ได้ใช้งาน เท่ากับไม่เทรด"), ([one((0, .1, 50), (0, 0., 40), G_)], "ไม่มีอะไรให้กัน"), ([one((9, .5, 50), (9, .1, 40), G_)], "ไม่ ·"), ([one((9, .5, 50), (3, .1, 35), G_)], "ใช่ ·"), ([one((9, .5, 50), (3, .1, 34), G_)], "กันได้ แต่แลกด้วยรายได้ $16 ต่อปี"), ([one((9, .5, 50), (3, .1, 35))], "ใช่เฉพาะการกันทุนหมด"),
+            ([one((9, .5, 50), (3, .1, 50), G_), one((2, .1, 50), (3, .1, 50), G_)], "ไม่ ·"), ([one((9, .5, 50), (3, .5, 50), G_)], "ไม่ ·"), ([one((9, .5, 50), (3, .1, 45), G_), one((9, .5, 50), (0, 0., 0, 0), G_)], "กันได้ แต่แลกด้วยรายได้ $55 ต่อปี"), ([one((9, .5, -50), (3, .1, -5), G_)], "ใช่เฉพาะการกันทุนหมด")]                     # สูตรที่พิสูจน์แล้วแต่ไม่เคยเปิด = เก็บได้ 0
+    test = lambda fn: [w for R_, w in want if not (fn(R_, "S3s") + " ·").startswith(w)]; bad = test(judge); src = inspect.getsource(judge)
+    for name, a, b in (("ไม่ดูการเก็บรายได้", "a >= .7 * b", "a >= 0"), ("ไม่ดูสูตรที่แย่ลง", "or worse or", "or")): assert src.count(a) == 1; D = dict(globals()); exec(src.replace(a, b), D); got = test(D["judge"]); print(f"โค้ดผิด {name}: {'จับได้' if got else 'จับไม่ได้'}"); bad += [] if got else [name]
+    first, last = R.year0(2015) / DAY, R.year0(2021) / DAY; day = np.array([first + 40, first + 41.5, first + 800.]); r = count(day, np.array([-60., 5., 700.]), np.array([-60., -42., -3.]), np.array([True] * 3), first, last, .5); s_ = count(day, np.array([-60., 5., 700.]), np.array([-60., -42., -3.]), np.array([False, True, True]), first, last, .5)
+    bad += [] if (r["short"], r["starts"], r["n"], round(r["year"], 6)) == (2, 72, 3, 107.5) and (s_["short"], s_["n"], round(s_["year"], 6)) == (0, 2, 117.5) else [f"นับจุดเริ่มผิด {r} {s_}"]; print("คำตอบ 310/311:", "PASS" if not bad else f"FAIL {bad}"); return not bad
+
+
 def study(w, C, rows, G, N, trades, parts=PARTS, system="", **k):
     for p in parts: s = time.time(); out = {"exit": exit_}.get(p, globals().get(p))(w, C, rows, G, N, *((trades, system) if p == "guard1" else ()), **k.get(p, {})); yield p, out, time.time() - s
 
@@ -258,5 +270,6 @@ if __name__ == "__main__" and sys.argv[1:2] == ["fake"]:
     if {"hidden", "guard1"} & set(parts):
         rows, G, N, _ = R.table(w, C)
         for r in rows: r["real"] = R.verdict(r, 1.)
-    if "look" in parts: sys.exit(0 if before_entry(w, C) & years_apart() & pooled(w, C) else 1)
+    if "look" in parts: sys.exit(0 if before_entry(w, C) & years_apart() & pooled(w, C) & worded() else 1)
     for p, out, z in study(w, C, rows, G, N, (), parts, first=dict(at=2012), guard40=dict(n=int(os.environ.get("R29_PATHS", 3000)))): print(f"== {p} {z:.0f} วินาที"); [print("[ราคาจำลอง]", x, flush=True) for x in out]
+if __name__ == "__main__" and sys.argv[1:] == ["--words"]: sys.exit(0 if worded() else 1)
