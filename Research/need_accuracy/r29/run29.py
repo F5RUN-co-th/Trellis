@@ -275,12 +275,13 @@ def system(w, C, W, which, fill, swing, over, delay=0):
     which = which[0]; risk = Risk(w, C, swing); done, miss, free, why, busy = [], {}, -1, "", []; fam = np.array([c["row"] for c in C]); rule = np.array([c["kind"] in ("flip", "trail", "target", "limit") for c in C])
     for Y, (mu, hold) in W.items():
         stop_here(); best = mu.max(1); v = np.where(mu[:, 1] > mu[:, 0], -1, 1); hb = np.where(v > 0, hold[:, 0], hold[:, 1]); k = np.flatnonzero(best > 0)
-        ev = [(C[c]["dec"], np.full(len(C[c]["dec"]), c, np.int32), C[c]["s"], C[c]["out"]) for c in k for a in [0]]
+        ev = []
+        for c in k.tolist():                                                                         # ตัดเอาเฉพาะปี Y ก่อนรวม: รวมทุกปีของทุกช่องก่อนแล้วค่อยตัด ใช้หน่วยความจำเกินสิบ GB
+            d = C[c]["dec"]; assert (d[1:] >= d[:-1]).all(), C[c]["name"]; x, z = np.searchsorted(d, (year0(Y), year0(Y + 1)))
+            if z > x: ev.append((d[x:z], np.full(z - x, c, np.int32), C[c]["s"][x:z], C[c]["out"][x:z]))
         if not ev: continue
-        q, ch, s, out = (np.concatenate(x) for x in zip(*ev)); z = (q >= year0(Y)) & (q < year0(Y + 1))
-        if not z.any(): continue
-        q, ch, s, out = q[z].astype(int), ch[z], s[z].astype(int), out[z].astype(int); h = np.maximum(np.where(rule[ch], hb[ch], out - q), 1.); g = np.searchsorted(core.GROUPS, h)
-        o = np.lexsort((q, ch)); after = np.full(len(q), 10 ** 12); same = ch[o][1:] == ch[o][:-1]; after[o[:-1][same]] = q[o[1:]][same]; end = np.minimum(np.minimum(q + np.minimum(core.AGE, (core.SHARE * h + 1e-9).astype(int)), after - 1), 10 ** 12)      # ใช้ได้ถึงนาทีไหน: หมดอายุ หรือช่องเดิมออกสัญญาณใหม่
+        q, ch, s, out = (np.concatenate(x) for x in zip(*ev)); q, s, out = q.astype(int), s.astype(int), out.astype(int); del ev; h = np.maximum(np.where(rule[ch], hb[ch], out - q), 1.); g = np.searchsorted(core.GROUPS, h)
+        after = np.full(len(q), 10 ** 12); same = ch[1:] == ch[:-1]; after[:-1][same] = q[1:][same]; end = np.minimum(np.minimum(q + np.minimum(core.AGE, (core.SHARE * h + 1e-9).astype(int)), after - 1), 10 ** 12)      # ใช้ได้ถึงนาทีไหน: หมดอายุ หรือช่องเดิมออกสัญญาณใหม่
         now = np.unique(q); a, b = np.searchsorted(now, q), np.searchsorted(now, end, "right"); bar = np.minimum(np.searchsorted(w.t, now) - 1, len(w.t) - 1); cost = np.maximum(.39, w.hours[now // 60 % 24]) * w.mult[bar] * (which != "C"); may = np.zeros(len(now), bool); kept = []
         load = np.cumsum(np.cumsum(np.bincount(a, minlength=len(now) + 1) - np.bincount(b, minlength=len(now) + 1))[:-1]); edges = np.unique(np.r_[0, np.searchsorted(load, np.arange(BLOCK, load[-1], BLOCK)) + 1, len(now)])      # ทำทีละช่วงนาที: กางทั้งปีพร้อมกันใช้หน่วยความจำหลายสิบ GB
         for left, right in zip(edges[:-1].tolist(), edges[1:].tolist()):
@@ -289,8 +290,8 @@ def system(w, C, W, which, fill, swing, over, delay=0):
             first = np.flatnonzero(np.r_[True, key[1:] != key[:-1]]); tot = np.add.reduceat(val, first); m = at[first]; ok = tot >= cost[m] - 1e-9
             if which == "A" and ok.any():                                                            # ความแกว่งต่ำสุดที่เจ้าของไม้มีได้ = ผันผวน 24 ชม. · กลุ่มที่ไม่ถึงต้นทุนตกอยู่แล้ว ไม่ต้องคิดระยะ stop
                 k = np.repeat(ok, np.diff(np.r_[first, len(e)])); y, back = np.unique(e[k], return_inverse=True); bars = np.minimum(np.searchsorted(w.t, q[y]), len(w.t) - 1); sd = np.nan_to_num(w.desk.v[bars]) * np.sqrt(h[y].astype(int)) * PRICE; sd = np.array([core.after_stop(x, risk.stop(int(ch[z]), int(q[z]), h[z])) for x, z in zip(sd.tolist(), y.tolist())]); start = np.flatnonzero(np.r_[True, np.diff(key[k]) != 0]); ok[ok] = tot[ok] >= cost[m[ok]] + core.SURVIVE * np.minimum.reduceat(sd[back], start) ** 2 - 1e-9
-            may[m[ok]] = True; k = may[at]; kept.append((e[k], at[k]))
-        e, at = (np.concatenate(x) for x in zip(*kept)); miss.update((x, "กำไรคาดไม่ถึงเส้น") for x in now[~may].tolist()); lo, hi = np.searchsorted(at, np.arange(len(now))), np.searchsorted(at, np.arange(len(now)), "right"); mode = v.tolist(); rho = lambda x, sx, y, sy: over(x, mode[x], y, mode[y], Y)
+            may[m[ok]] = True; k = may[at]; kept.append((e[k].astype(np.int32), at[k].astype(np.int32)))
+        e, at = (np.concatenate(x) for x in zip(*kept)); del kept; miss.update((x, "กำไรคาดไม่ถึงเส้น") for x in now[~may].tolist()); lo, hi = np.searchsorted(at, np.arange(len(now))), np.searchsorted(at, np.arange(len(now)), "right"); mode = v.tolist(); rho = lambda x, sx, y, sy: over(x, mode[x], y, mode[y], Y)
         for p in np.flatnonzero(may).tolist():
             t = int(now[p])
             if t < free: miss[t] = why; continue
