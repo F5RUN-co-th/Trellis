@@ -133,9 +133,9 @@ def taught(which, a, b):
     def want(Y): c, df = np.mean([y["crit"] for y in Y]), np.mean([y["days"] for y in Y]) - 1; return brentq(lambda z: nct.sf(c, df, z) - .9, c, c + 9) * np.sqrt(np.mean([y["se"] ** 2 for y in Y]))
     def fitted(w):
         x = w / (1 if h == 15 and v != "M5" else 3)
-        for _ in range(4): x *= w / np.mean([known(row, key, *base(s)[:2], x)[1] for s in range(710, 716)])
+        for _ in range(4): x *= w / np.mean([known(row, key, *base(s)[:2], x)[1] for s in range(730, 736)])
         return x
-    w1 = want([tree_world(row, key, 700 + s, 0, right) for s in range(6)]); w2 = want([tree_world(row, key, 720 + s, fitted(w1), right) for s in range(6)]); size = fitted(w2); print(row, key, f"เป้า ${w1:.3f} → ${w2:.3f} · แรงต่อช่วง ${size:.3f}", flush=True)
+    w1 = want([tree_world(row, key, 700 + s, 0, right) for s in range(20)]); x1 = fitted(w1); w2 = want([tree_world(row, key, 740 + s, x1, right) for s in range(20)]); size = fitted(w2); print(row, key, f"เป้า ${w1:.3f} → ${w2:.3f} · แรงต่อช่วง ${size:.3f}", flush=True)
     hit = lambda y: y["gross"] > y["crit"] * y["se"]; found = [tree_world(row, key, s, size, right) for s in range(a, b)]; none = [tree_world(row, key, 100000 + s, 0, right) for s in range(a, b)]; wrong = sum(hit(tree_world(row, key, s, size, nextbar)) for s in range(40)) if h > (int(v[1:]) if v else 15) else None
     n = b - a; ok = sum(map(hit, found)) >= .8 * n and sum(abs(y["gross"]) > y["crit"] * y["se"] for y in none) <= n / 200 and (wrong is None or wrong <= 27)
     print("RESULT", row, key, n, "เจอ", sum(map(hit, found)), "กำไรเฉลี่ย %.3f แกว่ง %.3f คลาด %.3f" % (np.mean([y["gross"] for y in found]), np.std([y["gross"] for y in found]), np.mean([y["se"] for y in found])), "· แจ้งผิด", sum(abs(y["gross"]) > y["crit"] * y["se"] for y in none), "ความแกว่งของกำไร÷ความคลาด %.2f" % np.std([y["gross"] / y["se"] for y in none]), "· โค้ดผิดเจอ", wrong, "จาก 40 ·", "PASS" if ok else "FAIL", flush=True); return ok
