@@ -33,9 +33,9 @@ def scan(w, i, j, e, s, level, slip, fresh):
     return j, float(P[0][j]), False, True
 
 
-def walk(w, C, W, fill, swing, over, delay=0, seen=None):
+def walk(w, C, W, fill, swing, over, delay=0, seen=None, ch=None):
     """คำตอบอ้างอิงของ S: ส่งทุกสัญญาณเข้า decide ทุกนาที ถือไม้ด้วยการไล่ทีละแท่ง"""
-    seen = Counter() if seen is None else seen; D, m = w.desk, w.t; risk = R.Risk(w, C, swing); done, miss, z, free, why = [], {}, None, -1, ""
+    seen = Counter() if seen is None else seen; ch = [] if ch is None else ch; D, m = w.desk, w.t; risk = R.Risk(w, C, swing); done, miss, z, free, why = [], {}, None, -1, ""
     def money(p, x, price): g = p["s"] * (price - p["e"]) / p["e"] * PRICE; return g, g - p["in39"] - float(D.hf[x]), g - p["in28"] - float(D.low[x])
     def first(t): i = int(np.searchsorted(m, t + delay)); return i if i < len(m) and m[i] - t - delay <= 5 else None
     for Y, (mu, hold) in W.items():
@@ -62,20 +62,20 @@ def walk(w, C, W, fill, swing, over, delay=0, seen=None):
                     o = float(w.P[0][n]); plan = y[8] - int(m[n]); far = min(2 * float(D.v[n]) * plan ** .5, 15 / PRICE); level = o - side * far * o; edge = z["e"] - side * 15 / PRICE * z["e"]; seen["ถือต่อ"] += 1
                     if side * level < side * edge: level = edge; seen["เพดาน $15"] += 1
                     z["x"], price, st, z["open"] = scan(w, n, j, z["e"], side, level, float(D.slide(np.array([z["i"]]), np.array([plan]))[0]), False); seen["ถือต่อแล้วชน stop" if st else "ถือต่อจนครบเวลา"] += 1; z["stop"] = max(z["stop"], side * (z["e"] - level) / z["e"] * PRICE)
-                    done[-1] = (z["i"], z["x"], side, *money(z, z["x"], price), done[-1][6], z["stop"], done[-1][8]); z.update(out=y[8], lock=int(m[n]), gain=extra + cost, t0=t, till=y[5] + y[6]); free = int(m[z["x"]]) + 1 if st else min(int(m[z["x"]]), y[8]); continue
+                    done[-1] = (z["i"], z["x"], side, *money(z, z["x"], price), done[-1][6], z["stop"], done[-1][8]); z.update(out=y[8], lock=int(m[n]), gain=extra + cost, t0=t, till=y[5] + y[6]); ch[-1].append(c); free = int(m[z["x"]]) + 1 if st else min(int(m[z["x"]]), y[8]); continue
                 if extra <= max(0., z["gain"] * (z["till"] - t) / (z["till"] - z["t0"])): miss[t] = "ถือไม้อยู่ · ไม้เดิมคาดได้มากกว่า"; seen["ไม้เดิมคาดมากกว่า"] += 1; continue
             d = R.enter_one(w, C, fill, delay, c, y[5], y[8], y[2], side, t); e = float(fill.entry[1 if side == y[2] else -1][0]) if d and fill.entry else None
             if busy:
                 if d is None: miss[t] = "ถือไม้อยู่ · ไม่มีราคาให้เปลี่ยน"; seen["สลับไม่มีราคา"] += 1; continue
                 n = d[0]
                 if z["x"] < n or z["x"] == n and z["open"]: miss[t] = "ไม้เดิมออกก่อนสลับ"; seen["ออกก่อนสลับ"] += 1; continue
-                done[-1] = (z["i"], n, z["s"], *money(z, n, float(w.P[0][n])), done[-1][6], z["stop"], done[-1][8]); seen["สลับ"] += 1; seen["สลับในแท่งที่ stop เดิมจะโดน"] += z["x"] == n
+                done[-1] = (z["i"], n, z["s"], *money(z, n, float(w.P[0][n])), done[-1][6], z["stop"], done[-1][8]); ch[-1].append(c); seen["สลับ"] += 1; seen["สลับในแท่งที่ stop เดิมจะโดน"] += z["x"] == n
             free, why = (d[6], "ถือไม้อยู่") if d else (y[5] + 5, "มีคำสั่งรออยู่") if kind == "limit" else (-1, ""); z = None
             if d is None: miss[t] = "ไม่มีราคาหรือไม่ได้ไม้"; continue
             e = float(w.P[0][d[0]]) if e is None else e; z = dict(i=d[0], s=side, e=e, kind=kind, x=d[1], out=y[8], lock=int(m[d[0]]), gain=extra + cost, t0=t, till=y[5] + y[6], stop=d[10], in39=d[3] - d[4] - float(D.hf[d[1]]), in28=d[3] - d[5] - float(D.low[d[1]])); z["open"] = abs(d[3] - side * (float(w.P[0][d[1]]) - e) / e * PRICE) < 1e-6
             if kind == "plain":                                                                          # ไม้ที่ยังไม่เปลี่ยน: ไล่ทีละแท่งต้องได้เท่าโค้ดเดิม
                 r = scan(w, d[0], int(np.searchsorted(m, y[8])), e, side, e - side * d[10] / PRICE * e, float(D.slide(np.array([d[0]]), np.array([y[8] - int(m[d[0]])]))[0]), True); assert r[0] == d[1] and r[3] == z["open"] and abs(side * (r[1] - e) / e * PRICE - d[3]) < 1e-6, (r, d, z)
-            done.append((*d[:6], c, d[10], float(y[6])))
+            done.append((*d[:6], c, d[10], float(y[6]))); ch.append([c])
     return done, miss
 
 
@@ -94,9 +94,9 @@ NEED = {"ข้อเสนอเป็นคำสั่งรอ", "ฝั่�
 def walks(seed):
     w, C, W, f, sw, ov = small(seed); seen = Counter()
     for z in (0, 1, 2):
-        s = time.time(); log = []; a, why = R.system(w, C, W[False], "S", f, sw, ov, z, log); s1 = time.time(); b, ref = walk(w, C, W[False], f, sw, ov, z, seen); cut = [y[:7] + y[10:] for y in a]; bad = {k: (why.get(k), ref.get(k)) for k in set(why) | set(ref) if why.get(k) != ref.get(k) and not (why.get(k) == "กำไรคาดไม่ถึงเส้น" and ref.get(k) in ("สองฝั่งเท่ากัน", "ไม่มีสัญญาณ"))}
+        s = time.time(); log, ch = [], []; a, why = R.system(w, C, W[False], "S", f, sw, ov, z, log); s1 = time.time(); b, ref = walk(w, C, W[False], f, sw, ov, z, seen, ch); cut = [y[:7] + y[10:] for y in a]; bad = {k: (why.get(k), ref.get(k)) for k in set(why) | set(ref) if why.get(k) != ref.get(k) and not (why.get(k) == "กำไรคาดไม่ถึงเส้น" and ref.get(k) in ("สองฝั่งเท่ากัน", "ไม่มีสัญญาณ"))}
         n = Counter(x[1] for y in log for x in y["moves"]); print(f"seed {seed} ช้า {z} · ไม้ {len(a)} / {len(b)} · {dict(n)} · เหตุ {len(why)} / {len(ref)} ต่าง {len(bad)} · เร็ว {s1 - s:.0f} ช้า {time.time() - s1:.0f} วินาที", list(bad.items())[:3], flush=True)
-        assert same(cut, b), next((i, x, y) for i, (x, y) in enumerate(zip(cut + [None], b + [None])) if x is None or y is None or not same([x], [y])); assert not bad and len(log) == len(a) and all(l["ch"][0] == y[6] for l, y in zip(log, a))
+        assert same(cut, b), next((i, x, y) for i, (x, y) in enumerate(zip(cut + [None], b + [None])) if x is None or y is None or not same([x], [y])); assert not bad and [l["ch"] for l in log] == ch and all(l["ch"][0] == y[6] for l, y in zip(log, a))
         assert all(p[1] <= q[0] for p, q in zip(a, a[1:])), "ไม้ซ้อนกัน"
     print("ทางที่เกิด", dict(seen)); return NEED - set(seen)
 
