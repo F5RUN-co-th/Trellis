@@ -9,7 +9,7 @@ usage: ga1_open.py freeze <ข้อมูล 5 ช่อง> <freeze.json>     
        ga1_open.py redo <ข้อมูล 5 ช่อง> <โฟลเดอร์ผล> <ฐาน|ต่ำ25|สูง25> <ตารางหลัก|ข้อ,ข้อ>    ทำต่อเฉพาะสิ่งที่ล้ม · สิ่งที่มีคำตอบแล้วทำซ้ำไม่ได้ · ไม้และตารางไม่ตรงครั้งเดิม = หยุดโดยไม่เขียนผล
        ga1_open.py thin <ข้อมูล 5 ช่อง> <โฟลเดอร์ผล> <รอบ 1-5> <แท่งต้นแบบ 2003-2010>    ตัดแท่งบางเองตามเลขรอบ แล้วเดินกติกาเดิม
        ga1_open.py chance <โฟลเดอร์ผล>                          โอกาสผ่านขั้นยืนยันสองค่า ให้วินใช้เลือก
-       ga1_open.py --selftest | --flow | --path                  ตรวจการนับโอกาส | ไล่ทุกลำดับ เริ่ม ล้ม ทำต่อ ครบ | สูตรและระบบทุกตัวไปถึงตารางให้วินเลือก
+       ga1_open.py --selftest | --table | --flow | --path        ตรวจการนับโอกาส | ตารางโอกาสจากไฟล์ไม้ | ไล่ทุกลำดับ เริ่ม ล้ม ทำต่อ ครบ | สูตรและระบบทุกตัวไปถึงตารางให้วินเลือก
 ข้อมูล 5 ช่อง = <M1> <data> <fx.npz> <ag.npz> <cot_gold.csv>
 test หยุดก่อนอ่านราคาเมื่อข้อมูล ตาราง หรือไลบรารีไม่ตรง freeze.json · คิดที่ราคาทองสามค่า (ฐาน, −25%, +25%) · เขียนผลทุกช่องลงไฟล์ก่อนพิมพ์
 คำตอบใช้ราคาฐาน · คำตอบที่เปลี่ยนเมื่อราคาทองเปลี่ยน 25% ได้ป้าย "ขึ้นกับราคาทอง" และใช้สิทธิ์ขั้นยืนยันไม่ได้"""
@@ -282,6 +282,33 @@ def selftest():
     print("SELFTEST", "FAIL" if bad else "PASS"); return 1 if bad else 0
 
 
+def table_test():
+    """chances ทั้งสายจากไฟล์ไม้ ตัวจริงทุกอย่างยกเว้นรายชื่อระบบและไฟล์เริ่มงาน · ก = ขาดทุนที่ $0.39 แต่กำไรที่ $0.28 · ข = กำไรบนแท่งเต็ม ขาดทุนบนแท่งบาง · โค้ดผิดโดยตั้งใจสองแบบต้องได้ตารางต่าง"""
+    import numpy as np
+    g = globals(); keep = {k: g[k] for k in ("started", "candidates")}; line, load = worth.first_line, S5.load; bad = []; ok = lambda n, c: (print("ok  " if c else "FAIL", n, flush=True), bad.extend([] if c else [n])); want = [(f"ระบบ {k}", f"{k}_39", 0., 2015, None, None) for k in "กข"]
+    def put(d, k, mean):
+        r = np.random.default_rng(7); T0 = S5.datetime(2015, 1, 5, 8); at = [T0 + S5.timedelta(days=7 * w + q) for w in range(300) for q in range(4)]; z = r.normal(0, .3, len(at)); z = z - z.mean() + mean
+        for cost in (.39, .28):
+            p = os.path.join(d, "keep", f"{k}_{round(cost * 100)}"); os.makedirs(p); csv.writer(t := open(os.path.join(p, "trades.csv"), "w", encoding="utf-8", newline="")).writerows([G5.COLS, *[(a.isoformat(), (a + S5.timedelta(hours=2)).isoformat(), 1, x + .39 - cost, max(cost, .39 - x) + 1, cost, 5., BASE, .01) for a, x in zip(at, z)]]); t.close()
+            csv.writer(t := open(os.path.join(p, "opps.csv"), "w", encoding="utf-8", newline="")).writerows([("start", "end", "side", "why"), *([((a - S5.timedelta(minutes=1)).isoformat(), (a + S5.timedelta(hours=1)).isoformat(), 1, "") for a in at] if cost == .39 else [])]); t.close()
+    def look(T, n):
+        with contextlib.redirect_stdout(io.StringIO()): chances(T, n)
+        p, = glob.glob(os.path.join(glob.escape(T), f"chance_*_{n}.md")); return {(c[1], c[2][:4], c[3][:3]): tuple(c[5:9]) for c in ([y.strip() for y in x.strip("|").split("|")] for x in open(p, encoding="utf-8").read().splitlines() if x.startswith("| ")) if c[0].isdigit()}
+    with tempfile.TemporaryDirectory() as T:
+        d = os.path.join(T, "ฐาน"); os.makedirs(d); json.dump(dict(rows=2), open(os.path.join(d, "systems.json"), "w")); put(d, "ก", -.05); put(d, "ข", .5)
+        for k in range(1, S5.ROUNDS + 1): e = os.path.join(T, f"thin_{k}_01"); put(e, "ก", -.05); put(e, "ข", -.5); json.dump(dict(target="ต้นแบบ"), open(os.path.join(e, "thin.json"), "w"))
+        try:
+            g.update(started=lambda *a: dict(field="ไม้สมมติ"), candidates=lambda o: want); worth.first_line = lambda x: ""; r = look(T, 6); [print(k, v) for k, v in r.items()]
+            ok("สองระบบ สองข้อสอบ สองวิธีหัก = 8 แถว", len(r) == 8); ok("ก: ขาดทุนที่ $0.39 กำไรที่ $0.28 = บอกไม่ได้ทั้งสองข้อสอบ", all(v[:3] == ("0%", "0%", "100%") for k, v in r.items() if k[0] == "ระบบ ก"))
+            ok("ข: ข้อสอบหลักใช้แท่งเต็มอย่างเดียว", all(v[0] == "100%" and "แท่งเต็ม" in v[3] for k, v in r.items() if k[:2] == ("ระบบ ข", "หลัก"))); ok("ข: ข้อสอบเสริมใช้แท่งบางที่แย่กว่า", all(v[:2] == ("0%", "100%") and "แท่งบาง" in v[3] for k, v in r.items() if k[:2] == ("ระบบ ข", "เสริ")))
+            S5.load = lambda p, *a: load(p.replace("_28", "_39"), *a); q = look(T, 5); ok("โค้ดผิด: อ่านไฟล์ $0.39 แทน $0.28 ถูกจับ", all(q[k][1] == "100%" for k in q if k[0] == "ระบบ ก"))
+            S5.load = lambda p, *a: load(p.replace("_28", "_x").replace("_39", "_28").replace("_x", "_39"), *a)
+            try: look(T, 4); ok("โค้ดผิด: สลับไฟล์สองต้นทุนต้องหยุด", False)
+            except SystemExit: ok("โค้ดผิด: สลับไฟล์สองต้นทุนต้องหยุด", True)
+        finally: g.update(keep); worth.first_line, S5.load = line, load
+    print("TABLE", "FAIL" if bad else "PASS"); return 1 if bad else 0
+
+
 def flow():
     """ไล่ทุกลำดับด้วยตัวเปิดผลจริง เปลี่ยนเฉพาะตัวคำนวณ · การเปิด: แต่ละราคาจบได้เก้าแบบ (END) × สามราคา · ทำต่อครั้งแรกสำเร็จ หรือล้มซ้ำสี่แบบ แล้วทำต่อจนครบ · แท่งบาง: ห้ารอบ แต่ละรอบล้มก่อนหรือไม่ก็ได้
     ต้องจริงเสมอ: ทุกสถานะที่ยังไม่ครบมีคำสั่งไปต่อจนครบ · ของที่มีคำตอบแล้วทำซ้ำไม่ได้และไม่เปลี่ยน · ผลหรือไฟล์ค้างที่ไม่ตรงครั้งเดิม = หยุดโดยไม่เขียนผล · ไม่มีไฟล์เริ่มงาน โค้ดเปลี่ยน หรือต้นแบบคนละไฟล์ = หยุดก่อนคำนวณ
@@ -421,6 +448,7 @@ def main(a):
     if a[:1] == ["thin"] and len(a) == 9: run29.limit_memory(); return thin(a[1:6], a[6], int(a[7]), a[8])
     if a[:1] == ["chance"] and len(a) == 2: return chances(a[1], int(os.environ.get("GA1_REPS", 0)))
     if a == ["--selftest"]: return selftest()
+    if a == ["--table"]: return table_test()
     if a == ["--flow"]: return flow()
     if a == ["--path"]: return path()
     if a[:1] == ["test"] and len(a) == 7:
