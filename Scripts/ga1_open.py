@@ -5,6 +5,8 @@ usage: ga1_open.py freeze <ข้อมูล 5 ช่อง> <freeze.json>     
        ga1_open.py fake <ข้อมูล 5 ช่อง> <โฟลเดอร์ผล> <seed> <แรงที่ฝัง> [quick]    ซ้อมทั้งสายด้วยราคาจำลอง ทุกไฟล์ติดป้าย "ราคาจำลอง"
        ga1_open.py power <ข้อมูล 5 ช่อง> <ไฟล์.md>                ก่อนเปิดผล: กำไรเล็กสุดที่จับได้ของทุกแถวบนทองจริง · ไม่พิมพ์กำไรหรือทิศ
        ga1_open.py redo <ข้อมูล 5 ช่อง> <โฟลเดอร์ผลเดิม> <โฟลเดอร์ใหม่> <ฐาน|ต่ำ25|สูง25> <ข้อ,ข้อ> [seed แรง]    ทำซ้ำเฉพาะข้อที่ล้ม · หยุดถ้าโค้ด ข้อมูล ตาราง หรือไม้ไม่ตรงครั้งเดิม
+       ga1_open.py thin <ข้อมูล 5 ช่อง โดย M1 = แท่งบาง> <โฟลเดอร์ผล> <โฟลเดอร์ใหม่> [seed แรง]    หลังเปิดผล: เดินกติกาเดิมบนแท่งบางหนึ่งรอบ
+       ga1_open.py chance <โฟลเดอร์ผล> <ไฟล์.md> <โฟลเดอร์แท่งบาง 5 รอบ>    โอกาสผ่านขั้นยืนยันสองค่า ให้วินใช้เลือก · --selftest
        ga1_open.py test <ข้อมูล 5 ช่อง> <โฟลเดอร์ผล>              เปิดทองจริง · เรียกผ่าน review_gate.py run เท่านั้น
 ข้อมูล 5 ช่อง = <M1> <data> <fx.npz> <ag.npz> <cot_gold.csv>
 test หยุดก่อนอ่านราคาเมื่อข้อมูล ตาราง หรือไลบรารีไม่ตรง freeze.json · คิดที่ราคาทองสามค่า (ฐาน, −25%, +25%) · เขียนผลทุกช่องลงไฟล์ก่อนพิมพ์
@@ -12,6 +14,7 @@ test หยุดก่อนอ่านราคาเมื่อข้อม
 import csv, glob, hashlib, json, os, re, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); R29 = os.path.join(ROOT, "Research", "need_accuracy", "r29"); sys.path[:0] = [R29, os.path.dirname(R29), os.path.join(ROOT, "Scripts")]
 import defs, core, learn, maths, market, real, run29
+import goal_measure as G5, step5_sim as S5
 CARD = "Plan/TRELLIS-010_card_GA1_all_open_rows.md"
 FREEZE = "Research/need_accuracy/r29/freeze.json"
 NEEDS = (FREEZE, "Research/need_accuracy/r29_plan.md", "Research/need_accuracy/r29_rules.md", "Research/need_accuracy/r29/slip.csv", "Research/need_accuracy/r29/in1_names.txt", "Research/need_accuracy/db1_cost.csv")                                                                                           # ไฟล์ที่ไม่ใช่ .py ซึ่ง review_gate ต้องเห็นในรายการที่ตรวจ
@@ -56,7 +59,7 @@ def answers(w, C, rows, G, N, S, field, path, say, parts):
 def one(args, out, fake=None, quick=False, redo=None):
     """คิดทั้งสายที่ราคาทองค่าเดียว แล้วเขียนไฟล์ · ไม่พิมพ์ผล"""
     field = "ทองจริง" if fake is None else f"ราคาจำลอง seed {fake[0]} แรง {fake[1]}"; log = open(os.path.join(out, "log.txt"), "x", encoding="utf-8"); say = lambda x: (log.write(f"[{field}] {x}\n"), log.flush())
-    w = real.world(*args, fake=fake); C, rows, S, (G, N, _, _), good = run29.whole(w, () if quick else tuple(learn.RUN), say)
+    w = real.world(*args, fake=fake); C, rows, S, (G, N, _, _), good = run29.whole(w, () if quick else tuple(learn.RUN), say, os.path.join(out, "keep"))
     with open(os.path.join(out, "table.csv"), "x", encoding="utf-8-sig", newline="") as f:
         h = csv.writer(f); h.writerow(("ที่มา", *COLS, "late1", "late2", "goal"))
         for r in rows: h.writerow((field, *(r.get(k) for k in COLS), *((r["late"] or [None, None])[:2]), json.dumps(r.get("goal"), ensure_ascii=False) if r.get("goal") else ""))
@@ -101,6 +104,59 @@ def report(out, say=print, quick=False):
     open(os.path.join(out, "report.md"), "x", encoding="utf-8").write("\n".join(L) + "\n"); [say(x) for x in L]; return lost
 
 
+def candidates(out):
+    """ตัวที่ส่งให้วินได้ตาม goal_system.md §1 ข้อ 1: มีกำไรจริง ผ่านครบสามข้อ และคำตอบไม่เปลี่ยนเมื่อราคาทองเปลี่ยน 25% · เรียงตามลำดับที่ตรึง → [(ชื่อ, ชื่อไฟล์, หักต่อไม้ถึงขอบล่าง, ปีแรก, (ชื่อช่อง, ทิศ) หรือ None)]"""
+    T = {n: {(r["name"], r["way"]): r for r in csv.DictReader(open(os.path.join(out, n, "table.csv"), encoding="utf-8-sig"))} for n, _ in PRICES}; S = {n: json.load(open(os.path.join(out, n, "systems.json"), encoding="utf-8"))["systems"] for n in T}; good = lambda real, goal: real == "มีกำไรจริง" and goal and set(goal.values()) == {G5.YES}; L = []
+    for k in run29.SYSTEMS:
+        if all(good(S[n][k].get("real"), S[n][k].get("goal")) for n in S): x = S["ฐาน"][k]; L.append((f"ระบบ {k}", f"{k}_39", x["net"] - x["lo39"], 2015, None))
+    for q, r in sorted(T["ฐาน"].items(), key=lambda y: -int(y[1]["n"] or 0) / max(int(y[1]["years"] or 1), 1)):
+        if all(q in T[n] and T[n][q]["goal"] and good(T[n][q]["real"], json.loads(T[n][q]["goal"])) for n in T): L.append((f"สูตรเดี่ยว {q[0]} {q[1]}", f"{r['id']}_{q[1]}_39", float(r["net"]) - float(r["lo39"]), 2021 - int(r["years"]), q))
+    return L
+
+
+def thin(args, out, new, fake=None):
+    """ชุดแท่งบางหนึ่งรอบ: กติกาเดิมทั้งสายบนแท่งที่ thin_bars.py ตัดแล้ว · เก็บเฉพาะไม้และโอกาสของตัวที่ส่งให้วินได้"""
+    want = candidates(out); os.makedirs(os.path.join(new, "keep")); log = open(os.path.join(new, "log.txt"), "x", encoding="utf-8")
+    if want: run29.whole(real.world(*args, fake=fake), tuple(learn.RUN), lambda x: (log.write(x + "\n"), log.flush()), os.path.join(new, "keep"), [y[4] for y in want if y[4]])
+    log.close(); return 0
+
+
+def odds(x, pool, reps):
+    """→ {ขนาดก้อน: ส่วนของชุดสุ่มที่ (ผ่าน, ไม่ผ่าน, บอกไม่ได้)} · สุ่มด้วย step5_sim._one ตัวเดียวกับที่ตรึง"""
+    import numpy as np
+    r = {}
+    for b in G5.BLK: v = [G5.overall(q) for q in pool.map(S5._one, [(x, b, s, False) for s in range(reps)], chunksize=5)]; r[b] = np.array([v.count(G5.YES), v.count(G5.NO), reps - v.count(G5.YES) - v.count(G5.NO)]) / reps
+    return r
+
+
+def pick(full, thins):
+    """ชุดที่โอกาสผ่านต่ำที่สุดในทุกขนาดก้อน ระหว่างแท่งเต็มกับแท่งบาง (เฉลี่ยทุกรอบ) → (ผ่าน, ไม่ผ่าน, บอกไม่ได้, ชุดไหน) · ทั้งสามช่องมาจากชุดเดียวกัน"""
+    Z = [(v, f"แท่งเต็ม ก้อน {b} สัปดาห์") for b, v in full.items()] + ([(sum(t[b] for t in thins) / len(thins), f"แท่งบาง ก้อน {b} สัปดาห์") for b in full] if thins else []); v, n = min(Z, key=lambda z: z[0][0]); return (*map(float, v), n)
+
+
+def chances(out, file, thins, reps=None):
+    """ตารางให้วินเลือก (goal_system.md §1 ข้อ 2–3) · ไม่ตัดใครออก"""
+    from concurrent.futures import ProcessPoolExecutor
+    reps = reps or S5.REPS; full = len(thins) == S5.ROUNDS and reps == S5.REPS; info = json.load(open(os.path.join(out, "ฐาน", "systems.json"), encoding="utf-8")); L = [f"ที่มาของทุกเลข: {info['field']} · ลองทั้งหมด {info['rows']} สูตร และ {len(run29.SYSTEMS)} ระบบรวม · โอกาสผ่านไม่ใช้ตัดสิทธิ์ · ค่าตั้งต้นคือตัวแรก" + ("" if full else f" · **ห้ามใช้ขอเปิดขั้นยืนยัน: ชุดแท่งบาง {len(thins)} จาก {S5.ROUNDS} รอบ สุ่ม {reps} จาก {S5.REPS} ชุด**"), "ยังไม่เผื่อตลาดที่เปลี่ยนนิสัย จำนวนไม้ที่ต่างไป และช่วงข้อมูลขาดในปี 2003–2010", "", "| ลำดับ | ระบบ | คิดแบบ | หักต่อไม้ | ผ่าน | ไม่ผ่าน | บอกไม่ได้ | จากชุด |", "|---|---|---|---|---|---|---|---|"]; want = candidates(out)
+    with ProcessPoolExecutor(3) as pool:
+        for i, (name, f, least, first, cell) in enumerate(want, 1):
+            a, b = S5.datetime(first, 1, 1), S5.datetime(2021, 1, 1); get = lambda d: S5.load(os.path.join(d, f, "trades.csv"), os.path.join(d, f, "opps.csv"), a, b, BASE); sets = [get(os.path.join(out, "ฐาน", "keep")), *(get(os.path.join(t, "keep")) for t in thins)]; d = max(S5.haircut(sets[0][0], a, b)[0], least)
+            for how, c in (("หักถึงขอบล่างที่นับการเลือกจากหลายสูตรแล้ว", d), ("เท่าที่วัดได้ มักสูงเกินจริง", 0.)): r = [odds(S5.arrays(S5.cut(tr, c), op, a, b), pool, reps) for tr, op in sets]; y, n, u, w = pick(r[0], r[1:]); L.append(f"| {i} | {name}{' · ยังไม่ได้ตรวจกำไรของไม้ที่ข้าม' if cell else ''} | {how} | ${c:.2f} | {y:.0%} | {n:.0%} | {u:.0%} | {w} |")
+    L += [] if want else ["", "ไม่มีระบบหรือสูตรใดผ่านขั้นทดสอบครบทุกข้อ = ไม่เปิดขั้นยืนยัน"]; open(file, "x", encoding="utf-8").write("\n".join(L) + "\n"); print("\n".join(L)); return 0
+
+
+def selftest():
+    """ส่วนที่เลือกและนับของโอกาสผ่านขั้น 5 · ต้องตรงกับ step5_sim.chance เมื่อนับเฉพาะผ่าน"""
+    import numpy as np
+    from concurrent.futures import ProcessPoolExecutor
+    bad = []; ok = lambda n, c: (print("ok  " if c else "FAIL", n, flush=True), bad.extend([] if c else [n]))
+    with ProcessPoolExecutor(3) as pool:
+        for p in (.50, .60, .70): tr, op, a, b = S5.fake(p, 1, 4., 3); x = S5.arrays(tr, op, a, b); r = odds(x, pool, 15); c = S5.chance(x, 15, pool); ok(f"ไม้สมมติชนะ {p:.0%}: ผ่านตรงกับ step5_sim ทุกขนาดก้อน และสามช่องรวมเป็น 100% {[tuple(v.round(2)) for v in r.values()]}", all(abs(r[k][0] - c[k][0]) < 1e-12 and abs(r[k].sum() - 1) < 1e-12 for k in r))
+    v = lambda *z: np.array(z); full, t1, t2 = {1: v(.9, 0, .1), 4: v(.8, .1, .1)}, {1: v(.7, .2, .1), 4: v(.9, 0, .1)}, {1: v(.3, .1, .6), 4: v(.9, 0, .1)}
+    ok("เลือกชุดต่ำสุดหลังเฉลี่ยรอบแท่งบาง และใช้สามช่องของชุดนั้น", np.allclose(pick(full, [t1, t2])[:3], (.5, .15, .35)) and "บาง ก้อน 1" in pick(full, [t1, t2])[3]); ok("ไม่มีแท่งบาง = ใช้แท่งเต็มที่ต่ำสุด", np.allclose(pick(full, [])[:3], (.8, .1, .1)))
+    print("SELFTEST", "FAIL" if bad else "PASS"); return 1 if bad else 0
+
+
 def power(args, out):
     import numpy as np
     w = real.world(*args); by = {}; C = run29.cells(w, tuple(learn.RUN)); [by.setdefault(r["row"], []).append(r) for r in run29.power(w, C)]
@@ -127,6 +183,9 @@ def main(a):
         want = json.load(open(os.path.join(ROOT, FREEZE), encoding="utf-8")) if len(a) == 10 else None; bad = set(a[9].split(",")) - set(maths.PARTS)
         if bad or (want is not None and want != state(a[1:6])): print("STOP ไม่รู้จักข้อ หรือไม่ตรง freeze.json", bad); return 1
         os.makedirs(a[7]); return subprocess.run([sys.executable, "-B", os.path.abspath(__file__), "_redo", *a[1:6], a[7], os.path.join(a[6], a[8]), a[9], *a[10:]], env=dict(os.environ, R29_PRICE=repr(BASE * dict(PRICES)[a[8]]), PYTHONUTF8="1")).returncode
+    if a == ["--selftest"]: return selftest()
+    if a[:1] == ["thin"] and len(a) in (8, 10): run29.limit_memory(); return thin(a[1:6], a[6], a[7], (int(a[8]), float(a[9])) if len(a) == 10 else None)
+    if a[:1] == ["chance"] and len(a) >= 3: return chances(a[1], a[2], a[3:], int(os.environ.get("GA1_REPS", 0)))
     if a[:1] == ["_redo"]: run29.limit_memory(); x = a[9:]; return 3 if one(a[1:6], a[6], (int(x[0]), float(x[1])) if x else None, redo=(a[7], a[8].split(","))) else 0
     if a[:1] == ["test"] and len(a) == 7:
         want, got = json.load(open(os.path.join(ROOT, FREEZE), encoding="utf-8")), state(a[1:6]); bad = [f"{k}: {x}" for k in want for x in (sorted(set(want[k].items()) ^ set(got[k].items())) if isinstance(want[k], dict) else [(want[k], got[k])] if want[k] != got[k] else [])]

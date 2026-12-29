@@ -400,11 +400,11 @@ def solo(w, c, r, fill):
     out.sort(key=lambda y: y[0]); k = single(np.array([y[0] for y in out]), np.array([y[1] for y in out])); return [out[m][2] for m in k]
 
 
-def judge(w, tr, miss, s, first=2015, shadow=(), fill=None, C=(), asked=None):
+def judge(w, tr, miss, s, first=2015, shadow=(), fill=None, C=(), asked=None, folder=None):
     """คำตัดสินของระบบรวม ตรึงก่อนเปิดทอง · มีกำไรจริง = ขอบล่างหลังหักสี่ระบบ (ส่วนแบ่ง 1%) สูงกว่าศูนย์ที่ $0.39 ทั้งรวมและไม่รวมชั่วโมงแรกของสัปดาห์ และเข้าช้า 1 นาทียังมีกำไร
     อยู่รอด = goal_measure · จับโอกาส = goal_measure และไม้ที่ข้ามไม่มีกำไร (passed) · มีไม้จากช่อง same = ใช้ยืนยันไม่ได้ · chance และผลแยกฝั่งซื้อขายเป็นข้อมูลประกอบ ไม่ใช้ตัดสิน"""
     if not tr: return dict(real="ไม่มีระบบรวม (ไม่มีไม้)", use="ใช้ไม่ได้")
-    a = np.array(tr, float); i, x = a[:, 0].astype(int), a[:, 1].astype(int); text, op, three = goal(w, tr, miss, first=first, asked=asked); skip, said = passed(w, fill, tr, shadow, op); three["3"] = GOAL.NO if GOAL.NO in (three["3"], skip) else GOAL.YES if three["3"] == skip == GOAL.YES else GOAL.UNK; same = sum(bool(C[y[6]].get("same")) for y in tr); side = {n: (int(k.sum()), float(a[k, 4].mean()) if k.any() else np.nan) for n, k in (("ซื้อ", a[:, 2] > 0), ("ขาย", a[:, 2] < 0))}
+    a = np.array(tr, float); i, x = a[:, 0].astype(int), a[:, 1].astype(int); text, op, three = goal(w, tr, miss, folder, first=first, asked=asked); skip, said = passed(w, fill, tr, shadow, op); three["3"] = GOAL.NO if GOAL.NO in (three["3"], skip) else GOAL.YES if three["3"] == skip == GOAL.YES else GOAL.UNK; same = sum(bool(C[y[6]].get("same")) for y in tr); side = {n: (int(k.sum()), float(a[k, 4].mean()) if k.any() else np.nan) for n, k in (("ซื้อ", a[:, 2] > 0), ("ขาย", a[:, 2] < 0))}
     if s["days"] < 30: return dict(real="บอกไม่ได้ (ไม้น้อยกว่า 30 วัน)", use="บอกไม่ได้", side=side, goal=three, text=text)
     q = crit("S", len(SYSTEMS), s["days"] - 1); k = np.flatnonzero(~w.fresh[i]); z = T.tally(w.desk, x, a[:, 3], a[:, 4], a[:, 5], k); lo = min(s["net"] - q * s["se"], z["net"] - q * z["se"]) if np.isfinite(z["se"]) else -np.inf; hi = s["low"] + q * s["se"]
     real = "มีกำไรจริง" if lo > 0 and s["late"][0] > 0 else "ไม่มีกำไร" if hi <= 0 else "บอกไม่ได้"; use = "ใช้ได้ลำพัง" if real == "มีกำไรจริง" and three["1"] == three["3"] == GOAL.YES else "ยังไม่ผ่านครบสามข้อ"; real = SAME if real == "มีกำไรจริง" and same else real
@@ -436,18 +436,20 @@ def minutes(C):
     return np.flatnonzero(z) + a
 
 
-def whole(w, learners, say=print):
+def whole(w, learners, say=print, keep=None, also=()):
+    """keep = โฟลเดอร์เก็บไม้และโอกาสของทุกตัวที่ถูกตัดสินสามข้อ (ใช้คิดโอกาสผ่านขั้น 5) · also = สูตรเดี่ยว (ชื่อ, ทิศ) ที่ต้องเก็บแม้ชุดนี้ไม่ผ่าน (ชุดแท่งบาง)"""
+    put = lambda n: None if keep is None else os.path.join(keep, n)
     s = time.time(); C = cells(w, learners); say(f"ช่อง {len(C)} · แถว 235/236 {sum(c['pool'] == 'I' for c in C)} · {time.time() - s:.0f} วินาที"); rows, G, N, H = table(w, C); say(f"ตารางผล {len(rows)} บรรทัด · {time.time() - s:.0f} วินาที"); f = Fill(w); good = []
     for r in rows:
         r["real"], r["alone"] = verdict(r, 1.); r["late"] = None
         if r["real"] in ("มีกำไรจริง", SAME): r["late"] = late(w, C[r["id"]], 1 if r["way"] == "ตาม" else -1, f, r["by"]); r["real"], r["alone"] = verdict(r, r["late"][0])
-        if r["real"] in ("มีกำไรจริง", SAME): good.append(r)
+        if r["real"] in ("มีกำไรจริง", SAME) or (r["name"], r["way"]) in also: good.append(r)
     W = weights(G, N, H, w.desk.days, C); sw, ov = Swing(w), Overlap(w, C, f); S = {}
     W0 = weights(G, N, H, w.desk.days, C, True); asked = minutes(C); shadow = {k: system(w, C, x, "C", f, sw, ov)[0] for k, x in (("", W), ("0", W0))}
     if learners and len(learners) == len(L.RUN): n = sum(map(F.cells, F.A + F.B)); assert sum(not c.get("system", False) for c in C) == n and {c["row"] for c in C} == {d["rows"][0] for d in F.A + F.B}, ("จำนวนช่องไม่ตรง defs.py", len(C), n, {d["rows"][0] for d in F.A + F.B} ^ {c["row"] for c in C})
     for r in good:
-        if r["alone"].startswith(("รอด", "อาจรอด")): c = C[r["id"]]; tr = solo(w, c, r, f); assert len(tr) == r["n"], (r["name"], len(tr), r["n"]); r["goal_text"], op, r["goal"] = goal(w, tr, {}, first=2021 - r["years"], asked=c["dec"]); say(f"สูตรเดี่ยว {r['name']} {r['way']}: {r['goal']}")
-    for k in SYSTEMS: x = W0 if k.endswith("0") else W; tr, miss = system(w, C, x, k, f, sw, ov); S[k] = score(w, tr), tr, miss; more = [score(w, system(w, C, x, k, f, sw, ov, z)[0])["net"] for z in (1, 2)]; S[k][0].update(chance=chance(w, tr), late=more); S[k][0].update(judge(w, tr, miss, S[k][0], shadow=shadow[k[1:]], fill=f, C=C, asked=asked)); say(f"ระบบ {k}: { {a: b for a, b in S[k][0].items() if a != 'text'} } · {time.time() - s:.0f} วินาที")
+        if r["alone"].startswith(("รอด", "อาจรอด")) or (r["name"], r["way"]) in also: c = C[r["id"]]; tr = solo(w, c, r, f); assert len(tr) == r["n"], (r["name"], len(tr), r["n"]); r["goal_text"], op, r["goal"] = goal(w, tr, {}, put(f"{r['id']}_{r['way']}_"), first=2021 - r["years"], asked=c["dec"]); say(f"สูตรเดี่ยว {r['name']} {r['way']}: {r['goal']}")
+    for k in SYSTEMS: x = W0 if k.endswith("0") else W; tr, miss = system(w, C, x, k, f, sw, ov); S[k] = score(w, tr), tr, miss; more = [score(w, system(w, C, x, k, f, sw, ov, z)[0])["net"] for z in (1, 2)]; S[k][0].update(chance=chance(w, tr), late=more); S[k][0].update(judge(w, tr, miss, S[k][0], shadow=shadow[k[1:]], fill=f, C=C, asked=asked, folder=put(k + "_"))); say(f"ระบบ {k}: { {a: b for a, b in S[k][0].items() if a != 'text'} } · {time.time() - s:.0f} วินาที")
     return C, rows, S, (G, N, H, W), good
 
 
