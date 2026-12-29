@@ -132,8 +132,8 @@ def missing(out, quick=False):
 
 def words(lines):
     """→ {(หัวบรรทัด, ลำดับที่ซ้ำ): ข้อความที่ตัดตัวเลขออก} ใช้ดูว่าคำตอบ (ไม่ใช่ตัวเลข) เปลี่ยนไหม"""
-    D = {}
-    for x in lines: k = x.split(":")[0]; n = sum(y[0] == k for y in D); D[k, n] = re.sub(r"[-+−]?\$?\d[\d,.]*[%$]?", "#", x)
+    D, bare = {}, lambda x: re.sub(r"[-+−]?\$?\d[\d,.]*[%$]?", "#", x)
+    for x in lines: k = bare(x.split(":")[0]); n = sum(y[0] == k for y in D); D[k, n] = bare(x)
     return D
 
 
@@ -238,7 +238,7 @@ def flow():
         for p in parts:
             if p == P[1] and now["how"] == "ข้อหนึ่งล้ม": raise ValueError("ทดสอบ")
             if p == P[2] and now["how"] == "ถูกปิดกลางข้อ": raise KeyboardInterrupt
-            yield p, [f"{p}: ใช่ ${1 if now['price'] == 'ฐาน' else 2}", f"{p}: {'ใช่' if now['price'] != 'ต่ำ25' or p != P[0] else 'ไม่'} 5"], 0.
+            yield p, [f"{p} จาก {1 if now['price'] == 'ฐาน' else 2} สูตร: ใช่ ${1 if now['price'] == 'ฐาน' else 2}", f"{p}: {'ใช่' if now['price'] != 'ต่ำ25' or p != P[0] else 'ไม่'} 5"], 0.
     def fake_spawn(k, *a):
         now["price"] = next(n for n, v in PRICES if v == k)
         try: return main(list(a))
