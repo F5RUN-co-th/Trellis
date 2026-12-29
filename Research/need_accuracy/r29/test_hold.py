@@ -16,11 +16,11 @@ from run29 import year0, PRICE
 
 
 def small(seed):
-    """โลกของ run29.selftest: seed คี่ = มีแรงฝัง น้ำหนักจากข้อมูล · คู่ = ไม่มีแรง น้ำหนักสุ่ม ให้มีไม้และเหตุครบแบบ"""
+    """โลกของ run29.selftest: seed คี่ = มีแรงฝัง น้ำหนักจากข้อมูล · คู่ = ไม่มีแรง น้ำหนักสุ่ม ให้มีไม้และเหตุครบแบบ เฉพาะช่องที่ระบบรวมใช้ได้ (เงื่อนไขเดียวกับ run29.weights)"""
     w = R.fake_world(seed, effect=.15 * (seed % 2), span=1500); C = R.cells(w, names=set(sorted(R.sig_in1.NAMES)[::60])); rows, G, N, H = R.table(w, C); f = R.Fill(w); W = {}
     for k in (False, True):
         m, h = R.weights(G, N, H, w.desk.days, C, k)[2015]
-        if not seed % 2: g = np.random.default_rng(seed); m = np.where(g.random(m.shape) < .3, g.exponential(.35, m.shape), 0) * (np.arange(2) == g.integers(0, 2, (len(C), 1))) * np.array([[not (k and c.get("same"))] for c in C])
+        if not seed % 2: g = np.random.default_rng(seed); m = np.where(g.random(m.shape) < .3, g.exponential(.35, m.shape), 0) * (np.arange(2) == g.integers(0, 2, (len(C), 1))) * np.array([[c.get("system", not c.get("report", False)) and not (k and c.get("same"))] for c in C])
         W[k] = {2015: (m, h)}
     return w, C, W, f, R.Swing(w), R.Overlap(w, C, f)
 
