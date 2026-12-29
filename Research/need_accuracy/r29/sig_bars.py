@@ -187,6 +187,9 @@ def signals(t, P, V, other=None, rows=ROWS):
     return {z: v for z, v in out.items() if z[0] in rows}
 
 
+from market import bridge
+
+
 def cents(P):
     """ราคาจำลองต้องเป็นเซนต์เหมือนทองจริง: นาทีที่ราคาเท่ากันติดกันมีจริง สูตรที่ไม่รองรับต้องล้มตั้งแต่ราคาจำลอง"""
     return np.round(P, 2)
@@ -194,7 +197,7 @@ def cents(P):
 
 def fake(seed=4, first=15300, n=900):
     g = np.random.default_rng(seed); t = np.arange(first * DAY, (first + n) * DAY); wd = (t // DAY + 3) % 7; t = t[(wd < 5) & (t % DAY >= 60) & (g.random(len(t)) > .01)]; e = g.normal(0, 1, len(t)); z = np.repeat(np.exp(g.normal(0, .5, len(t) // 97 + 1)), 97)[:len(t)]; c = np.log(1500) + np.cumsum(2e-4 * z * e); o = np.r_[c[0], c[:-1]] + g.normal(0, 2e-5, len(t)); o[np.r_[False, np.diff(t) > DAY]] += g.normal(0, .003, int((np.diff(t) > DAY).sum())); u = 5e-5 * g.exponential(1, (2, len(t)))
-    P = cents(np.exp(np.stack([o, np.maximum(o, c) + u[0], np.minimum(o, c) - u[1], c]))); V = np.round(40 * z * np.exp(g.normal(0, .4, len(t)))) + 1.; mk = lambda b: (t + 1, np.cumsum(2e-4 * z * (b * e + g.normal(0, 1, len(t))))); m5 = lambda x: (x[0][x[0] % 5 == 0], x[1][x[0] % 5 == 0])
+    P = cents(np.exp(np.stack([o, *bridge(o, c, 2e-4 * z, seed), c]))); V = np.round(40 * z * np.exp(g.normal(0, .4, len(t)))) + 1.; mk = lambda b: (t + 1, np.cumsum(2e-4 * z * (b * e + g.normal(0, 1, len(t))))); m5 = lambda x: (x[0][x[0] % 5 == 0], x[1][x[0] % 5 == 0])
     q5 = grid(t, 5); q = np.sort(g.choice(t[2 * DAY:], 900, replace=False)) + 1
     fri = (np.arange(first + 5, first + n) + 3) % 7 == 4; fri = np.arange(first + 5, first + n)[fri]; fri = np.array([C.server(NY, C.E0 + D.timedelta(int(x)), "15:31") for x in fri]); m = np.unique(g.choice(t[len(t) // 3:], 60000)); em = np.sort(g.choice(t[2 * DAY:], 9000, replace=False)); vol = g.exponential(1, len(m))
     return t, P, V, dict(cot1=(fri, g.normal(0, .02, len(fri)), g.random(len(fri)) < .8), paxg=(m + 1, vol * g.choice([-1, 1], len(m)), vol), early=(em, g.choice([-1, 1], len(em))), lead=(q5, g.integers(-9, 10, len(q5)), g.normal(0, 1, len(q5)), g.normal(0, 1, len(q5))), burst=(q, g.choice([-1, 1], len(q))), wide=(q[::3] + 1, g.choice([-1, 1], len(q[::3]))), silver=mk(.8), eurusd=mk(.4), usdjpy=mk(-.4), spx=m5(mk(-.3)), wti=m5(mk(.2)), brent=m5(mk(.2)), cot=(np.arange(first - 700, first + n, 7) * DAY + 600, np.cumsum(g.normal(0, .02, len(np.arange(first - 700, first + n, 7))))))

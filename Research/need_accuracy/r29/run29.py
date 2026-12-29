@@ -426,7 +426,7 @@ def path(m, seed, b=0.):
     """ราคาจำลอง m นาที ไม่มีแนวโน้ม · b = แรงต่อนาทีที่วิ่ง 15 นาทีแล้วไปต่อ (0 = ไม่มีผล)"""
     g = np.random.default_rng([seed, 5]); z = np.repeat(np.exp(g.normal(0, .4, m // 97 + 1)), 97)[:m]; e = (g.normal(0, 1, m) * z).tolist(); z = z.tolist(); c = [0.] * m; f = 1 / 2e-4 / 15 ** .5; from_math = __import__("math").tanh
     for i in range(1, m): c[i] = c[i - 1] + 2e-4 * (e[i] + b * z[i] * from_math((c[i - 1] - c[i - 16 if i > 16 else 0]) / z[i] * f))
-    c = np.log(1500) + np.array(c); o = np.r_[c[0], c[:-1]]; u = 5e-5 * g.exponential(1, (2, m)); return sig_bars.cents(np.exp(np.stack([o, np.maximum(o, c) + u[0], np.minimum(o, c) - u[1], c])))
+    c = np.log(1500) + np.array(c); o = np.r_[c[0], c[:-1]]; return sig_bars.cents(np.exp(np.stack([o, *sig_bars.bridge(o, c, 2e-4 * np.array(z), seed), c])))
 
 
 def minutes(C):

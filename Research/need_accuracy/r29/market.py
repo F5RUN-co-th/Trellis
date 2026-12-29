@@ -31,6 +31,11 @@ def half(t, mult, hours, least):
     return np.maximum(np.asarray(hours)[t // 60 % 24], least) / 2 * mult
 
 
+def bridge(o, c, sd, seed):
+    """ราคาจำลอง: สูงสุดต่ำสุดของแท่งที่เดินสุ่มต่อเนื่องจาก o ถึง c (หน่วย log, ความแกว่งของแท่ง sd) · แท่งที่แคบกว่านี้ทำให้เป้ากำไรเสียเปรียบทั้งที่ราคาไม่มีทิศ"""
+    r = np.random.default_rng([int(seed), 88]); w = np.sqrt((c - o) ** 2 - 2 * sd ** 2 * np.log(1 - r.random((2, len(c))))); return (o + c + w[0]) / 2, (o + c - w[1]) / 2
+
+
 def vol(P, n=DAY):
     """ความผันผวนต่อนาที จาก n แท่งที่ปิดก่อนแท่งนี้"""
     r = np.r_[0., np.diff(np.log(P[3]))]; s = np.cumsum(np.r_[0., r * r]); i = np.arange(len(r)); v = np.full(len(r), np.nan); k = i > n; v[k] = np.sqrt((s[i[k]] - s[i[k] - n]) / n); return v

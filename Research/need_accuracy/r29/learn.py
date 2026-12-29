@@ -435,10 +435,10 @@ def selftest(names):
 
 def follow_world(b=.05, seed=8):
     """ราคาจำลองที่วิ่ง 15 นาทีแล้วไปต่อ: แรงต่อนาที = b × ความแกว่ง × tanh(การวิ่ง 15 นาที ÷ ความแกว่งของมัน)"""
-    from sig_bars import cents, fake
+    from sig_bars import bridge, cents, fake
     t, P, V, X = fake(seed, n=1000); g = np.random.default_rng(seed); n = len(t); z = np.repeat(np.exp(g.normal(0, .4, n // 97 + 1)), 97)[:n]; e = (g.normal(0, 1, n) * z).tolist(); z = z.tolist(); c = [0.] * n; f = 1 / 15 ** .5
     for i in range(1, n): c[i] = c[i - 1] + 2e-4 * (e[i] + b * z[i] * np.tanh((c[i - 1] - c[max(i - 16, 0)]) / 2e-4 / z[i] * f))
-    c = np.log(1500) + np.array(c); o = np.r_[c[0], c[:-1]]; u = 5e-5 * g.exponential(1, (2, n)); return t, cents(np.exp(np.stack([o, np.maximum(o, c) + u[0], np.minimum(o, c) - u[1], c]))), V, X
+    c = np.log(1500) + np.array(c); o = np.r_[c[0], c[:-1]]; return t, cents(np.exp(np.stack([o, *bridge(o, c, 2e-4 * np.array(z), seed), c]))), V, X
 
 
 def planted(names):

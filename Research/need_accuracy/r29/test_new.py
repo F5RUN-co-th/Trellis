@@ -40,7 +40,7 @@ def base(seed):
 
 
 def build(t, r, g):
-    c = np.log(1500) + np.cumsum(r); o = np.r_[c[0], c[:-1]]; u = 5e-5 * g.exponential(1, (2, len(t))); return np.exp(np.stack([o, np.maximum(o, c) + u[0], np.minimum(o, c) - u[1], c]))
+    c = np.log(1500) + np.cumsum(r); o = np.r_[c[0], c[:-1]]; return np.exp(np.stack([o, *K.bridge(o, c, V, g.integers(1 << 31)), c]))
 
 
 def drift(t, r, q, s, hold, size):

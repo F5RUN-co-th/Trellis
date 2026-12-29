@@ -6,7 +6,7 @@ import numpy as np
 from scipy.optimize import brentq
 from scipy.stats import nct, t as T
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from habit import CLAIMS, SHARE
-from market import DAY, PRICE
+from market import DAY, PRICE, bridge
 from trades import Desk
 MOST, BUDGET, BOXES = 240, 4.3, ((4.5, 4.5), (3., 9.), (9., 3.), (2., 8.)); WAYS = [("box", *b) for b in BOXES] + [("var",), ("cash",)]
 
@@ -78,7 +78,7 @@ def world(kind, seed, pull, n=1500, L=300, warm=6):
     if kind == "box":
         c, dirn, up = np.zeros(N_), np.ones(N_), 4.5 / PRICE
         for m in range(a, L): r[:, m] += p * dirn; c += side * r[:, m]; dirn = np.where(c >= up, -1., dirn)
-    c = np.log(1500) + np.cumsum(r.ravel()); o = np.r_[c[0], c[:-1]]; u = np.abs(g.normal(0, .2, (2, len(c)))) * np.repeat(vol, L); P = np.exp(np.stack([o, np.maximum(o, c) + u[0], np.minimum(o, c) - u[1], c])); t = np.arange(len(c)) + 16000 * DAY; k = np.arange(warm, N_); q = t[0] + k * L + a; D = Desk(t, P, np.full(len(t), .3), np.full(24, .39), (np.array([MOST]), np.zeros((1, 11)))); return Exits(D, Open()), q, q - t[0], side[k], q + flip[k], B
+    c = np.log(1500) + np.cumsum(r.ravel()); o = np.r_[c[0], c[:-1]]; P = np.exp(np.stack([o, *bridge(o, c, np.repeat(vol, L), seed), c])); t = np.arange(len(c)) + 16000 * DAY; k = np.arange(warm, N_); q = t[0] + k * L + a; D = Desk(t, P, np.full(len(t), .3), np.full(24, .39), (np.array([MOST]), np.zeros((1, 11)))); return Exits(D, Open()), q, q - t[0], side[k], q + flip[k], B
 
 
 KIND = {"var": ("var",), "box": ("box", 4.5, 4.5), "flip": ("flip",)}
