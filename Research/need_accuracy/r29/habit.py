@@ -2,7 +2,8 @@
 ขาแรก = ปิดของนาที q-1 ลบปิดของนาที q-1-m · ขาหลัง = เปิดของนาที q+m ลบเปิดของนาที q · q ทุก m นาที ไม่ซ้อนกัน · ความคลาดรายสัปดาห์ · usage: habit.py --selftest"""
 import os, sys
 import numpy as np
-from scipy.stats import t as T
+from scipy.optimize import brentq
+from scipy.stats import nct, t as T
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from market import DAY, PRICE
 SPANS, SHARE, CLAIMS, GAP = (1, 5, 15, 60, 240), .004, 47, 5                                                         # ส่วนแบ่งและจำนวนประโยคของชุดเทียบ (แผนหัวข้อ 10)
 
@@ -44,12 +45,17 @@ def world(seed, n=40 * 7 * DAY, m=0, push=0., noise=0., v=2e-4):
     c = np.cumsum(r) + np.log(1500); z = c + (g.normal(0, noise, n) if noise else 0); o = np.r_[c[0], z[:-1]]; return np.arange(n) + 20000 * 7 * DAY, np.exp(np.stack([o, np.maximum(o, z), np.minimum(o, z), z]))
 
 
-def selftest(reps=200):
+def planted(m, weeks=40, v=2e-4, find=.9):
+    """ขนาดที่ต้องฝังให้เจอ 90% พอดี · จากความคลาดจริงของโลกจำลอง (สูตร) และ t ที่ความคลาดต้องประมาณเอง · เดิมใช้ความคลาดกลางของ 5 โลก ซึ่งเล็กไป 8% ที่ 15 นาที"""
+    c = T.ppf(1 - SHARE / CLAIMS / 2, weeks - 1); return brentq(lambda d: nct.sf(c, weeks - 1, d) - find, c, c + 6) * v * m ** .5 * PRICE / (weeks * 7 * DAY / m) ** .5
+
+
+def selftest(reps=200, base=20000):
     miss = lambda k, need: f"{k} จาก {reps} · ต้อง{need}"; bad = []
     for m in SPANS:
-        se = np.median([reading(*moves(*world(900 + s), m))["se"] for s in range(5)]); c = reading(*moves(*world(1), m))["crit"]
+        size = planted(m)
         for sign, want in ((1, "วิ่งต่อ"), (-1, "ย้อน")):
-            k = sum(verdict(reading(*moves(*world(s, m=m, push=sign * (c + 1.28) * se), m)))[0] == want for s in range(reps)); print(f"ฝัง{want} {m} นาที ${(c + 1.28) * se:.3f}: เจอ {miss(k, 'อย่างน้อย 80%')}", flush=True); bad += [("ฝัง", m, want)] * (k < .8 * reps)
+            k = sum(verdict(reading(*moves(*world(base + s, m=m, push=sign * size), m)))[0] == want for s in range(reps)); print(f"ฝัง{want} {m} นาที ${size:.3f}: เจอ {miss(k, 'อย่างน้อย 80%')}", flush=True); bad += [("ฝัง", m, want)] * (k < .8 * reps)
     flat = {(m, s): 0 for m in SPANS for s in (0, 1)}; dirty = dict(flat); wrong = 0
     for s in range(reps):
         for name, w in ((flat, world(s + 5000)), (dirty, world(s + 7000, noise=1e-4))):
