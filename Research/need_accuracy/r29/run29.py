@@ -390,27 +390,27 @@ def goal(w, tr, miss, folder=None, first=2015, asked=None):
     a, b = seen; return "\n".join(texts), op, {k: GOAL.YES if a[k] == GOAL.YES else GOAL.NO if a[k] == b[k] == GOAL.NO else GOAL.UNK for k in "123"}, got
 
 
-def record(w, tags, tr, first, real, lo, hi, chance, got=None):
+def record(w, tags, tr, first, real, lo, hi, chance, got=None, late=None, skip=V_.UNSEEN, miss=None):
     """ไม้ของ system หรือ solo → คำตอบทุกข้อตามเป้าของวิน (worth.assess) · got = (ไม้, ตัววัด) จาก goal ซึ่งอ่านจากไฟล์ทศนิยม 6 ตำแหน่ง จึงยอมคลาด $0.000001"""
     y = np.array([z[:11] for z in tr], float).reshape(-1, 11); a, b = GOAL.datetime(first, 1, 1), GOAL.datetime(2021, 1, 1); mine, m = got or ([], None); assert len(mine) == len(y) and np.allclose([t["pnl"] for t in mine], y[:, 4], rtol=0, atol=1e-6), "ลำดับไม้ไม่ตรงกับที่ goal_measure อ่าน"
-    return V_.assess(mine, y[:, 3], y[:, 5], w.desk.day[y[:, 1].astype(int)], tags.at(y[:, 0].astype(int)), tags.weeks(a, b), real, lo, hi, chance, m, a, b)
+    return V_.assess(mine, y[:, 3], y[:, 5], w.desk.day[y[:, 1].astype(int)], tags.at(y[:, 0].astype(int)), tags.weeks(a, b), real, lo, hi, chance, m, a, b, late=late, skip=skip, miss=miss)
 
 
 def edge(w, x, g, net, low, k, n):
-    """→ (จำนวนไม้, ขอบล่างที่ $0.39, ขอบบนที่ $0.28) · n = จำนวนระบบที่นับ"""
-    s = T.tally(w.desk, x, g, net, low, k); q = crit("S", n, max(s["days"] - 1, 1)) if s["days"] >= 30 else np.nan; return s["n"], s["net"] - q * s["se"], s["low"] + q * s["se"]
+    """→ (จำนวนไม้, ขอบล่างที่ $0.39, ขอบบนที่ $0.28, กำไรเล็กสุดที่จับได้ 80%) · n = จำนวนระบบที่นับ"""
+    s = T.tally(w.desk, x, g, net, low, k); q = crit("S", n, max(s["days"] - 1, 1)) if s["days"] >= 30 else np.nan; return s["n"], s["net"] - q * s["se"], s["low"] + q * s["se"], (q + .84) * s["se"]
 
 
 def passed(w, fill, tr, shadow, op):
     """ไม้ที่ระบบข้ามมีกำไรไหม · (ค) ไม้ที่ระบบ C เข้าแต่ระบบนี้ไม่ได้เข้าและไม่ได้ถือไม้อยู่ (ข) โอกาสที่ไม่มีหลักฐานหรือไม่มีสัญญาณ ลองกติกาที่รู้ก่อนเข้าสองแบบ: ตามและสวนแท่ง 5 นาทีที่สร้างโอกาส ถือ 60 นาที
-    → (คำตัดสิน, ข้อความ) ไม่ผ่าน = มีแบบใดขอบล่างสูงกว่าศูนย์ · ผ่าน = ไม้ของ (ค) ขอบบนไม่เกินศูนย์หรือไม่มีเลย · นอกนั้นบอกไม่ได้ · ฝั่งที่เกิดจริงของโอกาสไม่ใช้ เพราะรู้ทีหลัง"""
-    a, b = (np.array([y[k] for y in tr], int) for k in (0, 1)); S = [y for y in shadow if (lambda k: k < 0 or b[k] <= y[0])(int(np.searchsorted(a, y[0], "right")) - 1)]; say, bad, good = [], False, not S
-    if S: s = np.array([y[:6] for y in S], float); n, lo, hi = edge(w, s[:, 1].astype(int), s[:, 3], s[:, 4], s[:, 5], np.arange(len(s)), len(SYSTEMS)); bad |= lo > 0; good = hi <= 0; say.append(f"ไม้ที่ข้ามเพราะกำไรคาดไม่ถึงเส้น {n} ไม้ ขอบล่าง {lo:+.2f} ขอบบน {hi:+.2f}")
+    → (คำตัดสิน, ข้อความ, dict(n, lo, hi, find) ของไม้ใน (ค)) ไม่ผ่าน = มีแบบใดขอบล่างสูงกว่าศูนย์ · ผ่าน = ไม้ของ (ค) ขอบบนไม่เกินศูนย์หรือไม่มีเลย · นอกนั้นบอกไม่ได้ · ฝั่งที่เกิดจริงของโอกาสไม่ใช้ เพราะรู้ทีหลัง"""
+    a, b = (np.array([y[k] for y in tr], int) for k in (0, 1)); S = [y for y in shadow if (lambda k: k < 0 or b[k] <= y[0])(int(np.searchsorted(a, y[0], "right")) - 1)]; say, bad, good, out = [], False, not S, dict(n=0)
+    if S: s = np.array([y[:6] for y in S], float); n, lo, hi, find = edge(w, s[:, 1].astype(int), s[:, 3], s[:, 4], s[:, 5], np.arange(len(s)), len(SYSTEMS)); bad |= lo > 0; good = hi <= 0; out = dict(n=n, lo=float(lo), hi=float(hi), find=float(find)); say.append(f"ไม้ที่ข้ามเพราะกำไรคาดไม่ถึงเส้น {n} ไม้ ขอบล่าง {lo:+.2f} ขอบบน {hi:+.2f}")
     q = np.array([y[0] for y in op if y[3] in ("ไม่มีสัญญาณ", "มีสัญญาณแต่ไม่มีหลักฐานกำไรจากปีก่อน")], np.int64); q = q[q + 60 <= w.cap.next(q)] if len(q) else q
     if len(q) >= 30:
         i = np.searchsorted(w.t, q) - 1; j = np.maximum(np.searchsorted(w.t, w.t[i] - 4), 0); way = np.where(w.P[3][i] >= w.P[0][j], 1, -1); fill.fixed = False; ok, e, R, _, _ = fill.raw(q, q + 60, "plain"); up = way[ok] > 0
-        for name, v in (("ตาม", 1), ("สวน", -1)): g, net, low, x, _ = (np.where(up, m, n) for m, n in zip(R[v], R[-v])); n, lo, hi = edge(w, x, g, net, low, np.arange(len(x)), len(SYSTEMS)); bad |= lo > 0; say.append(f"โอกาสที่ระบบไม่เห็น {name}แท่ง 5 นาที {n} ไม้ ขอบล่าง {lo:+.2f} ขอบบน {hi:+.2f}")
-    say.append(f"โอกาสที่ระบบไม่เห็น {len(q)} ครั้ง: คำว่าผ่านครอบเฉพาะโอกาสที่ระบบเห็น"); return GOAL.NO if bad else GOAL.YES if good else GOAL.UNK, " · ".join(say)
+        for name, v in (("ตาม", 1), ("สวน", -1)): g, net, low, x, _ = (np.where(up, m, n) for m, n in zip(R[v], R[-v])); n, lo, hi, _ = edge(w, x, g, net, low, np.arange(len(x)), len(SYSTEMS)); bad |= lo > 0; say.append(f"โอกาสที่ระบบไม่เห็น {name}แท่ง 5 นาที {n} ไม้ ขอบล่าง {lo:+.2f} ขอบบน {hi:+.2f}")
+    say.append(f"โอกาสที่ระบบไม่เห็น {len(q)} ครั้ง: คำว่าผ่านครอบเฉพาะโอกาสที่ระบบเห็น"); return GOAL.NO if bad else GOAL.YES if good else GOAL.UNK, " · ".join(say), out
 
 
 def solo(w, c, r, fill):
@@ -437,15 +437,15 @@ def low39(w, tr, s):
 
 def judge(w, tr, miss, s, first=2015, shadow=(), fill=None, C=(), asked=None, folder=None, tags=None, log=None):
     """คำตัดสินของระบบรวม ตรึงก่อนเปิดทอง · log = ช่องทุกช่องที่เปิด ยืด หรือสลับไม้ของ S · มีกำไรจริง = ขอบล่างหลังหักจำนวนระบบทั้งหมด (ส่วนแบ่ง 1%) สูงกว่าศูนย์ที่ $0.39 ทั้งรวมและไม่รวมชั่วโมงแรกของสัปดาห์ และเข้าช้า 1 นาทียังมีกำไร
-    จับโอกาส = goal_measure และไม้ที่ข้ามไม่มีกำไร (passed) · ทุน $100 สภาวะ สม่ำเสมอ และคุ้มค่าเครื่อง = worth.py · มีไม้จากช่อง same = ใช้ยืนยันไม่ได้ · chance และผลแยกฝั่งซื้อขายเป็นข้อมูลประกอบ ไม่ใช้ตัดสิน"""
-    tags = tags or V_.Tags(w); none = "ไม่มีระบบรวม (ไม่มีไม้)"; done = lambda r, real, lo, hi, chance, got: dict(r, real=real, worth=(z := record(w, tags, tr, first, real, lo, hi, chance, got)), use=V_.final(z)["said"])
+    ไม้ในโอกาส (goal_measure) กับไม้ที่ข้าม (passed) เป็นคนละคำตอบ รวมกันใน worth.final ที่เดียว (r29_worth_plan.md §11.2) · ทุน $100 สภาวะ สม่ำเสมอ และคุ้มค่าเครื่อง = worth.py · มีไม้จากช่อง same = ใช้ยืนยันไม่ได้ · chance และผลแยกฝั่งซื้อขายเป็นข้อมูลประกอบ ไม่ใช้ตัดสิน"""
+    tags = tags or V_.Tags(w); none = "ไม่มีระบบรวม (ไม่มีไม้)"; done = lambda r, real, lo, hi, chance, got, skip="ไม่มีไม้", gone=None: dict(r, real=real, worth=(z := record(w, tags, tr, first, real, lo, hi, chance, got, (s.get("late") or [None])[0], skip, gone)), use=V_.final(z)["said"])
     if not tr: return done(dict(goal=None, text=""), none, 0., 0., "ไม่มีไม้", None)
-    a = np.array(tr, float); i, x = a[:, 0].astype(int), a[:, 1].astype(int); text, op, three, got = goal(w, tr, miss, folder, first=first, asked=asked); skip, said = passed(w, fill, tr, shadow, op); three["3"] = GOAL.NO if GOAL.NO in (three["3"], skip) else GOAL.YES if three["3"] == skip == GOAL.YES else GOAL.UNK; same = sum(any(C[c].get("same") for c in z) for z in ([l["ch"] for l in log] if log else [[y[6]] for y in tr])); side = {n: (int(k.sum()), float(a[k, 4].mean()) if k.any() else np.nan) for n, k in (("ซื้อ", a[:, 2] > 0), ("ขาย", a[:, 2] < 0))}
-    if s["days"] < 30: return done(dict(side=side, goal=three, text=text), "บอกไม่ได้ (ไม้น้อยกว่า 30 วัน)", -np.inf, np.inf, three["3"], got)
+    a = np.array(tr, float); i, x = a[:, 0].astype(int), a[:, 1].astype(int); text, op, three, got = goal(w, tr, miss, folder, first=first, asked=asked); skip, said, gone = passed(w, fill, tr, shadow, op); same = sum(any(C[c].get("same") for c in z) for z in ([l["ch"] for l in log] if log else [[y[6]] for y in tr])); side = {n: (int(k.sum()), float(a[k, 4].mean()) if k.any() else np.nan) for n, k in (("ซื้อ", a[:, 2] > 0), ("ขาย", a[:, 2] < 0))}
+    if s["days"] < 30: return done(dict(side=side, goal=three, text=text), "บอกไม่ได้ (ไม้น้อยกว่า 30 วัน)", -np.inf, np.inf, three["3"], got, skip, gone)
     q = crit("S", len(SYSTEMS), s["days"] - 1); lo = low39(w, tr, s); hi = s["low"] + q * s["se"]
     real = "มีกำไรจริง" if lo > 0 and s["late"][0] > 0 else "ไม่มีกำไร" if hi <= 0 else "บอกไม่ได้"; real = SAME if real == "มีกำไรจริง" and same else real
     where = lost(s["net"] - q * s["se"], s["gross"] - q * s["se"], real, hi, V_.pays(len(tr), V_.income(len(tr), lo, GOAL.datetime(first, 1, 1), GOAL.datetime(2021, 1, 1)), V_.income(len(tr), hi, GOAL.datetime(first, 1, 1), GOAL.datetime(2021, 1, 1)), V_.COST))
-    return done(dict(where=where, same=same, skip=said, lo39=lo, hi28=hi, find=(q + .84) * s["se"], week=len(tr) / ((year0(2021) - year0(first)) / 10080), side=side, goal=three, entered=float(np.mean([y[3] == "" for y in op])) if op else np.nan, text=text), real, lo, hi, three["3"], got)
+    return done(dict(where=where, same=same, skip=said, lo39=lo, hi28=hi, find=(q + .84) * s["se"], week=len(tr) / ((year0(2021) - year0(first)) / 10080), side=side, goal=three, entered=float(np.mean([y[3] == "" for y in op])) if op else np.nan, text=text), real, lo, hi, three["3"], got, skip, gone)
 
 
 def fake_world(seed, years=9, effect=0., span=None):
@@ -474,18 +474,19 @@ def minutes(C):
 
 
 def whole(w, learners, say=print, keep=None, also=(), thin=False):
-    """keep = โฟลเดอร์เก็บไม้และโอกาสของทุกตัวที่ถูกตัดสินสามข้อ (ใช้คิดโอกาสผ่านขั้น 5) · also = สูตรเดี่ยว (ชื่อ, ทิศ) ที่ต้องเก็บแม้ชุดนี้ไม่ผ่าน (ชุดแท่งบาง) · thin = ชุดแท่งบาง: ข้ามผลต่าง S − B ซึ่งตารางโอกาสไม่อ่าน · แบบปิดช่องยังเดิน เพราะข้อสอบหลักใช้แท่งบางได้ถ้าปี 2021+ มีแท่งต่อวันน้อย (r31_exam_order.md §4)"""
+    """keep = โฟลเดอร์เก็บไม้และโอกาสของทุกตัวที่ถูกตัดสินสามข้อ (ใช้คิดโอกาสผ่านขั้น 5) · also = สูตรเดี่ยว (ชื่อ, ทิศ) ที่ต้องเก็บและคิดเข้าช้าแม้ชุดนี้ไม่ผ่าน (ชุดแท่งบาง และตัวที่มีกำไรจริงที่ราคาฐานเมื่อคิดที่ราคาทองอื่น) โดยไม่เปลี่ยนคำตอบกำไร · thin = ชุดแท่งบาง: ข้ามผลต่าง S − B ซึ่งตารางโอกาสไม่อ่าน · แบบปิดช่องยังเดิน เพราะข้อสอบหลักใช้แท่งบางได้ถ้าปี 2021+ มีแท่งต่อวันน้อย (r31_exam_order.md §4)"""
     put = lambda n: None if keep is None else os.path.join(keep, n)
     s = time.time(); C = cells(w, learners); say(f"ช่อง {len(C)} · แถว 235/236 {sum(c['pool'] == 'I' for c in C)} · {time.time() - s:.0f} วินาที"); rows, G, N, H = table(w, C); say(f"ตารางผล {len(rows)} บรรทัด · {time.time() - s:.0f} วินาที"); f = Fill(w); good = []
     for r in rows:
         r["real"], r["late"] = verdict(r, 1.), None
         if r["real"] in ("มีกำไรจริง", SAME): r["late"] = late(w, C[r["id"]], 1 if r["way"] == "ตาม" else -1, f, r["by"]); r["real"] = verdict(r, r["late"][0])
+        elif (r["name"], r["way"]) in also and r["n"]: r["late"] = late(w, C[r["id"]], 1 if r["way"] == "ตาม" else -1, f, r["by"])
         if r["real"] in ("มีกำไรจริง", SAME) or (r["name"], r["way"]) in also and r["n"]: good.append(r)
     W = weights(G, N, H, w.desk.days, C); sw, ov, tags = Swing(w), Overlap(w, C, f), V_.Tags(w); S, logs = {}, {}
     W0 = weights(G, N, H, w.desk.days, C, True); asked = minutes(C); shadow = {k: system(w, C, x, "C", f, sw, ov)[0] for k, x in (("", W), ("0", W0))}
     if learners and len(learners) == len(L.RUN): n = sum(map(F.cells, F.A + F.B)); assert sum(not c.get("system", False) for c in C) == n and {c["row"] for c in C} == {d["rows"][0] for d in F.A + F.B}, ("จำนวนช่องไม่ตรง defs.py", len(C), n, {d["rows"][0] for d in F.A + F.B} ^ {c["row"] for c in C})
     for r in good:
-        c = C[r["id"]]; tr = solo(w, c, r, f); assert len(tr) == r["n"], (r["name"], len(tr), r["n"]); text, op, r["goal"], got = goal(w, tr, {}, put(f"{r['id']}_{r['way']}_"), first=2021 - r["years"], asked=c["dec"]); r["worth"] = record(w, tags, tr, 2021 - r["years"], r["real"], r["lo39"], r["hi28"], r["goal"]["3"], got); r["goal_text"] = "\n".join(V_.story(r["worth"])) + "\n" + text; say(f"สูตรเดี่ยว {r['name']} {r['way']}: {V_.first_line(r['worth'])}")
+        c = C[r["id"]]; tr = solo(w, c, r, f); assert len(tr) == r["n"], (r["name"], len(tr), r["n"]); text, op, r["goal"], got = goal(w, tr, {}, put(f"{r['id']}_{r['way']}_"), first=2021 - r["years"], asked=c["dec"]); r["worth"] = record(w, tags, tr, 2021 - r["years"], r["real"], r["lo39"], r["hi28"], r["goal"]["3"], got, r["late"][0]); r["goal_text"] = "\n".join(V_.story(r["worth"])) + "\n" + text; say(f"สูตรเดี่ยว {r['name']} {r['way']}: {V_.first_line(r['worth'])}")
     for k in SYSTEMS: x = W0 if k.endswith("0") else W; log = []; tr, miss = system(w, C, x, k, f, sw, ov, 0, log); S[k] = score(w, tr), tr, miss; more = [score(w, system(w, C, x, k, f, sw, ov, z)[0])["net"] for z in (1, 2)]; S[k][0].update(chance=chance(w, tr), late=more); S[k][0].update(judge(w, tr, miss, S[k][0], shadow=shadow[k[1:]], fill=f, C=C, asked=asked, folder=put(k + "_"), tags=tags, log=log)); logs[k] = log; say(f"ระบบ {k}: { {a: b for a, b in S[k][0].items() if a not in ('text', 'worth')} } · {time.time() - s:.0f} วินาที")
     for k in () if thin else ("S", "S0"): S[k][0].update(versus=versus(w, C, W0 if k == "S0" else W, k, S, logs[k], f, sw, ov)); say(f"ผลต่าง {k} − {k.replace('S', 'B')}: {S[k][0]['versus']}")
     shut = {z: weights(G, N, H, w.desk.days, C, z, F.SEEN21) for z in (False, True)}                 # เดินซ้ำโดยปิดช่องของสูตรที่เคยเห็นปี 2021+ เพิ่ม (r31_exam_order.md §4) ใช้แสดงโอกาสผ่านข้อสอบหลักคู่กัน

@@ -2,6 +2,7 @@
 gates.py old <จำนวนช่องแถวอื่น>       240: ขอบบนเป็นดอลลาร์ของ 144 ช่องลำดับแท่งและ 24 ช่องเชิงเส้นที่เคยวัดบนทองจริง (../in1_test.out) · ไม่เปิดผลใหม่
 gates.py chain <จำนวนช่อง> <เริ่ม> <จบ>   293: ระบบที่ดีจริงผ่านด่านเรากี่ส่วน · ไม้สมมติ ไม่ใช้ราคาทอง
 gates.py tests [ครั้ง] [4,23]          การทดสอบเกณฑ์ตัดสิน r29_worth_plan.md §8 ข้อ 3–8 · ไม้สมมติ
+gates.py limits                        §11.7 ข้อ 7: ระบบกำไรศูนย์ผ่านข้อกำไรกี่ครั้ง และไม้ที่ข้ามได้ "ผ่าน" ตรงกับสูตรไหม · ไม้สมมติ
 in1_test.out: g = กำไรก่อนต้นทุน ÷ ความแกว่ง · ช่วงในวงเล็บใช้ค่าวิกฤต 4.17 จึงได้ความคลาด = ครึ่งช่วง ÷ 4.17 · bp ของราคา × ราคาทองปัจจุบัน = ดอลลาร์ต่อ 0.01 lot"""
 import os, re, sys
 from datetime import datetime, timedelta
@@ -45,7 +46,7 @@ def price(tr, k):
 
 def gain(tr, share):
     """ข้อ ก ของไม้สมมติ → (คำตอบ, ขอบล่างที่ $0.39, ขอบบนที่ $0.28, กำไรก่อนต้นทุน, วัน)"""
-    net = np.array([t["pnl"] for t in tr]); day = np.array([t["exit"].toordinal() for t in tr]); s = R.T.tally(R.SimpleNamespace(day=day), np.arange(len(net)), net + .39, net, net + .11, np.arange(len(net))); q = stats.t.ppf(1 - share, s["days"] - 1); lo, hi = s["net"] - q * s["se"], s["low"] + q * s["se"]; return ("มีกำไรจริง" if lo > 0 else "ไม่มีกำไร" if hi <= 0 else "บอกไม่ได้"), lo, hi, net + .39, day
+    net = np.array([t["pnl"] for t in tr]); day = np.array([t["exit"].toordinal() for t in tr]); s = R.T.tally(R.SimpleNamespace(day=day), np.arange(len(net)), net + .39, net, net + .11, np.arange(len(net))); q = stats.t.ppf(1 - share, s["days"] - 1); lo, hi = s["net"] - q * s["se"], s["low"] + q * s["se"]; k = np.arange(len(net)); lo = R.low39(R.SimpleNamespace(desk=R.SimpleNamespace(day=day), fresh=np.zeros(len(net), bool)), np.c_[k, k, k, net + .39, net, net + .11], s) if share == PART_ else lo; return ("มีกำไรจริง" if lo > 0 else "ไม่มีกำไร" if hi <= 0 else "บอกไม่ได้"), lo, hi, net + .39, day
 
 
 def catch(tr, op, a, b, quick=False):
@@ -59,7 +60,7 @@ def world(z):
     """หนึ่งระบบสมมติผ่านการตัดสินจริงทั้งสามราคา (worth.assess และ worth.final) → ผลเป็นพจนานุกรม · z = (เลขสุ่ม, ไม้ต่อสัปดาห์, กำไรสุทธิจริงหรือฟังก์ชัน, ชนิด, ส่วนแบ่ง, รวมขั้นยืนยันไหม)"""
     import goal_measure as G, step5_sim as S5, worth as V
     seed, per, mean, kind, share, more = z; first = KIND[kind][0]; g = np.random.default_rng([seed, 293]); mean = SHAPE[mean[0]](*mean[1:]) if isinstance(mean, tuple) else (lambda y, v, m=mean: m); a, b = datetime(first, 1, 1), datetime(2021, 1, 1); start = G.monday(a) + timedelta(days=7 * (a.weekday() > 0)); weeks = (b - start).days // 7
-    tr, op, tag, wt = place(g, start, weeks, per, mean); at = [price(tr, k) for k in GOLD]; A = [gain(x, share) for x in at]; real = [x[0] for x in A]; say = [catch(x, op, a, b, True) if real[0] == V.REAL else G.UNK for x in at]; assert seed > 2 or all(catch(x, op, a, b) == catch(x, op, a, b, True) for x in at), "ทางลัดข้อโอกาสไม่ตรงตัวเต็ม"; _, lo, hi, gross, day = A[0]; r = V.assess(at[0], gross, gross - .28, day, tag, ([], []), real[0], lo, hi, say[0], None, a, b, more=False); f = V.final(r, len(set(zip(real, say))) > 1)
+    tr, op, tag, wt = place(g, start, weeks, per, mean); at = [price(tr, k) for k in GOLD]; A = [gain(x, share) for x in at]; real = [x[0] for x in A]; say = [catch(x, op, a, b, True) if real[0] == V.REAL else G.UNK for x in at]; assert seed > 2 or all(catch(x, op, a, b) == catch(x, op, a, b, True) for x in at), "ทางลัดข้อโอกาสไม่ตรงตัวเต็ม"; _, lo, hi, gross, day = A[0]; r = V.assess(at[0], gross, gross - .28, day, tag, ([], []), real[0], lo, hi, say[0], None, a, b, more=False, late=1., skip=G.YES); f = V.final(r, {n: (lambda m: dict(n=len(x), days=len(set(z[4].tolist())), each=m, late=m, real=z[0], chance=c, skip=G.YES, week=per, income=[0., m * per * 52, 0.]))(float(np.mean([t["pnl"] for t in x]))) for n, x, z, c in zip(("ต่ำ25", "สูง25"), at[1:], A[1:], [catch(x, op, a, b, True) for x in at[1:]] if real[0] == V.REAL else say[1:])})
     out = dict(base=real[0] == V.REAL, three=set(real) == {V.REAL}, pick=f["pick"], full=f["full"], short=r["short"] > 0, steady=r["steady"], pays=V.pays(r["n"], r["income"][0], r["income"][2], V.COST), high=r["group"]["ผันผวนสูง"]["said"], label="เคยไม่พอ" in V.first_line(r), alive=V.alive(r)); say5 = lambda v: v[1] == v[2] == G.YES
     if more: out.update({f"five{q}": bool(f["pick"] and say5(S5.judge(S5.arrays(*(lambda y: (price(y[0], 1.), y[1]))(place(g, G.monday(d) + timedelta(days=7), n, per, mean, q)), d, z), fast=True))) for q, d, z, n in ((1., datetime(2021, 1, 1), datetime(2027, 1, 1), 312), (.7, datetime(2003, 8, 1), datetime(2011, 1, 1), 386))})
     return out
@@ -96,6 +97,22 @@ def tests(n=200, pers=(4, 23)):
     print("WORTH", "FAIL" if bad else "PASS", bad or ""); return not bad
 
 
+def limits(zero=20000, skip=2000, W=312):
+    """§11.7 ข้อ 7 · เส้นตรึงก่อนรัน · ใช้ run29.low39 และ run29.edge ตัวจริง · เลขสุ่มแยกทุกช่อง · อัตราหลุดที่สูงกว่าค่าวิกฤตสองเท่าถูกจับราว 74% สามเท่า 99.9%"""
+    bad = []; at = np.arange(W)[:, None]; G_ = R.GOAL
+    def draw(g, per, mean): w = SLOTS[np.argsort(g.random((W, len(SLOTS))), 1)[:, :per]]; n = W * per; return (at * 7 + w // 1440).ravel(), mean + SD * (np.maximum(g.standard_t(5, n) / (5 / 3) ** .5, -2.5) - BASE[0]) / BASE[1]
+    for per in (4, 23):
+        g = np.random.default_rng([1107, per]); n = W * per; k = np.arange(n); hit = 0
+        for _ in range(zero): day, x = draw(g, per, .39); w = R.SimpleNamespace(desk=R.SimpleNamespace(day=day), fresh=np.zeros(n, bool)); hit += R.low39(w, np.c_[k, k, k, x, x - .39, x - .28], R.T.tally(w.desk, k, x, x - .39, x - .28, k)) > 0
+        ok = hit <= 29; bad += [] if ok else [f"กำไรศูนย์ {per} ไม้"]; print(f"{'ok  ' if ok else 'FAIL'} กำไรสุทธิศูนย์ {per} ไม้ต่อสัปดาห์: ได้มีกำไรจริง {hit} จาก {zero} (คาด {zero * PART_:.1f} ต้องไม่เกิน 29)", flush=True)
+    C = [(per, m, p) for per, m in ((23, .1), (23, .2), (100, .2)) for p in GOLD]
+    for j, (per, m, p) in enumerate(C):
+        g = np.random.default_rng([1108, j]); n = W * per; k = np.arange(n); hit = 0
+        for _ in range(skip): day, x = draw(g, per, m); x = x * p; hit += R.edge(R.SimpleNamespace(desk=R.SimpleNamespace(day=day)), k, x, x - .39, x - .28, k, len(R.SYSTEMS))[2] <= 0
+        want = float(stats.norm.cdf((.28 - m * p) / (SD * p / n ** .5) - stats.norm.ppf(1 - PART_))); lo, hi = stats.binom.ppf(.01 / len(C) / 2, skip, max(want - .03, 0)), stats.binom.ppf(1 - .01 / len(C) / 2, skip, min(want + .03, 1)); ok = lo <= hit <= hi; bad += [] if ok else [f"ไม้ที่ข้าม {per} {m} {p}"]; print(f"{'ok  ' if ok else 'FAIL'} ไม้ที่ข้าม {per} ต่อสัปดาห์ กำไรก่อนต้นทุน ${m:.2f} ราคาทอง {p:g} เท่า: ผ่าน {hit / skip:.1%} สูตร {want:.1%} (ต้องอยู่ใน {lo / skip:.1%}–{hi / skip:.1%})", flush=True)
+    print("LIMITS", "FAIL" if bad else "PASS", bad or ""); return not bad
+
+
 def chain(cells, a, b):
     """293: ระบบที่ดีจริงไปถึงแต่ละขั้นกี่ส่วน"""
     from multiprocessing import Pool
@@ -111,4 +128,5 @@ def chain(cells, a, b):
 
 if __name__ == "__main__" and sys.argv[1:2] == ["old"]: old(int(sys.argv[2]))
 if __name__ == "__main__" and sys.argv[1:2] == ["chain"]: chain(*map(int, sys.argv[2:5]))
+if __name__ == "__main__" and sys.argv[1:] == ["limits"]: sys.exit(0 if limits() else 1)
 if __name__ == "__main__" and sys.argv[1:2] == ["tests"]: sys.exit(0 if tests(int(sys.argv[2]) if len(sys.argv) > 2 else 200, tuple(map(int, sys.argv[3].split(","))) if len(sys.argv) > 3 else (4, 23)) else 1)
