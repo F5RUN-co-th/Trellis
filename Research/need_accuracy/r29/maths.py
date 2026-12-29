@@ -100,7 +100,7 @@ def exit_(w, C, *_, years=range(2013, 2021), groups=(False, True)):
         if total < 300: out.append(f"{name}: ไม้ {total} น้อยเกินไป"); continue
         r = X.bound(g, row, day, n); has = r["lo"] > 0; r2 = X.bound(net, row, day, n); out.append(f"{name}: ไม้เดิม {total:,} · ก่อนต้นทุน {r['mean']:+.3f} ขอบล่าง {r['lo']:+.3f} → {'ไม้เดิมมีกำไรก่อนต้นทุน ใช้ตอบเรื่องเงินได้' if has else 'ยังไม่มีไม้ที่ใช้ตอบเรื่องเงินได้ (ใช้คำตอบเรื่องแรงแทน)'} · สุทธิ {r2['mean']:+.3f} ขอบ {r2['lo']:+.3f} ถึง {r2['hi']:+.3f}")
         for m in X.WAYS:
-            d = [np.concatenate(z) for z in zip(*got[m, only])]; o = [np.concatenate(z) for z in zip(*own[m, only])]; r = note(f"ผลต่างเงิน {m} {name} (ดอลลาร์ต่อไม้)", X.bound(*d)); p = X.bound(*o); out.append(f"  {m}: ผลต่าง {X.answer(r)} {r['mean']:+.3f} ขอบ {r['lo']:+.3f} ถึง {r['hi']:+.3f} · กำไรเมื่อเลือกไม้ใหม่ {p['mean']:+.3f} ขอบ {p['lo']:+.3f} ถึง {p['hi']:+.3f} ต่อไม้ · ไม้ต่อปี {p['n'] / len(years):,.0f} จากเดิม {total / len(years):,.0f} · กำไรเล็กสุดที่จับได้ของผลต่าง ${(r['crit'] + .84) * r['se']:.3f}")
+            d = [np.concatenate(z) for z in zip(*got[m, only])]; o = [np.concatenate(z) for z in zip(*own[m, only])]; r = note(f"ผลต่างเงิน {m} {name} (ดอลลาร์ต่อไม้)", X.bound(*d)); p = X.bound(*o); out.append(f"  {m}: ผลต่าง {X.answer(r)} {r['mean']:+.3f} ขอบ {r['lo']:+.3f} ถึง {r['hi']:+.3f} · กำไรเมื่อเลือกไม้ใหม่ {p['mean']:+.3f} ขอบ {p['lo']:+.3f} ถึง {p['hi']:+.3f} ต่อไม้ · กำไรต่อปี ${p['mean'] * p['n'] / len(years):+,.0f} · ไม้ต่อปี {p['n'] / len(years):,.0f} จากเดิม {total / len(years):,.0f} (เสียโอกาส {total - p['n']:,.0f} ไม้) · กำไรเล็กสุดที่จับได้ของผลต่าง ${(r['crit'] + .84) * r['se']:.3f}")
     return out
 
 
@@ -142,7 +142,7 @@ def count(day, net, worst, on, first, last, ruin):
     k = on & np.isfinite(net) & (day >= first) & (day < last); at = np.round(day[k] * DAY); when = lambda d: V_.ZERO + V_.timedelta(days=float(d)); r = V_.survive(at, at + 1, net[k], np.maximum(-worst[k], 0), when(first), when(last)); return dict(n=int(k.sum()), short=r["short"], starts=r["starts"], ruin=float(ruin), year=float(net[k].sum() / V_.span(when(first), when(last))))
 
 
-def show(v): return f"จุดเริ่มที่ทุนไม่พอ {v['short']}/{v['starts']} โอกาสทุนหมด {v['ruin']:.1%} รายได้ต่อปี ${v['year']:+,.0f} ไม้จริง {v['n']}"
+def show(v): return f"จุดเริ่มที่ทุนไม่พอ {v['short']}/{v['starts']} โอกาสล้างใต้การสุ่มแบบนี้ {v['ruin']:.1%}{' (ก้อน 26 สัปดาห์ {:.1%} · 1 สัปดาห์ {:.1%})'.format(*v['both']) if 'both' in v else ''} รายได้ต่อปี ${v['year']:+,.0f} ไม้จริง {v['n']}"
 
 
 def tell(name, D, first, last, methods=GU.METHODS, n=3000):
@@ -150,7 +150,7 @@ def tell(name, D, first, last, methods=GU.METHODS, n=3000):
     y, c, s, day, net, worst, paid = D; worst = worst - PRICE / GOAL.LEV; col = lambda z: z[:, None]; on = GU.one(*(col(z) for z in (y, c, s, day, paid))); res = {}
     rule = lambda ix, dd: {"ไม่มีตัวคุม": ix >= 0, **{m: v for m, v in GU.one(np.where(ix < 0, np.nan, y[ix]), c[ix], s[ix], dd, paid[ix]).items() if m in methods}}; risk = [GU.ruins(rule, day, first, last, net, worst, b, n) for b in (26, 1)]
     for m in ("ไม่มีตัวคุม", *methods):
-        live = np.ones((len(y), 1), bool) if m == "ไม่มีตัวคุม" else on[m]; res[m] = count(day, net, worst, live[:, 0], first, last, max(r[m][0] for r in risk))
+        live = np.ones((len(y), 1), bool) if m == "ไม่มีตัวคุม" else on[m]; res[m] = count(day, net, worst, live[:, 0], first, last, max(r[m][0] for r in risk)); res[m]["both"] = [float(r[m][0]) for r in risk]
     return f"{name}: " + " · ".join(f"{m} {show(v)}" for m, v in res.items()), res
 
 
@@ -209,20 +209,20 @@ def guard40(w, C, *_, n=3000, part=200):
                 P = GU.paths(int((last - first) // 7), n, block); hit = 0
                 for b in range(0, n, part): ix, dd, f0 = GU.lay(day, first, last, P[b:b + part]); empty = ix < 0; W = GU.many(np.where(empty[:, :, None], 0, S[ix]).astype(np.int8), np.where(empty, np.nan, y[ix]), s[ix], c[ix], dd, paid[ix])[0 if name == "S3" else 1]; x, z = gain(W, ix); hit += int(GU.money(np.where(empty, np.nan, x), z, W != 0, f0)[1].sum())
                 hits.append(hit)
-        x, z = gain(way); R_[name] = count(day, x, z, way != 0, first, last, max(hits) / n if name in ("ไม่มีตัวคุม", "S3") else np.nan); out.append(f"  {name}: {show(R_[name])}")
+        x, z = gain(way); R_[name] = count(day, x, z, way != 0, first, last, max(hits) / n if name in ("ไม่มีตัวคุม", "S3") else np.nan); R_[name].update(dict(both=[h / n for h in hits]) if name in ("ไม่มีตัวคุม", "S3") else {}); out.append(f"  {name}: {show(R_[name])}")
     k = (paper[:, 0] != 0) & (np.arange(len(day)) >= a); R_["จริง"] = proven(gain(paper[:, 0])[0][k], day[k], len(C)); out.insert(1, "คำตอบ S3: " + judge([R_], "S3")); return out
 
 
 def first(w, C, *_, at=2011):
-    """294: ปี 2011 จับกำไร $0.39 ได้กี่ช่อง · ใช้จำนวนไม้และความแกว่งเท่านั้น"""
-    f = R.Fill(w); yes = tot = 0; size = []
+    """294: ปี 2011 จับกำไร $0.39 ได้กี่ช่อง · ใช้จำนวนไม้และความแกว่งเท่านั้น · ช่องที่ไม้ไม่ถึง 30 หรือคิดความคลาดไม่ได้ = จับไม่ได้ และอยู่ในตัวหาร"""
+    f = R.Fill(w); yes = tot = few = 0; size = []
     for c in C:
         if c["row"] not in FIXED or c.get("report") or c["pool"] == "I": continue
         row, i, g, _, _, x, st = f(c)[0][1]; q, free, _ = R.clockwork(w, c, row, i, x, st); k = R.single(q, free); k = k[(w.t[i[k]] >= R.year0(at)) & (w.t[i[k]] < R.year0(at + 1))]
-        if len(k) < 30: continue
-        r = T.tally(w.desk, i, g, g, g, k)
-        if np.isfinite(r["se"]): tot += 1; size.append((1.96 + .84) * r["se"]); yes += size[-1] <= .39
-    return [f"แถว 294 · ปี {at} ใช้เพิ่มหลักฐานได้ไหม (ไม่คำนวณกำไร)", f"{'ได้' if tot and yes >= tot / 2 else 'ไม่ได้'} · ช่องที่ปีเดียวจับกำไร $0.39 ได้ {yes} จาก {tot} ช่อง · กำไรเล็กสุดที่จับได้ ค่ากลาง ${np.median(size) if size else np.nan:.2f}"]
+        tot += 1; r = T.tally(w.desk, i, g, g, g, k) if len(k) >= 30 else dict(se=np.nan)
+        if np.isfinite(r["se"]): size.append((1.96 + .84) * r["se"]); yes += size[-1] <= .39
+        else: few += 1
+    return [f"แถว 294 · ปี {at} ใช้เพิ่มหลักฐานได้ไหม (ไม่คำนวณกำไร)", f"{'ได้' if tot and yes >= tot / 2 else 'ไม่ได้'} · ช่องที่ปีเดียวจับกำไร $0.39 ได้ {yes} จาก {tot} ช่อง (ในนั้น {few} ช่องไม้น้อยเกินคำนวณ นับว่าจับไม่ได้) · กำไรเล็กสุดที่จับได้ ค่ากลางของช่องที่คำนวณได้ {f'${np.median(size):.2f}' if size else 'ไม่มี'}"]
 
 
 def years_apart(seed=1):

@@ -67,7 +67,7 @@ def world(m1, data, fx, ag, old, fake=None):
     hours = np.array([float(r.split(",")[1]) for r in open(os.path.join(HERE, "..", "db1_cost.csv")).read().split()[1:]]); return World(t, P, V, sp, hours, X, calendar(cal))
 
 
-def blind(w):
+def blind(w, data=None):
     """จำนวนสัญญาณต่อช่องและต่อปี และเหตุที่ไม่มีไม้ · ไม่มีทิศ ไม่มีกำไร"""
     from run29 import cells
     yr = lambda q: np.asarray(q, "M8[m]").astype("M8[Y]").astype(int) + 1970; print("ทอง", len(w.t), "แท่ง", dict(zip(*(x.tolist() for x in np.unique(yr(w.t), return_counts=True)))))
@@ -79,11 +79,15 @@ def blind(w):
     for d in F.A: want[d["rows"][0]] = want.get(d["rows"][0], 0) + len(d["var"]) * len(d["enter"]) * len(d["leave"])
     for r in sorted(by):
         q = by[r]; n = [len(c["dec"]) for c in q]; ys = np.unique(np.concatenate([yr(c["dec"]) for c in q])) if sum(n) else [0]; px = [int((w.desk.open(c["dec"].astype(np.int64), c["out"].astype(np.int64))[2] > 0).sum()) for c in q] if r not in (235, 236) else [0]; print(f"แถว {r} ช่อง {len(q)} / นิยาม {want.get(r)} · สัญญาณ {min(n)}–{max(n)} · ปี {ys[0]}–{ys[-1]} · ไม่ได้เข้าเพราะราคา {max(px)}")
+    q, _, u = w.other["cot1"]; y = yr(q) >= 2012; print("แถว 308 รายงานตั้งแต่ปี 2012:", int(y.sum()), "ฉบับ · ตัดออก", int((y & ~u).sum()), "· ใช้", int((y & u).sum()))
+    if data:
+        z = [r.rstrip("\n").split(",") for r in open(os.path.join(data, "early.csv"))]; y = yr([int(r[0]) for r in z])
+        for k, s in ((6, 3), (10, 5), (14, 8)): v = np.array([float(r[k]) if r[k] else np.nan for r in z]); print(f"แถว 285 spread จริงค่ากลางที่วินาทีที่ {s} (เซนต์ต่อออนซ์ ใช้เทียบเท่านั้น)", {int(Y): float(np.nanmedian(v[y == Y])) for Y in np.unique(y)})
     print("แถวในนิยามที่ไม่มีช่อง", sorted(set(want) - set(by))); assert all(yr(c["dec"][-1]) < 2021 for c in C_ if len(c["dec"]))
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["blind"]: blind(world(*sys.argv[2:7]))
+    if sys.argv[1:2] == ["blind"]: blind(world(*sys.argv[2:7]), sys.argv[3])
     elif sys.argv[1:2] == ["fake"]:
         from collections import Counter
         from run29 import L, whole

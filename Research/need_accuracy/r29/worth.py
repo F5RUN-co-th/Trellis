@@ -17,7 +17,7 @@ PAYS, NOTPAY, MAYBE = "คุ้ม", "ไม่คุ้ม", "ยังบอ�
 PLUS, MINUS, LOSES, DARK = "กำไรเฉลี่ยเป็นบวก", "เฉลี่ยติดลบ", "ขาดทุนในสภาวะนี้", "ยังไม่รู้"
 VOL, TREND = ("ผันผวนต่ำ", "ผันผวนกลาง", "ผันผวนสูง"), ("ขาลง", "ออกข้าง", "ขาขึ้น"); BACK, EDGE, FEW = 60, .5, 30
 UNSEEN, UNSURE = "ยังไม่ได้ตรวจ", "บอกไม่ได้"                                    # UNSEEN = คำตอบเรื่องไม้ที่ข้ามของสูตรเดี่ยว (แผน §11.2)
-FULL, PART = "ถึงเป้าครบ", "ผ่านทุกข้อที่วัดได้ ยังไม่รู้ในสภาวะ "
+FULL, PART = "ถึงเป้าครบในปีที่ทดสอบ ยังไม่ได้ตรวจตลาดต่างยุค", "ผ่านทุกข้อที่วัดได้ ยังไม่รู้ในสภาวะ "
 ALONE = "ผลเฉพาะราคาทองนี้ ไม่ใช่คำตัดสิน (คำตัดสินดูครบสามราคาใน report.md) · "            # final ที่ไม่ได้รับราคาอื่น ห้ามพิมพ์คำว่าวินเลือกได้หรือถึงเป้าครบ
 SPOT = {"ฐาน": "ทองปัจจุบัน", "ต่ำ25": "ทอง −25%", "สูง25": "ทอง +25%"}; NONE = "ยังไม่มีผล"
 
@@ -225,7 +225,7 @@ def checks(M):
     r = run([], A, B, real="ไม่มีระบบรวม (ไม่มีไม้)", chance="ไม่มีไม้", lo=np.nan, hi=np.nan); ok("ไม่มีไม้", M.alive(r) == "รอด แต่ไม่คุ้ม" and r["short"] == 0 and r["income"] == [0., 0., 0.] and not M.final(r)["pick"] and len(M.story(r)) > 8)
     g = np.array([1., -1.] * 40); d = np.arange(80); z = lambda net, k=80: M.band(d, net[:k] + .39, net[:k], net[:k] + .11, np.arange(k))["said"]; e = 80 ** .5 * 1.990 / 79 ** .5 / 80 ** .5                            # ครึ่งช่วง = 1.990 ÷ √79 = 0.2239
     ok("สี่คำตอบของสภาวะ", [z(g + .1), z(g - .05), z(g - .30), z(g + 3, 29)] == [PLUS, MINUS, MINUS, DARK] and z(g - .36) == LOSES); ok("ขอบของสภาวะ", abs(M.band(d, g + .39, g, g + .11, d)["hi"] - .11 - e) < 1e-3 and abs(M.band(d, g + .39, g, g + .11, d)["lo"] + e) < 1e-3)
-    tr = [T_(D(2015, 1, 5) + timedelta(hours=8 * k), 1, 2., 3.) for k in range(1800)]; day = np.arange(1800) // 3; tag = np.arange(1800) // 3 % 3, np.arange(1800) // 9 % 3; r = run(tr, A, B, tag=tag, day=day); ok("ถึงเป้าครบ", M.final(r, {}) == dict(pick=True, full=True, flip=[], lack=[], said=FULL) and M.first_line(r, {}).startswith("**ถึงเป้าครบ**")); ok("ผลราคาเดียวไม่มีคำตัดสิน", all(z.startswith(M.ALONE) and not any(x in z for x in (FULL, "วินเลือกได้", "ยังเลือกไม่ได้")) for z in (M.final(v)["said"] for v in (r, dict(r, chance=G.NO), dict(r, steady=MIDDLE)))))
+    tr = [T_(D(2015, 1, 5) + timedelta(hours=8 * k), 1, 2., 3.) for k in range(1800)]; day = np.arange(1800) // 3; tag = np.arange(1800) // 3 % 3, np.arange(1800) // 9 % 3; r = run(tr, A, B, tag=tag, day=day); ok("ถึงเป้าครบ", M.final(r, {}) == dict(pick=True, full=True, flip=[], lack=[], said=FULL) and M.first_line(r, {}).startswith(f"**{FULL}**") and "ต่างยุค" in FULL); ok("ผลราคาเดียวไม่มีคำตัดสิน", all(z.startswith(M.ALONE) and not any(x in z for x in (FULL, "วินเลือกได้", "ยังเลือกไม่ได้")) for z in (M.final(v)["said"] for v in (r, dict(r, chance=G.NO), dict(r, steady=MIDDLE)))))
     def halt(**k):
         try: M.final(dict(r, **k)); return False
         except SystemExit as e: return "ไม่มีข้อมูล" in str(e)
