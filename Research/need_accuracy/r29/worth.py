@@ -18,6 +18,8 @@ PLUS, MINUS, LOSES, DARK = "กำไรเฉลี่ยเป็นบวก"
 VOL, TREND = ("ผันผวนต่ำ", "ผันผวนกลาง", "ผันผวนสูง"), ("ขาลง", "ออกข้าง", "ขาขึ้น"); BACK, EDGE, FEW = 60, .5, 30
 UNSEEN, UNSURE = "ยังไม่ได้ตรวจ", "บอกไม่ได้"                                    # UNSEEN = คำตอบเรื่องไม้ที่ข้ามของสูตรเดี่ยว (แผน §11.2)
 FULL, PART = "ถึงเป้าครบ", "ผ่านทุกข้อที่วัดได้ ยังไม่รู้ในสภาวะ "
+ALONE = "ผลเฉพาะราคาทองนี้ ไม่ใช่คำตัดสิน (คำตัดสินดูครบสามราคาใน report.md) · "            # final ที่ไม่ได้รับราคาอื่น ห้ามพิมพ์คำว่าวินเลือกได้หรือถึงเป้าครบ
+SPOT = {"ฐาน": "ทองปัจจุบัน", "ต่ำ25": "ทอง −25%", "สูง25": "ทอง +25%"}; NONE = "ยังไม่มีผล"
 
 
 def stamp(d): return (d - ZERO) / timedelta(minutes=1)
@@ -120,23 +122,30 @@ def extra(tr, net, gross, a, b, m, by, day, low, wtag, group):
     Y = np.array([t["entry"].year for t in tr]); return dict(fee=fee, grow=m["grow"] if m and "grow" in m else None, cost=paid, ratio=float(net.mean()) / paid if paid else None, hold=float(np.median(held)), week=len(tr) / len(pnl), good_months=float((mo > 0).mean()), worst_month=float(mo.min()), under_days=under / DAY, top=float(top / net.sum()) if net.sum() > 0 else None, each_year={int(y): band(day, gross, net, low, np.flatnonzero(Y == y)) for y in np.unique(Y)})
 
 
+def spot(n): return SPOT.get(n, n)                                                 # ชื่อราคาที่วินอ่าน · ชื่อโฟลเดอร์คงเดิม
+
+
+def need(at, v, *K):
+    gone = [k for k in K if v.get(k) is None or v[k] == "" or v[k] != v[k]]
+    if gone: raise SystemExit(f"STOP {at}ไม่มีข้อมูล {', '.join(gone)} จึงตัดสินไม่ได้")
+
+
 def other(name, v):
     """กติกาของราคาทองอื่น ต่อตัวที่มีกำไรจริงที่ราคาฐาน ตามลำดับในแผน §11.2 · v = บันทึกของ assess หรือ dict(n, days) เมื่อราคานั้นไม่มีไม้ หรือ None เมื่อยังไม่มีผล → (เหตุที่เลือกไม่ได้, เหตุที่ยังไม่ครบ) · ข้อมูลขาด = หยุด"""
-    at = f"ที่ราคา{name} "
-    if v is None: return [at + "ยังไม่มีผล"], []
-    def need(*K):
-        gone = [k for k in K if v.get(k) is None or v[k] == "" or v[k] != v[k]]
-        if gone: raise SystemExit(f"STOP {at}ไม่มีข้อมูล {', '.join(gone)} จึงตัดสินไม่ได้")
-    need("n", "days")
+    at = f"ที่ราคา{spot(name)} "
+    if v is None: return [at + NONE], []
+    need(at, v, "n", "days")
     if v["days"] < FEW: return [at + f"มีไม้น้อยกว่า {FEW} วัน ({v['n']} ไม้)"], []
-    need("each", "late", "real", "chance", "skip"); sure = v["real"] == REAL
+    need(at, v, "each", "late", "real", "chance", "skip"); sure = v["real"] == REAL
     return [at + x for bad, x in ((v["each"] <= 0, f"กำไรเฉลี่ย ${v['each']:+.2f}"), (v["late"] <= 0, f"กำไรเฉลี่ยเมื่อเข้าช้า 1 นาที ${v['late']:+.2f}"), (not sure and not v["real"].startswith(UNSURE), v["real"]), (v["chance"] == G.NO, "ไม้ในโอกาสไม่ผ่าน"), (v["skip"] == G.NO, "ข้ามโอกาสที่มีกำไรจริง")) if bad], \
         [at + x for bad, x in ((not sure, "ยังพิสูจน์กำไรไม่ได้"), (v["chance"] != G.YES, f"ไม้ในโอกาส: {v['chance']}"), (v["skip"] != G.YES, f"ไม้ที่ข้าม: {v['skip']}")) if bad]
 
 
 def final(r, others=None, cost=None):
     """สองคำตอบสุดท้าย (แผน §4.3 และ §11.2) · r = บันทึกที่ราคาฐาน · others = {ราคาอื่น: บันทึก} · วินเลือกได้ = กำไรจริงที่ฐาน ไม้ในโอกาสผ่าน ไม่พบว่าข้ามไม้มีกำไร มีไม้ ผ่านกติกาของราคาอื่น และไม่ "ไม่คุ้ม" ที่ค่าเครื่องจริงซึ่งวินให้
-    ถึงเป้าครบ = ต้องมีคำตอบว่าผ่านทุกข้อ "บอกไม่ได้" และ "ยังไม่ได้ตรวจ" ไม่นับว่าผ่าน · flip = เหตุที่เลือกไม่ได้เพราะราคาทองอื่น"""
+    ถึงเป้าครบ = ต้องมีคำตอบว่าผ่านทุกข้อ "บอกไม่ได้" และ "ยังไม่ได้ตรวจ" ไม่นับว่าผ่าน · flip = เหตุที่เลือกไม่ได้เพราะราคาทองอื่น · lack = ทุกข้อที่ขาด
+    ไม่ส่ง others = ดูราคาเดียว: ข้อความขึ้นต้นด้วย ALONE และไม่มีคำตัดสิน ผู้เรียกใหม่จึงพิมพ์คำตัดสินผิดไม่ได้ · มีกำไรจริงที่ฐานแต่ค่าใดว่าง = หยุด"""
+    if r["real"] == REAL: need("ที่ราคานี้ ", r, "n", "each", "late", "chance", "skip")
     cost = WIN_COST if cost is None else cost; at = COST if cost is None else cost; word = pays(r["n"], r["income"][0], r["income"][2], at); stop = []
     if not r["n"]: stop.append("ไม่มีไม้")
     if r["real"] != REAL: stop.append(f"กำไร: {r['real']}")
@@ -146,7 +155,11 @@ def final(r, others=None, cost=None):
     if cost is not None and word == NOTPAY: stop.append(f"ไม่คุ้มที่ค่าเครื่องจริง ${cost:g} ต่อเดือน")
     lack = stop + ([f"ไม้ที่ข้าม: {r['skip']}"] if r["skip"] not in (G.YES, G.NO) else []) + [x for _, b in far for x in b] + ([f"ทุน $100 เคยไม่พอ {r['short']} จาก {r['starts']} จุดเริ่ม"] if r["short"] else []) + [f"{k}: {v['said']}" for k, v in r["group"].items() if v["said"] in (LOSES, MINUS)] + ([r["steady"]] if r["steady"] != STEADY else []) + ([f"{word} (${at:g} ต่อเดือน)"] if word != PAYS else [])
     dark = [k for k, v in r["group"].items() if v["said"] == DARK] + ([f"ไม้ {r['untagged']} ไม้ที่ไม่มีข้อมูลก่อนหน้า"] if r["untagged"] else []); pick = not stop
-    return dict(pick=pick, full=not lack and not dark, flip=flip, said=PART + " ".join(dark) if not lack and dark else FULL if not lack else ("วินเลือกได้ แต่ยังขาด: " if pick else "ยังเลือกไม่ได้: ") + " · ".join(lack))
+    said = PART + " ".join(dark) if not lack and dark else ("ผ่านทุกข้อ" if others is None else FULL) if not lack else ("ขาด: " if others is None else "วินเลือกได้ แต่ยังขาด: " if pick else "ยังเลือกไม่ได้: ") + " · ".join(lack)
+    return dict(pick=pick, full=not lack and not dark, flip=flip, lack=lack + [PART + x for x in dark], said=(ALONE if others is None else "") + said)
+
+
+def label(flip): return "" if not flip else " · **ตกที่ราคาทองอื่น**" if any(not x.endswith(NONE) for x in flip) else " · **ยังไม่มีผลครบสามราคา**"          # ป้ายของระบบและสูตร
 
 
 def alive(r, cost=COST):
@@ -168,7 +181,8 @@ def missed(r):
 def golds(r, others):
     """ผลที่ราคาทองทุกค่า และราคาทองที่กำไรเฉลี่ยหมด (รายงาน ไม่ใช้ตัดสิน)"""
     def one(n, v):
-        if v is None: return f"ราคา{n}: ยังไม่มีผล"
+        n = spot(n)
+        if v is None: return f"ราคา{n}: {NONE}"
         if not v["n"] or "each" not in v: return f"ราคา{n}: {v['n']} ไม้"
         late = "ไม่รู้" if v["late"] is None or v["late"] != v["late"] else f"${v['late']:+.2f}"; return f"ราคา{n}: กำไรเฉลี่ย ${v['each']:+.2f} (เข้าช้า {late}){' ยังพิสูจน์ไม่ได้' if v['each'] > 0 and v['real'].startswith(UNSURE) else ''} · {v['week']:.1f} ไม้ต่อสัปดาห์ · ${v['income'][1]:+,.0f} ต่อปี · {v['real']} · ไม้ในโอกาส {v['chance']} · ไม้ที่ข้าม {v['skip']}"
     end = f" · กำไรเฉลี่ยหมดเมื่อทองราว ${r['gold'] * r['cost'] / (r['each'] + r['cost']):,.0f} (คิดจากไม้ชุดเดิม)" if r["n"] and r["each"] > 0 else ""; return " | ".join(one(n, v) for n, v in {"ฐาน": r, **others}.items()) + end
@@ -211,11 +225,15 @@ def checks(M):
     r = run([], A, B, real="ไม่มีระบบรวม (ไม่มีไม้)", chance="ไม่มีไม้", lo=np.nan, hi=np.nan); ok("ไม่มีไม้", M.alive(r) == "รอด แต่ไม่คุ้ม" and r["short"] == 0 and r["income"] == [0., 0., 0.] and not M.final(r)["pick"] and len(M.story(r)) > 8)
     g = np.array([1., -1.] * 40); d = np.arange(80); z = lambda net, k=80: M.band(d, net[:k] + .39, net[:k], net[:k] + .11, np.arange(k))["said"]; e = 80 ** .5 * 1.990 / 79 ** .5 / 80 ** .5                            # ครึ่งช่วง = 1.990 ÷ √79 = 0.2239
     ok("สี่คำตอบของสภาวะ", [z(g + .1), z(g - .05), z(g - .30), z(g + 3, 29)] == [PLUS, MINUS, MINUS, DARK] and z(g - .36) == LOSES); ok("ขอบของสภาวะ", abs(M.band(d, g + .39, g, g + .11, d)["hi"] - .11 - e) < 1e-3 and abs(M.band(d, g + .39, g, g + .11, d)["lo"] + e) < 1e-3)
-    tr = [T_(D(2015, 1, 5) + timedelta(hours=8 * k), 1, 2., 3.) for k in range(1800)]; day = np.arange(1800) // 3; tag = np.arange(1800) // 3 % 3, np.arange(1800) // 9 % 3; r = run(tr, A, B, tag=tag, day=day); ok("ถึงเป้าครบ", M.final(r) == dict(pick=True, full=True, flip=[], said=FULL) and M.first_line(r).startswith("**ถึงเป้าครบ**"))
-    ok("ขึ้นกับราคาทอง", not M.final(r, {"ต่ำ25": dict(r, each=-.1)})["pick"] and M.final(r, {"ต่ำ25": r, "สูง25": r})["full"]); z = dict(n=9, lo=-.2, hi=.1, find=.3); ok("ข้อความไม้ที่ข้าม", "สูงสุดราว $0 ต่อปี" in M.missed(dict(r, skip=G.UNK, miss=z)) and "ระหว่าง $-0.20 ($0.39) ถึง $+0.10" in M.missed(dict(r, skip=G.UNK, miss=z)) and "คิดขอบไม่ได้" in M.missed(dict(r, skip=G.UNK, miss=dict(z, lo=np.nan))) and M.missed(dict(r, miss=dict(n=0))) == "ไม่มีไม้ที่ข้าม"); ok("ราคาทองที่กำไรหมด", f"ทองราว ${2000 * .39 / 2.39:,.0f} " in M.golds(r, {})); ok("ค่าเครื่องจริงของวิน", not M.final(dict(r, income=[1, 2, 100]), cost=15.)["pick"] and M.final(dict(r, income=[1, 2, 100]))["pick"] and not M.final(dict(r, income=[1, 2, 100]))["full"])
+    tr = [T_(D(2015, 1, 5) + timedelta(hours=8 * k), 1, 2., 3.) for k in range(1800)]; day = np.arange(1800) // 3; tag = np.arange(1800) // 3 % 3, np.arange(1800) // 9 % 3; r = run(tr, A, B, tag=tag, day=day); ok("ถึงเป้าครบ", M.final(r, {}) == dict(pick=True, full=True, flip=[], lack=[], said=FULL) and M.first_line(r, {}).startswith("**ถึงเป้าครบ**")); ok("ผลราคาเดียวไม่มีคำตัดสิน", all(z.startswith(M.ALONE) and not any(x in z for x in (FULL, "วินเลือกได้", "ยังเลือกไม่ได้")) for z in (M.final(v)["said"] for v in (r, dict(r, chance=G.NO), dict(r, steady=MIDDLE)))))
+    def halt(**k):
+        try: M.final(dict(r, **k)); return False
+        except SystemExit as e: return "ไม่มีข้อมูล" in str(e)
+    ok("ค่าว่างที่ราคาฐานต้องหยุด", all(halt(**k) for k in (dict(late=None), dict(late=np.nan), dict(skip=None), dict(chance="")))); ok("ป้าย", [M.label(M.final(r, z)["flip"]) for z in ({}, {"ต่ำ25": None}, {"ต่ำ25": None, "สูง25": dict(r, each=-.1)})] == ["", " · **ยังไม่มีผลครบสามราคา**", " · **ตกที่ราคาทองอื่น**"])
+    ok("ตกที่ราคาทองอื่น", not M.final(r, {"ต่ำ25": dict(r, each=-.1)})["pick"] and M.final(r, {"ต่ำ25": r, "สูง25": r})["full"]); z = dict(n=9, lo=-.2, hi=.1, find=.3); ok("ข้อความไม้ที่ข้าม", "สูงสุดราว $0 ต่อปี" in M.missed(dict(r, skip=G.UNK, miss=z)) and "ระหว่าง $-0.20 ($0.39) ถึง $+0.10" in M.missed(dict(r, skip=G.UNK, miss=z)) and "คิดขอบไม่ได้" in M.missed(dict(r, skip=G.UNK, miss=dict(z, lo=np.nan))) and M.missed(dict(r, miss=dict(n=0))) == "ไม่มีไม้ที่ข้าม"); ok("ราคาทองที่กำไรหมด", f"ทองราว ${2000 * .39 / 2.39:,.0f} " in M.golds(r, {})); ok("ค่าเครื่องจริงของวิน", not M.final(dict(r, income=[1, 2, 100]), cost=15.)["pick"] and M.final(dict(r, income=[1, 2, 100]))["pick"] and not M.final(dict(r, income=[1, 2, 100]))["full"])
     for name, x in (("กำไรบอกไม่ได้", dict(real="บอกไม่ได้")), ("โอกาสไม่ผ่าน", dict(chance=G.NO))): ok(name, not M.final(dict(r, **x))["pick"] and not M.final(dict(r, **x))["full"])
     ok("ก้ำกึ่งไม่ถึงเป้าครบ", not M.final(dict(r, steady=MIDDLE))["full"] and M.final(dict(r, steady=MIDDLE))["pick"])
-    t0 = np.where(np.arange(1800) < 60, 2, np.arange(1800) // 3 % 2); s = M.final(run(tr, A, B, tag=(t0, tag[1]), day=day)); ok("สภาวะที่ไม้น้อยห้ามถึงเป้าครบ", not s["full"] and s["pick"] and s["said"] == PART + "ผันผวนสูง")
+    t0 = np.where(np.arange(1800) < 60, 2, np.arange(1800) // 3 % 2); s = M.final(run(tr, A, B, tag=(t0, tag[1]), day=day)); ok("สภาวะที่ไม้น้อยห้ามถึงเป้าครบ", not s["full"] and s["pick"] and s["said"] == M.ALONE + PART + "ผันผวนสูง")
     t2 = [dict(t, pnl=t["pnl"] - (2.1 + (k % 2 * 8 - 4) if g_ == 2 else 0)) for k, (t, g_) in enumerate(zip(tr, tag[0]))]; q = run(t2, A, B, tag=tag, day=day); s = M.final(q); ok("เฉลี่ยติดลบห้ามถึงเป้าครบ", q["group"]["ผันผวนสูง"]["said"] == MINUS and not s["full"] and s["pick"] and "ผันผวนสูง: เฉลี่ยติดลบ" in s["said"])
     # สภาวะก่อนเข้า: ราคานิ่งแล้วกระโดดที่แท่งเข้า
     n = 1300; days = np.arange(16436 - 1200, 16436 + 100); t = (days[:, None] * 1440 + np.array([60, 61])).ravel(); g = np.random.default_rng(1); c = np.exp(np.cumsum(g.normal(0, .01, n))); c[-1] = c[-2] * 3; P = np.repeat(c, 2); v = g.uniform(1, 2, len(t)); w = SimpleNamespace(t=t, P=np.array([P] * 4), desk=SimpleNamespace(v=v, day=t // 1440, days=days)); x = M.Tags(w); i = len(t) - 2; u = np.diff(np.log(c))[-61:-1]; hand = np.log(c[-2] / c[-62]) / (u.std(ddof=1) * 60 ** .5)
@@ -230,7 +248,7 @@ def checks(M):
 WRONG = (("ลืมเงินลอยระหว่างถือ", 't["worst"] + t["price"] / LEV', 't["price"] / LEV'), ("ลืม margin", 't["worst"] + t["price"] / LEV * t["lot"] / .01', 't["worst"]'), ("เดินต่อหลังทุนหมด", "e = dead[0] + 1 if len(dead) else len(u)", "e = len(u)"), ("จุดเริ่มใหม่รวมไม้ที่ค้าง", "np.flatnonzero((entry < s) & (exit >= s))", "()"), ("นับจุดที่เดินไม่ครบ", "ok = np.array([later(s, y) <= b for s in S])", "ok = np.ones(len(S), bool)"),
          ("หารด้วยปีที่มีไม้", "* n / span(a, b)", "* n / 1"), ("หัก spread สองครั้ง", 'net = col(lambda t: stamp(t["entry"])), col(lambda t: stamp(t["exit"])), col(lambda t: t["pnl"])', 'net = col(lambda t: stamp(t["entry"])), col(lambda t: stamp(t["exit"])), col(lambda t: t["pnl"] - t["cost"])'), ("ใช้กำไรเฉลี่ยแทนขอบที่หักการเลือก", "for v in (lo39, each, hi28)]", "for v in (each, each, hi28)]"),
          ("แนวโน้มใช้ราคาหลังเข้า", "(c[d - 1] - c[d - 1 - BACK])", "(c[d] - c[d - BACK])"), ("ตัดปีแย่สุด", "- max(by[y] for y in full)", "- min(by[y] for y in full)"), ("ปีไม่มีไม้เป็นปีกำไร", "sum(by[y] > 0 for y in full)", "sum(by[y] >= 0 for y in full)"), ("ขอบบนคิดที่ $0.39", 'hi=float(s["low"]', 'hi=float(s["net"]'), ("สภาวะไม้น้อยได้ถึงเป้าครบ", "full=not lack and not dark", "full=not lack"),
-         ("หมดหลังเดือนที่ 12 ไม่ถูกนับ", "short=int(dead.sum())", "short=int(seen.sum())"), ("เฉลี่ยติดลบถึงเป้าครบ", 'in (LOSES, MINUS)]', 'in (LOSES,)]'), ("ปีไม่เต็มนับเป็นปี", "if a <= datetime(k, 1, 1) and", "if"), ("ไม่ดูข้อโอกาส", 'if r["chance"] != G.YES:', "if False:"))
+         ("หมดหลังเดือนที่ 12 ไม่ถูกนับ", "short=int(dead.sum())", "short=int(seen.sum())"), ("เฉลี่ยติดลบถึงเป้าครบ", 'in (LOSES, MINUS)]', 'in (LOSES,)]'), ("ปีไม่เต็มนับเป็นปี", "if a <= datetime(k, 1, 1) and", "if"), ("ไม่ดูข้อโอกาส", 'if r["chance"] != G.YES:', "if False:"), ("ผลราคาเดียวพิมพ์คำตัดสิน", '("ผ่านทุกข้อ" if others is None else FULL)', "FULL"), ("ค่าว่างที่ราคาฐานผ่านเงียบ", 'if r["real"] == REAL: need(', "if False: need("))
 
 
 def selftest():

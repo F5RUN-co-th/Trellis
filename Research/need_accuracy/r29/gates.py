@@ -102,14 +102,21 @@ def limits(zero=20000, skip=2000, W=312):
     bad = []; at = np.arange(W)[:, None]; G_ = R.GOAL
     def draw(g, per, mean): w = SLOTS[np.argsort(g.random((W, len(SLOTS))), 1)[:, :per]]; n = W * per; return (at * 7 + w // 1440).ravel(), mean + SD * (np.maximum(g.standard_t(5, n) / (5 / 3) ** .5, -2.5) - BASE[0]) / BASE[1]
     for per in (4, 23):
-        g = np.random.default_rng([1107, per]); n = W * per; k = np.arange(n); hit = 0
-        for _ in range(zero): day, x = draw(g, per, .39); w = R.SimpleNamespace(desk=R.SimpleNamespace(day=day), fresh=np.zeros(n, bool)); hit += R.low39(w, np.c_[k, k, k, x, x - .39, x - .28], R.T.tally(w.desk, k, x, x - .39, x - .28, k)) > 0
+        g = np.random.default_rng([1107, per]); n = W * per; k = np.arange(n); hit = miss = apart = 0
+        for _ in range(zero): day, x = draw(g, per, .39); w = R.SimpleNamespace(desk=R.SimpleNamespace(day=day), fresh=np.zeros(n, bool)); lo = R.low39(w, np.c_[k, k, k, x, x - .39, x - .28], R.T.tally(w.desk, k, x, x - .39, x - .28, k)); lo2 = R.edge(w, k, x, x - .39, x - .28, k, len(R.SYSTEMS))[1]; hit += lo > 0; miss += lo2 > 0; apart += abs(lo - lo2) > 1e-9
+        ok = miss <= 29 and not apart; bad += [] if ok else [f"ไม้ที่ข้ามกำไรศูนย์ {per} ไม้"]; print(f"{'ok  ' if ok else 'FAIL'} ไม้ที่ข้ามกำไรสุทธิศูนย์ {per} ไม้ต่อสัปดาห์: ได้ข้ามไม้มีกำไรจริง {miss} จาก {zero} (ต้องไม่เกิน 29) · ขอบล่างของ edge ต่างจาก low39 {apart} ครั้ง (ต้อง 0)", flush=True)
         ok = hit <= 29; bad += [] if ok else [f"กำไรศูนย์ {per} ไม้"]; print(f"{'ok  ' if ok else 'FAIL'} กำไรสุทธิศูนย์ {per} ไม้ต่อสัปดาห์: ได้มีกำไรจริง {hit} จาก {zero} (คาด {zero * PART_:.1f} ต้องไม่เกิน 29)", flush=True)
     C = [(per, m, p) for per, m in ((23, .1), (23, .2), (100, .2)) for p in GOLD]
+    false = 0
     for j, (per, m, p) in enumerate(C):
         g = np.random.default_rng([1108, j]); n = W * per; k = np.arange(n); hit = 0
-        for _ in range(skip): day, x = draw(g, per, m); x = x * p; hit += R.edge(R.SimpleNamespace(desk=R.SimpleNamespace(day=day)), k, x, x - .39, x - .28, k, len(R.SYSTEMS))[2] <= 0
+        for _ in range(skip): day, x = draw(g, per, m); x = x * p; e = R.edge(R.SimpleNamespace(desk=R.SimpleNamespace(day=day)), k, x, x - .39, x - .28, k, len(R.SYSTEMS)); hit += e[2] <= 0; false += e[1] > 0
         want = float(stats.norm.cdf((.28 - m * p) / (SD * p / n ** .5) - stats.norm.ppf(1 - PART_))); lo, hi = stats.binom.ppf(.01 / len(C) / 2, skip, max(want - .03, 0)), stats.binom.ppf(1 - .01 / len(C) / 2, skip, min(want + .03, 1)); ok = lo <= hit <= hi; bad += [] if ok else [f"ไม้ที่ข้าม {per} {m} {p}"]; print(f"{'ok  ' if ok else 'FAIL'} ไม้ที่ข้าม {per} ต่อสัปดาห์ กำไรก่อนต้นทุน ${m:.2f} ราคาทอง {p:g} เท่า: ผ่าน {hit / skip:.1%} สูตร {want:.1%} (ต้องอยู่ใน {lo / skip:.1%}–{hi / skip:.1%})", flush=True)
+    ok = not false; bad += [] if ok else ["ไม้ที่ข้ามขาดทุนแต่ได้มีกำไร"]; print(f"{'ok  ' if ok else 'FAIL'} ไม้ที่ข้ามขาดทุนสุทธิทั้งเก้าช่อง: ได้ข้ามไม้มีกำไรจริง {false} จาก {skip * len(C)} (ต้อง 0)", flush=True)
+    for j, per in enumerate((4, 23, 100)):                                                             # กำไรสุทธิเท่าขนาดที่ควรจับได้ 80% · คิดจากสูตร ไม่ใช้เลขปัด
+        g = np.random.default_rng([1109, j]); n = W * per; k = np.arange(n); z = stats.norm.ppf(1 - PART_); m = float((z + .84) * SD / n ** .5); hit, find = 0, []
+        for _ in range(skip): day, x = draw(g, per, m + .39); e = R.edge(R.SimpleNamespace(desk=R.SimpleNamespace(day=day)), k, x, x - .39, x - .28, k, len(R.SYSTEMS)); hit += e[1] > 0; find.append(e[3])
+        want = float(stats.norm.cdf(.84)); lo, hi = stats.binom.ppf(.01 / 3 / 2, skip, want - .03), stats.binom.ppf(1 - .01 / 3 / 2, skip, want + .03); off = float(np.mean(find)) / m - 1; ok = lo <= hit <= hi and abs(off) <= .03; bad += [] if ok else [f"จับไม้ที่ข้ามมีกำไร {per} ไม้"]; print(f"{'ok  ' if ok else 'FAIL'} ไม้ที่ข้าม {per} ต่อสัปดาห์ กำไรสุทธิ ${m:.4f}: จับได้ {hit / skip:.1%} สูตร {want:.1%} (ต้องอยู่ใน {lo / skip:.1%}–{hi / skip:.1%}) · กำไรเล็กสุดที่รายงานต่างจากจริง {off:+.1%} (ไม่เกิน 3%)", flush=True)
     print("LIMITS", "FAIL" if bad else "PASS", bad or ""); return not bad
 
 
@@ -117,7 +124,7 @@ def chain(cells, a, b):
     """293: ระบบที่ดีจริงไปถึงแต่ละขั้นกี่ส่วน"""
     from multiprocessing import Pool
     import worth as V
-    print(f"ไม้สมมติ ไม่ใช่ทอง · {b - a} ระบบต่อบรรทัด · ความแกว่ง ${SD} ต่อไม้ · ขั้นยืนยัน = วินเลือกได้แล้วยืนยันกำไรที่ $0.39 · ข้อสอบหลัก 2021–2026 แท่งเต็ม · ข้อสอบเสริม 2003–2010 แท่งบาง 70%\n| ชนิด | ไม้ต่อสัปดาห์ | กำไรสุทธิจริงต่อไม้ | ต่อปี | มีกำไรจริงที่ราคาฐาน | ทั้งสามราคา | วินเลือกได้ | ถึงเป้าครบ | ทุนเคยไม่พอเมื่อเผื่อ stop | สม่ำเสมอ | คุ้มที่ ${V.COST:g} | ยืนยันกำไร ข้อสอบหลัก | ข้อสอบเสริม |\n|" + "---|" * 13, flush=True)
+    print(f"ไม้สมมติ ไม่ใช่ทอง · {b - a} ระบบต่อบรรทัด · ความแกว่ง ${SD} ต่อไม้ · ขั้นยืนยัน = วินเลือกได้แล้วยืนยันกำไรที่ $0.39 · ข้อสอบหลัก 2021–2026 แท่งเต็ม · ข้อสอบเสริม 2003–2010 แท่งบาง 70%\nถือว่าไม้ที่ข้ามผ่านทุกราคา และเข้าช้าได้กำไรเท่าเดิม สัดส่วนจึงเป็นขอบบน โดยเฉพาะ \"ถึงเป้าครบ\" ของระบบรวม\n| ชนิด | ไม้ต่อสัปดาห์ | กำไรสุทธิจริงต่อไม้ | ต่อปี | มีกำไรจริงที่ราคาฐาน | ทั้งสามราคา | วินเลือกได้ | ถึงเป้าครบ | ทุนเคยไม่พอเมื่อเผื่อ stop | สม่ำเสมอ | คุ้มที่ ${V.COST:g} | ยืนยันกำไร ข้อสอบหลัก | ข้อสอบเสริม |\n|" + "---|" * 13, flush=True)
     with Pool(int(os.environ.get("R29_POOL", 1))) as P:
         for kind, (first, c) in KIND.items():
             c = c or R.SHARE["O"] / (cells + R.PRIOR["O"]) / 2; W = (2021 - first) * 52
