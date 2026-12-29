@@ -95,7 +95,9 @@ def scale(seed, power, n=40000, top=.05, const=False):
 
 def selftest(kind, a, b):
     if kind == "scale":
-        r = [strength(scale(8000 + s, 0.)) for s in range(40)]; se, c, df = np.sqrt(np.mean([x["se"] ** 2 for x in r])), r[0]["crit"], r[0]["days"] - 1; want = brentq(lambda z: nct.sf(c, df, z) - .9, c, c + 9) * se; p = brentq(lambda x: np.mean([strength(scale(9000 + s, x))["mean"] for s in range(40)]) - want, 0, 3, xtol=.005); hit = sum(strength(scale(s, p))["lo"] > 0 for s in range(a, b)); R = [strength(scale(20000 + s, p, const=True)) for s in range(a, b)]; false = sum(x["lo"] > 0 or x["hi"] < 0 for x in R); print("RESULT scale", b - a, f"แรงสัญญาณ {p:.3f} หางหนา: หารแล้วดีกว่า {hit} · ความผันผวนคงที่ แจ้งผิด {false}", flush=True); return
+        r = [strength(scale(8000 + s, 0.)) for s in range(40)]; se, c, df = np.sqrt(np.mean([x["se"] ** 2 for x in r])), r[0]["crit"], r[0]["days"] - 1; d = brentq(lambda z: nct.sf(c, df, z) - .9, c, c + 9)
+        def gap(x): y = [strength(scale(9000 + s, x)) for s in range(40)]; return np.mean([v["mean"] for v in y]) - d * np.sqrt(np.mean([v["se"] ** 2 for v in y]))      # ผลต่างโตถึงแรง 0.5 แล้วลดลง และความคลาดโตตามแรง จึงหาจุดบนช่วง 0–0.5
+        p = brentq(gap, 0, .5, xtol=.005); hit = sum(strength(scale(s, p))["lo"] > 0 for s in range(a, b)); R = [strength(scale(20000 + s, p, const=True)) for s in range(a, b)]; false = sum(x["lo"] > 0 or x["hi"] < 0 for x in R); print("RESULT scale", b - a, f"แรงสัญญาณ {p:.3f} หางหนา: หารแล้วดีกว่า {hit} · ความผันผวนคงที่ แจ้งผิด {false}", flush=True); return
     if kind in ("flat", "const"):
         pull = {"flat": 0., "const": .08}[kind]; n = {w: 0 for w in WAYS + [("flip",)]}; wrong = 0; means = {w: [] for w in n}
         for s in range(a, b):

@@ -123,11 +123,15 @@ def tell(name, D, first, last, methods=GU.METHODS, n=3000):
     return f"{name}: " + " · ".join(f"{m} {v[0]:+.0f}$ {'ทุนหมด ' if v[1] else ''}ล้างไม่เกิน {v[2]:.1%} ไม้จริง {v[3]}" for m, v in res.items()), res
 
 
+def proven(net, day, cells): return X.bound(net, np.zeros(len(net), int), day.astype(int), R.SHARE["O"] / (cells + R.PRIOR["O"]))["lo"] > 0 if len(np.unique(day.astype(int))) >= 30 else False
+
+
 def judge(R_, m):
-    """ใช่ = ทุนไม่หมดและขอบบนล้างไม่เกิน 2% ทุกสูตร และเก็บกำไรของสูตรที่กำไรได้ 70%"""
+    """ใช่ = ทุนไม่หมดและขอบบนล้างไม่เกิน 2% ทุกสูตร และเก็บกำไรของสูตรที่กำไรได้ 70% · สูตรที่กำไรโดยยังไม่พิสูจน์ (อาจบังเอิญ) ใช้ตอบส่วน "เก็บกำไร" ไม่ได้ จึงบอกแยก"""
     if not R_: return "ไม่มีสูตรให้วัด"
     safe = sum(not r[m][1] and r[m][2] <= .02 for r in R_); base = [r for r in R_ if r["ไม่มีตัวคุม"][0] > 0]; win = sum(r["ไม่มีตัวคุม"][0] for r in base); kept = sum(r[m][0] for r in base) / win if win else np.nan; saved = sum(r[m][0] - r["ไม่มีตัวคุม"][0] for r in R_ if r["ไม่มีตัวคุม"][0] <= 0); fewer = np.mean([r[m][2] for r in R_]) < np.mean([r["ไม่มีตัวคุม"][2] for r in R_])
-    return f"{'ใช่' if safe == len(R_) and (kept >= .7 or not base) else 'ล้างลดแต่ยังไม่พอ' if safe < len(R_) and fewer else 'ไม่'} · ปลอดภัย {safe} จาก {len(R_)} สูตร · เก็บกำไร {kept:.0%} ของสูตรที่กำไร {len(base)} สูตร · สูตรที่ขาดทุนเสียน้อยลงรวม ${saved:,.0f}"
+    guard = f"กันทุนหมด: {'ใช่' if safe == len(R_) else 'ล้างลดแต่ยังไม่พอ' if fewer else 'ไม่'} ({safe} จาก {len(R_)} สูตร)"; sure = [r for r in base if r.get("จริง")]; keep = sum(r[m][0] for r in sure) / sum(r["ไม่มีตัวคุม"][0] for r in sure) if sure else np.nan
+    return f"{'ใช่' if safe == len(R_) and sure and keep >= .7 else 'ใช่เฉพาะการกันทุนหมด' if safe == len(R_) and not sure else 'ไม่'} · {guard} · เก็บกำไร: {f'{keep:.0%} ของ {len(sure)} สูตรที่พิสูจน์แล้วว่ากำไร' if sure else 'บอกไม่ได้ ไม่มีสูตรที่พิสูจน์แล้วว่ากำไร'} (นับสูตรที่กำไรทั้งหมด {len(base)} สูตร เก็บได้ {kept:.0%}) · สูตรที่ขาดทุนเสียน้อยลงรวม ${saved:,.0f}"
 
 
 def chosen(B, C, holds): k = [n for n, c in enumerate(C) if hold_of(c) in holds]; way, mu = B.upto(2014); p = GU.choose([C[n]["row"] for n in k], [mu[n] if way[n] else 0. for n in k]); return [(C[k[x]], int(way[k[x]])) for x in p]
@@ -138,9 +142,9 @@ def guard1(w, C, rows, G, N, trades=(), n=3000):
     for c, v in chosen(Bare(w, use), use, (15, 60)):
         D = feed(w, c, v, f)
         if len(D[0]) < 50 or not (D[3] >= first).any(): out.append(f"{c['name']}: ไม้น้อยเกินไป"); continue
-        s, r = tell(f"{c['name']} {'ตาม' if v > 0 else 'สวน'}", D, first, last, n=n); out.append("  " + s); all_.append(r)
+        s, r = tell(f"{c['name']} {'ตาม' if v > 0 else 'สวน'}", D, first, last, n=n); k = D[3] >= first; r["จริง"] = proven(D[4][k], D[3][k], len(C)); out.append("  " + s); all_.append(r)
     out[1:1] = [f"คำตอบ {m}: {judge(all_, m)}" for m in GU.METHODS]
-    if len(trades) > 100: a = np.array([(w.t[y[0]] / DAY, y[3], y[4], y[10]) for y in trades], float); s = np.maximum(a[:, 3] / 2, .05); D = a[:, 1] / s, a[:, 1] - a[:, 2], s, a[:, 0], a[:, 2], np.minimum(-a[:, 3] - (a[:, 1] - a[:, 2]), a[:, 2]); t, r = tell("ระบบรวม B (ไม้เงาปี 2015 เงินจริง 2016–2020)", D, R.year0(2016) / DAY, last, n=n); out.insert(4, t + f" → S3s: {judge([r], 'S3s')}")
+    if len(trades) > 100: a = np.array([(w.t[y[0]] / DAY, y[3], y[4], y[10]) for y in trades], float); s = np.maximum(a[:, 3] / 2, .05); D = a[:, 1] / s, a[:, 1] - a[:, 2], s, a[:, 0], a[:, 2], np.minimum(-a[:, 3] - (a[:, 1] - a[:, 2]), a[:, 2]); t, r = tell("ระบบรวม B (ไม้เงาปี 2015 เงินจริง 2016–2020)", D, R.year0(2016) / DAY, last, n=n); k = a[:, 0] >= R.year0(2016) / DAY; r["จริง"] = proven(D[4][k], D[3][k], len(C)); out.insert(4, t + f" → S3s: {judge([r], 'S3s')}")
     else: out.insert(4, "ระบบรวม B: ไม่มีไม้พอให้วัด")
     return out
 
@@ -167,7 +171,7 @@ def guard40(w, C, *_, n=3000, part=50):
             up = GU.upper(max(hits), n)
         else: up = GU.upper(0, n) if name == "S3" else np.nan
         R_[name] = float(cash[0]), bool(dead[0]), up, int((way[a:] != 0).sum()); out.append(f"  {name}: {cash[0]:+.0f}$ {'ทุนหมด ' if dead[0] else ''}ล้างไม่เกิน {up:.1%} ไม้จริง {R_[name][3]}")
-    out.insert(1, "คำตอบ S3: " + judge([R_], "S3")); return out
+    k = (paper[:, 0] != 0) & (np.arange(len(day)) >= a); R_["จริง"] = proven(gain(paper[:, 0])[0][k], day[k], len(C)); out.insert(1, "คำตอบ S3: " + judge([R_], "S3")); return out
 
 
 def first(w, C, *_, at=2011):
