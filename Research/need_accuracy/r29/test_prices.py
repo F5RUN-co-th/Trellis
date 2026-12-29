@@ -68,7 +68,7 @@ def skipped():
     n = 400; w = NS(desk=NS(day=np.arange(n)), t=np.arange(n), P=np.ones((4, n)), cap=NS(next=lambda q: q + 10 ** 6)); bad = []; row = lambda k, g: [k, k, 1, g, g - .39, g - .28, 0]; rec = lambda s, m: V.missed(dict(skip=s, miss=m, years_=6.))
     def fill(up): return NS(raw=lambda q, z, kind: (np.ones(len(q), bool), None, {v: tuple(np.full(len(q), x) for x in (v * up, v * up - .39, v * up - .28)) + (q.astype(int), None) for v in (1, -1)}, None, None))
     for name, shadow, op, want, text in (("ไม่มีไม้ที่ข้าม", [], [], Y, "ไม่มีไม้ที่ข้าม"), ("ข้าม 5 ไม้", [row(k, 1.) for k in range(5, 10)], [], U, "คิดขอบไม่ได้"), ("ข้ามไม้มีกำไร", [row(k, 1. + k % 2 * .1) for k in range(5, 105)], [], N, "มีกำไรจริง"), ("ข้ามไม้ขาดทุน", [row(k, -1. + k % 2 * .1) for k in range(5, 105)], [], Y, "ไม่มีกำไรจริง (100"), ("ข้ามไม้ก้ำกึ่ง", [row(k, .3 + k % 2 * 2 - 1) for k in range(5, 105)], [], U, "จึงจะจับได้ 80%"), ("ลองแท่ง 5 นาทีมีกำไร", [], [(k, k + 1, 1, "ไม่มีสัญญาณ") for k in range(100, 200)], N, "มีกำไรจริง"), ("ลองแท่ง 5 นาทีขาดทุน", [], [(k, k + 1, 1, "ไม่มีสัญญาณ") for k in range(100, 200)], Y, "ไม่มีไม้ที่ข้าม")):
-        say, _, m = R.passed(w, fill(.1 if "ขาดทุน" in name else 1.), [row(0, 1.)], shadow, op); t = rec(say, m); bad += [] if say == want and text in t and "nan" not in t and m["n"] == len(shadow) else [("passed", name, want, say, m, t)]
+        say, long, m = R.passed(w, fill(.1 if "ขาดทุน" in name else 1.), [row(0, 1.)], shadow, op); t = rec(say, m); bad += [] if say == want and text in t and "nan" not in t + long and m["n"] == len(shadow) else [("passed", name, want, say, m, t)]
     return bad
 
 

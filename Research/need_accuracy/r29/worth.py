@@ -156,7 +156,7 @@ def final(r, others=None, cost=None):
     lack = stop + ([f"ไม้ที่ข้าม: {r['skip']}"] if r["skip"] not in (G.YES, G.NO) else []) + [x for _, b in far for x in b] + ([f"ทุน $100 เคยไม่พอ {r['short']} จาก {r['starts']} จุดเริ่ม"] if r["short"] else []) + [f"{k}: {v['said']}" for k, v in r["group"].items() if v["said"] in (LOSES, MINUS)] + ([r["steady"]] if r["steady"] != STEADY else []) + ([f"{word} (${at:g} ต่อเดือน)"] if word != PAYS else [])
     dark = [k for k, v in r["group"].items() if v["said"] == DARK] + ([f"ไม้ {r['untagged']} ไม้ที่ไม่มีข้อมูลก่อนหน้า"] if r["untagged"] else []); pick = not stop
     said = PART + " ".join(dark) if not lack and dark else ("ผ่านทุกข้อ" if others is None else FULL) if not lack else ("ขาด: " if others is None else "วินเลือกได้ แต่ยังขาด: " if pick else "ยังเลือกไม่ได้: ") + " · ".join(lack)
-    return dict(pick=pick, full=not lack and not dark, flip=flip, lack=lack + [PART + x for x in dark], said=(ALONE if others is None else "") + said)
+    return dict(pick=pick, full=not lack and not dark, flip=flip, lack=lack + ["ยังไม่รู้ในสภาวะ " + x for x in dark], said=(ALONE if others is None else "") + said)
 
 
 def label(flip): return "" if not flip else " · **ตกที่ราคาทองอื่น**" if any(not x.endswith(NONE) for x in flip) else " · **ยังไม่มีผลครบสามราคา**"          # ป้ายของระบบและสูตร

@@ -404,12 +404,12 @@ def edge(w, x, g, net, low, k, n):
 def passed(w, fill, tr, shadow, op):
     """ไม้ที่ระบบข้ามมีกำไรไหม · (ค) ไม้ที่ระบบ C เข้าแต่ระบบนี้ไม่ได้เข้าและไม่ได้ถือไม้อยู่ (ข) โอกาสที่ไม่มีหลักฐานหรือไม่มีสัญญาณ ลองกติกาที่รู้ก่อนเข้าสองแบบ: ตามและสวนแท่ง 5 นาทีที่สร้างโอกาส ถือ 60 นาที
     → (คำตัดสิน, ข้อความ, dict(n, lo, hi, find) ของไม้ใน (ค)) ไม่ผ่าน = มีแบบใดขอบล่างสูงกว่าศูนย์ · ผ่าน = ไม้ของ (ค) ขอบบนไม่เกินศูนย์หรือไม่มีเลย · นอกนั้นบอกไม่ได้ · ฝั่งที่เกิดจริงของโอกาสไม่ใช้ เพราะรู้ทีหลัง"""
-    a, b = (np.array([y[k] for y in tr], int) for k in (0, 1)); S = [y for y in shadow if (lambda k: k < 0 or b[k] <= y[0])(int(np.searchsorted(a, y[0], "right")) - 1)]; say, bad, good, out = [], False, not S, dict(n=0)
-    if S: s = np.array([y[:6] for y in S], float); n, lo, hi, find = edge(w, s[:, 1].astype(int), s[:, 3], s[:, 4], s[:, 5], np.arange(len(s)), len(SYSTEMS)); bad |= lo > 0; good = hi <= 0; out = dict(n=n, lo=float(lo), hi=float(hi), find=float(find)); say.append(f"ไม้ที่ข้ามเพราะกำไรคาดไม่ถึงเส้น {n} ไม้ ขอบล่าง {lo:+.2f} ขอบบน {hi:+.2f}")
+    a, b = (np.array([y[k] for y in tr], int) for k in (0, 1)); S = [y for y in shadow if (lambda k: k < 0 or b[k] <= y[0])(int(np.searchsorted(a, y[0], "right")) - 1)]; say, bad, good, out = [], False, not S, dict(n=0); show = lambda name, n, lo, hi: f"{name} {n} ไม้ " + (f"ขอบล่าง {lo:+.2f} ขอบบน {hi:+.2f}" if np.isfinite(lo) and np.isfinite(hi) else "คิดขอบไม่ได้ เพราะไม่ถึง 30 วัน")
+    if S: s = np.array([y[:6] for y in S], float); n, lo, hi, find = edge(w, s[:, 1].astype(int), s[:, 3], s[:, 4], s[:, 5], np.arange(len(s)), len(SYSTEMS)); bad |= lo > 0; good = hi <= 0; out = dict(n=n, lo=float(lo), hi=float(hi), find=float(find)); say.append(show("ไม้ที่ข้ามเพราะกำไรคาดไม่ถึงเส้น", n, lo, hi))
     q = np.array([y[0] for y in op if y[3] in ("ไม่มีสัญญาณ", "มีสัญญาณแต่ไม่มีหลักฐานกำไรจากปีก่อน")], np.int64); q = q[q + 60 <= w.cap.next(q)] if len(q) else q
     if len(q) >= 30:
         i = np.searchsorted(w.t, q) - 1; j = np.maximum(np.searchsorted(w.t, w.t[i] - 4), 0); way = np.where(w.P[3][i] >= w.P[0][j], 1, -1); fill.fixed = False; ok, e, R, _, _ = fill.raw(q, q + 60, "plain"); up = way[ok] > 0
-        for name, v in (("ตาม", 1), ("สวน", -1)): g, net, low, x, _ = (np.where(up, m, n) for m, n in zip(R[v], R[-v])); n, lo, hi, _ = edge(w, x, g, net, low, np.arange(len(x)), len(SYSTEMS)); bad |= lo > 0; say.append(f"โอกาสที่ระบบไม่เห็น {name}แท่ง 5 นาที {n} ไม้ ขอบล่าง {lo:+.2f} ขอบบน {hi:+.2f}")
+        for name, v in (("ตาม", 1), ("สวน", -1)): g, net, low, x, _ = (np.where(up, m, n) for m, n in zip(R[v], R[-v])); n, lo, hi, _ = edge(w, x, g, net, low, np.arange(len(x)), len(SYSTEMS)); bad |= lo > 0; say.append(show(f"โอกาสที่ระบบไม่เห็น {name}แท่ง 5 นาที", n, lo, hi))
     say.append(f"โอกาสที่ระบบไม่เห็น {len(q)} ครั้ง: คำว่าผ่านครอบเฉพาะโอกาสที่ระบบเห็น"); return GOAL.NO if bad else GOAL.YES if good else GOAL.UNK, " · ".join(say), out
 
 
