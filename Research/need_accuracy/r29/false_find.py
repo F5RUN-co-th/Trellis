@@ -12,7 +12,8 @@ from scipy import stats
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import defs as F, real, run29 as R
 LEVELS, KINDS, LINE, NEED, V = (.01, .001, .0001), ("plain", "target", "trail", "flip", "limit"), 13, 160, 2e-4
-FULL = {"I": sum(F.cells(d) for d in F.A if d["rows"][0] in (235, 236)), "O": sum(F.cells(d) * (1 + (d["side"] == "learn")) for d in F.A if d["rows"][0] not in (235, 236)) + sum(F.cells(d) for d in F.B if d["rows"][0] != 251)}      # จำนวนการทดสอบเต็มของ GA-1 รวมวิธีเรียน (แถว 251 รายงานอย่างเดียว)
+TAUGHT = sum(F.cells(d) for d in F.A + F.B if d in F.B and d["rows"][0] != 251 or d["rows"][0] == 54)      # ช่องของวิธีเรียน (แถว 54 อยู่ใน F.A แต่ตัวรันสร้างจากวิธีเรียน · แถว 251 รายงานอย่างเดียว)
+FULL = {"I": sum(F.cells(d) for d in F.A if d["rows"][0] in (235, 236)), "O": sum(F.cells(d) * (1 + (d["side"] == "learn")) for d in F.A if d["rows"][0] not in (54, 235, 236)) + TAUGHT}      # จำนวนการทดสอบเต็มของ GA-1 รวมวิธีเรียน
 SIGNALS = R.sig_clock.signals, R.sig_bars.signals, R.sig_more.signals, R.sig_in1.signals; COUNTS = R.counts
 
 
@@ -65,7 +66,7 @@ class Ahead(R.Fill):
 def null(base, part, seed, wrong=False, jump=False):
     w = base.world(seed, jump=jump); fill = R.Fill
     with only(part):
-        C = R.cells(w); n = COUNTS(C)[part]; assert n == FULL[part] - (sum(F.cells(d) for d in F.B if d["rows"][0] != 251) if part == "O" else 0), (part, n, FULL)
+        C = R.cells(w); n = COUNTS(C)[part]; assert n == FULL[part] - TAUGHT * (part == "O"), (part, n, FULL, TAUGHT)
         if wrong:
             C = [c for c in C if c["row"] != 285]                                                    # แถว 285 เติมไม้จาก tick เข้าก่อนไม่ได้
             for k, c in enumerate(C): c["id"] = k
