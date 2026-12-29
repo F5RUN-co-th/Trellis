@@ -3,6 +3,7 @@
 """test_hold — ทดสอบระบบ S (r30_stronger_plan.md §5) บนราคาจำลอง · ตัวเดินทีละนาทีไม่ใช้ hold.py หรือตารางค่าสุดขั้วของ market.Paths: ไล่ทีละแท่งเอง
 usage: test_hold.py off [seed]     ข้อ 1: S ที่ปิดสองอย่าง = B ทุกไม้ทุกเหตุ ช้า 0 1 2
        test_hold.py walk [seed]    ข้อ 3: S เทียบตัวเดินทีละนาที ช้า 0 1 2 และนับว่าทุกทางของแผน §4 เกิดจริง
+       test_hold.py diff [seed]    ข้อ 6ก: ตัวตัดสินผลต่าง S − B
        test_hold.py old <โฟลเดอร์ r29 ของโค้ดก่อนเพิ่ม> [seed]    ข้อ 1: B A C B0 A0 เท่าโค้ดเดิมทุกค่า"""
 import os, pickle, subprocess, sys, time
 from collections import Counter
@@ -108,11 +109,30 @@ def old(folder, seed):
     for k in mine: assert mine[k] == his[k], k; print(k, "เท่าโค้ดเดิม", len(mine[k][0]), "ไม้", len(mine[k][1]), "เหตุ", flush=True)
 
 
+
+def diff(seed):
+    """ข้อ 6ก: ตัวตัดสินผลต่าง · คิดมือสามชุด แล้วอัตราแจ้งผิดจากผลต่างของโลกจำลองที่ทำให้ค่าเฉลี่ยเป็นศูนย์ สุ่มเครื่องหมายรายสัปดาห์"""
+    from scipy.stats import t as TD
+    import hold as H
+    day = np.arange(4000); row = lambda i, a, b: (0, i, 1, 0., a, b); d = [row(7 * k, 1. + (k % 2), 1.1 + (k % 2)) for k in range(40)]
+    want = 60 - TD.ppf(.975, 39) * (100 * 40 / 39) ** .5; got = H.versus(day, d, [], 1, .05); assert abs(got["39"]["lo"] - want) < 1e-9 and got["say"] == "ช่วยจริง" and got["39"]["days"] == got["39"]["weeks"] == 40, (got, want)
+    assert H.versus(day, [], d, 1, .05)["say"] == "ไม่ช่วย" and H.versus(day, d[:29], [], 1, .05)["say"] == H.versus(day, d, d, 1, .05)["say"] == H.versus(day, [], [], 1, .05)["say"] == "บอกไม่ได้"
+    one = [row(7 * k, -.02, .09) for k in range(40)]; r = H.versus(day, one, [], 1, .05); assert r["say"] == "บอกไม่ได้" and r["28"]["lo"] > 0 > r["39"]["hi"], r                # ใช้ต้นทุนเดียวจะตอบว่าช่วย
+    pair = [row(7 * k + j, 1. if j else -.9, 1. if j else -.9) for k in range(40) for j in (0, 1)]; r = H.versus(day, pair, [], 1, .05); assert r["39"]["days"] == 80 and r["39"]["weeks"] == 40 and r["39"]["wide"] > 5, r        # รายวันกว้างกว่า ต้องใช้รายวัน
+    w, C, W, f, sw, ov = small(seed); S, B = (R.system(w, C, W[False], k, f, sw, ov)[0] for k in "SB"); D = w.desk.day; at = np.array([y[1] for y in (*S, *B)]); x = np.r_[[y[4] for y in S], [-y[4] for y in B]]; u, k = np.unique(D[at], return_inverse=True); x = np.bincount(k, x); keep = np.abs(x) > 1e-6; u, x = u[keep], x[keep]; x = x - x.mean()
+    week = np.unique((u + 3) // 7, return_inverse=True)[1]; g = np.random.default_rng([seed, 6]); n = 20000; hit = Counter()
+    for _ in range(n):
+        y = x * g.choice([-1., 1.], week.max() + 1)[week]
+        for a in (.05, .01, H.SHARE / H.CLAIMS): r = H.spread(u, y, a); hit[a] += r["lo"] > 0 or r["hi"] < 0
+    real = H.versus(D, S, B, w.desk.day[-1] / 365.25 - w.desk.day[0] / 365.25); print(f"seed {seed} วันที่ต่าง {len(u)} สัปดาห์ {week.max() + 1} · แจ้งผิดจาก {n}:", {f"{a:.6f}": hit[a] for a in hit}, "· S − B บนราคาจำลอง", real, flush=True)
+    for a in (.05, .01): assert hit[a] <= n * a + 3 * (n * a * (1 - a)) ** .5, (a, hit[a])
+
 if __name__ == "__main__":
     R.limit_memory(); a = sys.argv[1:]; seeds = [int(a[-1])] if a and a[-1].isdigit() else [1, 2]; left = set(NEED)
     for n in seeds:
         if a[0] == "off": off(n)
         elif a[0] == "walk": left &= walks(n)
+        elif a[0] == "diff": diff(n)
         elif a[0] == "old": old(os.path.abspath(a[1]), n)
         else: raise SystemExit(__doc__)
     if a[0] == "walk" and left and len(seeds) > 1: raise SystemExit(f"HOLD FAIL ทางที่ยังไม่เกิด: {left}")

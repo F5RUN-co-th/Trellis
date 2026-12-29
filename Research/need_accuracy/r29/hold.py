@@ -4,6 +4,8 @@
 ไม้ = รูปเดียวกับ run29.system: (แท่งเข้า, แท่งออก, ทิศ, ก่อนต้นทุน, $0.39, $0.28, ช่อง, ผลสามค่าของฝั่งตรงข้าม, stop, นาทีถือตามแผนตอนเข้า)"""
 import numpy as np
 import market, trades as T
+from scipy.stats import t as TD
+from habit import CLAIMS, SHARE
 from market import PRICE
 TIMED = ("plain", "tick")                                                                              # ออกตามเวลา: ถือต่อได้เฉพาะแบบนี้
 BUSY, SIDE, LESS, LIMIT, NONE, GONE = "ถือไม้อยู่", "ถือไม้อยู่ · ข้อเสนอฝั่งเดียวกันไม่ช้ากว่า", "ถือไม้อยู่ · ไม้เดิมคาดได้มากกว่า", "ถือไม้อยู่ · ข้อเสนอเป็นคำสั่งรอ", "ถือไม้อยู่ · ไม่มีราคาให้เปลี่ยน", "ไม้เดิมออกก่อนสลับ"
@@ -47,3 +49,24 @@ class Held:
         x = int(D.path.hit(np.array([k]), np.array([j]), level, s)[0]); st = x < j; O, hf = float(D.P[0][x]), float(D.path.hf[x])
         mv = s * (O - e) if not st or s * (O - level) <= hf else s * (level - e) + hf - float(D.slide(np.array([self.i]), plan)[0]) * e
         self.book(x, mv / e * PRICE, m[x] + 1 if st else min(int(m[x]), int(out)), max(self.trade[10], s * (e - level) / e * PRICE)); self.out, self.lock = int(out), int(m[k]); self.expect(t, q, h, gain); self.log["ch"].append(c); self.log["moves"].append((t, "ถือต่อ")); return None
+
+
+# ---------- S ช่วยให้ได้เงินมากกว่า B ไหม (แผน §4.4) ----------
+LEAST = 30                                                                                             # วันและสัปดาห์ที่ต่างกันอย่างน้อย ต่ำกว่านี้ = บอกไม่ได้
+
+
+def spread(day, x, share):
+    """day = วันที่ปิดไม้ x = เงิน (S เป็นบวก B เป็นลบ) → เงินรวมที่ต่างกัน และขอบจากช่วงที่กว้างกว่าของผลรวมรายวันกับรายสัปดาห์
+    ความคลาดของเงินรวม = √(ผลรวมกำลังสองของช่วงที่ต่างกัน × n ÷ (n − 1)) ไม่ลบค่าเฉลี่ย เพราะจำนวนช่วงที่ต่างกันก็เป็นเรื่องบังเอิญ · องศาอิสระ = จำนวนช่วงที่ต่างกัน − 1"""
+    total = float(np.sum(x)); out = []
+    for unit in (day, (day + 3) // 7):                                                                 # สัปดาห์เริ่มวันจันทร์ เหมือน habit.reading
+        d = np.bincount(np.unique(unit, return_inverse=True)[1], x) if len(x) else np.zeros(0); d = d[np.abs(d) > 1e-6]; n = len(d)
+        out.append((n, float(np.sqrt((d * d).sum() * n / (n - 1)) * TD.ppf(1 - share / 2, n - 1)) if n >= LEAST else np.inf))
+    wide = max(z[1] for z in out); return dict(total=total, days=out[0][0], weeks=out[1][0], wide=wide, lo=total - wide, hi=total + wide)
+
+
+def versus(day, S, B, years, share=SHARE / CLAIMS):
+    """S B = ไม้ของสองระบบ รูปเดียวกับ run29.system · day = วันของแต่ละแท่ง → คำตอบ และขอบเป็นดอลลาร์ต่อปีที่สองต้นทุน"""
+    at = np.array([y[1] for y in (*S, *B)], int); sign = np.r_[np.ones(len(S)), -np.ones(len(B))]; r = {k: spread(day[at], sign * np.array([y[c] for y in (*S, *B)], float), share) for k, c in (("39", 4), ("28", 5))}
+    say = "ช่วยจริง" if min(z["lo"] for z in r.values()) > 0 else "ไม่ช่วย" if max(z["hi"] for z in r.values()) <= 0 else "บอกไม่ได้"
+    return dict(say=say, find=(r["39"]["wide"] + .84 * r["39"]["wide"] / TD.ppf(1 - share / 2, max(min(r["39"]["days"], r["39"]["weeks"]) - 1, 1))) / years, **{k: {a: b / years if a in ("total", "wide", "lo", "hi") else b for a, b in z.items()} for k, z in r.items()})
