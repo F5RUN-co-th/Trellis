@@ -73,7 +73,7 @@ def draw(seed, power, W_, years=6, per=700, spells=True, long=False):
     g = np.random.default_rng([seed, 7]); n = years * per; day = np.repeat(np.arange(n)[:, None] * YEAR / per, W_, 1); e = g.standard_normal((n, W_)); die = np.full(W_, n)
     if power == "dies": die = g.integers(2 * per, n - per, W_); m = np.where(np.arange(n)[:, None] < die, .28, 0.)
     else: m = power
-    if long: s = 4.5 * np.exp(.8 * np.repeat(g.standard_normal((n // 700 + 1, W_)), 700, 0)[:n])                 # ความผันผวนสูงหรือต่ำค้างนานราวหนึ่งปี
+    if long: s = 4.5 * np.exp(1.2 * np.repeat(g.standard_normal((n // 700 + 1, W_)), 700, 0)[:n])                 # ความผันผวนสูงหรือต่ำค้างนานราวหนึ่งปี · โค้ดที่ไม่หารความแกว่งเปิดเงินจริงของสูตรที่ไม่มีสัญญาณ: ขนาด .45 → 0.3%, .8 → 4.8%, 1.2 → 19.7% (600 เส้น) · เส้นตัดสิน 5%
     elif spells: k = np.repeat(g.standard_normal((n // 50 + 1, W_)), 50, 0)[:n]; s = 4.5 * np.exp(.45 * k - .1)
     else: s = np.full((n, W_), 4.5)
     return m + e, np.full((n, W_), .39), s, day, die

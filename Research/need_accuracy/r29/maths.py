@@ -213,12 +213,15 @@ def years_apart(seed=1):
     ok = bad == 0 and caught == 8; print(f"ปีเลือกซ้อนปีวัด: ผิด {bad} จาก 8 ปี · โค้ดผิดโดยตั้งใจถูกจับ {caught} จาก 8 ·", "PASS" if ok else "FAIL"); return ok
 
 
+def unlike(a, b): return max(len(a), len(b)) if len(a) != len(b) else int((a != b).sum())                      # จำนวนไม้ไม่เท่ากัน = ต่างทั้งชุด
+
+
 def before_entry(w, C, cut=None):
-    """เปลี่ยน spread ทุกนาทีตั้งแต่ cut เป็นห้าเท่า: ต้นทุนที่ใช้ตัดสินใจของไม้ที่เข้าไม่เกิน cut ต้องเหมือนเดิม · ต้นทุนจริงของไม้ที่ออกหลัง cut ต้องเปลี่ยน (ถ้าใช้ตัวนั้นตัดสินใจ = ถูกจับ)"""
+    """เปลี่ยน spread ทุกนาทีตั้งแต่ cut เป็นห้าเท่า: ต้นทุนที่ใช้ตัดสินใจของไม้ที่เข้าไม่เกิน cut ต้องเหมือนเดิมทั้งจำนวน เวลา และค่า (ไม้หลัง cut เปลี่ยนได้ เพราะ stop ฝั่งขายใช้ ask) · ต้นทุนจริงของไม้ที่ออกหลัง cut ต้องเปลี่ยน (ถ้าใช้ตัวนั้นตัดสินใจ = ถูกจับ)"""
     use = fixed(C, (15, 60)); T0 = w.t[len(w.t) * 2 // 3] if cut is None else cut; sp = w.sp.copy(); sp[w.t >= T0] *= 5; V = R.World(w.t, w.P, w.V, sp, w.hours, w.other, w.cal); bad = caught = seen = first = 0
     for c in use:
-        for v in (1, -1): a, b = feed(w, c, v, R.Fill(w)), feed(V, c, v, R.Fill(V)); k = a[3] * DAY <= T0; seen += k.sum(); bad += (a[1][k] != b[1][k]).sum(); caught += (a[6][k] != b[6][k]).sum(); first += (a[3] < R.year0(2014) / DAY).sum()
-    pick = [(c, 1) for c in use if hold_of(c) == 15 and (c["dec"] % 15 == 0).any()]; a, b = board(w, pick, R.Fill(w)), board(V, pick, R.Fill(V)); k = a[4] * DAY <= T0; bad += (a[3][k] != b[3][k]).sum(); caught2 = (a[7][k] != b[7][k]).sum(); first += (a[4] < R.year0(2014) / DAY).sum(); ok = bad == 0 and caught > 0 and seen > 1000 and first == 0; print(f"ต้นทุนก่อนเข้า: ไม้ {seen:,} เปลี่ยนตามอนาคต {bad} · โค้ดผิดโดยตั้งใจ (ใช้ต้นทุนหลังออก) ถูกจับ {caught} ไม้ และ {caught2} จุดร่วม · ไม้ก่อนปี 2014 {first} ·", "PASS" if ok else "FAIL"); return ok
+        for v in (1, -1): a, b = feed(w, c, v, R.Fill(w)), feed(V, c, v, R.Fill(V)); p, q = ([z[(y[3] * DAY).round() <= T0] for z in y] for y in (a, b)); seen += len(p[1]); bad += unlike(p[1], q[1]) + unlike(p[3], q[3]); caught += unlike(p[6], q[6]); first += (a[3] < R.year0(2014) / DAY).sum()
+    pick = [(c, 1) for c in use if hold_of(c) == 15 and (c["dec"] % 15 == 0).any()]; a, b = board(w, pick, R.Fill(w)), board(V, pick, R.Fill(V)); p, q = ([y[z][(y[4] * DAY).round() <= T0] for z in (3, 4, 7)] for y in (a, b)); bad += unlike(p[0], q[0]) + unlike(p[1], q[1]); caught2 = unlike(p[2], q[2]); first += (a[4] < R.year0(2014) / DAY).sum(); ok = bad == 0 and caught > 0 and seen > 1000 and first == 0; print(f"ต้นทุนก่อนเข้า: ไม้ {seen:,} เปลี่ยนตามอนาคต {bad} · โค้ดผิดโดยตั้งใจ (ใช้ต้นทุนหลังออก) ถูกจับ {caught} ไม้ และ {caught2} จุดร่วม · ไม้ก่อนปี 2014 {first} ·", "PASS" if ok else "FAIL"); return ok
 
 
 def study(w, C, rows, G, N, trades, parts=PARTS, system="", **k):
