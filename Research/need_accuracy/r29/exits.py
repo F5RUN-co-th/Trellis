@@ -94,8 +94,8 @@ def one(kind, seed, pull, w, matched=True):
 
 
 def rows(seed, pull, w, pooled=True):
-    """สองแถวสมุดที่ความผันผวนต่างกัน จำนวนไม้ไม่เท่ากันและสลับกันข้ามปี แรงดึงคงที่: ทุกวิธีที่ถือนานเท่ากันได้เงินเท่ากัน ผลต่างจึงต้องเป็นศูนย์ · pooled=False = โค้ดผิดโดยตั้งใจ (น้ำหนักของปีเดียว)"""
-    ex, q, i, side, _, B = world("rows", seed, pull, n=2400); g = np.random.default_rng([seed, 56]); y = (np.arange(len(q)) >= len(q) // 2).astype(int); row = (ex.k.v[i] > np.median(ex.k.v[i])).astype(int); k = (row == y) | (g.random(len(q)) < .1); q, i, side, y, row = (z[k] for z in (q, i, side, y, row)); W = rows_weight(row); d = np.empty(len(q))
+    """สองแถวสมุดที่ความผันผวนต่างกัน ปีแรกแถวผันผวนสูงมีไม้เพียงหนึ่งในสิบ ปีที่สองมีครบสองแถว แรงดึงคงที่: ทุกวิธีที่ถือนานเท่ากันได้เงินเท่ากัน ผลต่างจึงต้องเป็นศูนย์ · pooled=False = โค้ดผิดโดยตั้งใจ (น้ำหนักของปีเดียว)"""
+    ex, q, i, side, _, B = world("rows", seed, pull, n=2400); g = np.random.default_rng([seed, 56]); y = (np.arange(len(q)) >= len(q) // 2).astype(int); row = (ex.k.v[i] > np.median(ex.k.v[i])).astype(int); k = (row == 0) | (y == 1) | (g.random(len(q)) < .1); q, i, side, y, row = (z[k] for z in (q, i, side, y, row)); W = rows_weight(row); d = np.empty(len(q))
     for Y in (0, 1): z = np.flatnonzero(y == Y); a, b, _, _ = compare(ex, w, q[z], i[z], side[z], row[z], np.full(len(z), 60), y[z], {(Y, 60): B}, {(Y, 60): 60}, W=W[z] if pooled else None); d[z] = a - b
     return bound(d, row, ex.t[i] // DAY)
 
@@ -112,7 +112,7 @@ def selftest(kind, a, b):
         p = brentq(gap, 0, .3, xtol=.005); hit = sum(strength(scale(s, p))["lo"] > 0 for s in range(a, b)); R = [strength(scale(20000 + s, 0.)) for s in range(a, b)]; false = sum(x["lo"] > 0 or x["hi"] < 0 for x in R); ratio = np.std([x["mean"] / x["se"] for x in R]); same = max(abs(strength(scale(20000 + s, p, const=True))["mean"]) for s in range(a, min(b, a + 20))); ok = hit >= .8 * (b - a) and false <= max(1, (b - a) / 200) and .85 < ratio < 1.15 and same < 1e-12; print("RESULT scale", b - a, f"แรงสัญญาณ {p:.3f} หางหนา: หารแล้วดีกว่า {hit} · หางหนาไม่มีแรง แจ้งผิด {false} ความแกว่งของผลต่าง÷ความคลาด {ratio:.2f} · ความผันผวนคงที่ ผลต่างมากสุด {same:.1e} (ต้องเป็นศูนย์)", "PASS" if ok else "FAIL", flush=True); return
     if kind == "rows":
         # เส้น = เงินของแรงดึงหนึ่งนาที (เวลาถือนับเป็นแท่ง M1 แต่เป้าและ stop ออกกลางแท่งได้) บวก 3.5 เท่าของความคลาด · ตั้งก่อนเห็นผล
-        pull = .08; good, bad = ([[rows(40000 + s, pull, w, p) for s in range(a, b)] for w in WAYS] for p in (True, False)); n = b - a; far = lambda r: (float(np.mean([x["mean"] for x in r])), float(np.std([x["mean"] for x in r]) / n ** .5)); say = lambda R: {str(w): (sum(x["lo"] > 0 or x["hi"] < 0 for x in r), *(round(v, 3) for v in far(r))) for w, r in zip(WAYS, R)}
+        pull = .08; good, bad = ([[rows(41000 + s, pull, w, p) for s in range(a, b)] for w in WAYS] for p in (True, False)); n = b - a; far = lambda r: (float(np.mean([x["mean"] for x in r])), float(np.std([x["mean"] for x in r]) / n ** .5)); say = lambda R: {str(w): (sum(x["lo"] > 0 or x["hi"] < 0 for x in r), *(round(v, 3) for v in far(r))) for w, r in zip(WAYS, R)}
         out = lambda r: abs(far(r)[0]) > pull + 3.5 * far(r)[1]; ok = not any(map(out, good)) and max(v[0] for v in say(good).values()) <= max(1, n / 200) and any(map(out, bad)); print("RESULT rows", n, "(แจ้งผิด, ผลต่างเฉลี่ย, ความคลาดของค่าเฉลี่ย) ดอลลาร์ · โค้ดถูก", say(good), "· โค้ดผิดโดยตั้งใจ (น้ำหนักปีเดียว)", say(bad), "PASS" if ok else "FAIL", flush=True); return
     if kind in ("flat", "const"):
         pull = {"flat": 0., "const": .08}[kind]; n = {w: 0 for w in WAYS + [("flip",)]}; wrong = 0; means = {w: [] for w in n}
