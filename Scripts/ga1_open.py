@@ -10,7 +10,7 @@ test หยุดก่อนอ่านราคาเมื่อข้อม
 คำตอบใช้ราคาฐาน · คำตอบที่เปลี่ยนเมื่อราคาทองเปลี่ยน 25% ได้ป้าย "ขึ้นกับราคาทอง" และใช้สิทธิ์ขั้นยืนยันไม่ได้"""
 import csv, glob, hashlib, json, os, subprocess, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); R29 = os.path.join(ROOT, "Research", "need_accuracy", "r29"); sys.path[:0] = [R29, os.path.dirname(R29), os.path.join(ROOT, "Scripts")]
-import defs, core, learn, market, real, run29
+import defs, core, learn, maths, market, real, run29
 CARD = "Plan/TRELLIS-010_card_GA1_all_open_rows.md"
 FREEZE = "Research/need_accuracy/r29/freeze.json"
 NEEDS = (FREEZE, "Research/need_accuracy/r29_plan.md", "Research/need_accuracy/r29_rules.md", "Research/need_accuracy/r29/slip.csv", "Research/need_accuracy/r29/in1_names.txt", "Research/need_accuracy/db1_cost.csv")                                                                                           # ไฟล์ที่ไม่ใช่ .py ซึ่ง review_gate ต้องเห็นในรายการที่ตรวจ
@@ -39,7 +39,7 @@ def dollars(x): return "" if x is None or x != x else f"{x:+.2f}"
 def one(args, out, fake=None, quick=False):
     """คิดทั้งสายที่ราคาทองค่าเดียว แล้วเขียนไฟล์ · ไม่พิมพ์ผล"""
     field = "ทองจริง" if fake is None else f"ราคาจำลอง seed {fake[0]} แรง {fake[1]}"; log = open(os.path.join(out, "log.txt"), "x", encoding="utf-8"); say = lambda x: (log.write(f"[{field}] {x}\n"), log.flush())
-    w = real.world(*args, fake=fake); C, rows, S, _, good = run29.whole(w, () if quick else tuple(learn.RUN), say)
+    w = real.world(*args, fake=fake); C, rows, S, (G, N, _, _), good = run29.whole(w, () if quick else tuple(learn.RUN), say)
     with open(os.path.join(out, "table.csv"), "x", encoding="utf-8-sig", newline="") as f:
         h = csv.writer(f); h.writerow(("ที่มา", *COLS, "late1", "late2", "goal"))
         for r in rows: h.writerow((field, *(r.get(k) for k in COLS), *((r["late"] or [None, None])[:2]), json.dumps(r.get("goal"), ensure_ascii=False) if r.get("goal") else ""))
@@ -49,6 +49,8 @@ def one(args, out, fake=None, quick=False):
     keep = {k: {a: b for a, b in s[0].items() if a not in ("text",)} for k, s in S.items()}
     json.dump(dict(field=field, price=market.PRICE, cells=len(C), rows=len(rows), systems=keep), open(os.path.join(out, "systems.json"), "x", encoding="utf-8"), ensure_ascii=False, indent=1, default=lambda x: x.item() if hasattr(x, "item") else str(x))
     with open(os.path.join(out, "goal.txt"), "x", encoding="utf-8") as f: f.write("\n\n".join([f"[{field}] ระบบ {k}\n{s[0].get('text', '')}" for k, s in S.items()] + [f"[{field}] {r['name']} {r['way']}\n{r['goal_text']}" for r in good if r.get("goal_text")]))
+    with open(os.path.join(out, "maths.txt"), "x", encoding="utf-8") as f:                                  # แถวคณิตศาสตร์ที่ไม่ใช่ "สูตรนี้มีกำไรไหม" · เขียนทีละข้อ
+        for p, lines, z in maths.study(w, C, rows, G, N, S["B"][1], [x for x in maths.PARTS if not quick or x not in ("force", "slope", "scale")]): f.write("\n".join([f"[{field}] {x}" for x in lines]) + "\n\n"); f.flush(); say(f"คำตอบ {p} · {z:.0f} วินาที")
     log.close()
 
 
@@ -62,6 +64,7 @@ def report(out, say=print):
         L.append(f"| {n} | {len(q)} | {c('มีกำไรจริง')} | {c('มีกำไร แต่')} | {c('ไม่มีกำไร')} | {c('บอกไม่ได้') + c('รายงาน')} | {sum(r['flip'] for r in q)} | " + (" | ".join(dollars(f(b, k)) for k in ("net", "lo39", "hi28", "find")) if b else "ไม้น้อยกว่า 30 วัน | | |") + " |")
     for k in S["ฐาน"]["systems"]: a = [S[n]["systems"][k].get("real") for n in S]; x = S["ฐาน"]["systems"][k]; L.append(f"- ระบบ {k}: {a[0]} · {x.get('use')} · {x.get('goal')} · ไม้ {x.get('n')} · สุทธิ {dollars(x.get('net'))}" + (" · **ขึ้นกับราคาทอง**" if len(set(a)) > 1 else ""))
     L += ["", "| แถวที่ตอบได้บางส่วน | ส่วนที่ใบนี้ตอบ | อ่านคำตอบที่ | ยังเหลือ |", "|---|---|---|---|"] + [f"| {r} | {x} | {', '.join(map(str, v))} | {y} |" for r, (x, v, y) in sorted(defs.PART.items())]
+    L += ["", "## คำตอบของแถวคณิตศาสตร์ (ราคาฐาน)", ""] + open(os.path.join(out, "ฐาน", "maths.txt"), encoding="utf-8").read().split("\n")
     open(os.path.join(out, "report.md"), "x", encoding="utf-8").write("\n".join(L) + "\n"); [say(x) for x in L]
 
 
