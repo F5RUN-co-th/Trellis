@@ -310,7 +310,7 @@ def system(w, C, W, which, fill, swing, over, delay=0):
                     full = np.flatnonzero((q <= t) & (end >= t)); sig = [y for y in ((int(ch[y]), int(fam[ch[y]]), int(s[y]), mu[ch[y], 0], mu[ch[y], 1], int(q[y]), h[y], risk(int(ch[y]), int(q[y]), h[y])) for y in full.tolist()) if np.isfinite(y[7])]
                 x = core.decide(sig, t, rho, float(cost[p]), which)
                 if isinstance(x, str): miss[t] = x; continue
-                y = next(y for y in np.flatnonzero((ch == x[1]) & (q <= t) & (end >= t)).tolist()) if len(sig) > len(E) else next(y for y in E if ch[y] == x[1]); d = enter_one(w, C, fill, delay, x[1], int(q[y]), int(out[y]), int(s[y]), x[0], t)
+                y, = np.flatnonzero((ch == x[1]) & (q <= t) & (end >= t)).tolist(); d = enter_one(w, C, fill, delay, x[1], int(q[y]), int(out[y]), int(s[y]), x[0], t)
                 free, why = blocked(C[x[1]], int(q[y]), d); busy.append((t, free, why))
                 if d is None: miss[t] = "ไม่มีราคาหรือไม่ได้ไม้"; continue
                 done.append((*d[:6], x[1], *d[7:], float(h[y])))
@@ -333,7 +333,8 @@ def system_slow(w, C, W, which, fill, swing, over, delay=0):
                 if year0(Y) <= q < year0(Y + 1): by.setdefault(q, []).append((c, C[c]["row"], s, mu[c, 0], mu[c, 1], q, max(H if C[c]["kind"] in ("flip", "trail", "target", "limit") else x - q, 1.), x))
         for t in sorted(by):
             if t < free: miss[t] = why; continue
-            sig = [y[:7] + (risk(y[0], y[5], y[6]), y[7]) for k in range(core.AGE, -1, -1) for y in by.get(t - k, [])]; sig = [y for y in sig if np.isfinite(y[7])]; cost = max(.39, w.hours[t // 60 % 24]) * w.mult[int(np.searchsorted(w.t, t)) - 1] * (which != "C"); x = core.decide([y[:8] for y in sig], t, lambda a, _, b, __: over(a, int(v[a]), b, int(v[b]), Y), cost, which)
+            new = {y[0]: y for k in range(core.AGE, -1, -1) for y in by.get(t - k, [])}                     # สัญญาณใหม่ของช่องแทนของเก่าก่อนเสมอ แม้ตัวใหม่จะถูกตัดเพราะข่าว (r29_rules.md)
+            sig = [y[:7] + (risk(y[0], y[5], y[6]), y[7]) for y in new.values()]; sig = [y for y in sig if np.isfinite(y[7])]; cost = max(.39, w.hours[t // 60 % 24]) * w.mult[int(np.searchsorted(w.t, t)) - 1] * (which != "C"); x = core.decide([y[:8] for y in sig], t, lambda a, _, b, __: over(a, int(v[a]), b, int(v[b]), Y), cost, which)
             if isinstance(x, str): miss[t] = x; continue
             y = [y for y in sig if y[0] == x[1]][-1]; d = enter_one(w, C, fill, delay, x[1], y[5], y[8], y[2], x[0], t)
             free, why = blocked(C[x[1]], y[5], d)
@@ -550,24 +551,25 @@ def nofuture(cuts=6, learners=("255RL", "316", "54", "051", "033"), fault=None):
     assert not bad and total > 300, (total, bad[:10]); print("NOFUTURE PASS จุดตัด", cuts, "ช่อง", n, "ไม้ของระบบที่เทียบ", total, "จุดข่าว", m, flush=True)
 
 
-def selftest():
+def selftest(part=""):
     """ระบบรวมแบบเร็วต้องได้ไม้เดียวกับแบบเดินทีละนาที · น้ำหนักไม่ขึ้นกับอนาคต"""
     global BLOCK, SPAN
     BLOCK, SPAN = 50_000, 3 * DAY + 611; names = set(sorted(sig_in1.NAMES)[::60]); total = 0                               # ช่วงเล็กกว่าใช้จริง เพื่อให้รอยต่อระหว่างช่วงถูกตรวจ
     for seed, b in ((1, .15), (2, 0.)):
+        if part not in ("", str(seed)): continue                                                           # แบ่งรันขนานได้: 1 · 2 · rest
         w = fake_world(seed, effect=b, span=1500); C = cells(w, names=names); chain(w, C, 200000); rows, G, N, H = table(w, C); days = w.desk.days; W = weights(G, N, H, days, C); G2 = G.copy(); k = days >= year0(2015) // DAY; G2[k] = -3 * G2[k]; assert np.array_equal(weights(G2, N, H, days, C)[2015][0], W[2015][0]); W = {2015: W[2015]}; f = Fill(w); sw, ov = Swing(w), Overlap(w, C, f); same_fast(w, C, f, ov); assert np.array_equal(minutes(C), np.unique(np.concatenate([c["dec"] for c in C])))
         if not b: g = np.random.default_rng(0); W[2015] = np.where(g.random(W[2015][0].shape) < .3, g.exponential(.35, W[2015][0].shape), 0) * (np.arange(2) == g.integers(0, 2, (len(C), 1))), W[2015][1]                     # น้ำหนักสุ่ม ให้มีไม้และเหตุครบแบบ
         for which in "ABC":
             for delay in (0, 1): s = time.time(); a = system(w, C, W, which, f, sw, ov, delay); s1 = time.time() - s; z = system_slow(w, C, W, which, f, sw, ov, delay); same = {k: (a[1].get(k), v) for k, v in z[1].items() if a[1].get(k) != v}; print(f"seed {seed} {which} ไม้ {len(a[0])} / {len(z[0])} เหตุ {len(a[1])} / {len(z[1])} ต่างเหตุ {len(same)} · เร็ว {s1:.0f} ช้า {time.time() - s - s1:.0f} วินาที", list(same.items())[:3], flush=True); assert a[0] == z[0], next((x, y) for x, y in zip(a[0] + [0], z[0] + [0]) if x != y); assert set(a[1]) == set(z[1]) and all(y[0] == "กำไรคาดไม่ถึงเส้น" and y[1] in ("สองฝั่งเท่ากัน", "ไม่มีสัญญาณ") for y in same.values()), list(same.items())[:5]; total += len(a[0])
-    judged(); nofuture(); nofuture(3, ("255RL",), "RL")
-    assert total > 200, total; print("SELFTEST PASS ไม้", total)
+    if part in ("", "rest"): judged(); nofuture(); nofuture(3, ("255RL",), "RL")
+    assert total > 200 or part == "rest", total; print("SELFTEST PASS", part or "ครบ", "ไม้", total)
 
 
 if __name__ == "__main__":
     limit_memory()
     if sys.argv[1:2] == ["world"]:
         seed, kind = int(sys.argv[2]), sys.argv[3]; w = fake_world(seed, effect=.05 if kind == "ฝัง" else 0.); C, rows, S, _, good = whole(w, () if "quick" in sys.argv else tuple(L.RUN)); print("มีกำไรจริง", len(good), "ช่อง"); [print(" ", g["name"], g["way"], g["n"], round(g["net"], 3), round(g["lo39"], 3), g["late"]) for g in good[:15]]
-    elif sys.argv[1:] == ["--selftest"]: selftest()
+    elif sys.argv[1:2] == ["--selftest"] and sys.argv[2:] in ([], ["1"], ["2"], ["rest"]): selftest(*sys.argv[2:])
     elif sys.argv[1:] == ["--judge"]: judged()
     elif sys.argv[1:] == ["--nofuture"]: nofuture(); nofuture(3, ("255RL",), "RL")
     else: print(__doc__)
