@@ -90,13 +90,13 @@ def selftest(kind):
         y, c, s, day, _ = draw(2, 0., W_); raw = one(y * s / 4.5, c, np.full_like(s, 4.5), day); w = raw["S3s"][700:].any(0).mean(), raw["E1s"][700:].any(0).mean(), one(y, c, s, day)["E1s"][700:].any(0).mean(); print("โค้ดผิดโดยตั้งใจ (ไม่หารความแกว่ง) ไม่มีสัญญาณ: S3s เปิด %.3f E1s เปิด %.3f เทียบถูก %.3f" % w)
         a, b = one(*(x[:2000] for x in (y, c, s, day))), one(y, c, s, day); fail += [m + " เห็นอนาคต" for m in METHODS if not np.array_equal(a[m], b[m][:2000])]
     if kind == "many":
-        def cells40(seed, power, W2, n=9000, M=40, quiet=.95):
-            g = np.random.default_rng([seed, 8]); S = (np.sign(g.standard_normal((n, W2, M))) * (g.random((n, W2, M)) > quiet)).astype(np.int8); y = power * S[:, :, 0] + g.standard_normal((n, W2)); k = np.repeat(g.standard_normal((n // 96 + 1, W2)), 96, 0)[:n]; s = 4.5 * np.exp(.45 * k - .1); return S, y, s, np.full((n, W2), .39), np.repeat(np.arange(n)[:, None] * YEAR / 1500, W2, 1)      # 1,500 จุดต่อปีที่มีเสียง
+        def cells40(seed, power, W2, n=6 * 23000, M=40):
+            g = np.random.default_rng([seed, 8]); S = g.integers(0, 40, (n, W2, M), dtype=np.int8); S = (S == 0).astype(np.int8) - (S == 1).astype(np.int8); y = power * S[:, :, 0] + g.standard_normal((n, W2)); k = np.repeat(g.standard_normal((n // 96 + 1, W2)), 96, 0)[:n]; s = 4.5 * np.exp(.45 * k - .1); return S, y, s, np.full((n, W2), .39), np.repeat(np.arange(n)[:, None] * YEAR / 23000, W2, 1)      # จุดตัดสินใจทุก 15 นาทีของทองจริงราว 23,000 จุดต่อปี แต่ละช่องพูด 5% ของเวลา
         for name, p in (("แรง 0.28 หนึ่งใน 40 ช่อง", .28), ("ไม่มีสัญญาณ", 0.)):
             hit = 0; dead = 0; tot = []
-            for k in range(8): S, y, s, c, day = cells40(100 + k, p, 50); real, paper = many(S, y, s, c, day); net = real * y * s - c; g, d = money(net, np.minimum(net, 0), real != 0, 1500); hit += (real[1500:] != 0).any(0).sum(); dead += d.sum(); tot.append(g.mean())
+            for k in range(8): S, y, s, c, day = cells40(100 + k, p, 50); real, paper = many(S, y, s, c, day); net = real * y * s - c; g, d = money(net, np.minimum(net, 0), real != 0, 23000); hit += (real[23000:] != 0).any(0).sum(); dead += d.sum(); tot.append(g.mean())
             print(name, "เปิดเงินจริง", hit / 400, "ทุนหมด", dead / 400, "เงินเฉลี่ย", round(float(np.mean(tot)), 1), flush=True); fail += ["40 ช่อง แรง 0.28 เปิดไม่ถึง 80%"] * int(p > 0 and hit < 320) + ["40 ช่อง ไม่มีสัญญาณเปิดเกิน 5%"] * int(p == 0 and hit > 20)
-        S, y, s, c, day = cells40(5, .28, 3); a, b = many(S[:4000], y[:4000], s[:4000], c[:4000], day[:4000])[0], many(S, y, s, c, day)[0]; fail += ["เห็นอนาคต"] * int(not np.array_equal(a, b[:4000]))
+        S, y, s, c, day = cells40(5, .28, 3); h = 60000; a, b = many(S[:h], y[:h], s[:h], c[:h], day[:h])[0], many(S, y, s, c, day)[0]; fail += ["เห็นอนาคต"] * int(not np.array_equal(a, b[:h])) + ["ไม่มีไม้ให้ตรวจอนาคต"] * int(not a.any())
     if kind == "wire":
         g = np.random.default_rng(3); day = np.sort(g.uniform(0, 7 * 7 * 52, 3000)); P = paths(300, 40, 26); ix, dd, f = lay(day, 364., 364. + 300 * 7, P); assert f == (day < 364).sum()
         for p in range(40):
