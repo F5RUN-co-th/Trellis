@@ -70,10 +70,10 @@ def walk(w, C, W, fill, swing, over, delay=0, seen=None, ch=None, tape=None):
             d = R.enter_one(w, C, fill, delay, c, y[5], y[8], y[2], side, t); e = float(fill.entry[1 if side == y[2] else -1][0]) if d and fill.entry else None
             if busy:
                 if d is None: miss[t] = "ถือไม้อยู่ · ไม่มีราคาให้เปลี่ยน"; seen["สลับไม่มีราคา"] += 1; continue
-                n = d[0]; tape.append((n, "สลับ", t, side))
+                n = d[0]; tape.append((n, "สลับ", t, side, not (z["x"] < n or z["x"] == n and z["open"])))
                 if z["x"] < n or z["x"] == n and z["open"]: miss[t] = "ไม้เดิมออกก่อนสลับ"; seen["ออกก่อนสลับ"] += 1; continue
                 done[-1] = (z["i"], n, z["s"], *money(z, n, float(w.P[0][n])), done[-1][6], z["stop"], done[-1][8]); ch[-1].append(c); seen["สลับ"] += 1; seen["สลับในแท่งที่ stop เดิมจะโดน"] += z["x"] == n
-            free, why = (d[6], "ถือไม้อยู่") if d else (y[5] + 5, "มีคำสั่งรออยู่") if kind == "limit" else (-1, ""); z = None
+            free, why = (d[6], "ถือไม้อยู่") if d else (y[5] + 15, "มีคำสั่งรออยู่") if kind == "limit" else (-1, ""); z = None
             if d is None: miss[t] = "ไม่มีราคาหรือไม่ได้ไม้"; continue
             e = float(w.P[0][d[0]]) if e is None else e; z = dict(i=d[0], s=side, e=e, kind=kind, x=d[1], out=y[8], lock=int(m[d[0]]), gain=extra + cost, t0=t, till=y[5] + y[6], stop=d[10], in39=d[3] - d[4] - float(D.hf[d[1]]), in28=d[3] - d[5] - float(D.low[d[1]])); z["open"] = abs(d[3] - side * (float(w.P[0][d[1]]) - e) / e * PRICE) < 1e-6; end = min(int(m[d[0]]) + C[c]["hold"], int(w.cap.next(np.array([y[5]]))[0])) if kind == "limit" else y[8]; tape.append((d[0], "เข้า", side, e, kind, C[c]["row"], d[10] / PRICE, end, (int(w.cap.next(np.array([y[5]]))[0]) if kind == "flip" else y[8]) - int(m[d[0]]) if kind != "limit" else C[c]["hold"], d[1]))
             if kind == "plain":                                                                          # ไม้ที่ยังไม่เปลี่ยน: ไล่ทีละแท่งต้องได้เท่าโค้ดเดิม
@@ -89,19 +89,21 @@ def replay(w, tape, forget=False):
     def order(z): _, _, s, e, kind, row, d, end, plan, x = z; i = np.array([z[0]]); slip = float(D.slide(i, D.like(i, np.array([d])) if row == 276 and kind == "target" else np.array([plan]))[0]) * e; g = {"trail": True} if kind == "trail" else {"target": (.005 if row == 276 else d) * e} if kind == "target" else {}; return s, d * e, end, {**g, "slip": slip}
     while k < len(tape) or book.pos:
         if not book.pos and k < len(tape): b = max(b, tape[k][0])
-        turn = k < len(tape) and tape[k][0] == b and tape[k][1] != "เข้า" and book.pos; late = None
-        if turn:
-            z = tape[k]; k += 1
+        held = bool(book.pos); at = lambda what: k < len(tape) and tape[k][0] == b and (tape[k][1] == "เข้า") == what; late = None
+        if held and at(False):
+            z = tape[k]; k += 1; done = z[1] == "สลับ" and z[4]
+            while not done and at(False): k += 1                                                             # คำสั่งซ้ำที่รอราคาแท่งเดียวกัน หลังคำสั่งแรกไม่สำเร็จ
             if z[1] == "ถือต่อ": book.turn = (z[2] - 1, z[3], 0., z[5], {"level": book.pos["e"] - z[3] * book.pos["d"] if forget else z[4], "slip": z[6]})
-            else: real = k < len(tape) and tape[k][:2] == (b, "เข้า"); q = order(tape[k]) if real else (z[3], 1., 10 ** 12, {}); late = tape[k] if real and tape[k][4] in ("limit", "tick") else None; k += real; book.turn = (z[2] - 1, *q)
-        elif k < len(tape) and tape[k][:2] == (b, "เข้า") and not book.pos:
-            z = tape[k]; k += 1; q = order(z); late = z if z[4] in ("limit", "tick") else None
-            if late is None: book.pend = (int(m[b]) - 1, *q)
-        elif not book.pos: raise SystemExit(f"BOOK FAIL คำสั่งไม่มีไม้รองรับ {tape[k]}")
+            elif done: late = tape[k] if tape[k][4] in ("limit", "tick") else None; book.turn = (z[2] - 1, *order(tape[k])); k += 1
+            else: book.turn = (z[2] - 1, z[3], 1., 10 ** 12, {})                                             # Book ต้องปฏิเสธเอง เพราะไม้เดิมออกก่อน
+        if at(True):                                                                                         # ไม้เดิมออกที่ราคาเปิดแท่งนี้แล้วเข้าไม้ใหม่ในแท่งเดียวกันได้
+            z = tape[k]; k += 1; late = z if z[4] in ("limit", "tick") else None
+            if late is None: book.pend = (int(m[b]) - 1, *order(z))
+        elif not held: raise SystemExit(f"BOOK FAIL คำสั่งไม่มีไม้รองรับ {tape[k]}")
         n = len(book.done)
-        if late is None or turn: book.step((int(m[b]), *w.P[:3, b], D.path.hf[b]))
+        if late is None or held: book.step((int(m[b]), *w.P[:3, b], D.path.hf[b]))
         if late:
-            s, d, end, g = order(late); book.pos = None; del book.done[n + bool(turn):]
+            s, d, end, g = order(late); book.pos = None; del book.done[n + held:]
             if late[9] > b: book.pos = dict(t=int(m[b]), s=s, e=late[3], d=d, end=end, out=False, tp=None, trail=None, slip=g["slip"], moved=False)
             else: book.done.append((int(m[b]), int(m[b]), s, None, "ออกในแท่งที่ได้ไม้"))
         b += 1
