@@ -41,13 +41,17 @@ def closure():
     return sorted(seen)
 
 
+def ours():
+    """→ sha ของโค้ดและตาราง รุ่นไลบรารี และค่าคงที่ (ไม่ต้องใช้ไฟล์ข้อมูล)"""
+    import lightgbm, numpy, scipy, talib; T = [*glob.glob(os.path.join(R29, "*.csv")), os.path.join(R29, "in1_names.txt"), os.path.join(R29, "..", "db1_cost.csv")]; plain = lambda p: hashlib.sha256(open(p, "rb").read().replace(b"\r\n", b"\n")).hexdigest()
+    return dict(code={os.path.relpath(p, ROOT).replace("\\", "/"): plain(p) for p in closure()}, tables={os.path.basename(p): plain(p) for p in sorted(T)}, libs=dict(python=sys.version.split()[0], numpy=numpy.__version__, scipy=scipy.__version__, lightgbm=lightgbm.__version__, talib=talib.__version__), cells=sum(map(defs.cells, defs.A + defs.B)), price=BASE)
+
+
 def state(args):
-    """→ sha ของข้อมูลทุกไฟล์ที่ใช้ ตารางใน repo และรุ่นไลบรารี"""
-    m1, data, fx, ag, cot = args; import lightgbm, numpy, scipy, talib; D = {f"M1/{y}": digest(os.path.join(m1, f"XAUUSD_M1_{y}.csv")) for y in range(2011, 2021)}; D.update(fx=digest(fx), ag=digest(ag), cot=digest(cot))
+    """→ ours() + sha ของข้อมูลทุกไฟล์ที่ใช้"""
+    m1, data, fx, ag, cot = args; D = {f"M1/{y}": digest(os.path.join(m1, f"XAUUSD_M1_{y}.csv")) for y in range(2011, 2021)}; D.update(fx=digest(fx), ag=digest(ag), cot=digest(cot))
     for d, _, fs in os.walk(data): D.update({"data/" + os.path.relpath(os.path.join(d, f), data).replace("\\", "/"): digest(os.path.join(d, f)) for f in fs})
-    T = [*glob.glob(os.path.join(R29, "*.csv")), os.path.join(R29, "in1_names.txt"), os.path.join(R29, "..", "db1_cost.csv")]
-    plain = lambda p: hashlib.sha256(open(p, "rb").read().replace(b"\r\n", b"\n")).hexdigest()
-    return dict(data=dict(sorted(D.items())), code={os.path.relpath(p, ROOT).replace("\\", "/"): plain(p) for p in closure()}, tables={os.path.basename(p): hashlib.sha256(open(p, "rb").read().replace(b"\r\n", b"\n")).hexdigest() for p in sorted(T)}, libs=dict(python=sys.version.split()[0], numpy=numpy.__version__, scipy=scipy.__version__, lightgbm=lightgbm.__version__, talib=talib.__version__), cells=sum(map(defs.cells, defs.A + defs.B)), price=BASE)
+    return dict(data=dict(sorted(D.items())), **ours())
 
 
 def dollars(x): return "" if x is None or x != x else f"{x:+.2f}"
@@ -74,10 +78,11 @@ def begin(out, args, fake=None, quick=False, st=None):
 
 
 def started(out, args=None):
-    """อ่านไฟล์เริ่มงาน · ให้ args = ตรวจว่าโค้ด ข้อมูล ตาราง ตรงวันเปิด (ทองจริงต้องตรง freeze.json ด้วย)"""
+    """อ่านไฟล์เริ่มงาน · โค้ดและตารางต้องตรงวันเปิดเสมอ · ให้ args = ตรวจข้อมูลด้วย (ทองจริงต้องตรง freeze.json ด้วย)"""
     p = os.path.join(out, "start.json")
     if not os.path.exists(p): raise SystemExit(f"STOP ไม่มี {p}: ไม่รู้ว่าเป็นการเปิดครั้งไหน")
     j = json.load(open(p, encoding="utf-8"))
+    if any(j["state"].get(k) != v for k, v in ours().items()): raise SystemExit("STOP โค้ดหรือตารางไม่ตรงวันเปิด")
     if args is not None:
         now, f = state(args), os.path.join(ROOT, FREEZE)
         if now != j["state"] or j["fake"] is None and (not os.path.exists(f) or now != json.load(open(f, encoding="utf-8"))): raise SystemExit("STOP โค้ด ข้อมูล หรือตารางไม่ตรงวันเปิด")
@@ -176,15 +181,28 @@ def candidates(out):
     return L
 
 
+def rounds(out): return {k: d for k in range(1, S5.ROUNDS + 1) for d in sorted(glob.glob(os.path.join(glob.escape(out), f"thin_{k}_*"))) if os.path.exists(os.path.join(d, "thin.json"))}            # รอบที่ครบแล้ว
+
+
+def thinned(args, d, k, target, j, more):
+    """ตัดแท่งแล้วเดินกติกาเดิมทั้งสาย → sha ของแท่งที่ตัด"""
+    m1 = os.path.join(d, "M1"); src = lambda y: os.path.join(args[0], f"XAUUSD_M1_{y}.csv")
+    if thin_bars.main([target, m1, str(k), *map(src, range(2012, 2021))]): raise SystemExit("STOP แท่งบางไม่ตรงเป้า")
+    shutil.copy(src(2011), m1)
+    with open(os.path.join(d, "log.txt"), "x", encoding="utf-8") as log: run29.whole(real.world(m1, *args[1:], fake=j["fake"]), () if j["quick"] else tuple(learn.RUN), lambda x: (log.write(f"[{j['field']}] {x}\n"), log.flush()), os.path.join(d, "keep"), more)
+    return {y: digest(os.path.join(m1, f"XAUUSD_M1_{y}.csv")) for y in range(2012, 2021)}
+
+
 def thin(args, out, k, target):
-    """ชุดแท่งบางรอบ k: ตัดแท่งของวันเปิดด้วย thin_bars.py แล้วเดินกติกาเดิมทั้งสาย · เก็บเฉพาะไม้และโอกาสของตัวที่ส่งให้วินได้"""
+    """ชุดแท่งบางรอบ k: ตัดแท่งของวันเปิดด้วย thin_bars.py แล้วเดินกติกาเดิมทั้งสาย · เก็บเฉพาะไม้และโอกาสของตัวที่ส่งให้วินได้ · รอบที่ล้มทำใหม่ได้ในโฟลเดอร์ถัดไป รอบที่ครบแล้วทำซ้ำไม่ได้"""
     if k not in range(1, S5.ROUNDS + 1): raise SystemExit(f"STOP รอบต้องเป็น 1–{S5.ROUNDS}")
     if market.PRICE != BASE: raise SystemExit("STOP แท่งบางคิดที่ราคาฐานเท่านั้น")
-    j, want, d = started(out, args), candidates(out), os.path.join(out, f"thin_{k}"); os.makedirs(os.path.join(d, "keep")); m1 = os.path.join(d, "M1"); src = lambda y: os.path.join(args[0], f"XAUUSD_M1_{y}.csv")
-    if thin_bars.main([target, m1, str(k), *map(src, range(2012, 2021))]): raise SystemExit("STOP แท่งบางไม่ตรงเป้า")
-    shutil.copy(src(2011), m1); log = open(os.path.join(d, "log.txt"), "x", encoding="utf-8")
-    if want: run29.whole(real.world(m1, *args[1:], fake=j["fake"]), tuple(learn.RUN), lambda x: (log.write(f"[{j['field']}] {x}\n"), log.flush()), os.path.join(d, "keep"), [y[4] for y in want if y[4]])
-    log.close(); json.dump(dict(round=k, target=digest(target), bars={y: digest(os.path.join(m1, f"XAUUSD_M1_{y}.csv")) for y in range(2012, 2021)}), open(os.path.join(d, "thin.json"), "x", encoding="utf-8"), indent=1); return 0      # มีไฟล์นี้ = รอบนี้ครบ
+    j, want = started(out, args), candidates(out)
+    if k in rounds(out): raise SystemExit(f"STOP รอบ {k} ครบแล้ว")
+    if not want: print("ไม่มีตัวที่ส่งให้วินได้ จึงไม่ต้องทำชุดแท่งบาง"); return 1
+    d = os.path.join(out, f"thin_{k}_{len(glob.glob(os.path.join(glob.escape(out), f'thin_{k}_*'))) + 1:02d}"); os.mkdir(d); bars = thinned(args, d, k, target, j, [y[4] for y in want if y[4]]); p = os.path.join(d, "thin.json")
+    with open(p + ".part", "x", encoding="utf-8") as f: json.dump(dict(round=k, target=digest(target), bars=bars), f, indent=1)
+    os.replace(p + ".part", p); return 0                                                                     # มีไฟล์นี้ = รอบนี้ครบ
 
 
 def odds(x, pool, reps):
@@ -204,12 +222,14 @@ def chances(out, reps=None):
     """ตารางให้วินเลือก (goal_system.md §1 ข้อ 2–3) · ไม่ตัดใครออก · ระบบที่ไม่มีไม้บนแท่งบาง = ไม่ผ่านทุกชุด"""
     import numpy as np
     from concurrent.futures import ProcessPoolExecutor
-    j, want = started(out), candidates(out); reps = reps or S5.REPS; thins = [d for k in range(1, S5.ROUNDS + 1) for d in [os.path.join(out, f"thin_{k}")] if os.path.exists(os.path.join(d, "thin.json"))]; full = len(thins) == S5.ROUNDS and reps == S5.REPS; info = json.load(open(os.path.join(home(out, "ฐาน"), "systems.json"), encoding="utf-8")); L = [f"ที่มาของทุกเลข: {j['field']} · ลองทั้งหมด {info['rows']} สูตร และ {len(run29.SYSTEMS)} ระบบรวม · โอกาสผ่านไม่ใช้ตัดสิทธิ์ · ค่าตั้งต้นคือตัวแรก" + ("" if full else f" · **ห้ามใช้ขอเปิดขั้นยืนยัน: ชุดแท่งบาง {len(thins)} จาก {S5.ROUNDS} รอบ สุ่ม {reps} จาก {S5.REPS} ชุด**"), "ยังไม่เผื่อตลาดที่เปลี่ยนนิสัย จำนวนไม้ที่ต่างไป และช่วงข้อมูลขาดในปี 2003–2010", "", "| ลำดับ | ระบบ | คิดแบบ | หักต่อไม้ | ผ่าน | ไม่ผ่าน | บอกไม่ได้ | จากชุด |", "|---|---|---|---|---|---|---|---|"]
+    j, want = started(out), candidates(out); reps = reps or S5.REPS; thins = list(rounds(out).values()); full = len(thins) == S5.ROUNDS and reps == S5.REPS; base = {json.load(open(os.path.join(d, "thin.json"), encoding="utf-8"))["target"] for d in thins}
+    if len(base) > 1: raise SystemExit("STOP แต่ละรอบใช้แท่งต้นแบบคนละไฟล์")
+    info = json.load(open(os.path.join(home(out, "ฐาน"), "systems.json"), encoding="utf-8")); L = [f"ที่มาของทุกเลข: {j['field']} · ลองทั้งหมด {info['rows']} สูตร และ {len(run29.SYSTEMS)} ระบบรวม · โอกาสผ่านไม่ใช้ตัดสิทธิ์ · ค่าตั้งต้นคือตัวแรก" + ("" if full else f" · **ห้ามใช้ขอเปิดขั้นยืนยัน: ชุดแท่งบาง {len(thins)} จาก {S5.ROUNDS} รอบ สุ่ม {reps} จาก {S5.REPS} ชุด**"), "ยังไม่เผื่อตลาดที่เปลี่ยนนิสัย จำนวนไม้ที่ต่างไป และช่วงข้อมูลขาดในปี 2003–2010 · แท่งต้นแบบ sha " + (next(iter(base))[:12] if base else "ไม่มี"), "", "| ลำดับ | ระบบ | คิดแบบ | หักต่อไม้ | ผ่าน | ไม่ผ่าน | บอกไม่ได้ | จากชุด |", "|---|---|---|---|---|---|---|---|"]
     with ProcessPoolExecutor(3) as pool:
         for i, (name, f, least, first, cell) in enumerate(want, 1):
             a, b = S5.datetime(first, 1, 1), S5.datetime(2021, 1, 1); get = lambda d: S5.load(os.path.join(d, "keep", f, "trades.csv"), os.path.join(d, "keep", f, "opps.csv"), a, b, BASE) if os.path.exists(os.path.join(d, "keep", f, "trades.csv")) else ([], []); sets = [get(d) for d in (home(out, "ฐาน"), *thins)]; d = max(S5.haircut(sets[0][0], a, b)[0], least)
             for how, c in (("หักถึงขอบล่างที่นับการเลือกจากหลายสูตรแล้ว", d), ("เท่าที่วัดได้ มักสูงเกินจริง", 0.)): r = [odds(S5.arrays(S5.cut(tr, c), op, a, b), pool, reps) if tr else {k: np.array([0., 1., 0.]) for k in G5.BLK} for tr, op in sets]; y, n, u, w = pick(r[0], r[1:]); L.append(f"| {i} | {name}{' · ยังไม่ได้ตรวจกำไรของไม้ที่ข้าม' if cell else ''} | {how} | ${c:.2f} | {y:.0%} | {n:.0%} | {u:.0%} | {w} |")
-    L += [] if want else ["", "ไม่มีระบบหรือสูตรใดผ่านขั้นทดสอบครบทุกข้อ = ไม่เปิดขั้นยืนยัน"]; open(os.path.join(out, f"chance_{len(thins)}_{reps}.md"), "x", encoding="utf-8").write("\n".join(L) + "\n"); print("\n".join(L)); return 0
+    L += ["", "- ระบบรวมในตารางนี้ปรับน้ำหนักทุกปี แต่ขั้นยืนยันใช้น้ำหนักที่ตรึงจากปี 2012–2020 · ช่องที่ไม่มีข้อมูลในปี 2003–2010 จะเงียบ สัดส่วนน้ำหนักที่หายต้องแจ้งก่อนเลือก", "- เลขแบบหักต่ำกว่าจริงมากสำหรับระบบที่ดีจริง: บนราคาจำลอง ระบบที่กำไรจริง $1.08 ต่อไม้ผ่านทั้งสายทุกครั้ง แต่แบบหักรายงานราว 18% (st53/chain.out)"] if want else ["", "ไม่มีระบบหรือสูตรใดผ่านขั้นทดสอบครบทุกข้อ = ไม่เปิดขั้นยืนยัน"]; open(os.path.join(out, f"chance_{len(thins)}_{reps}.md"), "x", encoding="utf-8").write("\n".join(L) + "\n"); print("\n".join(L)); return 0
 
 
 def selftest():
@@ -225,51 +245,79 @@ def selftest():
 
 
 def flow():
-    """ไล่ทุกลำดับ: แต่ละราคาจบได้ห้าแบบ (ครบ · ล้มก่อนตาราง · ถูกปิดระหว่างเขียนไม้ · ข้อหนึ่งล้ม · ถูกปิดกลางข้อ) × สามราคา แล้วทำต่อจนครบ · ใช้ตัวเปิดผลจริง เปลี่ยนเฉพาะตัวคำนวณ
-    ต้องจริงเสมอ: ทำต่อได้จนครบ · ของที่มีคำตอบแล้วทำซ้ำไม่ได้ · ผลไม่ตรงครั้งเดิมไม่ถูกเขียน · ไม่มีไฟล์เริ่มงานหรือโค้ดเปลี่ยน = หยุดก่อนคำนวณ"""
+    """ไล่ทุกลำดับด้วยตัวเปิดผลจริง เปลี่ยนเฉพาะตัวคำนวณ · การเปิด: แต่ละราคาจบได้เก้าแบบ (END) × สามราคา · ทำต่อครั้งแรกสำเร็จ หรือล้มซ้ำสี่แบบ แล้วทำต่อจนครบ · แท่งบาง: ห้ารอบ แต่ละรอบล้มก่อนหรือไม่ก็ได้
+    ต้องจริงเสมอ: ทุกสถานะที่ยังไม่ครบมีคำสั่งไปต่อจนครบ · ของที่มีคำตอบแล้วทำซ้ำไม่ได้และไม่เปลี่ยน · ผลหรือไฟล์ค้างที่ไม่ตรงครั้งเดิม = หยุดโดยไม่เขียนผล · ไม่มีไฟล์เริ่มงาน โค้ดเปลี่ยน หรือต้นแบบคนละไฟล์ = หยุดก่อนคำนวณ
+    ไม่ครอบ: โมเดลจริงให้ผลตรงเดิมทุกตัว หน่วยความจำ และ sha ของไฟล์จริง → ต้องซ้อม redo, thin, chance จริง"""
     import itertools
-    g = globals(); keep = {k: g[k] for k in ("compute", "spawn", "state")}; study, limit = maths.study, run29.limit_memory; bad = []; now = dict(how="ครบ", net=1., calls=0, state={"a": 1}, price="ฐาน"); ok = lambda n, c: bad.append(n) if not c else None; P = parts_of(True); X = ["x"] * 5
+    g = globals(); keep = {k: g[k] for k in ("compute", "spawn", "state", "ours", "thinned", "odds")}; study, limit = maths.study, run29.limit_memory; bad = []; now = dict(how="ครบ", net=1., calls=0, state={"a": 1}, price="ฐาน"); ok = lambda n, c: bad.append(n) if not c else None; P = parts_of(True); X = ["x"] * 5
+    END = ("ครบ", "ล้มก่อนตาราง", "ปิดก่อนสร้างโฟลเดอร์", "ปิดระหว่างเขียนตาราง", "ปิดระหว่างเขียนไม้", "ปิดก่อนสลับชื่อ", "ข้อหนึ่งล้ม", "ปิดกลางข้อ", "ปิดก่อนเริ่มข้อแรก"); AGAIN = ("ครบ", "ล้มก่อนตาราง", "ปิดระหว่างเขียนไม้", "ข้อหนึ่งล้ม", "ปิดกลางข้อ")
     row = lambda: {**{k: 1 for k in COLS}, "name": "c", "way": "ตาม", "row": 1, "real": "มีกำไรจริง", "n": 10, "years": 6, "days": 50, "net": now["net"], "lo39": .5, "late": None, "goal": {k: G5.YES for k in "123"}}
     def fake_compute(args, fake, quick, say, d):
         now["calls"] += 1; os.makedirs(d)
         if now["how"] == "ล้มก่อนตาราง": raise MemoryError("ทดสอบ")
-        return type("W", (), dict(t=[0]))(), [dict(name="c")], [row()], {k: (dict(real="บอกไม่ได้", goal=None, n=0, net=0., lo39=0.), [], {}) for k in run29.SYSTEMS}, (None,) * 4
+        return type("W", (), dict(t=[0, 1]))(), [dict(name="c")], [row()], {k: (dict(real="บอกไม่ได้", goal=None, n=0, net=0., lo39=0.), [(0, 1, 1, now["net"], .1, .2, 0)], {}) for k in run29.SYSTEMS}, (None,) * 4
     def fake_study(w, C, rows, G, N, tr, parts, system=""):
         for p in parts:
             if p == P[1] and now["how"] == "ข้อหนึ่งล้ม": raise ValueError("ทดสอบ")
-            if p == P[2] and now["how"] == "ถูกปิดกลางข้อ": raise KeyboardInterrupt
-            yield p, [f"{p} จาก {1 if now['price'] == 'ฐาน' else 2} สูตร: ใช่ ${1 if now['price'] == 'ฐาน' else 2}", f"{p}: {'ใช่' if now['price'] != 'ต่ำ25' or p != P[0] else 'ไม่'} 5"], 0.
+            if p == P[2] and now["how"] == "ปิดกลางข้อ" or now["how"] == "ปิดก่อนเริ่มข้อแรก": raise KeyboardInterrupt
+            now["said"] = now.get("said", 0) + 1; yield p, [f"{p} จาก {1 if now['price'] == 'ฐาน' else 2} สูตร: ใช่ ${1 if now['price'] == 'ฐาน' else 2}", f"{p}: {'ใช่' if now['price'] != 'ต่ำ25' or p != P[0] else 'ไม่'} 5"], 0.
     def fake_spawn(k, *a):
         now["price"] = next(n for n, v in PRICES if v == k)
-        try: return main(list(a))
-        except (Exception, KeyboardInterrupt, SystemExit): return 137
-    g.update(compute=fake_compute, spawn=fake_spawn, state=lambda args: dict(now["state"])); maths.study = fake_study; run29.limit_memory = lambda *_: None; hows = ("ครบ", "ล้มก่อนตาราง", "ถูกปิดระหว่างเขียนไม้", "ข้อหนึ่งล้ม", "ถูกปิดกลางข้อ"); total = 0
+        try: r = main(list(a))
+        except (Exception, KeyboardInterrupt, SystemExit): r = 137
+        d, h = (a[8] if a[0] == "_redo" else os.path.join(a[6], a[7])), now["how"]; cut = {"ปิดระหว่างเขียนตาราง": ("table.csv", ("trades.csv",)), "ปิดระหว่างเขียนไม้": ("trades.csv", ())}.get(h)
+        if cut and r != 137:                                                                                 # ย้อนโฟลเดอร์ให้เหมือนถูกปิดระหว่างเขียนไฟล์นั้น
+            q = open(os.path.join(d, cut[0]), "rb").read(); open(os.path.join(d, cut[0]), "wb").write(q[:len(q) // 2]); [os.remove(os.path.join(d, x)) for x in ("systems.json", "maths.txt", "goal.txt", *cut[1])]; r = 137
+        if h == "ปิดก่อนสลับชื่อ" and r != 137: os.rename(os.path.join(d, "systems.json"), os.path.join(d, "systems.json.part")); os.remove(os.path.join(d, "maths.txt")); r = 137
+        return r
+    def fake_thinned(args, d, k, target, j, more):
+        now["calls"] += 1
+        if now["how"] != "ครบ": raise MemoryError("ทดสอบ")
+        f = os.path.join(d, "keep", "c1_ตาม"); os.makedirs(f); return {}
+    g.update(compute=fake_compute, spawn=fake_spawn, state=lambda args: dict(now["state"]), ours=lambda: dict(now["state"]), thinned=fake_thinned); maths.study = fake_study; run29.limit_memory = lambda *_: None; total = 0
+    def opened(out, H):
+        now["how"] = "ครบ"; begin(out, X, [1, 0.], True)
+        for (p, k), h in zip(PRICES, H):
+            if h == "ปิดก่อนสร้างโฟลเดอร์": continue
+            os.mkdir(os.path.join(out, p)); now["how"] = h; spawn(k, "_one", *X, out, p); now["how"] = "ครบ"
+    def redo_(out, p): mine = [x for q, x in missing(out, True) if q == p]; return main(["redo", *X, out, p, "ตารางหลัก" if "ตารางหลัก" in mine else ",".join(mine)])
     try:
         with tempfile.TemporaryDirectory() as T, contextlib.redirect_stdout(io.StringIO()):
-            for n, H in enumerate(itertools.product(hows, repeat=3)):
-                out = os.path.join(T, str(n)); total += 1; now["how"] = "ครบ"; begin(out, X, [1, 0.], True)
-                for (p, k), h in zip(PRICES, H):
-                    d = os.path.join(out, p); os.mkdir(d); now["how"] = h; spawn(k, "_one", *X, out, p); now["how"] = "ครบ"
-                    if h == "ถูกปิดระหว่างเขียนไม้": q = open(os.path.join(d, "trades.csv"), "rb").read(); open(os.path.join(d, "trades.csv"), "wb").write(q[:len(q) // 2]); [os.remove(os.path.join(d, x)) for x in ("systems.json", "maths.txt", "goal.txt")]
-                lost = missing(out, True); ok(f"{H} รายชื่อที่ขาดไม่ตรง", {p for p, _ in lost} == {p for (p, _), h in zip(PRICES, H) if h != "ครบ"}); ok(f"{H} หัวรายงานไม่บอกว่ายังไม่ครบ", bool(report(out, lambda x: None, True)) == bool(lost))
-                for step in range(4):
+            cases = [(H, "ครบ") for H in itertools.product(END, repeat=3)] + [((h, "ครบ", "ครบ"), a) for h in END[1:] for a in AGAIN[1:]]
+            for n, (H, again) in enumerate(cases):
+                out = os.path.join(T, str(n)); total += 1; opened(out, H); lost = missing(out, True); had = {(p, x): v for p, _ in PRICES for x, v in sections(out, p).items()}; ok(f"{H} รายชื่อที่ขาดไม่ตรง", {p for p, _ in lost} == {p for (p, _), h in zip(PRICES, H) if h != "ครบ"})
+                if home(out, "ฐาน"): ok(f"{H} หัวรายงานไม่บอกว่ายังไม่ครบ", bool(report(out, lambda x: None, True)) == bool(lost))
+                if again != "ครบ": now["how"] = again; redo_(out, "ฐาน"); now["how"] = "ครบ"
+                for _ in range(4):
                     lost = missing(out, True)
                     if not lost: break
-                    p = lost[0][0]; mine = [x for q, x in lost if q == p]; r = main(["redo", *X, out, p, "ตารางหลัก" if "ตารางหลัก" in mine else ",".join(mine)]); ok(f"{H} ทำต่อแล้วไม่จบ {r}", r == 0)
-                ok(f"{H} ทำต่อแล้วยังขาด", not missing(out, True)); ok(f"{H} ตัวที่ส่งให้วินไม่ออก", len(candidates(out)) == 1); c = now["calls"]; ok(f"{H} ทำซ้ำของที่มีแล้วได้", main(["redo", *X, out, "ฐาน", P[0]]) != 0 and main(["redo", *X, out, "ฐาน", "ตารางหลัก"]) != 0 and now["calls"] == c)
+                    r = redo_(out, lost[0][0]); ok(f"{H} {again} ทำต่อแล้วไม่จบ {r}", r == 0)
+                ok(f"{H} {again} ทำต่อแล้วยังขาด", not missing(out, True)); ok(f"{H} {again} คำตอบเดิมเปลี่ยน", all(sections(out, p).get(x) == v for (p, x), v in had.items())); ok(f"{H} ตัวที่ส่งให้วินไม่ออก", len(candidates(out)) == 1); c = now["calls"]; ok(f"{H} ทำซ้ำของที่มีแล้วได้", main(["redo", *X, out, "ฐาน", P[0]]) != 0 and main(["redo", *X, out, "ฐาน", "ตารางหลัก"]) != 0 and now["calls"] == c)
             m = marked(out, P[0]); ok("ป้ายราคาทองของคำตอบ: ตัวเลขเปลี่ยนไม่ติด คำเปลี่ยนต้องติด", "ขึ้นกับ" not in m[0] and "ขึ้นกับ" in m[1]); ok("ข้ออื่นไม่ติดป้าย", not any("ขึ้นกับ" in x for x in marked(out, P[1])))
-            for h, was in (("ข้อหนึ่งล้ม", "ครบ"), ("ถูกปิดกลางข้อ", "ครบ")):
-                out = os.path.join(T, "diff" + h); begin(out, X, [1, 0.], True); [os.mkdir(os.path.join(out, p)) for p, _ in PRICES]; now["how"] = h; spawn(1., "_one", *X, out, "ฐาน"); now.update(how="ครบ", net=2.); lost = [x for q, x in missing(out, True) if q == "ฐาน"]; r = main(["redo", *X, out, "ฐาน", ",".join(lost)]); d = glob.glob(os.path.join(out, "redo_*")); ok("ผลไม่ตรงครั้งเดิมต้องหยุดและไม่เขียนผล", r != 0 and len(d) == 1 and not any(os.path.exists(os.path.join(d[0], x)) for x in ("table.csv", "trades.csv", "systems.json", "maths.txt", "keep"))); now["net"] = 1.
+            for h in ("ปิดระหว่างเขียนตาราง", "ปิดระหว่างเขียนไม้", "ปิดก่อนสลับชื่อ", "ข้อหนึ่งล้ม", "ปิดกลางข้อ"):
+                out = os.path.join(T, "diff" + h); opened(out, (h, "ครบ", "ครบ")); now["net"] = 22.; r = redo_(out, "ฐาน"); now["net"] = 1.; d = glob.glob(os.path.join(out, "redo_*")); same = h == "ปิดระหว่างเขียนตาราง" and r == 0      # ตารางขาดก่อนถึงช่องที่ต่าง = ไม่มีผลเดิมให้ขัด
+                ok(f"{h}: ผลไม่ตรงครั้งเดิมต้องหยุดและไม่เขียนผล", same or r != 0 and len(d) == 1 and not any(os.path.exists(os.path.join(d[0], x)) for x in ("table.csv", "trades.csv", "systems.json", "maths.txt", "keep")))
             def stops(what, a):
                 c = now["calls"]
                 try: r = main(a)
                 except SystemExit as e: r = str(e)
                 ok(f"{what}: ต้องหยุดก่อนคำนวณ", r != 0 and now["calls"] == c)
-            naked = os.path.join(T, "naked"); os.makedirs(os.path.join(naked, "ฐาน")); [stops(f"ไม่มีไฟล์เริ่มงาน {a[0]}", a) for a in (["_one", *X, naked, "ฐาน"], ["_redo", *X, naked, "ฐาน", naked, ""], ["redo", *X, naked, "ฐาน", "ตารางหลัก"], ["thin", *X, naked, "1", "t"], ["chance", naked])]
-            done = os.path.join(T, "0"); now["state"] = {"a": 2}; [stops(f"โค้ดเปลี่ยน {a[0]}", a) for a in (["redo", *X, done, "ฐาน", P[0]], ["thin", *X, done, "1", "t"])]; now["state"] = {"a": 1}; [stops(f"รอบแท่งบาง {k}", ["thin", *X, done, k, "t"]) for k in ("0", "6")]
-            true = os.path.join(T, "true"); begin(true, X); stops("ทองจริงไม่ตรง freeze.json", ["redo", *X, true, "ฐาน", "ตารางหลัก"])
+            tg = [os.path.join(T, x) for x in ("t1", "t2")]; [open(x, "w").write(x) for x in tg]
+            def thin_(out, k, t=tg[0]):
+                try: return main(["thin", *X, out, str(k), t])
+                except (MemoryError, SystemExit): return 137
+            for n, F in enumerate(itertools.product((False, True), repeat=S5.ROUNDS)):                        # แต่ละรอบล้มก่อนหนึ่งครั้งหรือไม่
+                out = os.path.join(T, f"thin{n}"); total += 1; opened(out, ("ครบ",) * 3)
+                for k, fail in enumerate(F, 1):
+                    if fail: now["how"] = "ล้ม"; ok("แท่งบางล้มต้องไม่นับว่าครบ", thin_(out, k) != 0 and k not in rounds(out)); now["how"] = "ครบ"
+                    ok(f"{F} รอบ {k} ทำต่อไม่ได้", thin_(out, k) == 0 and k in rounds(out)); stops(f"{F} รอบ {k} ที่ครบแล้ว", ["thin", *X, out, str(k), tg[0]])
+                ok(f"{F} ไม่ครบห้ารอบ", len(rounds(out)) == S5.ROUNDS)
+            thin_out = out; naked = os.path.join(T, "naked"); os.makedirs(os.path.join(naked, "ฐาน")); [stops(f"ไม่มีไฟล์เริ่มงาน {a[0]}", a) for a in (["_one", *X, naked, "ฐาน"], ["_redo", *X, naked, "ฐาน", naked, ""], ["redo", *X, naked, "ฐาน", "ตารางหลัก"], ["thin", *X, naked, "1", tg[0]], ["chance", naked])]
+            done = os.path.join(T, "0"); now["state"] = {"a": 2}; [stops(f"โค้ดเปลี่ยน {a[0]}", a) for a in (["redo", *X, done, "ฐาน", P[0]], ["thin", *X, done, "1", tg[0]], ["chance", thin_out], ["_one", *X, done, "ฐาน"], ["_redo", *X, done, "ฐาน", done, ""])]; now["state"] = {"a": 1}
+            thin_(done, 1); thin_(done, 2, tg[1]); stops("แท่งต้นแบบคนละไฟล์", ["chance", done]); [stops(f"รอบแท่งบาง {k}", ["thin", *X, done, k, tg[0]]) for k in ("0", "6")]
+            true = os.path.join(T, "true"); begin(true, X); stops("ทองจริงไม่ตรง freeze.json", ["redo", *X, true, "ฐาน", "ตารางหลัก"]); stops("ตารางยังไม่ครบสามราคา", ["thin", *X, true, "1", tg[0]])
     finally: g.update(keep); maths.study, run29.limit_memory = study, limit
-    print(f"ไล่ {total} แบบ · คำนวณ {now['calls']} ครั้ง"); [print("FAIL", x) for x in bad[:20]]; print("FLOW", "FAIL" if bad else "PASS"); return 1 if bad else 0
+    print(f"ไล่ {total} แบบ · คำนวณ {now['calls']} ครั้ง"); [print("FAIL", x) for x in bad[:20]]; print("FLOW", "FAIL" if bad else "PASS", len(bad)); return 1 if bad else 0
 
 
 def power(args, out):
