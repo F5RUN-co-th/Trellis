@@ -99,7 +99,7 @@ def replay(w, tape, forget=False):
         if at(True):                                                                                         # ไม้เดิมออกที่ราคาเปิดแท่งนี้แล้วเข้าไม้ใหม่ในแท่งเดียวกันได้
             z = tape[k]; k += 1; late = z if z[4] in ("limit", "tick") else None
             if late is None: book.pend = (int(m[b]) - 1, *order(z))
-        elif not held: raise SystemExit(f"BOOK FAIL คำสั่งไม่มีไม้รองรับ {tape[k]}")
+        elif not held: book.done.append((None, None, 0, None, f"คำสั่งไม่มีไม้รองรับ {tape[k]}")); return book      # ไม้ใน Book ออกไปก่อน = ไม่ตรง ให้ books นับ
         n = len(book.done)
         if late is None or held: book.step((int(m[b]), *w.P[:3, b], D.path.hf[b]))
         if late:
@@ -112,7 +112,7 @@ def replay(w, tape, forget=False):
 
 def books(seed):
     w, C, W, f, sw, ov = small(seed); tape = []; tr, _ = R.system(w, C, W[False], "S", f, sw, ov); walk(w, C, W[False], f, sw, ov, 0, tape=tape); E = {(int(w.t[z[0]]), z[2]): z[3] for z in tape if z[1] == "เข้า"}; got = []
-    for forget in (False, True):
+    for forget in (False, True):                                                                         # โค้ดผิดอาจทำให้ไม้ออกก่อนคำสั่งถัดไป = จับได้เช่นกัน
         book = replay(w, tape, forget); mine = [(int(w.t[y[0]]), int(w.t[y[1]]), y[2]) for y in tr]; bad = [(a, y[3], d) for a, y, d in zip(mine, tr, book.done) if a != d[:3] or d[3] is not None and abs(d[3] / E[a[0], a[2]] * PRICE - y[3]) > 1e-6]; got.append(len(bad) + abs(len(mine) - len(book.done)))
         print(f"seed {seed} {'โค้ดผิด: ยืดแต่ไม่ย้าย stop' if forget else 'S เทียบ Book'} · ไม้ {len(mine)} / {len(book.done)} ต่าง {len(bad)} · ออกเพราะ {dict(Counter(d[4] for d in book.done))} · ยืด {sum(z[1] == 'ถือต่อ' for z in tape)} สลับ {sum(z[1] == 'สลับ' for z in tape)} · ไม่สำเร็จ {dict(Counter(x[1] for x in book.miss))}", bad[:2], flush=True)
     assert got[0] == 0 < got[1], got
@@ -136,7 +136,7 @@ def walks(seed):
         s = time.time(); log, ch = [], []; a, why = R.system(w, C, W[False], "S", f, sw, ov, z, log); s1 = time.time(); b, ref = walk(w, C, W[False], f, sw, ov, z, seen, ch); cut = [y[:7] + y[10:] for y in a]; bad = {k: (why.get(k), ref.get(k)) for k in set(why) | set(ref) if why.get(k) != ref.get(k) and not (why.get(k) == "กำไรคาดไม่ถึงเส้น" and ref.get(k) in ("สองฝั่งเท่ากัน", "ไม่มีสัญญาณ"))}
         n = Counter(x[1] for y in log for x in y["moves"]); print(f"seed {seed} ช้า {z} · ไม้ {len(a)} / {len(b)} · {dict(n)} · เหตุ {len(why)} / {len(ref)} ต่าง {len(bad)} · เร็ว {s1 - s:.0f} ช้า {time.time() - s1:.0f} วินาที", list(bad.items())[:3], flush=True)
         assert same(cut, b), next((i, x, y) for i, (x, y) in enumerate(zip(cut + [None], b + [None])) if x is None or y is None or not same([x], [y])); assert not bad and [l["ch"] for l in log] == ch and all(l["ch"][0] == y[6] for l, y in zip(log, a))
-        assert all(p[1] <= q[0] for p, q in zip(a, a[1:])), "ไม้ซ้อนกัน"
+        over_ = [(p, q) for p, q in zip(a, a[1:]) if p[1] > q[0]]; assert not over_, ("ไม้ซ้อนกัน", len(over_), over_[:2])
     print("ทางที่เกิด", dict(seen)); return NEED - set(seen)
 
 
