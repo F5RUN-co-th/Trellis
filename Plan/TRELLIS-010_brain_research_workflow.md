@@ -7,7 +7,7 @@
 
 ## 0. นิยาม "สำเร็จ" — v2 หลัง Engineer review + Claude Verify (แยกสนามวัดชัด · reproduce ได้ 100%)
 
-> **[2026-12-25] เกณฑ์สำเร็จและนิยาม "ไม่ work" ใน §0 ถูกแทนแล้วตั้งแต่ 2026-07-07 (Progress Log "OFFENSIVE REFRAME") · ไม่ใช่เป้าหมายของวิน · เป้าหมาย = หัว `CLAUDE.md` · เกณฑ์สำเร็จ = `Plan/TRELLIS-010_v3_offensive_reframe.md` §4 · กฎ LOCKBOX ใน §0 ยังบังคับ**
+> **[2026-12-25] เกณฑ์สำเร็จและนิยาม "ไม่ work" ใน §0 ถูกแทนแล้วตั้งแต่ 2026-07-07 (Progress Log "OFFENSIVE REFRAME") · ไม่ใช่เป้าหมายของวิน · เป้าหมาย = หัว `CLAUDE.md` · เกณฑ์สำเร็จ = `Plan/TRELLIS-010_goal_system.md` §1–2 (แก้ 29 ธ.ค. 2026: เดิมชี้ reframe §4 ซึ่งใช้เส้นล้าง 2%) · กฎ LOCKBOX ใน §0 ยังบังคับ**
 
 > **บทเรียน v1 (บันทึกไว้เตือน):** §0 เดิมเขียน "ปีแพ้ 5 ปี −$270" จากความจำ — script จริงบอกรวม **+$129** (2025 เป็นปีชนะบน sim!) = ผสมสนาม sim/tester มั่ว · Engineer จับได้ · ทุกเลขต่อไปนี้ reproduce จาก `dual_asian_sim.py` (สนาม sim) หรือ diag CSV จาก tester (สนาม authority) เท่านั้น
 
