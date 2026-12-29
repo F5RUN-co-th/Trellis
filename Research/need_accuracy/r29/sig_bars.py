@@ -10,7 +10,7 @@ import clock as C, defs as F, sig_clock as S
 import r11_cells as M
 from n1_alone import zmax
 DAY, NY = 1440, F.NY
-ROWS = (318, 319, 328, 289, 273, 259, 47, 59, 86, 174, 202, 84, 57, 77, 90, 181, 213, 220, 281, 282, 189, 172, 208, 297, 299, 313, 323, 324, 326)
+ROWS = (318, 319, 317, 328, 289, 273, 259, 47, 59, 86, 174, 202, 84, 57, 77, 90, 181, 213, 220, 281, 282, 189, 172, 208, 297, 299, 313, 323, 324, 326)
 
 
 class Cap:
@@ -70,12 +70,13 @@ def signals(t, P, V, other=None, rows=ROWS):
         for x in d["leave"]:
             z = (leave[x[1]] if isinstance(leave, dict) else leave) if x[0] == "rule" else dec + x[1] if x[0] == "hold" else cap.next(dec); ok = (side != 0) & hours & (z <= cap.next(dec)); out[(row, var, enter or d["enter"][0][1], d["sig"][:12], x)] = (dec[ok], side[ok].astype(int), z[ok])
 
-    if {318, 319} & set(rows):
+    if {318, 319, 317} & set(rows):
         d = day(q5)
         for n in (15, 60):
             Z, dist, _ = M.states(t, X5, q5, n); far = dist >= M.edge(dist, d, [.5])[:, 0]; f = lambda x: np.where(far, x, np.nan); seq = f(Z["F ลำดับ"][0]); a, b = M.edge(seq, d, [.2, .8]).T
+            put(317, f"{n} เร่งท้าย", q5, np.where(seq >= b, Z["F ลำดับ"][1], 0))
             for name, key in (("tick", "A tick"), ("ผันผวน", "B ผันผวน")):
-                x = f(Z[key][0]); lo, hi = M.edge(x, d, [.2, .8]).T; way = Z[key][1]; put(318, f"{n} {name}", q5, np.where((x <= lo) & (seq >= b), way, 0)); put(319, f"{n} {name}", q5, np.where((x >= hi) & (seq <= a), way, 0))
+                x = f(Z[key][0]); lo, hi = M.edge(x, d, [.2, .8]).T; way = Z[key][1]; put(317, f"{n} {name}", q5, np.where(x <= lo, way, 0)); put(318, f"{n} {name}", q5, np.where((x <= lo) & (seq >= b), way, 0)); put(319, f"{n} {name}", q5, np.where((x >= hi) & (seq <= a), way, 0))
     k, d = idx(q15), day(q15); vol = rv(k, DAY); n60 = g.ret(q15 - 60, q15) / (vol * 60 ** .5)
     if 328 in rows:
         name = next(x for x in F.A if x["rows"][0] == 328)["var"]; lr = np.log(rv(k, 15) / rv(k, 60)); put(328, name[0], q15, hard(lr - rolling(d, 60, 500, np.mean, lr), d, .05)); put(328, name[1], q15, hard(np.sin(2 * np.pi * P[3][k] / 10), d, .05))
