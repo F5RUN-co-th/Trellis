@@ -283,33 +283,40 @@ def rl(d, cost=.195, lam=.01956, rounds=8):
     return {("", "rule"): (q, hold.astype(float))}
 
 
-def ctw(c, s, depth):
-    """ความน่าจะเป็นที่สัญลักษณ์ถัดไปเป็น 1 ของทุกบริบท: KT ผสมทุกความลึก นับพร้อมภาพกระจก · c = บริบท (บิตต่ำสุด = ล่าสุด) s = สัญลักษณ์ถัดไป"""
+def ctw(c, s, depth, w=1.):
+    """ความน่าจะเป็นที่สัญลักษณ์ถัดไปเป็น 1 ของทุกบริบท: KT ผสมทุกความลึก นับพร้อมภาพกระจก · c = บริบท (บิตต่ำสุด = ล่าสุด) s = ผลที่เรียน 1 หรือ 0 · w = น้ำหนักต่อจุด (ผลที่ซ้อนกันนับน้อยลง)"""
     lw = pr = None
     for dep in range(depth, -1, -1):                                                                             # ใบ → ราก
-        i = c & (2 ** dep - 1); one = np.bincount(i, s, 2 ** dep); a = np.bincount(i, minlength=2 ** dep) - one; one, a = one + a[::-1], a + one[::-1]; kt = gammaln(a + .5) + gammaln(one + .5) - 2 * gammaln(.5) - gammaln(a + one + 1); e = (one + .5) / (a + one + 1)
+        i = c & (2 ** dep - 1); one = np.bincount(i, s * w, 2 ** dep); a = np.bincount(i, (1 - s) * w, 2 ** dep); one, a = one + a[::-1], a + one[::-1]; kt = gammaln(a + .5) + gammaln(one + .5) - 2 * gammaln(.5) - gammaln(a + one + 1); e = (one + .5) / (a + one + 1)
         if lw is None: lw, pr = kt, e
         else: kid = lw[:2 ** dep] + lw[2 ** dep:]; tot = np.logaddexp(kt, kid); g = np.exp(kt - tot); full = np.arange(2 ** depth) & (2 ** dep - 1); pr = (g * e)[full] + (1 - g)[full] * (pr if len(pr) == 2 ** depth else pr[np.arange(2 ** depth) & (len(pr) - 1)]); lw = tot - np.log(2)
     return pr
 
 
-def r286(d, size=1e-3, depth=8):
-    """แท่งช่วงราคาเท่ากัน · CTW: ความน่าจะเป็นแบบ KT ผสมทุกความลึก นับจากปีสอนพร้อมภาพกระจกขึ้นลงแล้วตรึงตลอดปีที่ทำนาย"""
-    lv, sym, at, p, t = d.p[0], [], [], d.p.tolist(), (d.t + 1).tolist()
-    for x, m in zip(p, t):
+def taught(d, k, c, ok, depth, holds):
+    """ต้นไม้บริบทเรียนผลของไม้ตลอดเวลาถือ (ไม่ใช่แท่งถัดไป) · จุดห่างกัน 15 นาที ผลที่ซ้อนกันนับจุดละ 15 ÷ เวลาถือ → {ถือ: (จุด, อันดับ)}"""
+    out = {}
+    for h in holds:
+        y, z = d.label(d.q, h, d.u)
+        def fit(tr, te, Y): tr = tr[y[tr] != 0]; return ctw(c[k[tr]], (y[tr] > 0).astype(int), depth, 15 / h)[c[k[te]]] - .5
+        out[h] = (d.q, walk(d.q, y, z, ok, fit))
+    return out
+
+
+def bricks(t, p, size, depth):
+    """แท่งช่วงราคาเท่ากัน → สัญลักษณ์, นาทีที่แท่งจบ, บริบทหลังจบแท่งที่ 0 1 2 …"""
+    lv, sym, at = p[0], [], []
+    for x, m in zip(p.tolist(), (t + 1).tolist()):
         while x >= lv + size: lv += size; sym.append(1); at.append(m)
         while x <= lv - size: lv -= size; sym.append(0); at.append(m)
-    s, at = np.array(sym), np.array(at); N = len(s); c = np.zeros(N + 1, int)
-    for i in range(N): c[i + 1] = (c[i] * 2 + s[i]) & (2 ** depth - 1)
-    k = np.searchsorted(at, d.q, "right"); ok = (k > 100) & (d.u > 0); out = {}; yr = year(d.q - 1); P = {}
-    for Y in np.unique(yr)[1:]:
-        first = held(d.q, ok, Y)
-        if first is None: continue
-        n = np.searchsorted(at, first * DAY, "right"); e0 = max(depth, int(np.searchsorted(at, 22089600)))      # 22089600 = 1 ม.ค. 2012: ปี 2011 ไม่ใช้สอน
-        pr = ctw(c[e0:n], s[e0:n], depth)
-        P[int(Y)] = pr
-    for h in (15, 60): y, z = d.label(d.q, h, d.u); out["", h] = (d.q, walk(d.q, y, z, ok, lambda tr, te, Y: P[Y][c[k[te]]] - .5))
-    return out
+    s, at = np.array(sym), np.array(at); c = np.zeros(len(s) + 1, int)
+    for i in range(len(s)): c[i + 1] = (c[i] * 2 + s[i]) & (2 ** depth - 1)
+    return s, at, c
+
+
+def r286(d, size=1e-3, depth=8, holds=(15, 60)):
+    """แท่งช่วงราคาเท่ากัน · CTW: ความน่าจะเป็นแบบ KT ผสมทุกความลึก นับจากปีสอนพร้อมภาพกระจกขึ้นลงแล้วตรึงตลอดปีที่ทำนาย"""
+    _, at, c = bricks(d.t, d.p, size, depth); k = np.searchsorted(at, d.q, "right"); return {("", h): x for h, x in taught(d, k, c, (k > 100) & (d.u > 0), depth, holds).items()}
 
 
 def bars240(t, p, tf, depth):
@@ -323,17 +330,10 @@ def bars240(t, p, tf, depth):
     return (u + 1) * tf, out, ctx, ok
 
 
-def r240(d, depth=12):
-    """ลำดับ 12 แท่ง M5 หรือ M15 ล่าสุด · ต้นไม้บริบทแบบแถว 286 ทำนายแท่งถัดไป · ปีสอนเริ่ม 2012"""
-    out = {}; yr = year(d.q - 1)
-    for tf in (5, 15):
-        at, s, c, full = bars240(d.t, d.p, tf, depth); nxt = np.flatnonzero(full[:-1] & (at[1:] == at[:-1] + tf)); k = np.minimum(np.searchsorted(at, d.q), len(at) - 1); ok = (at[k] == d.q) & full[k] & (d.u > 0) & (d.at(d.q) == d.at(d.q)); P = {}
-        for Y in np.unique(yr)[1:]:
-            first = held(d.q, ok, Y)
-            if first is None: continue
-            i = nxt[(at[nxt] >= 22089600) & (at[nxt + 1] <= first * DAY)]
-            if len(i): P[int(Y)] = ctw(c[i], s[i + 1], depth)
-        for h in (15, 60): y, z = d.label(d.q, h, d.u); out[f"M{tf}", h] = (d.q, walk(d.q, y, z, ok, lambda tr, te, Y: P[Y][c[k[te]]] - .5))
+def r240(d, depth=12, tfs=(5, 15), holds=(15, 60)):
+    """ลำดับ 12 แท่ง M5 หรือ M15 ล่าสุด · ต้นไม้บริบทแบบแถว 286 · ปีสอนเริ่ม 2012"""
+    out = {}
+    for tf in tfs: at, _, c, full = bars240(d.t, d.p, tf, depth); k = np.minimum(np.searchsorted(at, d.q), len(at) - 1); ok = (at[k] == d.q) & full[k] & (d.u > 0) & (d.at(d.q) == d.at(d.q)); out.update({(f"M{tf}", h): x for h, x in taught(d, k, c, ok, depth, holds).items()})
     return out
 
 
