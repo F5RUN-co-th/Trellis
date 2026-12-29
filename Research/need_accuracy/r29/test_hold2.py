@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """test_hold2 — ทดสอบระบบ S กับราคาที่รู้คำตอบ (r30_stronger_plan.md §5 ข้อ 2, 4–8) · ราคาสร้างเองทั้งหมด ไม่ใช้ทอง
-usage: test_hold2.py hand | future | fault | cost | lie | plant <switch|extend>"""
+usage: test_hold2.py hand | future | fault | cost | lie | plant <switch|extend> | read"""
 import inspect, os, sys, time
 from types import SimpleNamespace
 import numpy as np
@@ -171,5 +171,14 @@ def lie(n=12):
     r = [pair(300 + s, "switch", 2.5, True) for s in range(n)]; x = np.array([z[0]["39"]["total"] for z in r]); t = x.mean() / (x.std(ddof=1) / n ** .5); say = [z[0]["say"] for z in r]; print("S − B ต่อปี", x.round().tolist(), "t", round(float(t), 2), {k: say.count(k) for k in set(say)}, "สลับ", [z[1] for z in r]); ok = t < -3 and "ช่วยจริง" not in say; print("LIE", "PASS" if ok else "FAIL"); return bool(ok)
 
 
+def read():
+    """ตารางอ่านผล r30 §3: แถวละหนึ่งชุดเลขคิดมือ (ขอบล่างที่ $0.39, ขอบล่างก่อนต้นทุน, คำตัดสิน, ขอบบนที่ $0.28, คุ้มไหม) · โค้ดผิดที่ดูต้นทุนก่อนเข้าช้า หรือดูแรงก่อนต้นทุน ต้องถูกจับ"""
+    P = R.V_; no = "บอกไม่ได้"; T = [((.2, .6, "มีกำไรจริง", .9, P.PAYS), "มีกำไรและคุ้ม"), ((.2, .6, "มีกำไรจริง", .9, P.MAYBE), "มีกำไร แต่ไม่คุ้มหรือยังบอกไม่ได้ว่าคุ้ม"), ((.2, .6, R.SAME, .9, P.PAYS), "มีกำไร แต่ใช้ยืนยันไม่ได้"), ((.2, .6, no, .9, P.MAYBE), "กำไรหายเมื่อเข้าช้า หรืออยู่แค่ชั่วโมงแรกของสัปดาห์"),
+        ((-.3, .1, "ไม่มีกำไร", -.05, P.NOTPAY), "มีแรง แต่ไม่พอจ่ายต้นทุน"), ((-.5, -.1, "ไม่มีกำไร", 0., P.NOTPAY), "ไม่เห็นแรงที่พอจ่ายต้นทุน"), ((-.2, .2, no, .4, P.MAYBE), "มีแรง ยังบอกไม่ได้ว่าพอจ่ายต้นทุนไหม"), ((-.5, 0., no, .3, P.MAYBE), no)]
+    miss = lambda f: [w for x, w in T if f(*x) != w]; src = inspect.getsource(R.lost); L = src.split("\n"); a, b, c = (next(k for k, l in enumerate(L) if l.strip().startswith(z)) for z in ("if all39", "if hi", "if real == SAME")); caught = []
+    for x, y in ((a, len(L) - 2), (c, a)): Q = L[:]; Q[x], Q[y] = Q[y], Q[x]; g = dict(vars(R)); exec("\n".join(Q), g); caught.append(bool(miss(g["lost"])))
+    bad = miss(R.lost); print("READ", "PASS" if not bad and all(caught) else "FAIL", len(T), "แถว ผิด", bad, "โค้ดผิดถูกจับ", caught); return not bad and all(caught)
+
+
 if __name__ == "__main__":
-    R.limit_memory(); s = time.time(); a = sys.argv[1:]; ok = {"hand": hand, "future": future, "fault": fault, "cost": cost, "lie": lie, "plant": plant}[a[0]](*a[1:]); print(f"{time.time() - s:.0f} วินาที"); sys.exit(0 if ok else 1)
+    R.limit_memory(); s = time.time(); a = sys.argv[1:]; ok = {"hand": hand, "future": future, "fault": fault, "cost": cost, "lie": lie, "plant": plant, "read": read}[a[0]](*a[1:]); print(f"{time.time() - s:.0f} วินาที"); sys.exit(0 if ok else 1)
