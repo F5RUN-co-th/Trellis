@@ -375,8 +375,8 @@ def goal(w, tr, miss, folder=None, first=2015, asked=None):
 
 
 def record(w, tags, tr, first, real, lo, hi, chance, got=None):
-    """ไม้ของ system หรือ solo → คำตอบทุกข้อตามเป้าของวิน (worth.assess) · got = (ไม้, ตัววัด) จาก goal"""
-    y = np.array([z[:11] for z in tr], float).reshape(-1, 11); a, b = GOAL.datetime(first, 1, 1), GOAL.datetime(2021, 1, 1); mine, m = got or ([], None); assert len(mine) == len(y) and np.allclose([t["pnl"] for t in mine], y[:, 4]), "ลำดับไม้ไม่ตรงกับที่ goal_measure อ่าน"
+    """ไม้ของ system หรือ solo → คำตอบทุกข้อตามเป้าของวิน (worth.assess) · got = (ไม้, ตัววัด) จาก goal ซึ่งอ่านจากไฟล์ทศนิยม 6 ตำแหน่ง จึงยอมคลาด $0.000001"""
+    y = np.array([z[:11] for z in tr], float).reshape(-1, 11); a, b = GOAL.datetime(first, 1, 1), GOAL.datetime(2021, 1, 1); mine, m = got or ([], None); assert len(mine) == len(y) and np.allclose([t["pnl"] for t in mine], y[:, 4], rtol=0, atol=1e-6), "ลำดับไม้ไม่ตรงกับที่ goal_measure อ่าน"
     return V_.assess(mine, y[:, 3], y[:, 5], w.desk.day[y[:, 1].astype(int)], tags.at(y[:, 0].astype(int)), tags.weeks(a, b), real, lo, hi, chance, m, a, b)
 
 
@@ -486,10 +486,22 @@ def chain(w, C, n=60000):
     assert {k[1] for k in seen} == {"plain", "flip", "trail", "target", "limit"}, seen; print("การต่อไม้ตรงกับ Book", sum(seen.values()), "ไม้", len(seen), "แบบ", seen, flush=True)
 
 
+BUSY = {"ถือไม้อยู่", "มีคำสั่งรออยู่"}
+
+
+def easier(tr, miss, sh, gone):
+    """ระบบ C (sh, gone) ต้องรับทุกไม้ที่ระบบ B (tr, miss) รับ เว้นตอนที่ C ถือไม้หรือมีคำสั่งรออยู่ · นาทีที่ไม่อยู่ใน miss = นาทีที่เข้าได้ → (เหตุที่ C ไม่เข้าในนาทีที่ B เข้า, ไม้ที่เหมือนกัน, ไม้ของ C ที่ B ไม่มี)
+    จำนวนไม้ของ C ไม่จำเป็นต้องมากกว่า เพราะ C ติดถือไม้ที่ B ข้าม"""
+    from collections import Counter
+    a, b = ({(y[0], y[1], y[2], y[6]) for y in z} for z in (tr, sh)); return dict(Counter(v for t, v in gone.items() if t not in miss)), len(a & b), len(b - a)
+
+
 def judged():
     """คำตัดสินของระบบรวมทั้งสายบนราคาจำลอง: ตอบครบสามคำถาม ทุกโอกาสที่ไม่ได้เข้ามีเหตุ และเกณฑ์กำไรคิดซ้ำได้"""
     w = fake_world(2, span=1500); C = cells(w, names=set(sorted(sig_in1.NAMES)[::60])); rows, G, N, H = table(w, C); W = {2015: weights(G, N, H, w.desk.days, C)[2015]}; f = Fill(w); g = np.random.default_rng(0); m = np.where(g.random(W[2015][0].shape) < .3, g.exponential(.35, W[2015][0].shape), 0) * (np.arange(2) == g.integers(0, 2, (len(C), 1))); W[2015] = m, W[2015][1]; sw, ov = Swing(w), Overlap(w, C, f)
-    tr, miss = system(w, C, W, "B", f, sw, ov); s = score(w, tr); s["late"] = [score(w, system(w, C, W, "B", f, sw, ov, 1)[0])["net"]]; sh = system(w, C, W, "C", f, sw, ov)[0]; asked = minutes(C); j = judge(w, tr, miss, s, shadow=sh, fill=f, C=C, asked=asked); text, op, *_ = goal(w, tr, miss, asked=asked); assert len(sh) > len(tr)
+    tr, miss = system(w, C, W, "B", f, sw, ov); s = score(w, tr); s["late"] = [score(w, system(w, C, W, "B", f, sw, ov, 1)[0])["net"]]; sh, gone = system(w, C, W, "C", f, sw, ov); asked = minutes(C); j = judge(w, tr, miss, s, shadow=sh, fill=f, C=C, asked=asked); text, op, _, got = goal(w, tr, miss, asked=asked); why, both, more = easier(tr, miss, sh, gone); back = easier(sh, gone, tr, miss); print(f"B {len(tr)} ไม้ C {len(sh)} ไม้ · นาทีที่ B เข้าแต่ C ไม่เข้า {why} · เข้าเหมือนกัน {both} · C เข้าแต่ B ไม่เข้า {more} · สลับบทบาท (ต้องถูกจับ) {back[0]}", flush=True); assert set(why) <= BUSY and both == len(tr) - sum(why.values()) and more > 0 and not set(back[0]) <= BUSY
+    try: record(w, V_.Tags(w), tr[::-1], 2015, "", 0., 0., "", got); raise SystemExit("JUDGE FAIL ลำดับไม้ที่สลับไม่ถูกจับ")
+    except AssertionError as z: assert "ลำดับไม้ไม่ตรง" in str(z), z
     allow = {""} | set(miss.values()) | {"ไม่มีสัญญาณ", "มีสัญญาณแต่ไม่มีหลักฐานกำไรจากปีก่อน"}; a = np.array([w.t[y[0]] for y in tr]); z = np.array([w.t[y[1]] for y in tr]); assert set(j["goal"]) == {"1", "2", "3"} and set(j["goal"].values()) <= {GOAL.YES, GOAL.NO, GOAL.UNK}, j; assert op and all(y[3] in allow for y in op)
     for y in op: assert (y[3] == "") == bool(((a < y[1]) & (z > y[0]) | (a >= y[0]) & (a < y[1])).any()), y
     for y in tr:
