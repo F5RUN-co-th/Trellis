@@ -264,6 +264,7 @@ def blocked(c, t0, d):
     return (t0 + WAIT, "มีคำสั่งรออยู่") if c["kind"] == "limit" else (-1, "")
 
 
+SPAN = 20 * DAY          # นาทีต่อช่วงใน system
 BLOCK = 4_000_000      # จำนวนแถวสัญญาณ × นาทีที่กางต่อครั้งใน system
 
 
@@ -274,36 +275,39 @@ def system(w, C, W, which, fill, swing, over, delay=0):
     นาทีที่ตัดก่อนได้เหตุ "กำไรคาดไม่ถึงเส้น" แม้สองฝั่งเท่ากัน หรือทุกสัญญาณถูกตัดเพราะข่าวที่ประวัติไม่พอ (ไม่เปลี่ยนไม้)"""
     which = which[0]; risk = Risk(w, C, swing); done, miss, free, why, busy = [], {}, -1, "", []; fam = np.array([c["row"] for c in C]); rule = np.array([c["kind"] in ("flip", "trail", "target", "limit") for c in C])
     for Y, (mu, hold) in W.items():
-        stop_here(); best = mu.max(1); v = np.where(mu[:, 1] > mu[:, 0], -1, 1); hb = np.where(v > 0, hold[:, 0], hold[:, 1]); k = np.flatnonzero(best > 0)
-        ev = []
-        for c in k.tolist():                                                                         # ตัดเอาเฉพาะปี Y ก่อนรวม: รวมทุกปีของทุกช่องก่อนแล้วค่อยตัด ใช้หน่วยความจำเกินสิบ GB
-            d = C[c]["dec"]; assert (d[1:] >= d[:-1]).all(), C[c]["name"]; x, z = np.searchsorted(d, (year0(Y), year0(Y + 1)))
-            if z > x: ev.append((d[x:z], np.full(z - x, c, np.int32), C[c]["s"][x:z], C[c]["out"][x:z]))
-        if not ev: continue
-        q, ch, s, out = (np.concatenate(x) for x in zip(*ev)); q, s, out = q.astype(int), s.astype(int), out.astype(int); del ev; h = np.maximum(np.where(rule[ch], hb[ch], out - q), 1.); g = np.searchsorted(core.GROUPS, h)
-        after = np.full(len(q), 10 ** 12); same = ch[1:] == ch[:-1]; after[:-1][same] = q[1:][same]; end = np.minimum(np.minimum(q + np.minimum(core.AGE, (core.SHARE * h + 1e-9).astype(int)), after - 1), 10 ** 12)      # ใช้ได้ถึงนาทีไหน: หมดอายุ หรือช่องเดิมออกสัญญาณใหม่
-        now = np.unique(q); a, b = np.searchsorted(now, q), np.searchsorted(now, end, "right"); bar = np.minimum(np.searchsorted(w.t, now) - 1, len(w.t) - 1); cost = np.maximum(.39, w.hours[now // 60 % 24]) * w.mult[bar] * (which != "C"); may = np.zeros(len(now), bool); kept = []
-        load = np.cumsum(np.cumsum(np.bincount(a, minlength=len(now) + 1) - np.bincount(b, minlength=len(now) + 1))[:-1]); edges = np.unique(np.r_[0, np.searchsorted(load, np.arange(BLOCK, load[-1], BLOCK)) + 1, len(now)])      # ทำทีละช่วงนาที: กางทั้งปีพร้อมกันใช้หน่วยความจำหลายสิบ GB
-        for left, right in zip(edges[:-1].tolist(), edges[1:].tolist()):
-            e = np.flatnonzero((a < right) & (b > left)); x, n = np.maximum(a[e], left), np.minimum(b[e], right); n = n - x; at = np.repeat(x, n) + np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n); e = np.repeat(e, n); val = best[ch[e]] * (1 - (now[at] - q[e]) / h[e]); side = s[e] * v[ch[e]]
-            key = (at * 7 + g[e]) * 2 + (side > 0); o = np.lexsort((ch[e], -val, fam[ch[e]], key)); e, at, val, key = e[o], at[o], val[o], key[o]; f = fam[ch[e]]; top = np.r_[True, (key[1:] != key[:-1]) | (f[1:] != f[:-1])]; e, at, val, key = e[top], at[top], val[top], key[top]
-            first = np.flatnonzero(np.r_[True, key[1:] != key[:-1]]); tot = np.add.reduceat(val, first); m = at[first]; ok = tot >= cost[m] - 1e-9
-            if which == "A" and ok.any():                                                            # ความแกว่งต่ำสุดที่เจ้าของไม้มีได้ = ผันผวน 24 ชม. · กลุ่มที่ไม่ถึงต้นทุนตกอยู่แล้ว ไม่ต้องคิดระยะ stop
-                k = np.repeat(ok, np.diff(np.r_[first, len(e)])); y, back = np.unique(e[k], return_inverse=True); bars = np.minimum(np.searchsorted(w.t, q[y]), len(w.t) - 1); sd = np.nan_to_num(w.desk.v[bars]) * np.sqrt(h[y].astype(int)) * PRICE; sd = np.array([core.after_stop(x, risk.stop(int(ch[z]), int(q[z]), h[z])) for x, z in zip(sd.tolist(), y.tolist())]); start = np.flatnonzero(np.r_[True, np.diff(key[k]) != 0]); ok[ok] = tot[ok] >= cost[m[ok]] + core.SURVIVE * np.minimum.reduceat(sd[back], start) ** 2 - 1e-9
-            may[m[ok]] = True; k = may[at]; kept.append((e[k].astype(np.int32), at[k].astype(np.int32)))
-        e, at = (np.concatenate(x) for x in zip(*kept)); del kept; miss.update((x, "กำไรคาดไม่ถึงเส้น") for x in now[~may].tolist()); lo, hi = np.searchsorted(at, np.arange(len(now))), np.searchsorted(at, np.arange(len(now)), "right"); mode = v.tolist(); rho = lambda x, sx, y, sy: over(x, mode[x], y, mode[y], Y)
-        for p in np.flatnonzero(may).tolist():
-            t = int(now[p])
-            if t < free: miss[t] = why; continue
-            E = e[lo[p]:hi[p]].tolist(); sig = [(int(ch[y]), int(fam[ch[y]]), int(s[y]), mu[ch[y], 0], mu[ch[y], 1], int(q[y]), h[y], risk(int(ch[y]), int(q[y]), h[y])) for y in E]
-            if any(np.isinf(y[7]) for y in sig):                                                     # ข่าวใหญ่ที่ยังไม่มีประวัติพอ: ตัดช่องนั้นออก แล้วให้ช่องรองของครอบครัวเข้าแทน
-                full = np.flatnonzero((q <= t) & (end >= t)); sig = [y for y in ((int(ch[y]), int(fam[ch[y]]), int(s[y]), mu[ch[y], 0], mu[ch[y], 1], int(q[y]), h[y], risk(int(ch[y]), int(q[y]), h[y])) for y in full.tolist()) if np.isfinite(y[7])]
-            x = core.decide(sig, t, rho, float(cost[p]), which)
-            if isinstance(x, str): miss[t] = x; continue
-            y = next(y for y in np.flatnonzero((ch == x[1]) & (q <= t) & (end >= t)).tolist()) if len(sig) > len(E) else next(y for y in E if ch[y] == x[1]); d = enter_one(w, C, fill, delay, x[1], int(q[y]), int(out[y]), int(s[y]), x[0], t)
-            free, why = blocked(C[x[1]], int(q[y]), d); busy.append((t, free, why))
-            if d is None: miss[t] = "ไม่มีราคาหรือไม่ได้ไม้"; continue
-            done.append((*d[:6], x[1], *d[7:]))
+        stop_here(); best = mu.max(1); v = np.where(mu[:, 1] > mu[:, 0], -1, 1); hb = np.where(v > 0, hold[:, 0], hold[:, 1]); use = np.flatnonzero(best > 0).tolist()
+        for c in use: d = C[c]["dec"]; assert (d[1:] >= d[:-1]).all(), C[c]["name"]
+        for left0 in range(year0(Y), year0(Y + 1), SPAN):                                            # ทีละช่วงสั้น: สัญญาณมีอายุไม่เกิน core.AGE จึงดึงย้อนเท่านั้นพอ · รวมทั้งปีบนช่วงเต็มมี 43 ล้านแถว
+            right0 = min(left0 + SPAN, year0(Y + 1))
+            ev = []
+            for c in use:
+                d = C[c]["dec"]; x, z = np.searchsorted(d, (max(year0(Y), left0 - core.AGE), right0))
+                if z > x: ev.append((d[x:z], np.full(z - x, c, np.int32), C[c]["s"][x:z], C[c]["out"][x:z]))
+            if not ev or max(int(x[0][-1]) for x in ev) < left0: continue
+            q, ch, s, out = (np.concatenate(x) for x in zip(*ev)); q, s, out = q.astype(int), s.astype(int), out.astype(int); del ev; h = np.maximum(np.where(rule[ch], hb[ch], out - q), 1.); g = np.searchsorted(core.GROUPS, h)
+            after = np.full(len(q), 10 ** 12); same = ch[1:] == ch[:-1]; after[:-1][same] = q[1:][same]; end = np.minimum(np.minimum(q + np.minimum(core.AGE, (core.SHARE * h + 1e-9).astype(int)), after - 1), 10 ** 12)      # ใช้ได้ถึงนาทีไหน: หมดอายุ หรือช่องเดิมออกสัญญาณใหม่
+            now = np.unique(q[q >= left0]); a, b = np.searchsorted(now, q), np.searchsorted(now, end, "right"); bar = np.minimum(np.searchsorted(w.t, now) - 1, len(w.t) - 1); cost = np.maximum(.39, w.hours[now // 60 % 24]) * w.mult[bar] * (which != "C"); may = np.zeros(len(now), bool); kept = []
+            load = np.cumsum(np.cumsum(np.bincount(a, minlength=len(now) + 1) - np.bincount(b, minlength=len(now) + 1))[:-1]); edges = np.unique(np.r_[0, np.searchsorted(load, np.arange(BLOCK, load[-1], BLOCK)) + 1, len(now)])      # ทำทีละช่วงนาที: กางทั้งปีพร้อมกันใช้หน่วยความจำหลายสิบ GB
+            for left, right in zip(edges[:-1].tolist(), edges[1:].tolist()):
+                e = np.flatnonzero((a < right) & (b > left)); x, n = np.maximum(a[e], left), np.minimum(b[e], right); n = n - x; at = np.repeat(x, n) + np.arange(n.sum()) - np.repeat(np.cumsum(n) - n, n); e = np.repeat(e, n); val = best[ch[e]] * (1 - (now[at] - q[e]) / h[e]); side = s[e] * v[ch[e]]
+                key = (at * 7 + g[e]) * 2 + (side > 0); o = np.lexsort((ch[e], -val, fam[ch[e]], key)); e, at, val, key = e[o], at[o], val[o], key[o]; f = fam[ch[e]]; top = np.r_[True, (key[1:] != key[:-1]) | (f[1:] != f[:-1])]; e, at, val, key = e[top], at[top], val[top], key[top]
+                first = np.flatnonzero(np.r_[True, key[1:] != key[:-1]]); tot = np.add.reduceat(val, first); m = at[first]; ok = tot >= cost[m] - 1e-9
+                if which == "A" and ok.any():                                                            # ความแกว่งต่ำสุดที่เจ้าของไม้มีได้ = ผันผวน 24 ชม. · กลุ่มที่ไม่ถึงต้นทุนตกอยู่แล้ว ไม่ต้องคิดระยะ stop
+                    k = np.repeat(ok, np.diff(np.r_[first, len(e)])); y, back = np.unique(e[k], return_inverse=True); bars = np.minimum(np.searchsorted(w.t, q[y]), len(w.t) - 1); sd = np.nan_to_num(w.desk.v[bars]) * np.sqrt(h[y].astype(int)) * PRICE; sd = np.array([core.after_stop(x, risk.stop(int(ch[z]), int(q[z]), h[z])) for x, z in zip(sd.tolist(), y.tolist())]); start = np.flatnonzero(np.r_[True, np.diff(key[k]) != 0]); ok[ok] = tot[ok] >= cost[m[ok]] + core.SURVIVE * np.minimum.reduceat(sd[back], start) ** 2 - 1e-9
+                may[m[ok]] = True; k = may[at]; kept.append((e[k].astype(np.int32), at[k].astype(np.int32)))
+            e, at = (np.concatenate(x) for x in zip(*kept)); del kept; miss.update((x, "กำไรคาดไม่ถึงเส้น") for x in now[~may].tolist()); lo, hi = np.searchsorted(at, np.arange(len(now))), np.searchsorted(at, np.arange(len(now)), "right"); mode = v.tolist(); rho = lambda x, sx, y, sy: over(x, mode[x], y, mode[y], Y)
+            for p in np.flatnonzero(may).tolist():
+                t = int(now[p])
+                if t < free: miss[t] = why; continue
+                E = e[lo[p]:hi[p]].tolist(); sig = [(int(ch[y]), int(fam[ch[y]]), int(s[y]), mu[ch[y], 0], mu[ch[y], 1], int(q[y]), h[y], risk(int(ch[y]), int(q[y]), h[y])) for y in E]
+                if any(np.isinf(y[7]) for y in sig):                                                     # ข่าวใหญ่ที่ยังไม่มีประวัติพอ: ตัดช่องนั้นออก แล้วให้ช่องรองของครอบครัวเข้าแทน
+                    full = np.flatnonzero((q <= t) & (end >= t)); sig = [y for y in ((int(ch[y]), int(fam[ch[y]]), int(s[y]), mu[ch[y], 0], mu[ch[y], 1], int(q[y]), h[y], risk(int(ch[y]), int(q[y]), h[y])) for y in full.tolist()) if np.isfinite(y[7])]
+                x = core.decide(sig, t, rho, float(cost[p]), which)
+                if isinstance(x, str): miss[t] = x; continue
+                y = next(y for y in np.flatnonzero((ch == x[1]) & (q <= t) & (end >= t)).tolist()) if len(sig) > len(E) else next(y for y in E if ch[y] == x[1]); d = enter_one(w, C, fill, delay, x[1], int(q[y]), int(out[y]), int(s[y]), x[0], t)
+                free, why = blocked(C[x[1]], int(q[y]), d); busy.append((t, free, why))
+                if d is None: miss[t] = "ไม่มีราคาหรือไม่ได้ไม้"; continue
+                done.append((*d[:6], x[1], *d[7:]))
     A = np.array([y[0] for y in busy] + [2 ** 62])                                                   # นาทีที่ตัดไว้ก่อนแต่อยู่ระหว่างถือไม้ = เหตุคือถือไม้อยู่
     for t in miss:
         k = int(np.searchsorted(A, t)) - 1
@@ -417,6 +421,13 @@ def path(m, seed, b=0.):
     c = np.log(1500) + np.array(c); o = np.r_[c[0], c[:-1]]; u = 5e-5 * g.exponential(1, (2, m)); return sig_bars.cents(np.exp(np.stack([o, np.maximum(o, c) + u[0], np.minimum(o, c) - u[1], c])))
 
 
+def minutes(C):
+    """ทุกนาทีที่มีสัญญาณอย่างน้อยหนึ่งช่อง เรียงเวลา ไม่ซ้ำ"""
+    D = [c["dec"] for c in C if len(c["dec"])]; a = min(int(d.min()) for d in D); z = np.zeros(max(int(d.max()) for d in D) - a + 1, bool)
+    for d in D: z[d.astype(np.int64) - a] = True
+    return np.flatnonzero(z) + a
+
+
 def whole(w, learners, say=print):
     s = time.time(); C = cells(w, learners); say(f"ช่อง {len(C)} · แถว 235/236 {sum(c['pool'] == 'I' for c in C)} · {time.time() - s:.0f} วินาที"); rows, G, N, H = table(w, C); say(f"ตารางผล {len(rows)} บรรทัด · {time.time() - s:.0f} วินาที"); f = Fill(w); good = []
     for r in rows:
@@ -424,7 +435,7 @@ def whole(w, learners, say=print):
         if r["real"] in ("มีกำไรจริง", SAME): r["late"] = late(w, C[r["id"]], 1 if r["way"] == "ตาม" else -1, f, r["by"]); r["real"], r["alone"] = verdict(r, r["late"][0])
         if r["real"] in ("มีกำไรจริง", SAME): good.append(r)
     W = weights(G, N, H, w.desk.days, C); sw, ov = Swing(w), Overlap(w, C, f); S = {}
-    W0 = weights(G, N, H, w.desk.days, C, True); asked = np.unique(np.concatenate([c["dec"] for c in C])); shadow = {k: system(w, C, x, "C", f, sw, ov)[0] for k, x in (("", W), ("0", W0))}
+    W0 = weights(G, N, H, w.desk.days, C, True); asked = minutes(C); shadow = {k: system(w, C, x, "C", f, sw, ov)[0] for k, x in (("", W), ("0", W0))}
     if learners and len(learners) == len(L.RUN): n = sum(map(F.cells, F.A + F.B)); assert len(C) == n and {c["row"] for c in C} == {d["rows"][0] for d in F.A + F.B}, ("จำนวนช่องไม่ตรง defs.py", len(C), n, {d["rows"][0] for d in F.A + F.B} ^ {c["row"] for c in C})
     for r in good:
         if r["alone"].startswith(("รอด", "อาจรอด")): c = C[r["id"]]; tr = solo(w, c, r, f); assert len(tr) == r["n"], (r["name"], len(tr), r["n"]); r["goal_text"], op, r["goal"] = goal(w, tr, {}, first=2021 - r["years"], asked=c["dec"]); say(f"สูตรเดี่ยว {r['name']} {r['way']}: {r['goal']}")
@@ -462,7 +473,7 @@ def chain(w, C, n=60000):
 def judged():
     """คำตัดสินของระบบรวมทั้งสายบนราคาจำลอง: ตอบครบสามคำถาม ทุกโอกาสที่ไม่ได้เข้ามีเหตุ และเกณฑ์กำไรคิดซ้ำได้"""
     w = fake_world(2, span=1500); C = cells(w, names=set(sorted(sig_in1.NAMES)[::60])); rows, G, N, H = table(w, C); W = {2015: weights(G, N, H, w.desk.days, C)[2015]}; f = Fill(w); g = np.random.default_rng(0); m = np.where(g.random(W[2015][0].shape) < .3, g.exponential(.35, W[2015][0].shape), 0) * (np.arange(2) == g.integers(0, 2, (len(C), 1))); W[2015] = m, W[2015][1]; sw, ov = Swing(w), Overlap(w, C, f)
-    tr, miss = system(w, C, W, "B", f, sw, ov); s = score(w, tr); s["late"] = [score(w, system(w, C, W, "B", f, sw, ov, 1)[0])["net"]]; sh = system(w, C, W, "C", f, sw, ov)[0]; asked = np.unique(np.concatenate([c["dec"] for c in C])); j = judge(w, tr, miss, s, shadow=sh, fill=f, C=C, asked=asked); text, op, _ = goal(w, tr, miss, asked=asked); assert len(sh) > len(tr)
+    tr, miss = system(w, C, W, "B", f, sw, ov); s = score(w, tr); s["late"] = [score(w, system(w, C, W, "B", f, sw, ov, 1)[0])["net"]]; sh = system(w, C, W, "C", f, sw, ov)[0]; asked = minutes(C); j = judge(w, tr, miss, s, shadow=sh, fill=f, C=C, asked=asked); text, op, _ = goal(w, tr, miss, asked=asked); assert len(sh) > len(tr)
     allow = {""} | set(miss.values()) | {"ไม่มีสัญญาณ", "มีสัญญาณแต่ไม่มีหลักฐานกำไรจากปีก่อน"}; a = np.array([w.t[y[0]] for y in tr]); z = np.array([w.t[y[1]] for y in tr]); assert set(j["goal"]) == {"1", "2", "3"} and set(j["goal"].values()) <= {GOAL.YES, GOAL.NO, GOAL.UNK}, j; assert op and all(y[3] in allow for y in op)
     for y in op: assert (y[3] == "") == bool(((a < y[1]) & (z > y[0]) | (a >= y[0]) & (a < y[1])).any()), y
     for y in tr:
@@ -513,10 +524,10 @@ def nofuture(cuts=6, learners=("255RL", "316", "54", "051", "033"), fault=None):
 
 def selftest():
     """ระบบรวมแบบเร็วต้องได้ไม้เดียวกับแบบเดินทีละนาที · น้ำหนักไม่ขึ้นกับอนาคต"""
-    global BLOCK
-    BLOCK = 50_000; names = set(sorted(sig_in1.NAMES)[::60]); total = 0                               # ช่วงเล็กกว่าใช้จริง เพื่อให้รอยต่อระหว่างช่วงถูกตรวจ
+    global BLOCK, SPAN
+    BLOCK, SPAN = 50_000, 3 * DAY + 611; names = set(sorted(sig_in1.NAMES)[::60]); total = 0                               # ช่วงเล็กกว่าใช้จริง เพื่อให้รอยต่อระหว่างช่วงถูกตรวจ
     for seed, b in ((1, .15), (2, 0.)):
-        w = fake_world(seed, effect=b, span=1500); C = cells(w, names=names); chain(w, C, 200000); rows, G, N, H = table(w, C); days = w.desk.days; W = weights(G, N, H, days, C); G2 = G.copy(); k = days >= year0(2015) // DAY; G2[k] = -3 * G2[k]; assert np.array_equal(weights(G2, N, H, days, C)[2015][0], W[2015][0]); W = {2015: W[2015]}; f = Fill(w); sw, ov = Swing(w), Overlap(w, C, f); same_fast(w, C, f, ov)
+        w = fake_world(seed, effect=b, span=1500); C = cells(w, names=names); chain(w, C, 200000); rows, G, N, H = table(w, C); days = w.desk.days; W = weights(G, N, H, days, C); G2 = G.copy(); k = days >= year0(2015) // DAY; G2[k] = -3 * G2[k]; assert np.array_equal(weights(G2, N, H, days, C)[2015][0], W[2015][0]); W = {2015: W[2015]}; f = Fill(w); sw, ov = Swing(w), Overlap(w, C, f); same_fast(w, C, f, ov); assert np.array_equal(minutes(C), np.unique(np.concatenate([c["dec"] for c in C])))
         if not b: g = np.random.default_rng(0); W[2015] = np.where(g.random(W[2015][0].shape) < .3, g.exponential(.35, W[2015][0].shape), 0) * (np.arange(2) == g.integers(0, 2, (len(C), 1))), W[2015][1]                     # น้ำหนักสุ่ม ให้มีไม้และเหตุครบแบบ
         for which in "ABC":
             for delay in (0, 1): s = time.time(); a = system(w, C, W, which, f, sw, ov, delay); s1 = time.time() - s; z = system_slow(w, C, W, which, f, sw, ov, delay); same = {k: (a[1].get(k), v) for k, v in z[1].items() if a[1].get(k) != v}; print(f"seed {seed} {which} ไม้ {len(a[0])} / {len(z[0])} เหตุ {len(a[1])} / {len(z[1])} ต่างเหตุ {len(same)} · เร็ว {s1:.0f} ช้า {time.time() - s - s1:.0f} วินาที", list(same.items())[:3], flush=True); assert a[0] == z[0], next((x, y) for x, y in zip(a[0] + [0], z[0] + [0]) if x != y); assert set(a[1]) == set(z[1]) and all(y[0] == "กำไรคาดไม่ถึงเส้น" and y[1] in ("สองฝั่งเท่ากัน", "ไม่มีสัญญาณ") for y in same.values()), list(same.items())[:5]; total += len(a[0])
