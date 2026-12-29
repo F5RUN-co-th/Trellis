@@ -143,9 +143,9 @@ def cost():
 
 
 def future():
-    """ข้อ 4: เปลี่ยนราคาตั้งแต่นาที cut การเข้า ถือต่อ สลับ และเหตุก่อนหน้าต้องเหมือนเดิม · โค้ดผิดที่เห็นกำไรตอนจบต้องถูกจับ"""
+    """ข้อ 4: เปลี่ยนราคาตั้งแต่นาที cut การเข้า ถือต่อ สลับ และเหตุก่อนหน้าต้องเหมือนเดิม · จุดตัด = 11 นาทีหลังการถือต่อ การสลับ และการไม่สลับ อย่างละ 4 จุด เพราะเฉพาะการตัดสินใจของไม้ที่ยังไม่จบเท่านั้นที่เผยการเห็นอนาคต · โค้ดผิดที่เห็นกำไรตอนจบต้องถูกจับ"""
     def view(w, z, cut): tr, miss, log = z; return [(int(w.t[y[0]]), y[2], y[6]) for y in tr if w.t[y[0]] < cut], [m for l in log for m in l["moves"] if m[0] < cut - 10], {t: r for t, r in miss.items() if t < cut - 10}
-    peek = twist(hold=[("return max(self.gain * (self.till - t) / (self.till - self.t0), 0.)", "return max(self.trade[3], 0.)")])[0]; w, C, W = made(7, "both", 2.5, years=[2015]); a, p = go(w, C, W), go(w, C, W, system=peek); g = np.random.default_rng(7); inside = [m[0] for l in a[2] for m in l["moves"] if m[1] == "ถือต่อ"]; cuts = [int(x) + 11 for x in g.choice(inside, 6, replace=False)]; bad, caught, n = 0, 0, 0
+    peek = twist(hold=[("return max(self.gain * (self.till - t) / (self.till - self.t0), 0.)", "return max(self.trade[3], 0.)")])[0]; w, C, W = made(7, "both", 2.5, years=[2015]); a, p = go(w, C, W), go(w, C, W, system=peek); g = np.random.default_rng(7); kinds = [m[0] for l in a[2] for m in l["moves"] if m[1] == "ถือต่อ"], [m[0] for l in a[2] for m in l["moves"] if m[1] == "สลับ"], [t for t, r in a[1].items() if r == HO.LESS]; cuts = [int(x) + 11 for k in kinds for x in g.choice(k, 4, replace=False)]; bad, caught, n = 0, 0, 0
     for cut in cuts: b, C2, W2 = made(7, "both", 2.5, years=[2015], cut=cut); x, y = view(w, a, cut), view(b, go(b, C2, W2), cut); bad += x != y; n += len(x[0]); caught += view(w, p, cut) != view(b, go(b, C2, W2, system=peek), cut); print("จุดตัด", cut, "ไม้ก่อนหน้า", len(x[0]), "เปลี่ยน", len(x[1]), "ต่าง" if x != y else "เหมือนเดิม", flush=True)
     ok = not bad and caught and n > 300; print("FUTURE", "PASS" if ok else "FAIL", "โค้ดที่เห็นอนาคตถูกจับ", caught, "จาก", len(cuts)); return bool(ok)
 
