@@ -100,7 +100,7 @@ def exit_(w, C, *_, years=range(2013, 2021), groups=(False, True)):
         if total < 300: out.append(f"{name}: ไม้ {total} น้อยเกินไป"); continue
         r = X.bound(g, row, day, n); has = r["lo"] > 0; r2 = X.bound(net, row, day, n); out.append(f"{name}: ไม้เดิม {total:,} · ก่อนต้นทุน {r['mean']:+.3f} ขอบล่าง {r['lo']:+.3f} → {'ไม้เดิมมีกำไรก่อนต้นทุน ใช้ตอบเรื่องเงินได้' if has else 'ยังไม่มีไม้ที่ใช้ตอบเรื่องเงินได้ (ใช้คำตอบเรื่องแรงแทน)'} · สุทธิ {r2['mean']:+.3f} ขอบ {r2['lo']:+.3f} ถึง {r2['hi']:+.3f}")
         for m in X.WAYS:
-            d = [np.concatenate(z) for z in zip(*got[m, only])]; o = [np.concatenate(z) for z in zip(*own[m, only])]; r = note(f"ผลต่างเงิน {m} {name} (ดอลลาร์ต่อไม้)", X.bound(*d)); p = X.bound(*o); out.append(f"  {m}: ผลต่าง {X.answer(r)} {r['mean']:+.3f} ขอบ {r['lo']:+.3f} ถึง {r['hi']:+.3f} · กำไรเมื่อเลือกไม้ใหม่ {p['mean']:+.3f} ขอบ {p['lo']:+.3f} ถึง {p['hi']:+.3f} ต่อไม้ · กำไรต่อปี ${p['mean'] * p['n'] / len(years):+,.0f} · ไม้ต่อปี {p['n'] / len(years):,.0f} จากเดิม {total / len(years):,.0f} (เสียโอกาส {total - p['n']:,.0f} ไม้) · กำไรเล็กสุดที่จับได้ของผลต่าง ${(r['crit'] + .84) * r['se']:.3f}")
+            d = [np.concatenate(z) for z in zip(*got[m, only])]; o = [np.concatenate(z) for z in zip(*own[m, only])]; r = note(f"ผลต่างเงิน {m} {name} (ดอลลาร์ต่อไม้)", X.bound(*d)); p = X.bound(*o); out.append(f"  {m}: ผลต่าง {X.answer(r)} {r['mean']:+.3f} ขอบ {r['lo']:+.3f} ถึง {r['hi']:+.3f} · กำไรเมื่อเลือกไม้ใหม่ {p['mean']:+.3f} ขอบ {p['lo']:+.3f} ถึง {p['hi']:+.3f} ต่อไม้ · ทุกช่องรวมกันต่อปี ${yearly(o[0], years):+,.0f} (ไม่ใช่บัญชีเดียว) · ไม้ต่อปี {p['n'] / len(years):,.0f} จากเดิม {total / len(years):,.0f} (ต่างจากเดิม {(p['n'] - total) / len(years):+,.0f} ไม้ต่อปี) · กำไรเล็กสุดที่จับได้ของผลต่าง ${(r['crit'] + .84) * r['se']:.3f}")
     return out
 
 
@@ -142,7 +142,10 @@ def count(day, net, worst, on, first, last, ruin):
     k = on & np.isfinite(net) & (day >= first) & (day < last); at = np.round(day[k] * DAY); when = lambda d: V_.ZERO + V_.timedelta(days=float(d)); r = V_.survive(at, at + 1, net[k], np.maximum(-worst[k], 0), when(first), when(last)); return dict(n=int(k.sum()), short=r["short"], starts=r["starts"], ruin=float(ruin), year=float(net[k].sum() / V_.span(when(first), when(last))))
 
 
-def show(v): return f"จุดเริ่มที่ทุนไม่พอ {v['short']}/{v['starts']} โอกาสล้างใต้การสุ่มแบบนี้ {v['ruin']:.1%}{' (ก้อน 26 สัปดาห์ {:.1%} · 1 สัปดาห์ {:.1%})'.format(*v['both']) if 'both' in v else ''} รายได้ต่อปี ${v['year']:+,.0f} ไม้จริง {v['n']}"
+def yearly(x, years): return float(np.sum(x)) / len(years)                                          # เงินจริงรวมทุกไม้ต่อปี · ไม่ใช่ค่าเฉลี่ยของ bound ซึ่งให้ทุกแถวสมุดหนักเท่ากัน
+
+
+def show(v): return f"จุดเริ่มที่ทุนไม่พอ {v['short']}/{v['starts']} โอกาสล้างใต้การสุ่มแบบนี้ {'ไม่ได้คิด' if np.isnan(v['ruin']) else format(v['ruin'], '.1%')}{' (ก้อน 26 สัปดาห์ {:.1%} · 1 สัปดาห์ {:.1%})'.format(*v['both']) if 'both' in v else ''} รายได้ต่อปี ${v['year']:+,.0f} ไม้จริง {v['n']}"
 
 
 def tell(name, D, first, last, methods=GU.METHODS, n=3000):
@@ -261,6 +264,7 @@ def worded():
     first, last = R.year0(2015) / DAY, R.year0(2021) / DAY; day = np.array([first + 40, first + 41.5, first + 800.]); r = count(day, np.array([-60., 5., 700.]), np.array([-60., -42., -3.]), np.array([True] * 3), first, last, .5); s_ = count(day, np.array([-60., 5., 700.]), np.array([-60., -42., -3.]), np.array([False, True, True]), first, last, .5)
     d40 = np.repeat(np.arange(40.), 2); wave = np.repeat(np.where(np.arange(40) % 2, 1., -1.), 2); edge_ = float(R.stats.t.ppf(1 - R.SHARE["O"] / (5000 + R.PRIOR["O"]) / 2, 39)) / 39 ** .5      # 40 วัน วันละสองไม้ ±1 รอบค่าเฉลี่ย: ความคลาดคิดมือ = 1/√39
     bad += [] if [proven(wave + edge_ * z, d40, 5000) for z in (1.01, .99)] == [True, False] and not proven(wave[:58] + 9, d40[:58], 5000) else ["คำว่าพิสูจน์แล้วของ 310 ไม่ตรงกับที่คิดมือ"]
+    x_, row_ = np.r_[np.full(1000, -.1), np.ones(10)], np.repeat([1, 2], [1000, 10]); z_ = X.pack(x_, row_, np.arange(1010) % 50); bad += [] if abs(yearly(z_[0], [2015]) + 90) < 1e-9 and X.bound(*z_)["mean"] > 0 else ["เงินต่อปีไม่ตรงกับที่คิดมือ (1,000 ไม้ −$0.10 กับ 10 ไม้ +$1 = −$90)"]
     bad += [] if (r["short"], r["starts"], r["n"], round(r["year"], 6)) == (2, 72, 3, 107.5) and (s_["short"], s_["n"], round(s_["year"], 6)) == (0, 2, 117.5) else [f"นับจุดเริ่มผิด {r} {s_}"]; print("คำตอบ 310/311:", "PASS" if not bad else f"FAIL {bad}"); return not bad
 
 
