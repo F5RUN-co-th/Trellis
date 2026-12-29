@@ -164,6 +164,12 @@ def single(r):
     num = lambda v: None if v in (None, "") else int(float(v)); return {} if r is None else json.loads(r["worth"]) if r["worth"] else dict(n=num(r["n"]), days=num(r["days"]))
 
 
+def kept(r):
+    """บรรทัดของราคาฐาน: มีกำไรจริงแต่ไม่มีบันทึก = หยุด ห้ามข้ามเงียบ"""
+    if r["real"] == worth.REAL and not r["worth"]: raise SystemExit(f"STOP {r['name']} {r['way']} มีกำไรจริงที่ราคาฐานแต่ไม่มีข้อมูลบันทึก")
+    return r
+
+
 def others(get): return {n: get(n) for n, _ in PRICES if n != "ฐาน"}                                            # {ราคาอื่น: บันทึก} · get คืน None = ราคานั้นยังไม่มีผล
 
 
@@ -178,7 +184,7 @@ def report(out, say=print, quick=False, to=None):
     H = {n: home(out, n) for n, _ in PRICES if home(out, n)}; T = {n: table_of(d) for n, d in H.items()}; lost = missing(out, quick)
     if "ฐาน" not in T: say(f"ยังไม่ครบ: ไม่มีผลที่ราคาฐาน · ขาด {lost}"); return lost
     base = T["ฐาน"]; S = {n: json.load(open(os.path.join(d, "systems.json"), encoding="utf-8")) for n, d in H.items()}; key = lambda r: (r["name"], r["way"]); rows = {n: {key(r): r for r in x} for n, x in T.items()}; far = lambda r: others(lambda n: single(rows[n].get(key(r))) if n in rows else None); sys_ = lambda k: others(lambda n: S[n]["systems"][k]["worth"] if n in S else None); by = {}
-    for r in base: r["flip"] = r["real"] == worth.REAL and bool(worth.final(single(r), far(r))["flip"]); by.setdefault(int(r["row"]), []).append(r)
+    for r in base: r["flip"] = r["real"] == worth.REAL and bool(worth.final(single(kept(r)), far(r))["flip"]); by.setdefault(int(r["row"]), []).append(r)
     L = ([f"**ยังไม่ครบ** ขาด: {', '.join(f'{x} (ราคา{n})' for n, x in lost)}", ""] if lost else []) + [f"ที่มาของทุกเลข: {base[0]['ที่มา']} · ราคาทองที่ใช้คิดเงิน ${BASE:,.2f} · จำนวนราคาที่คิด {len(T)}", "| แถวสมุด | บรรทัดผล | มีกำไรจริง | มีกำไรแต่ใช้ยืนยันไม่ได้ | ไม่มีกำไรทิศนั้น | บอกไม่ได้ | มีกำไรจริงแต่ตกที่ราคาทองอื่น | สุทธิต่อไม้ดีสุด ($0.39) | ขอบล่าง | ขอบบน ($0.28) | กำไรเล็กสุดที่จับได้ 80% |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for n in sorted(by):
         q = by[n]; c = lambda s: sum(r["real"].startswith(s) for r in q); f = lambda r, k: float(r[k]) if r[k] not in ("", "nan") else float("nan"); ok = [r for r in q if r["days"] and int(r["days"]) >= 30]; b = max(ok, key=lambda r: f(r, "net")) if ok else None
@@ -214,6 +220,7 @@ def candidates(out):
         x = S["ฐาน"][k]; z = others(lambda n: S[n][k]["worth"])
         if worth.final(x["worth"], z)["pick"]: L.append((f"ระบบ {k}", f"{k}_39", x["net"] - x["lo39"], 2015, None, x["worth"], only_base(x["worth"], z), z))
     for q, r in sorted(T["ฐาน"].items(), key=lambda y: yearly(y[1])):
+        kept(r)
         if not r["worth"]: continue
         if int(r["row"]) in defs.SEEN21: continue                                                           # เคยเห็นปี 2021+ ใช้สิทธิ์ข้อสอบหลักไม่ได้ (ยังอยู่ในรายงาน)
         x = json.loads(r["worth"]); z = others(lambda n: single(T[n].get(q)))
@@ -411,7 +418,7 @@ def flow():
             L = []; report(out, L.append, True, os.path.join(T, "read.md")); L = [str(x) for x in L]; ok("รายงานมีผลต่าง S − B และ S0 − B0 กรณีมีไม้และไม่มีไม้", any("S ได้เงินมากกว่า B ไหม: ช่วยจริง · ต่างต่อปี $+10" in x for x in L) and any("S0 ได้เงินมากกว่า B0 ไหม: บอกไม่ได้" in x and "ไม่รู้" in x for x in L)); ok("รายงานบอกว่ากำไรหายที่ไหนและราคาอื่น", sum("กำไรหายที่ไหน" in x for x in L) == len(run29.SYSTEMS) and sum(x.startswith("- ราคา") for x in L) == 2 * (len(run29.SYSTEMS) + 1))
             ok("รายชื่อสูตรที่ส่งให้ราคาอื่นไม่ตรงตารางฐาน", {x for x in now["also"]} == {("ฐาน", ()), ("ต่ำ25", (("c", "ตาม"),)), ("สูง25", (("c", "ตาม"),))})
             alone = dict(fake_worth(worth.REAL), skip=worth.UNSEEN); few = lambda n: dict(n=n, days=n, worth=dict(alone, n=n, days=n) if n else None); full = dict(fake_worth(worth.REAL), skip=G5.YES, group={}, steady=worth.STEADY, short=0, starts=72, income=[306., 514., 722.]); sys_ = lambda x: dict(real=x["real"], worth=x, net=1., lo39=.5)
-            for name, twist, want in (("บอกไม่ได้แต่เฉลี่ยบวกที่ −25%", {"ต่ำ25": dict(real="บอกไม่ได้", worth=dict(alone, real="บอกไม่ได้", each=.1))}, 1), ("เฉลี่ยติดลบที่ +25%", {"สูง25": dict(worth=dict(alone, each=-.1))}, 0), ("0 ไม้ที่ −25%", {"ต่ำ25": few(0)}, 0), ("1 ไม้ที่ −25%", {"ต่ำ25": few(1)}, 0), ("5 ไม้ที่ +25%", {"สูง25": few(5)}, 0), ("ไม้ครบแต่ไม่มีผลเข้าช้า", {"ต่ำ25": dict(worth=dict(alone, late=None))}, "หยุด"), ("ไม้ครบแต่ไม่มีบันทึก", {"ต่ำ25": dict(worth=None)}, "หยุด")):
+            for name, twist, want in (("บอกไม่ได้แต่เฉลี่ยบวกที่ −25%", {"ต่ำ25": dict(real="บอกไม่ได้", worth=dict(alone, real="บอกไม่ได้", each=.1))}, 1), ("เฉลี่ยติดลบที่ +25%", {"สูง25": dict(worth=dict(alone, each=-.1))}, 0), ("0 ไม้ที่ −25%", {"ต่ำ25": few(0)}, 0), ("1 ไม้ที่ −25%", {"ต่ำ25": few(1)}, 0), ("5 ไม้ที่ +25%", {"สูง25": few(5)}, 0), ("ไม้ครบแต่ไม่มีผลเข้าช้า", {"ต่ำ25": dict(worth=dict(alone, late=None))}, "หยุด"), ("ไม้ครบแต่ไม่มีบันทึก", {"ต่ำ25": dict(worth=None)}, "หยุด"), ("มีกำไรจริงที่ฐานแต่ไม่มีบันทึก", {"ฐาน": dict(worth=None)}, "หยุด")):
                 out = os.path.join(T, name); now["twist"] = twist; opened(out, ("ครบ",) * 3); now["twist"] = {}; ok(f"{name}: ตารางจำลองไม่ครบ", not missing(out, True))
                 try: r = len(candidates(out))
                 except SystemExit as e: r = "หยุด" if "ไม่มีข้อมูล" in str(e) else str(e)
@@ -469,7 +476,8 @@ def path():
         (got, loose), S, text, _ = tried(also=[wrong(mine["candidates"], 'if not r["worth"]: continue', 'if not r["worth"] or json.loads(r["goal"])["1"] != G5.YES: continue', g)]); want = {(r["name"], r["way"]) for r in picked}; low = [r["lo39"] < core.SURVIVE * r["sd"] ** 2 for r in picked]; print("ตั้งไว้", sorted(want), "ต่ำกว่าเส้นเดิม", low, "\nได้", sorted(got)); bad += [] if len(want) == 2 and all(low) else ["ตั้งสูตรทดสอบไม่ได้"]; bad += [] if got == want else ["สูตรที่กำไรจริงหายจากตาราง"]
         for k in run29.SYSTEMS: r = S[k]["worth"]; print(k, "ไม้", r["n"], worth.first_line(r)[:200]); bad += [] if set(r) >= {"n", "real", "chance", "short", "starts", "steady", "income", "group", "ruin"} and f"ระบบ {k}\n**" in text else [f"ระบบ {k} ไม่มีคำตอบครบ"]
         bad += [] if any(S[k]["worth"]["n"] == 0 for k in run29.SYSTEMS) else ["ไม่มีระบบที่ไม่มีไม้ให้ตรวจ"]
-        tight = tried(wrong(keep["whole"], "    for r in good:\n", "    for r in [r for r in good if r['lo39'] >= core.SURVIVE * r['sd'] ** 2]:\n", vars(run29)))[0][0]
+        try: tight = tried(wrong(keep["whole"], "    for r in good:\n", "    for r in [r for r in good if r['lo39'] >= core.SURVIVE * r['sd'] ** 2]:\n", vars(run29)))[0][0]
+        except SystemExit as e: tight = f"หยุด {e}"
         apart = tried(apart=True); far = json.loads(next(r for r in apart[3] if (r["name"], r["way"]) in want)["worth"]); print("ราคาอื่นพิสูจน์กำไรไม่ได้: ได้", sorted(apart[0][0]), far["real"], far["late"], far["skip"]); bad += [] if apart[0][0] == want and far["real"] == "บอกไม่ได้" and far["late"] == 1. and far["skip"] == worth.UNSEEN else ["สูตรที่ราคาอื่นพิสูจน์ไม่ได้หายจากตาราง"]
         try: blind = tried(wrong(keep["whole"], '        elif (r["name"], r["way"]) in also and r["n"]: r["late"]', '        elif False: r["late"]', vars(run29)), apart=True)[0][0]
         except (SystemExit, TypeError) as e: blind = f"หยุด {e}"
