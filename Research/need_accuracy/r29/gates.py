@@ -40,8 +40,12 @@ def world(z):
     if m - stats.t.ppf(1 - c / 2, k - 1) * se <= 0: return 0, 0, 0, 0, 0
     v = lambda tr, op, a, b: S5.judge(S5.arrays(tr, op, a, b), fast=fast)
     if G.overall(v(tr, op, a, b)) != G.YES: return 1, 0, 0, 0, 0
-    pnl, low = G.weeks(tr, a, b); cut, _ = S5.haircut(tr, a, b); s = [S5._one((S5.arrays(S5.cut(tr, cut), op, a, b), k, j, True))for k in G.BLK for j in range(40)]; p = min(np.mean([G.overall(q) == G.YES for q in s[i * 40:i * 40 + 40]]) for i in range(len(G.BLK)))
-    if p < .8: return 1, 1, 0, 0, 0
+    pnl, low = G.weeks(tr, a, b); cut, _ = S5.haircut(tr, a, b); x5 = S5.arrays(S5.cut(tr, cut), op, a, b)
+    for k in G.BLK:                                                                                 # ผ่านด่าน = อย่างน้อย 80% ของ 40 ชุดในทุกขนาดก้อน · ตกเกิน 8 ชุด = รู้คำตอบแล้ว หยุดได้
+        miss = 0
+        for j in range(40):
+            miss += G.overall(S5._one((x5, k, j, True))) != G.YES
+            if miss > 8: return 1, 1, 0, 0, 0
     A, B = datetime(2003, 8, 4), datetime(2003, 8, 4) + timedelta(days=7 * 388); return (1, 1, 1, *(int(G.overall(v(*trades(g, 388, per, net, sd, A, q)[1:], A, B)) == G.YES) for q in (1., .7)))
 
 
@@ -51,7 +55,7 @@ def chain(cells, a, b):
     for per, name in ((4, "4 ไม้ต่อสัปดาห์"), (23, "23 ไม้ต่อสัปดาห์")):
         n = per * 470; se = sd / n ** .5; line = NEED(sd); crit = float(stats.norm.ppf(1 - c / 2)); S += [(name, "ไม่มีกำไร (สุทธิ −$0.39)", per, -.39, sd), (name, f"กำไรพอดีรอด ${line:.2f}", per, line, sd), (name, f"รอดบวกระยะตรวจ ${line + (crit + 1.28) * se:.2f}", per, line + (crit + 1.28) * se, sd), (name, "แรง 0.175", per, .175 * sd - .39, sd), (name, "แรง 0.28", per, .28 * sd - .39, sd)]
     S.append(("4 ไม้ต่อสัปดาห์ stop $5", "+0.20R", 4, 1., 5.5)); print(f"ไม้สมมติ ไม่ใช่ทอง · {b - a} ระบบต่อบรรทัด · ความแกว่ง ${sd} ต่อไม้ · ด่านจำลองขั้น 5 ใช้ 40 ชุดต่อขนาดก้อน (ของจริง 200)\n| จำนวนไม้ | กำไรจริงของระบบ | สุทธิต่อไม้ | ผ่านด่านกำไร GA-1 | และผ่านอยู่รอดกับโอกาส | และได้เปิดขั้น 5 | ผ่านทั้งสาย แท่งเต็ม | ผ่านทั้งสาย แท่งบาง 70% |\n|---|---|---|---|---|---|---|---|", flush=True)
-    with Pool(2) as P:
+    with Pool(int(os.environ.get("R29_POOL", 1))) as P:
         for name, what, per, net, s in S: r = np.mean(P.map(world, [(k, per, net, s, c, True) for k in range(a, b)], chunksize=2), 0); print(f"| {name} | {what} | {net:+.2f} | " + " | ".join(f"{v:.0%}" for v in r) + " |", flush=True)
 
 

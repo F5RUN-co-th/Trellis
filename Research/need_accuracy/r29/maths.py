@@ -170,16 +170,16 @@ def guard40(w, C, *_, n=3000, part=50):
     out.insert(1, "คำตอบ S3: " + judge([R_], "S3")); return out
 
 
-def first(w, C, *_):
+def first(w, C, *_, at=2011):
     """294: ปี 2011 จับกำไร $0.39 ได้กี่ช่อง · ใช้จำนวนไม้และความแกว่งเท่านั้น"""
     f = R.Fill(w); yes = tot = 0; size = []
     for c in C:
         if c["row"] not in FIXED or c.get("report") or c["pool"] == "I": continue
-        row, i, g, _, _, x, st = f(c)[0][1]; q, free, _ = R.clockwork(w, c, row, i, x, st); k = R.single(q, free); k = k[w.t[i[k]] < R.year0(2012)]
+        row, i, g, _, _, x, st = f(c)[0][1]; q, free, _ = R.clockwork(w, c, row, i, x, st); k = R.single(q, free); k = k[(w.t[i[k]] >= R.year0(at)) & (w.t[i[k]] < R.year0(at + 1))]
         if len(k) < 30: continue
         r = T.tally(w.desk, i, g, g, g, k)
         if np.isfinite(r["se"]): tot += 1; size.append((1.96 + .84) * r["se"]); yes += size[-1] <= .39
-    return ["แถว 294 · ปี 2011 ใช้เพิ่มหลักฐานได้ไหม (ไม่คำนวณกำไร)", f"{'ได้' if tot and yes >= tot / 2 else 'ไม่ได้'} · ช่องที่ปีเดียวจับกำไร $0.39 ได้ {yes} จาก {tot} ช่อง · กำไรเล็กสุดที่จับได้ ค่ากลาง ${np.median(size) if size else np.nan:.2f}"]
+    return [f"แถว 294 · ปี {at} ใช้เพิ่มหลักฐานได้ไหม (ไม่คำนวณกำไร)", f"{'ได้' if tot and yes >= tot / 2 else 'ไม่ได้'} · ช่องที่ปีเดียวจับกำไร $0.39 ได้ {yes} จาก {tot} ช่อง · กำไรเล็กสุดที่จับได้ ค่ากลาง ${np.median(size) if size else np.nan:.2f}"]
 
 
 def study(w, C, rows, G, N, trades, parts=PARTS, **k):
@@ -189,4 +189,4 @@ def study(w, C, rows, G, N, trades, parts=PARTS, **k):
 if __name__ == "__main__" and sys.argv[1:2] == ["fake"]:
     seed, parts, years = int(sys.argv[2]), sys.argv[3].split(","), int(sys.argv[4]) if len(sys.argv) > 4 else 9; s = time.time(); w = R.fake_world(seed, years); need = {"slope", "scale"} & set(parts); C = R.cells(w, ("316", "290") if need else (), names=set(open(os.path.join(HERE, "in1_names.txt"), encoding="utf-8").read().split("\n")[:12])); print("[ราคาจำลอง] ช่อง", len(C), f"{time.time() - s:.0f} วินาที", flush=True); rows = G = N = None
     if "hidden" in parts: rows, G, N, _ = R.table(w, C)
-    for p, out, z in study(w, C, rows, G, N, (), parts): print(f"== {p} {z:.0f} วินาที"); [print("[ราคาจำลอง]", x, flush=True) for x in out]
+    for p, out, z in study(w, C, rows, G, N, (), parts, first=dict(at=2012)): print(f"== {p} {z:.0f} วินาที"); [print("[ราคาจำลอง]", x, flush=True) for x in out]
