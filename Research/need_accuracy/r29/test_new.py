@@ -105,7 +105,8 @@ def nofuture():
     """เปลี่ยนข้อมูลหลังนาทีตัดสินใจแล้วสัญญาณต้องเหมือนเดิม · โค้ดผิดโดยตั้งใจ (เลื่อนข้อมูลมาข้างหน้าหนึ่งช่วง) ต้องถูกจับ"""
     t, r, g = base(5); P = build(t, r, g); d = Light(t, P); full = L.r240(d); bad = caught = 0
     for cut in g.choice(d.q[d.q > t[0] + 800 * DAY], 4, replace=False):
-        Z = P.copy(); k = t >= cut; Z[:, k] *= np.exp(np.cumsum(g.normal(0, 5e-4, k.sum()))); part = L.r240(Light(t, Z)); peek = L.r240(Light(t - 15, Z)); base_ = L.r240(Light(t - 15, P))
+        Z = P.copy(); k = t >= cut; Z[:, k] = P[3][~k][-1] ** 2 / P[:, k][[0, 2, 1, 3]];      # กลับทิศทุกแท่งหลังจุดตัด: ลำดับที่เห็นอนาคตต้องเปลี่ยนแน่นอน
+        part = L.r240(Light(t, Z)); peek = L.r240(Light(t - 15, Z)); base_ = L.r240(Light(t - 15, P))
         for key in full: q, x = full[key]; u, y = part[key]; bad += not np.array_equal(x[q <= cut], y[u <= cut]); q, x = base_[key]; u, y = peek[key]; caught += not np.array_equal(x[q <= cut], y[u <= cut])
     from scipy.special import gammaln; import itertools
     c = np.random.default_rng(3).integers(0, 8, 400); s = np.random.default_rng(4).integers(0, 2, 400); pr = L.ctw(c, s, 3); c2, s2 = np.r_[c, 7 - c], np.r_[s, 1 - s]
