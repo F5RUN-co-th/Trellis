@@ -69,7 +69,7 @@ class Book:
             elif p["tp"] is not None and gain >= p["tp"] - TOUCH: self.close(t, o, "ถึงเป้า")
         if self.turn:
             w, s, dist, end, k = self.turn; self.turn = None; p = self.pos
-            if t - w - 1 > WAIT or t >= end: self.miss.append((w, "ไม่มีราคาให้เปลี่ยน"))
+            if t - w > WAIT + 1 or end <= t: self.miss.append((w, "ไม่มีราคาให้เปลี่ยน"))
             elif not p: self.miss.append((w, "ไม้เดิมออกก่อนสลับ"))
             elif s == p["s"]: p.update(d=s * (p["e"] - k["level"]), end=end, moved=True, slip=k.get("slip", p["slip"]))
             else: self.close(t, o, "สลับ"); self.pend = (w, s, dist, end, k)
