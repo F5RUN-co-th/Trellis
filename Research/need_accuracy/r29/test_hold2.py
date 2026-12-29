@@ -51,6 +51,8 @@ def hand():
     case("หลังถือต่อ กำไรที่เหลือเป็นของข้อเสนอใหม่", [Y(1), cell(2, [T0 + 60], [-1], 60)], [4., 2.38], [(0, 90, 1, 0.)], miss={60: HO.LESS})
     case("หลังถือต่อ แล้วสลับเมื่อมากกว่า", [Y(1), cell(2, [T0 + 60], [-1], 60)], [4., 2.40], [(0, 60, 1, 0.), (60, 120, -1, 0.)], ch=[[0, 1, 2], [2]])
     case("ไม่มีแท่งให้สลับ ถือต่อ", [Y(-1)], [5.], one, gone=range(30, 41), miss={30: HO.NONE})
+    case("ไม่มีแท่งให้ถือต่อ ถือตามเดิม", [Y(1)], [5.], one, gone=range(30, 41), miss={30: HO.NONE}, ch=[[0]])
+    case("ไม้เดิมชน stop ก่อนราคาที่จะถือต่อ", [Y(1)], [5.], [(2, 31, 1, up(1500, 1480))], change=[(31, 1480., np.inf)], delay=2, miss={30: HO.GONE}, ch=[[0]])
     case("รอราคา 3 นาทีแล้วสลับ", [Y(-1)], [5.], [(0, 33, 1, 0.), (33, 90, -1, 0.)], gone=range(30, 33))
     case("เข้าช้า 1 นาที เลื่อนทั้งขาปิดและขาเปิด", [Y(-1)], [5.], [(1, 31, 1, 0.), (31, 90, -1, 0.)], delay=1)
     case("ไม้เดิมชน stop ก่อนราคาที่จะสลับ", [Y(-1)], [5.], [(2, 31, 1, up(1500, 1480))], change=[(31, 1480., np.inf)], delay=2, miss={30: HO.GONE})
@@ -177,7 +179,9 @@ def read():
         ((-.3, .1, "ไม่มีกำไร", -.05, P.NOTPAY), "มีแรง แต่ไม่พอจ่ายต้นทุน"), ((-.5, -.1, "ไม่มีกำไร", 0., P.NOTPAY), "ไม่เห็นแรงที่พอจ่ายต้นทุน"), ((-.2, .2, no, .4, P.MAYBE), "มีแรง ยังบอกไม่ได้ว่าพอจ่ายต้นทุนไหม"), ((-.5, 0., no, .3, P.MAYBE), no)]
     miss = lambda f: [w for x, w in T if f(*x) != w]; src = inspect.getsource(R.lost); L = src.split("\n"); a, b, c = (next(k for k, l in enumerate(L) if l.strip().startswith(z)) for z in ("if all39", "if hi", "if real == SAME")); caught = []
     for x, y in ((a, len(L) - 2), (c, a)): Q = L[:]; Q[x], Q[y] = Q[y], Q[x]; g = dict(vars(R)); exec("\n".join(Q), g); caught.append(bool(miss(g["lost"])))
-    bad = miss(R.lost); print("READ", "PASS" if not bad and all(caught) else "FAIL", len(T), "แถว ผิด", bad, "โค้ดผิดถูกจับ", caught); return not bad and all(caught)
+    day = np.repeat(np.arange(80), 2); early = np.tile([True, False], 80); tr = [(k, k, 1, g, g - .39, g - .28) for k, g in enumerate(np.where(early, 3., .5) + np.tile([.1, .1, -.1, -.1], 40))]; w = SimpleNamespace(desk=SimpleNamespace(day=day), fresh=early); sc = lambda k: R.T.tally(w.desk, np.arange(160), *(np.array(tr)[:, c] for c in (3, 4, 5)), k); s = sc(np.arange(160)); rest = sc(np.flatnonzero(~early)); q = R.crit("S", len(R.SYSTEMS), 79)
+    low = [abs(R.low39(w, tr, s) - (rest["net"] - q * rest["se"])) < 1e-9 and R.low39(w, tr, s) < s["net"] - q * s["se"] - .5, R.low39(SimpleNamespace(desk=w.desk, fresh=np.arange(160) >= 40), tr, s) == -np.inf, abs(R.low39(SimpleNamespace(desk=w.desk, fresh=~early & False), tr, s) - (s["net"] - q * s["se"])) < 1e-9]; print("ขอบล่างไม่รวมชั่วโมงแรก: กำไรอยู่ในชั่วโมงแรก / เหลือ 20 วัน / ไม่มีไม้ชั่วโมงแรก", low)
+    bad = miss(R.lost) + [k for k, z in enumerate(low) if not z]; print("READ", "PASS" if not bad and all(caught) else "FAIL", len(T), "แถว ผิด", bad, "โค้ดผิดถูกจับ", caught); return not bad and all(caught)
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ import market, trades as T
 from scipy.stats import t as TD
 from habit import CLAIMS, SHARE
 from market import PRICE
-TIMED = ("plain", "tick")                                                                              # ออกตามเวลา: ถือต่อได้เฉพาะแบบนี้
+TIMED = ("plain", "tick")                                                                              # ออกตามเวลา: ถือต่อได้เฉพาะแบบนี้ · tick ยังไม่ถูกใช้ เพราะระบบรวมใช้แถว 285 แบบเข้านาทีถัดไป (run29.py ช่อง system)
 BUSY, SIDE, LESS, LIMIT, NONE, GONE = "ถือไม้อยู่", "ถือไม้อยู่ · ข้อเสนอฝั่งเดียวกันไม่ช้ากว่า", "ถือไม้อยู่ · ไม้เดิมคาดได้มากกว่า", "ถือไม้อยู่ · ข้อเสนอเป็นคำสั่งรอ", "ถือไม้อยู่ · ไม่มีราคาให้เปลี่ยน", "ไม้เดิมออกก่อนสลับ"
 
 

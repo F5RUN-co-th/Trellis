@@ -430,6 +430,11 @@ def lost(all39, gross, real, hi, pays):
     return "มีแรง ยังบอกไม่ได้ว่าพอจ่ายต้นทุนไหม" if gross > 0 else "บอกไม่ได้"
 
 
+def low39(w, tr, s):
+    """ขอบล่างที่ $0.39 ของระบบรวม (r29_rules.md §4) = ค่าต่ำกว่าระหว่างรวมและไม่รวมไม้ในชั่วโมงแรกของสัปดาห์ · ไม่รวมแล้วเหลือน้อยกว่า 30 วัน = ลบอนันต์ · s = ผลของ score ที่มีไม้อย่างน้อย 30 วัน"""
+    a = np.array(tr, float); q = crit("S", len(SYSTEMS), s["days"] - 1); z = T.tally(w.desk, a[:, 1].astype(int), a[:, 3], a[:, 4], a[:, 5], np.flatnonzero(~w.fresh[a[:, 0].astype(int)])); return min(s["net"] - q * s["se"], z["net"] - q * z["se"]) if np.isfinite(z["se"]) else -np.inf
+
+
 def judge(w, tr, miss, s, first=2015, shadow=(), fill=None, C=(), asked=None, folder=None, tags=None, log=None):
     """คำตัดสินของระบบรวม ตรึงก่อนเปิดทอง · log = ช่องทุกช่องที่เปิด ยืด หรือสลับไม้ของ S · มีกำไรจริง = ขอบล่างหลังหักจำนวนระบบทั้งหมด (ส่วนแบ่ง 1%) สูงกว่าศูนย์ที่ $0.39 ทั้งรวมและไม่รวมชั่วโมงแรกของสัปดาห์ และเข้าช้า 1 นาทียังมีกำไร
     จับโอกาส = goal_measure และไม้ที่ข้ามไม่มีกำไร (passed) · ทุน $100 สภาวะ สม่ำเสมอ และคุ้มค่าเครื่อง = worth.py · มีไม้จากช่อง same = ใช้ยืนยันไม่ได้ · chance และผลแยกฝั่งซื้อขายเป็นข้อมูลประกอบ ไม่ใช้ตัดสิน"""
@@ -437,7 +442,7 @@ def judge(w, tr, miss, s, first=2015, shadow=(), fill=None, C=(), asked=None, fo
     if not tr: return done(dict(goal=None, text=""), none, 0., 0., "ไม่มีไม้", None)
     a = np.array(tr, float); i, x = a[:, 0].astype(int), a[:, 1].astype(int); text, op, three, got = goal(w, tr, miss, folder, first=first, asked=asked); skip, said = passed(w, fill, tr, shadow, op); three["3"] = GOAL.NO if GOAL.NO in (three["3"], skip) else GOAL.YES if three["3"] == skip == GOAL.YES else GOAL.UNK; same = sum(any(C[c].get("same") for c in z) for z in ([l["ch"] for l in log] if log else [[y[6]] for y in tr])); side = {n: (int(k.sum()), float(a[k, 4].mean()) if k.any() else np.nan) for n, k in (("ซื้อ", a[:, 2] > 0), ("ขาย", a[:, 2] < 0))}
     if s["days"] < 30: return done(dict(side=side, goal=three, text=text), "บอกไม่ได้ (ไม้น้อยกว่า 30 วัน)", -np.inf, np.inf, three["3"], got)
-    q = crit("S", len(SYSTEMS), s["days"] - 1); k = np.flatnonzero(~w.fresh[i]); z = T.tally(w.desk, x, a[:, 3], a[:, 4], a[:, 5], k); lo = min(s["net"] - q * s["se"], z["net"] - q * z["se"]) if np.isfinite(z["se"]) else -np.inf; hi = s["low"] + q * s["se"]
+    q = crit("S", len(SYSTEMS), s["days"] - 1); lo = low39(w, tr, s); hi = s["low"] + q * s["se"]
     real = "มีกำไรจริง" if lo > 0 and s["late"][0] > 0 else "ไม่มีกำไร" if hi <= 0 else "บอกไม่ได้"; real = SAME if real == "มีกำไรจริง" and same else real
     where = lost(s["net"] - q * s["se"], s["gross"] - q * s["se"], real, hi, V_.pays(len(tr), V_.income(len(tr), lo, GOAL.datetime(first, 1, 1), GOAL.datetime(2021, 1, 1)), V_.income(len(tr), hi, GOAL.datetime(first, 1, 1), GOAL.datetime(2021, 1, 1)), V_.COST))
     return done(dict(where=where, same=same, skip=said, lo39=lo, hi28=hi, find=(q + .84) * s["se"], week=len(tr) / ((year0(2021) - year0(first)) / 10080), side=side, goal=three, entered=float(np.mean([y[3] == "" for y in op])) if op else np.nan, text=text), real, lo, hi, three["3"], got)
@@ -485,7 +490,7 @@ def whole(w, learners, say=print, keep=None, also=(), thin=False):
     for k in () if thin else ("S", "S0"): S[k][0].update(versus=versus(w, C, W0 if k == "S0" else W, k, S, logs[k], f, sw, ov)); say(f"ผลต่าง {k} − {k.replace('S', 'B')}: {S[k][0]['versus']}")
     shut = {z: weights(G, N, H, w.desk.days, C, z, F.SEEN21) for z in (False, True)}                 # เดินซ้ำโดยปิดช่องของสูตรที่เคยเห็นปี 2021+ เพิ่ม (r31_exam_order.md §4) ใช้แสดงโอกาสผ่านข้อสอบหลักคู่กัน
     for k in SYSTEMS:
-        tr, miss = system(w, C, shut[k.endswith("0")], k, f, sw, ov); z = score(w, tr); z.update(lo39=z["net"] - crit("S", len(SYSTEMS), z["days"] - 1) * z["se"] if z["days"] >= 30 else None, own=sum(any(C[c]["row"] in F.SEEN21 for c in z) for z in ([l["ch"] for l in logs[k]] or [[y[6]] for y in S[k][1]]))); S[k][0]["closed"] = z; say(f"ระบบ {k} ปิดช่องแถว {F.SEEN21}: {z} · {time.time() - s:.0f} วินาที")
+        tr, miss = system(w, C, shut[k.endswith("0")], k, f, sw, ov); z = score(w, tr); z.update(lo39=low39(w, tr, z) if z["days"] >= 30 else None, own=sum(any(C[c]["row"] in F.SEEN21 for c in z) for z in ([l["ch"] for l in logs[k]] or [[y[6]] for y in S[k][1]]))); S[k][0]["closed"] = z; say(f"ระบบ {k} ปิดช่องแถว {F.SEEN21}: {z} · {time.time() - s:.0f} วินาที")
         if tr: goal(w, tr, miss, put(k + "x_"), asked=asked)
     return C, rows, S, (G, N, H, W), good
 
