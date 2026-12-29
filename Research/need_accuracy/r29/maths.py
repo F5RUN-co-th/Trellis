@@ -156,7 +156,7 @@ def board(w, C, f, first=2014):
     s = w.desk.v[i] * 15 ** .5 * PRICE; Z = w.desk.both(i, j, plan=np.full(len(i), 15)); O = w.P[0]; y = (O[j] / O[i] - 1) * PRICE / s; d = T.distance(w.desk.v[i], 15) * PRICE; return S, y, s, Z[1][0] - Z[1][1], q / DAY, {v: Z[v][1] for v in (1, -1)}, {v: np.minimum(-d - (Z[v][0] - Z[v][1]), Z[v][1]) for v in (1, -1)}, i
 
 
-def guard40(w, C, *_, n=3000, part=50):
+def guard40(w, C, *_, n=3000, part=200):
     use = fixed(C, (15,)); f = R.Fill(w); pick = [(c, v) for c, v in chosen(Bare(w, use), use, (15,)) if (c["dec"] % 15 == 0).any()]; out = [f"แถว 310 · รวมเสียง {len(pick)} ช่องถือ 15 นาที (S3) เลือกจากปี 2012–2013"]
     if not pick: return out + ["ไม่มีช่องที่คาดว่ามีกำไร"]
     S, y, s, c, day, net, worst, i = board(w, pick, f); first, last = R.year0(2015) / DAY, R.year0(2021) / DAY; a = int(np.searchsorted(day, first)); col = lambda z: z[:, None]; gain = lambda way, ix=slice(None): (np.where(way > 0, net[1][ix], np.where(way < 0, net[-1][ix], 0.)), np.where(way > 0, worst[1][ix], np.where(way < 0, worst[-1][ix], 0.))); real, paper = GU.many(S[:, None], col(y), col(s), col(c), col(day)); per = S * y[:, None] * s[:, None] - (S != 0) * c[:, None]; cum = np.r_[np.zeros((1, S.shape[1])), np.cumsum(per, 0)]; old = np.searchsorted(day, day - 365.25); P0 = S[:, cum[a].argmax()]; P2 = S[np.arange(len(S)), (cum[:-1] - cum[old]).argmax(1)]; R_ = {}
@@ -193,4 +193,4 @@ def study(w, C, rows, G, N, trades, parts=PARTS, **k):
 if __name__ == "__main__" and sys.argv[1:2] == ["fake"]:
     seed, parts, years = int(sys.argv[2]), sys.argv[3].split(","), int(sys.argv[4]) if len(sys.argv) > 4 else 9; s = time.time(); w = R.fake_world(seed, years); need = {"slope", "scale"} & set(parts); C = R.cells(w, ("316", "290") if need else (), names=set(open(os.path.join(HERE, "in1_names.txt"), encoding="utf-8").read().split("\n")[:12])); print("[ราคาจำลอง] ช่อง", len(C), f"{time.time() - s:.0f} วินาที", flush=True); rows = G = N = None
     if "hidden" in parts: rows, G, N, _ = R.table(w, C)
-    for p, out, z in study(w, C, rows, G, N, (), parts, first=dict(at=2012)): print(f"== {p} {z:.0f} วินาที"); [print("[ราคาจำลอง]", x, flush=True) for x in out]
+    for p, out, z in study(w, C, rows, G, N, (), parts, first=dict(at=2012), guard40=dict(n=int(os.environ.get("R29_PATHS", 3000)))): print(f"== {p} {z:.0f} วินาที"); [print("[ราคาจำลอง]", x, flush=True) for x in out]
