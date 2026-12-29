@@ -88,7 +88,7 @@ def one(kind, seed, pull, w, matched=True):
     ex, q, i, side, flip, B = world(kind, seed, pull); n = len(q); y, h = np.zeros(n, int), np.full(n, 60); a, b, _, _ = compare(ex, w, q, i, side, np.zeros(n, int), h, y, {(0, 60): B}, {(0, 60): 60}, flip, matched); return bound(a - b, np.zeros(n, int), ex.t[i] // DAY)
 
 
-def scale(seed, power, n=40000, top=.05, const=False):
+def scale(seed, power, n=120000, top=.05, const=False):
     """333 ก: คะแนนที่หารความผันผวนแล้วกับที่คูณกลับ · ผลหารความแกว่ง · แรงของสัญญาณ power"""
     g = np.random.default_rng([seed, 33]); d = np.arange(n) // 80; v = np.ones(n) if const else np.sqrt(4 / g.chisquare(4, n)); s = g.normal(0, 1, n); x = np.abs(s) * power + g.normal(0, 1, n); cut = lambda z: np.abs(z) >= np.quantile(np.abs(z), 1 - top); return [((x * v)[k], np.zeros(k.sum(), int), d[k]) for k in (cut(s), cut(s * v))]
 
@@ -96,8 +96,8 @@ def scale(seed, power, n=40000, top=.05, const=False):
 def selftest(kind, a, b):
     if kind == "scale":
         r = [strength(scale(8000 + s, 0.)) for s in range(40)]; se, c, df = np.sqrt(np.mean([x["se"] ** 2 for x in r])), r[0]["crit"], r[0]["days"] - 1; d = brentq(lambda z: nct.sf(c, df, z) - .9, c, c + 9)
-        def gap(x): y = [strength(scale(9000 + s, x)) for s in range(40)]; return np.mean([v["mean"] for v in y]) - d * np.sqrt(np.mean([v["se"] ** 2 for v in y]))      # ผลต่างโตถึงแรง 0.5 แล้วลดลง และความคลาดโตตามแรง จึงหาจุดบนช่วง 0–0.5
-        p = brentq(gap, 0, .5, xtol=.005); hit = sum(strength(scale(s, p))["lo"] > 0 for s in range(a, b)); R = [strength(scale(20000 + s, p, const=True)) for s in range(a, b)]; false = sum(x["lo"] > 0 or x["hi"] < 0 for x in R); print("RESULT scale", b - a, f"แรงสัญญาณ {p:.3f} หางหนา: หารแล้วดีกว่า {hit} · ความผันผวนคงที่ แจ้งผิด {false}", flush=True); return
+        def gap(x): y = [strength(scale(9000 + s, x)) for s in range(40)]; return np.mean([v["mean"] for v in y]) - d * np.sqrt(np.mean([v["se"] ** 2 for v in y]))      # ผลต่างโตถึงแรง 0.5 แล้วลดลง และความคลาดโตตามแรง จึงหาบนช่วงขาขึ้น 0–0.3 · 1,500 วันเท่าปี 2015–2020
+        p = brentq(gap, 0, .3, xtol=.005); hit = sum(strength(scale(s, p))["lo"] > 0 for s in range(a, b)); R = [strength(scale(20000 + s, p, const=True)) for s in range(a, b)]; false = sum(x["lo"] > 0 or x["hi"] < 0 for x in R); print("RESULT scale", b - a, f"แรงสัญญาณ {p:.3f} หางหนา: หารแล้วดีกว่า {hit} · ความผันผวนคงที่ แจ้งผิด {false}", flush=True); return
     if kind in ("flat", "const"):
         pull = {"flat": 0., "const": .08}[kind]; n = {w: 0 for w in WAYS + [("flip",)]}; wrong = 0; means = {w: [] for w in n}
         for s in range(a, b):
