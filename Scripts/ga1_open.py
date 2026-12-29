@@ -365,7 +365,7 @@ def flow():
     def fake_compute(args, fake, quick, say, d, also=()):
         now["calls"] += 1; os.makedirs(d); now["also"].append((now["price"], also))
         if now["how"] == "ล้มก่อนตาราง": raise MemoryError("ทดสอบ")
-        return type("W", (), dict(t=[0, 1]))(), [dict(name="c")], [row()], {k: (dict(real="บอกไม่ได้", goal=None, worth=fake_worth("บอกไม่ได้"), n=0, net=0., lo39=0., **versus.get(k, {}), **now["twist"].get((now["price"], k), {})), [(0, 1, 1, now["net"], .1, .2, 0)], {}) for k in run29.SYSTEMS}, (None,) * 4
+        return type("W", (), dict(t=[0, 1]))(), [dict(name="c")], [row()], {k: ({"real": "บอกไม่ได้", "goal": None, "worth": fake_worth("บอกไม่ได้"), "n": 0, "net": 0., "lo39": 0., **versus.get(k, {}), **now["twist"].get((now["price"], k), {})}, [(0, 1, 1, now["net"], .1, .2, 0)], {}) for k in run29.SYSTEMS}, (None,) * 4
     def fake_study(w, C, rows, G, N, tr, parts, system=""):
         for p in parts:
             if p == P[1] and now["how"] == "ข้อหนึ่งล้ม": raise ValueError("ทดสอบ")
@@ -412,9 +412,9 @@ def flow():
             ok("รายชื่อสูตรที่ส่งให้ราคาอื่นไม่ตรงตารางฐาน", {x for x in now["also"]} == {("ฐาน", ()), ("ต่ำ25", (("c", "ตาม"),)), ("สูง25", (("c", "ตาม"),))})
             alone = dict(fake_worth(worth.REAL), skip=worth.UNSEEN); few = lambda n: dict(n=n, days=n, worth=dict(alone, n=n, days=n) if n else None); full = dict(fake_worth(worth.REAL), skip=G5.YES, group={}, steady=worth.STEADY, short=0, starts=72, income=[306., 514., 722.]); sys_ = lambda x: dict(real=x["real"], worth=x, net=1., lo39=.5)
             for name, twist, want in (("บอกไม่ได้แต่เฉลี่ยบวกที่ −25%", {"ต่ำ25": dict(real="บอกไม่ได้", worth=dict(alone, real="บอกไม่ได้", each=.1))}, 1), ("เฉลี่ยติดลบที่ +25%", {"สูง25": dict(worth=dict(alone, each=-.1))}, 0), ("0 ไม้ที่ −25%", {"ต่ำ25": few(0)}, 0), ("1 ไม้ที่ −25%", {"ต่ำ25": few(1)}, 0), ("5 ไม้ที่ +25%", {"สูง25": few(5)}, 0), ("ไม้ครบแต่ไม่มีผลเข้าช้า", {"ต่ำ25": dict(worth=dict(alone, late=None))}, "หยุด"), ("ไม้ครบแต่ไม่มีบันทึก", {"ต่ำ25": dict(worth=None)}, "หยุด")):
-                out = os.path.join(T, name); now["twist"] = twist; opened(out, ("ครบ",) * 3); now["twist"] = {}
+                out = os.path.join(T, name); now["twist"] = twist; opened(out, ("ครบ",) * 3); now["twist"] = {}; ok(f"{name}: ตารางจำลองไม่ครบ", not missing(out, True))
                 try: r = len(candidates(out))
-                except SystemExit: r = "หยุด"
+                except SystemExit as e: r = "หยุด" if "ไม่มีข้อมูล" in str(e) else str(e)
                 ok(f"{name}: ได้ {r} ต้อง {want}", r == want)
             out = os.path.join(T, "order"); now["twist"] = {(p, k): sys_(dict(full, **({"real": "บอกไม่ได้"} if (p, k) == ("ต่ำ25", "S") else {}))) for p, _ in PRICES for k in ("S", "B")}; now["twist"] = {q: dict(v, **versus.get(q[1], {})) if q[1] == "S" else v for q, v in now["twist"].items()}; opened(out, ("ครบ",) * 3); now["twist"] = {}; L = candidates(out); one_ = [worth.first_line(y[5], y[7]) for y in L]; ok(f"ครบที่ฐานแต่ไม่ครบที่ −25% ต้องอยู่หลังตัวที่ครบจริง {[y[0] for y in L]}", [y[0] for y in L] == ["ระบบ B", "ระบบ S", "สูตรเดี่ยว c ตาม"] and one_[0].startswith("**ถึงเป้าครบ**") and not one_[1].startswith("**ถึงเป้าครบ**") and "ที่ราคาต่ำ25 ยังพิสูจน์กำไรไม่ได้" in one_[1])
             for h in ("ปิดระหว่างเขียนตาราง", "ปิดระหว่างเขียนไม้", "ปิดก่อนสลับชื่อ", "ข้อหนึ่งล้ม", "ปิดกลางข้อ"):
