@@ -53,9 +53,16 @@ def lay(day, first, last, picks):
 
 def ruin(rule, day, first, last, net, worst, block, n=3000, part=500, seed=310):
     """โอกาสล้างใต้การสุ่มแบบนี้ (ขอบบน 95%) · rule(ดัชนี, วัน) → เปิดเงินจริงไหม (ครั้ง × เส้น) เดินกติกาใหม่บนทุกเส้น"""
-    dead = 0; P = paths(int((last - first) // 7), n, block, seed=seed)
-    for a in range(0, n, part): ix, dd, f = lay(day, first, last, P[a:a + part]); on = rule(ix, dd); g = np.where(ix < 0, np.nan, net[ix]); dead += int(money(g, np.where(ix < 0, np.nan, worst[ix]), on, f)[1].sum())
-    return dead / n, upper(dead, n)
+    return ruins(lambda ix, dd: {"": rule(ix, dd)}, day, first, last, net, worst, block, n, part, seed)[""]
+
+
+def ruins(rule, day, first, last, net, worst, block, n=3000, part=500, seed=310):
+    """เหมือน ruin แต่ rule คืนหลายตัวคุมพร้อมกัน {ชื่อ: เปิดเงินจริงไหม} ทุกตัวใช้เส้นสุ่มชุดเดียวกัน → {ชื่อ: (โอกาสล้าง, ขอบบน 95%)}"""
+    dead = {}; P = paths(int((last - first) // 7), n, block, seed=seed)
+    for a in range(0, n, part):
+        ix, dd, f = lay(day, first, last, P[a:a + part]); g, z = np.where(ix < 0, np.nan, net[ix]), np.where(ix < 0, np.nan, worst[ix])
+        for m, on in rule(ix, dd).items(): dead[m] = dead.get(m, 0) + int(money(g, z, on, f)[1].sum())
+    return {m: (d / n, upper(d, n)) for m, d in dead.items()}
 
 
 def choose(row, value, per=3, most=40):
@@ -104,6 +111,9 @@ def selftest(kind):
         for p in range(40):
             j = ix[:, p][ix[:, p] >= 0]; w = [int((day[k] - 364) // 7) for k in j[f:]]; got = [x for x, y in zip(w, [None] + w[:-1]) if x != y]; full = [int(x) for x in P[p] if ((day >= 364 + x * 7) & (day < 371 + x * 7)).any()]; full = [x for x, y in zip(full, [None] + full[:-1]) if x != y]; assert got == full and (np.diff(dd[:len(j), p]) >= -1e-9).all()
         assert (np.diff(paths(300, 40, 26)[:, :26], axis=1) == 1).all(); net = np.where(g.random(3000) < .5, 3.2, -3.); r, u = ruin(lambda i, d: i >= 0, day, 364., 364. + 2100, net, net, 1, 600); h = net[day >= 364]; walk = np.array([(100 + np.cumsum(g.choice(h, int(len(h) * 260 / 300)))).min() <= 0 for _ in range(3000)]).mean(); print("สุ่มสัปดาห์เดียว ล้าง", round(r, 3), "สุ่มทีละไม้", round(float(walk), 3)); fail += ["โอกาสล้างไม่ตรง"] * int(abs(r - walk) > .07); assert choose([1, 1, 1, 1, 2], [5, 4, 3, 2, 1]) == [0, 1, 2, 4] and choose([1, 2], [-1, 0]) == []
+        y, c, s, day, _ = (v[:, 0] if v.ndim > 1 else v for v in draw(5, .4, 1, per=150)); net = y * s - c; worst = np.minimum(net, -9.) - 2; every = lambda ix, dd: {"ไม่มี": ix >= 0, **one(np.where(ix < 0, np.nan, y[ix]), c[ix], s[ix], dd)}; seen = {}
+        for k in (26, 1): A = ruins(every, day, day[150], day[-1], net, worst, k, 300, 150); B = {m: ruin(lambda ix, dd, m=m: every(ix, dd)[m], day, day[150], day[-1], net, worst, k, 300, 150) for m in A}; seen[k] = {m: round(v[0], 3) for m, v in A.items()}; fail += ["คิดทุกตัวคุมพร้อมกันไม่เท่าคิดทีละตัว"] * int(A != B)
+        print("โอกาสล้าง คิดพร้อมกันเทียบทีละตัว", seen); fail += ["ชุดเทียบไม่มีตัวคุมที่ต่างกัน"] * int(len(set(seen[1].values())) < 3)
     print("SELFTEST", kind, "FAIL " + str(fail) if fail else "PASS"); return not fail
 
 

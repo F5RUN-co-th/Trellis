@@ -147,9 +147,10 @@ def show(v): return f"จุดเริ่มที่ทุนไม่พอ 
 
 def tell(name, D, first, last, methods=GU.METHODS, n=3000):
     """บรรทัดผลของสูตรเดียว: ไม่มีตัวคุมและทุกตัวคุม → (ข้อความ, {กติกา: ผลของ count}) · แย่สุดรวม margin เหมือน worth.py"""
-    y, c, s, day, net, worst, paid = D; worst = worst - PRICE / GOAL.LEV; col = lambda z: z[:, None]; on = GU.one(*(col(z) for z in (y, c, s, day, paid))); a = int(np.searchsorted(day, first)); res = {}
+    y, c, s, day, net, worst, paid = D; worst = worst - PRICE / GOAL.LEV; col = lambda z: z[:, None]; on = GU.one(*(col(z) for z in (y, c, s, day, paid))); res = {}
+    rule = lambda ix, dd: {"ไม่มีตัวคุม": ix >= 0, **{m: v for m, v in GU.one(np.where(ix < 0, np.nan, y[ix]), c[ix], s[ix], dd, paid[ix]).items() if m in methods}}; risk = [GU.ruins(rule, day, first, last, net, worst, b, n) for b in (26, 1)]
     for m in ("ไม่มีตัวคุม", *methods):
-        rule = (lambda ix, dd: ix >= 0) if m == "ไม่มีตัวคุม" else (lambda ix, dd, m=m: GU.one(np.where(ix < 0, np.nan, y[ix]), c[ix], s[ix], dd, paid[ix])[m]); live = np.ones((len(y), 1), bool) if m == "ไม่มีตัวคุม" else on[m]; res[m] = count(day, net, worst, live[:, 0], first, last, max(GU.ruin(rule, day, first, last, net, worst, b, n)[0] for b in (26, 1)))
+        live = np.ones((len(y), 1), bool) if m == "ไม่มีตัวคุม" else on[m]; res[m] = count(day, net, worst, live[:, 0], first, last, max(r[m][0] for r in risk))
     return f"{name}: " + " · ".join(f"{m} {show(v)}" for m, v in res.items()), res
 
 
