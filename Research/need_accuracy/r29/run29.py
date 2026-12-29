@@ -277,7 +277,7 @@ BLOCK = 4_000_000      # จำนวนแถวสัญญาณ × นาท
 
 def system(w, C, W, which, fill, swing, over, delay=0):
     """which: A = ต้นทุน + ส่วนที่ทุนต้องมี · B = ต้นทุน · C = เข้าทุกครั้งที่กำไรคาดสุทธิสองฝั่งมากกว่าศูนย์ (ใช้วัดไม้ที่ A B ข้ามเท่านั้น)
-    ระบบรวมปี 2015–2020 → ไม้ [(แท่งเข้า, แท่งออก, ทิศ, ก่อนต้นทุน, $0.39, $0.28, ช่อง, ผลสามค่าของฝั่งตรงข้าม, stop)], เหตุที่ไม่เข้าต่อนาที
+    ระบบรวมปี 2015–2020 → ไม้ [(แท่งเข้า, แท่งออก, ทิศ, ก่อนต้นทุน, $0.39, $0.28, ช่อง, ผลสามค่าของฝั่งตรงข้าม, stop, นาทีถือตามแผนตอนเข้า)], เหตุที่ไม่เข้าต่อนาที
     ตัดก่อนเรียก decide เฉพาะนาทีที่ผลรวมสูงสุดเท่าที่เป็นไปได้ยังไม่ถึงเส้น และส่งเฉพาะช่องที่แรงสุดของครอบครัว (decide เลือกตัวเดียวกันอยู่แล้ว)
     นาทีที่ตัดก่อนได้เหตุ "กำไรคาดไม่ถึงเส้น" แม้สองฝั่งเท่ากัน หรือทุกสัญญาณถูกตัดเพราะข่าวที่ประวัติไม่พอ (ไม่เปลี่ยนไม้)"""
     which = which[0]; risk = Risk(w, C, swing); done, miss, free, why, busy = [], {}, -1, "", []; fam = np.array([c["row"] for c in C]); rule = np.array([c["kind"] in ("flip", "trail", "target", "limit") for c in C])
@@ -314,7 +314,7 @@ def system(w, C, W, which, fill, swing, over, delay=0):
                 y = next(y for y in np.flatnonzero((ch == x[1]) & (q <= t) & (end >= t)).tolist()) if len(sig) > len(E) else next(y for y in E if ch[y] == x[1]); d = enter_one(w, C, fill, delay, x[1], int(q[y]), int(out[y]), int(s[y]), x[0], t)
                 free, why = blocked(C[x[1]], int(q[y]), d); busy.append((t, free, why))
                 if d is None: miss[t] = "ไม่มีราคาหรือไม่ได้ไม้"; continue
-                done.append((*d[:6], x[1], *d[7:]))
+                done.append((*d[:6], x[1], *d[7:], float(h[y])))
     A = np.array([y[0] for y in busy] + [2 ** 62])                                                   # นาทีที่ตัดไว้ก่อนแต่อยู่ระหว่างถือไม้ = เหตุคือถือไม้อยู่
     for t in miss:
         k = int(np.searchsorted(A, t)) - 1
@@ -339,7 +339,7 @@ def system_slow(w, C, W, which, fill, swing, over, delay=0):
             y = [y for y in sig if y[0] == x[1]][-1]; d = enter_one(w, C, fill, delay, x[1], y[5], y[8], y[2], x[0], t)
             free, why = blocked(C[x[1]], y[5], d)
             if d is None: miss[t] = "ไม่มีราคาหรือไม่ได้ไม้"; continue
-            done.append((*d[:6], x[1], *d[7:]))
+            done.append((*d[:6], x[1], *d[7:], float(y[6])))
     return done, miss
 
 
@@ -443,7 +443,7 @@ def whole(w, learners, say=print, keep=None, also=()):
     for r in rows:
         r["real"], r["alone"] = verdict(r, 1.); r["late"] = None
         if r["real"] in ("มีกำไรจริง", SAME): r["late"] = late(w, C[r["id"]], 1 if r["way"] == "ตาม" else -1, f, r["by"]); r["real"], r["alone"] = verdict(r, r["late"][0])
-        if r["real"] in ("มีกำไรจริง", SAME) or (r["name"], r["way"]) in also: good.append(r)
+        if r["real"] in ("มีกำไรจริง", SAME) or (r["name"], r["way"]) in also and r["n"]: good.append(r)
     W = weights(G, N, H, w.desk.days, C); sw, ov = Swing(w), Overlap(w, C, f); S = {}
     W0 = weights(G, N, H, w.desk.days, C, True); asked = minutes(C); shadow = {k: system(w, C, x, "C", f, sw, ov)[0] for k, x in (("", W), ("0", W0))}
     if learners and len(learners) == len(L.RUN): n = sum(map(F.cells, F.A + F.B)); assert sum(not c.get("system", False) for c in C) == n and {c["row"] for c in C} == {d["rows"][0] for d in F.A + F.B}, ("จำนวนช่องไม่ตรง defs.py", len(C), n, {d["rows"][0] for d in F.A + F.B} ^ {c["row"] for c in C})

@@ -27,9 +27,8 @@ def top(e, se, z, size, level=.025, easy=False):
     """→ (ขอบบนของจำนวนช่องที่กำไรสุทธิอย่างน้อย size, จำนวนช่องที่วัดได้) · คิดเฉพาะช่องที่ size ÷ ความคลาด ≥ 2 · ช่องดี = ช่องที่เห็นยากสุดก่อน ช่องอื่นไม่เด่นเลย · เห็นน้อยกว่าที่ควร = ปฏิเสธ · easy = โค้ดผิดโดยตั้งใจ (ช่องดีเห็นง่ายสุดก่อน)"""
     r = size / se; o = np.flatnonzero(r >= 2); o = o[np.argsort(-r[o] if easy else r[o], kind="stable")]; n = len(o)
     if not n: return 0, 0
-    seen = np.array([(z[o] > c).sum() for c in CUTS]); hit = np.stack([np.cumsum(e[:, o] + r[o] > c, 1, dtype=np.int32) for c in CUTS], 2); best = 0
-    for k in np.unique(np.r_[np.arange(1, min(n, 40) + 1), np.linspace(1, n, 200).astype(int)]): c = hit[:, k - 1]; mine = (c <= seen).mean(0).min(); best = int(k) if (least(c) <= mine).mean() > level else best      # ปฏิเสธไม่ได้ = ยังเป็นไปได้
-    return best, n
+    seen = np.array([(z[o] > c).sum() for c in CUTS]); hit = np.stack([np.cumsum(e[:, o] + r[o] > c, 1, dtype=np.int32) for c in CUTS], 2); may = lambda k: k == 0 or (least(hit[:, k - 1]) <= (hit[:, k - 1] <= seen).mean(0).min()).mean() > level      # ปฏิเสธไม่ได้ = ยังเป็นไปได้
+    K = np.unique(np.r_[0, np.arange(1, min(n, 40) + 1), np.linspace(1, n, 200).astype(int)]).tolist(); at = max(j for j, k in enumerate(K) if may(k)); return max([K[at], *(k for k in range(K[at] + 1, (K + [n + 1])[at + 1]) if may(k))]), n      # ค้นทุกค่าระหว่างจุดหยาบสุดท้ายที่เป็นไปได้กับจุดถัดไป
 
 
 def low(e, z, level=.025):
@@ -53,6 +52,16 @@ def world(seed, pi, kind="เดียว", size=.5, M=600, days=700):
     o = np.lexsort((g.random(M), own)) if kind == "กลุ่ม" else np.r_[np.flatnonzero(see >= 2)[np.argsort(see[see >= 2])], np.flatnonzero(see < 2)] if kind == "ยาก" else g.permutation(M); good = np.zeros(M, bool); good[o[:n]] = True; net = np.where(good, np.clip(g.exponential(size, M), .05, None) if kind == "ผสม" else size, -.39); y = x * sd * per ** .5 + net * per; m = y.sum(0) / (days * per); r = y - m * per; se = np.sqrt((r ** 2).sum(0) * days / (days - 1)) / (days * per); return r / np.sqrt((r ** 2).sum(0)), se, m / se, net
 
 
+def big(a, b):
+    """จำนวนช่องเท่าของจริง (หมื่นช่อง) ซึ่งจุดหยาบห่างกันราว 50 ช่อง"""
+    ok = True
+    for pi in (.002, .01):
+        up = dn = coarse = 0
+        for s in range(a, b): d, se, z, net = world(s, pi, "เดียว", M=10000); e = noise(d, 1000, s); t, m = top(e, se, z, .5); real = int(((net >= .5) & (.5 / se >= 2)).sum()); up += real <= t; dn += low(e, z) <= (net > 0).sum(); coarse += t not in np.linspace(1, m, 200).astype(int) and t > 40
+        good = min(up, dn) >= .95 * (b - a); ok &= good; print("RESULT", b - a, f"หมื่นช่อง ช่องดี {pi:.1%}: ขอบบนครอบ {up} · ขอบล่างครอบ {dn} · ขอบบนที่จุดหยาบไม่มี (แบบเดิมรายงานต่ำไป) {coarse}", "PASS" if good else "FAIL", flush=True)
+    return ok
+
+
 def selftest(a, b):
     ok = True; n = b - a
     for kind in ("เดียว", "ผสม", "กลุ่ม", "ยาก"):
@@ -65,4 +74,5 @@ def selftest(a, b):
     g = np.random.default_rng(1); mu = np.where(g.random(3000) < .5, 0., g.choice([.5, -.5], 3000)); s = np.full(3000, .05); x = mu + g.normal(0, .05, 3000); G, p = npmle(x, s); H, q = npmle(x, s, .3); print("รูปการกระจายแรง ±0.5 ครึ่งหนึ่ง: ช่วง ±1 พบมวลที่ 0.4 ขึ้นไป %.2f · โค้ดผิดโดยตั้งใจ (ช่วง ±0.3 เดิม) %.2f · จริง 0.50" % (p[np.abs(G) >= .4].sum(), q[np.abs(H) >= .4].sum())); print("SELFTEST", "PASS" if ok else "FAIL", flush=True); return ok
 
 
+if __name__ == "__main__" and sys.argv[1:2] == ["--big"]: sys.exit(0 if big(int(sys.argv[2]), int(sys.argv[3])) else 1)
 if __name__ == "__main__" and sys.argv[1:2] == ["--selftest"]: sys.exit(0 if selftest(int(sys.argv[2]), int(sys.argv[3])) else 1)

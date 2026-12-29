@@ -72,24 +72,30 @@ def again(w, q, x, st, cell):
     free = np.where(st > 0, w.t[x] + 1, w.t[x]); lo = np.flatnonzero(np.r_[True, np.diff(cell) != 0, True]); return np.concatenate([s + R.single(q[s:e], free[s:e]) for s, e in zip(lo, lo[1:])])
 
 
-def exit_(w, C, *_, years=range(2013, 2021)):
+def exit_(w, C, *_, years=range(2013, 2021), groups=(False, True)):
+    """groups: False = ทุกช่อง · True = เฉพาะช่องที่ปีก่อนหน้าคาดว่าได้เกินต้นทุน (คัดจากกำไร จึงห้ามใช้ก่อนเปิดผล)"""
     use = fixed(C, (15, 60)); B = Bare(w, use); ex, f = X.Exits(w.desk, w.cap), R.Fill(w); grid = np.arange((w.t[0] // 15 + 1) * 15, w.t[-1] - X.MOST, 15); grid = grid[w.cap.open(grid)]; gi, _, why = w.desk.open(grid, grid + 60); k = why == 0; grid, gi = grid[k], gi[k]; gy = year(grid); got, own = {}, {}; out = ["แถว 283 295 301 · เงินของวิธีออก บนไม้ของช่องกติกาตายตัว ทิศจากปีก่อนหน้า ($0.39 ต่อไม้)"]
-    for Y in years:
-        way, mu = B.upto(Y); p = gy == Y - 1; bud = {(Y, h): ex.budget(gi[p], h) for h in (15, 60)}; plan = {(Y, h): float(np.mean([ex.held(gi[p], ex.way(("var",), grid[p], gi[p], np.full(p.sum(), s), bud[Y, h], h)[3]).mean() for s in (1, -1)])) for h in (15, 60)}; T_ = []
+    def gather(Y):
+        way, mu = B.upto(Y); T_ = []
         for n, c in enumerate(use):
             if way[n] == 0: continue
             row, i, g, net, _, x, st = f(c)[0][int(way[n])]; y = (w.t[i] >= R.year0(Y)) & (w.t[i] < R.year0(Y + 1)); row, i, g, net, x, st = (z[y] for z in (row, i, g, net, x, st)); q, free, _ = R.clockwork(w, c, row, i, x, st); on = np.zeros(len(q), bool); on[R.single(q, free)] = True; T_.append((q, i, c["s"][row].astype(int) * way[n], np.full(len(q), c["row"]), np.full(len(q), hold_of(c)), np.full(len(q), n), on, np.full(len(q), mu[n] > .39), g, net))
-        q, i, side, row, hold, cell, on, good, g, net = (np.concatenate(z) for z in zip(*T_)); day = w.desk.day[i]
-        for only in (False, True): z = on & (good | (not only)); got.setdefault(("base", only), []).append((*X.pack(g[z], row[z], day[z]), X.pack(net[z], row[z], day[z])[0]))
+        return [np.concatenate(z) for z in zip(*T_)]
+    size, none = {only: np.zeros(1000) for only in groups}, []                                               # จำนวนไม้ต่อแถวรวมทุกปี = น้ำหนักที่ bound ใช้ ต้องรู้ก่อนจับคู่เวลาถือ
+    for Y in years:
+        _, _, _, row, _, _, on, good, _, _ = gather(Y); [np.add.at(size[only], row[on & (good | (not only))], 1) for only in groups]; none += [Y] * (not good.any())
+    for Y in years:
+        p = gy == Y - 1; bud = {(Y, h): ex.budget(gi[p], h) for h in (15, 60)}; plan = {(Y, h): float(np.mean([ex.held(gi[p], ex.way(("var",), grid[p], gi[p], np.full(p.sum(), s), bud[Y, h], h)[3]).mean() for s in (1, -1)])) for h in (15, 60)}; q, i, side, row, hold, cell, on, good, g, net = gather(Y); day = w.desk.day[i]
+        for only in groups: z = on & (good | (not only)); got.setdefault(("base", only), []).append((*X.pack(g[z], row[z], day[z]), X.pack(net[z], row[z], day[z])[0]))
         for m in X.WAYS:
             a = np.empty(len(q)); x, st = np.empty(len(q), int), np.empty(len(q), int)
             for h in (15, 60): z = np.flatnonzero(hold == h); A = ex.way(m, q[z], i[z], side[z], bud[Y, h], plan[Y, h]); a[z], x[z], st[z] = A[1], A[3], A[4]
-            b = np.full(len(q), np.nan)
-            for only in (False, True):
+            for only in groups:
                 z = np.flatnonzero(on & (good | (not only)))
-                if len(z): u, b2, _, _ = X.compare(ex, m, q[z], i[z], side[z], row[z], hold[z], np.full(len(z), Y), bud, plan); got.setdefault((m, only), []).append(X.pack(u - b2, row[z], day[z]))
-            keep = again(w, q, x, st, cell); [own.setdefault((m, only), []).append(X.pack(a[z], row[z], day[z])) for only in (False, True) for z in [keep[good[keep] | (not only)]]]
-    for only in (False, True):
+                if len(z): u, b2, _, _ = X.compare(ex, m, q[z], i[z], side[z], row[z], hold[z], np.full(len(z), Y), bud, plan, W=1 / size[only][row[z]]); got.setdefault((m, only), []).append(X.pack(u - b2, row[z], day[z]))
+            keep = again(w, q, x, st, cell); [own.setdefault((m, only), []).append(X.pack(a[z], row[z], day[z])) for only in groups for z in [keep[good[keep] | (not only)]]]
+    if True in groups and none: out.append(f"ปีที่ไม่มีช่องคาดว่าได้เกินต้นทุน: {none}")
+    for only in groups:
         g, row, day, n, net = (np.concatenate(z) for z in zip(*got["base", only])); total = int(n.sum()); name = "เฉพาะช่องที่ปีก่อนหน้าคาดว่าได้เกินต้นทุน" if only else "ทุกช่อง"
         if total < 300: out.append(f"{name}: ไม้ {total} น้อยเกินไป"); continue
         r = X.bound(g, row, day, n); has = r["lo"] > 0; r2 = X.bound(net, row, day, n); out.append(f"{name}: ไม้เดิม {total:,} · ก่อนต้นทุน {r['mean']:+.3f} ขอบล่าง {r['lo']:+.3f} → {'ไม้เดิมมีกำไรก่อนต้นทุน ใช้ตอบเรื่องเงินได้' if has else 'ยังไม่มีไม้ที่ใช้ตอบเรื่องเงินได้ (ใช้คำตอบเรื่องแรงแทน)'} · สุทธิ {r2['mean']:+.3f} ขอบ {r2['lo']:+.3f} ถึง {r2['hi']:+.3f}")
@@ -104,21 +110,23 @@ def scale(w, C, *_):
     for a, Z in enumerate((S, U)):
         for (n, v, h), (q, s) in Z.items():
             for top in (.05, .01):
-                p = L.pick(q, s, top); k = (p != 0) & d.cap.open(q) & (q + h <= d.cap.next(q)); c = dict(row=int(n), name="", pool="O", kind="plain", dec=q[k], s=p[k], out=q[k] + h, hold=h); row, i, g, net, _, x, st = f(c)[0][1]; z, free, _ = R.clockwork(w, c, row, i, x, st); j = R.single(z, free); j = j[w.t[i[j]] >= R.year0(2015)]; sets[a].append((g[j] / (w.desk.v[i[j]] * h ** .5 * PRICE), np.full(len(j), int(n)), w.desk.day[i[j]], net[j]))
+                p = L.pick(q, s, top); k = (p != 0) & d.cap.open(q) & (q + h <= d.cap.next(q)); c = dict(row=int(n), name="", pool="O", kind="plain", dec=q[k], s=p[k], out=q[k] + h, hold=h); row, i, g, net, _, x, st = f(c)[0][1]; z, free, _ = R.clockwork(w, c, row, i, x, st); j = R.single(z, free); on = np.zeros(len(z), bool); on[j] = True; j = j[w.t[i[j]] >= R.year0(2015)]; every = np.flatnonzero(w.t[i] >= R.year0(2015)); sets[a].append((g[j] / (w.desk.v[i[j]] * h ** .5 * PRICE), np.full(len(j), int(n)), w.desk.day[i[j]], net[j]))
                 if a == 0:
                     sg = np.sign(s); nx = np.full((2, len(q)), 2 ** 40)                                    # นาทีถัดไปที่คะแนนเป็นบวก / ลบ
                     for t in (0, 1): at = np.where(sg == (1, -1)[t], q, 2 ** 40); nx[t, :-1] = np.minimum.accumulate(at[::-1])[::-1][1:]
-                    e = np.searchsorted(q, z[j]); side = c["s"][row[j]].astype(int); flips.append((z[j], i[j], side, np.full(len(j), int(n)), np.full(len(j), h), year(w.t[i[j]]), np.where(side > 0, nx[1][e], nx[0][e]), net[j], np.full(len(j), len(flips))))
+                    e = np.searchsorted(q, z[every]); side = c["s"][row[every]].astype(int); m = len(every); flips.append((z[every], i[every], side, np.full(m, int(n)), np.full(m, h), year(w.t[i[every]]), np.where(side > 0, nx[1][e], nx[0][e]), net[every], np.full(m, len(flips)), on[every]))      # ทุกสัญญาณ เพราะออกเร็วขึ้นแล้วเข้าไม้ถัดไปได้
     A, B = ([np.concatenate(z) for z in zip(*x)] for x in sets); r = note("333 ก ผลต่างของแรง", X.strength(((A[0], A[1], A[2]), (B[0], B[1], B[2])))); m = X.bound(A[3], A[1], A[2]); m2 = X.bound(B[3], B[1], B[2]); out.append(f"ก: {'เพิ่มแรง' if r['lo'] > 0 else 'ไม่เพิ่มแรง' if r['hi'] <= 0 else 'บอกไม่ได้'} · แรง {r['a']:+.4f} เทียบ {r['b']:+.4f} ผลต่างขอบ {r['lo']:+.4f} ถึง {r['hi']:+.4f} · สุทธิต่อไม้ {m['mean']:+.3f} (ขอบ {m['lo']:+.3f} ถึง {m['hi']:+.3f}) เทียบ {m2['mean']:+.3f}")
-    q, i, side, row, hold, yr, flip, net, cell = (np.concatenate(z) for z in zip(*flips)); flip = np.minimum(flip, q + X.MOST); plan = {(int(y), int(h)): float(np.minimum(flip - q, X.MOST)[(yr == y - 1) & (hold == h)].mean()) if ((yr == y - 1) & (hold == h)).any() else float(h) for y in np.unique(yr) for h in np.unique(hold)}
-    a, b, x, st = X.compare(ex, ("flip",), q, i, side, row, hold, yr, {}, plan, flip); keep = again(w, q, x, st, cell); r, p = note("333 ข ผลต่างเงิน (ดอลลาร์ต่อไม้)", X.bound(a - b, row, w.desk.day[i])), X.bound(a[keep], row[keep], w.desk.day[i[keep]]); m = X.bound(net, row, w.desk.day[i]); out.append(f"ข: ผลต่าง {X.answer(r)} {r['mean']:+.3f} ขอบ {r['lo']:+.3f} ถึง {r['hi']:+.3f} · กำไรแบบถือจนกลับทิศเมื่อถือทีละไม้ {p['mean']:+.3f} ขอบ {p['lo']:+.3f} ถึง {p['hi']:+.3f} (ไม้ {len(keep):,} จาก {len(q):,}) · ไม้เดิมสุทธิ {m['mean']:+.3f} ขอบ {m['lo']:+.3f} ถึง {m['hi']:+.3f}"); return out
+    q, i, side, row, hold, yr, flip, net, cell, on = (np.concatenate(z) for z in zip(*flips)); flip = np.minimum(flip, q + X.MOST); plan = {(int(y), int(h)): float(np.minimum(flip - q, X.MOST)[on & (yr == y - 1) & (hold == h)].mean()) if (on & (yr == y - 1) & (hold == h)).any() else float(h) for y in np.unique(yr) for h in np.unique(hold)}
+    z = np.flatnonzero(on); a, b, _, _ = X.compare(ex, ("flip",), q[z], i[z], side[z], row[z], hold[z], yr[z], {}, plan, flip[z]); full, x, st = np.empty(len(q)), np.empty(len(q), int), np.empty(len(q), int)
+    for y, h in plan: k = np.flatnonzero((yr == y) & (hold == h)); A = ex.way(("flip",), q[k], i[k], side[k], None, plan[y, h], flip[k]) if len(k) else [np.empty(0)] * 5; full[k], x[k], st[k] = A[1], A[3], A[4]
+    keep = again(w, q, x, st, cell); r, p = note("333 ข ผลต่างเงิน (ดอลลาร์ต่อไม้)", X.bound(a - b, row[z], w.desk.day[i[z]])), X.bound(full[keep], row[keep], w.desk.day[i[keep]]); m = X.bound(net[z], row[z], w.desk.day[i[z]]); out.append(f"ข: ผลต่าง {X.answer(r)} {r['mean']:+.3f} ขอบ {r['lo']:+.3f} ถึง {r['hi']:+.3f} · กำไรแบบถือจนกลับทิศเมื่อถือทีละไม้ {p['mean']:+.3f} ขอบ {p['lo']:+.3f} ถึง {p['hi']:+.3f} (ไม้ {len(keep):,} จากเดิม {len(z):,}) · ไม้เดิมสุทธิ {m['mean']:+.3f} ขอบ {m['lo']:+.3f} ถึง {m['hi']:+.3f}"); return out
 
 
 def hidden(w, C, rows, G, N, *_):
-    out = ["แถว 315 · ส่วนของช่องที่มีกำไรสุทธิจริงหลัง $0.39 ทุกช่องสองทิศ · ขอบบนและขอบล่างผิดได้ข้างละ 2.5%"]; days = w.desk.days; by = {(r["id"], r["way"]): r for r in rows}
+    out = ["แถว 315 · ส่วนของช่องที่มีกำไรสุทธิจริงหลัง $0.39 ทุกช่องสองทิศ · แต่ละขอบผิดได้ 2.5% ถ้าอ่านทีละขอบ ไม่ใช่ทุกขอบพร้อมกัน"]; days = w.desk.days; by = {(r["id"], r["way"]): r for r in rows}
     for pool, name in (("O", "แถวอื่น"), ("I", "แถว 235 236")):
         ix = [(c["id"], v, by[c["id"], n]) for c in C if c["pool"] == pool and not c.get("report") for v, n in ((0, "ตาม"), (1, "สวน")) if by[c["id"], n]["days"] >= 30]; k = days >= R.year0(2012) // DAY; g = np.stack([G[k, a, b] - N[k, a, b] * r["gross"] for a, b, r in ix], 1); g /= np.maximum(np.sqrt((g ** 2).sum(0)), 1e-9); se, sd, net, gross = (np.array([r[x] for _, _, r in ix]) for x in ("se", "sd", "net", "gross"))
-        e = HI.noise(g, 1000, 6); k = HI.low(e, net / se); out.append(f"{name} {len(ix):,} ช่อง · กำไรสุทธิเกินศูนย์: " + (f"อย่างน้อย {k:,} ช่อง ({k / len(ix):.2%})" if k else "ยังไม่พบหลักฐานว่ามี (ไม่ได้แปลว่าไม่มี)"))
+        e = HI.noise(g, 1000, 6); k = HI.low(e, net / se); out.append(f"{name} {len(ix):,} ช่อง · กำไรสุทธิเกินศูนย์: " + (f"ประมาณอย่างน้อย {k:,} ช่อง ({k / len(ix):.2%}) · อยู่นอกส่วนแบ่งความผิดพลาด 5% ของใบนี้ ห้ามใช้อ้างว่าพบสูตรที่มีกำไร" if k else "ยังไม่พบหลักฐานว่ามี (ไม่ได้แปลว่าไม่มี)"))
         for size in HI.SIZES: top, m = HI.top(e, se, net / se, size); out.append(f"  กำไรสุทธิอย่างน้อย ${size}: " + ("วัดไม่ได้ ความคลาดของทุกช่องใหญ่เกินไป" if not m else (f"ไม่เกิน {top:,} จาก {m:,} ช่องที่วัดได้ ({top / m:.2%})" if top < m else f"ไม่มีขอบบน (วัดได้ {m:,} ช่อง)") + f" · วัดไม่ได้ {len(ix) - m:,} ช่อง"))
         H, p = HI.npmle(gross / sd, se / sd); need = np.median((gross - net) / sd); out.append(f"  รูปการกระจายของแรงก่อนต้นทุน: มวลที่แรงเกินต้นทุนกลาง {need:.3f} = {p[H > need].sum():.2%} (ประมาณ ไม่ใช่ช่วง)")
     return out
@@ -146,13 +154,18 @@ def judge(R_, m):
     safe = sum(not r[m][1] and r[m][2] <= .02 for r in R_); opened = [r for r in R_ if r[m][3] > 0]; ran = sum(not r[m][1] and r[m][2] <= .02 for r in opened); base = [r for r in R_ if r["ไม่มีตัวคุม"][0] > 0]; win = sum(r["ไม่มีตัวคุม"][0] for r in base); kept = sum(r[m][0] for r in base) / win if win else np.nan; saved = sum(r[m][0] - r["ไม่มีตัวคุม"][0] for r in R_ if r["ไม่มีตัวคุม"][0] <= 0); fewer = np.mean([r[m][2] for r in R_]) < np.mean([r["ไม่มีตัวคุม"][2] for r in R_])
     guard = f"กันทุนหมด: {'ใช่' if safe == len(R_) else 'ล้างลดแต่ยังไม่พอ' if fewer else 'ไม่'} ({safe} จาก {len(R_)} สูตร) · เคยเปิดเงินจริง {len(opened)} สูตร ในนั้นทุนไม่หมดและล้างไม่เกิน 2% {ran} สูตร"; sure = [r for r in base if r.get("จริง")]; tag = sum(r["จริง"] == R.SAME for r in sure); keep = sum(r[m][0] for r in sure) / sum(r["ไม่มีตัวคุม"][0] for r in sure) if sure else np.nan
     if not opened: guard = f"ไม่เคยเปิดเงินจริงเลยใน {len(R_)} สูตร"
-    return f"{'ไม่ได้ใช้งาน เท่ากับไม่เทรด' if not opened else 'ใช่' if safe == len(R_) and sure and keep >= .7 else 'ใช่เฉพาะการกันทุนหมด' if safe == len(R_) and not sure else 'ไม่'} · {guard} · เก็บกำไร: {f'{keep:.0%} ของ {len(sure)} สูตรที่พิสูจน์แล้วว่ากำไร' + (f' (ใช้ยืนยันไม่ได้ {tag} สูตร: คำถามมาจากช่วงปีเดียวกัน)' if tag else '') if sure else 'บอกไม่ได้ ไม่มีสูตรที่พิสูจน์แล้วว่ากำไร'} (นับสูตรที่กำไรทั้งหมด {len(base)} สูตร เก็บได้ {kept:.0%}) · สูตรที่ขาดทุนเสียน้อยลงรวม ${saved:,.0f}"
+    return f"จากสูตรที่เปิดเงินจริง {len(opened)} จาก {len(R_)}: {'ไม่ได้ใช้งาน เท่ากับไม่เทรด' if not opened else 'ใช่' if safe == len(R_) and sure and keep >= .7 else 'ใช่เฉพาะการกันทุนหมด' if safe == len(R_) and not sure else 'ไม่'} · {guard} · เก็บกำไร: {f'{keep:.0%} ของ {len(sure)} สูตรที่พิสูจน์แล้วว่ากำไร' + (f' (ใช้ยืนยันไม่ได้ {tag} สูตร: คำถามมาจากช่วงปีเดียวกัน)' if tag else '') if sure else 'บอกไม่ได้ ไม่มีสูตรที่พิสูจน์แล้วว่ากำไร'} (นับสูตรที่กำไรทั้งหมด {len(base)} สูตร เก็บได้ {kept:.0%}) · สูตรที่ขาดทุนเสียน้อยลงรวม ${saved:,.0f}"
 
 
 def chosen(B, C, holds, Y=2014): k = [n for n, c in enumerate(C) if hold_of(c) in holds]; way, mu = B.upto(Y); p = GU.choose([C[n]["row"] for n in k], [mu[n] if way[n] else 0. for n in k]); return [(C[k[x]], int(way[k[x]])) for x in p]
 
 
 def sure_of(real): return real if str(real).startswith(("มีกำไรจริง", R.SAME)) else ""
+
+
+def owned(w, trades):
+    """ไม้ของระบบรวม → ชุดเดียวกับ feed · ความแกว่งคาด = ความผันผวนตอนเข้า × √นาทีถือตามแผน (ไม่ใช้ stop เพราะ stop มีเพดาน $15)"""
+    a = np.array([(w.t[y[0]] / DAY, y[3], y[4], y[10], y[11]) for y in trades], float); i = np.array([y[0] for y in trades]); s = np.maximum(w.desk.v[i] * a[:, 4] ** .5 * PRICE, .05); return a[:, 1] / s, ahead(w, w.t[i]), s, a[:, 0], a[:, 2], np.minimum(-a[:, 3] - (a[:, 1] - a[:, 2]), a[:, 2]), a[:, 1] - a[:, 2]
 
 
 def guard1(w, C, rows, G, N, trades=(), system="", n=3000):
@@ -163,7 +176,7 @@ def guard1(w, C, rows, G, N, trades=(), system="", n=3000):
         if len(D[0]) < 50 or not (D[3] >= first).any(): out.append(f"{c['name']}: ไม้น้อยเกินไป"); continue
         s, r = tell(f"{c['name']} {'ตาม' if v > 0 else 'สวน'}", D, first, last, n=n); r["จริง"] = sure_of(said[c["id"], "ตาม" if v > 0 else "สวน"]); out.append("  " + s); all_.append(r)
     out[1:1] = [f"คำตอบ {m}: {judge(all_, m)}" for m in GU.METHODS]
-    if len(trades) > 100: a = np.array([(w.t[y[0]] / DAY, y[3], y[4], y[10]) for y in trades], float); s = np.maximum(a[:, 3] / 2, .05); D = a[:, 1] / s, ahead(w, np.array([w.t[y[0]] for y in trades])), s, a[:, 0], a[:, 2], np.minimum(-a[:, 3] - (a[:, 1] - a[:, 2]), a[:, 2]), a[:, 1] - a[:, 2]; t, r = tell("ระบบรวม B (ไม้เงาปี 2015 เงินจริง 2016–2020)", D, R.year0(2016) / DAY, last, n=n); r["จริง"] = sure_of(system); out.insert(4, t + f" → S3s: {judge([r], 'S3s')}")
+    if len(trades) > 100: t, r = tell("ระบบรวม B (ไม้เงาปี 2015 เงินจริง 2016–2020)", owned(w, trades), R.year0(2016) / DAY, last, n=n); r["จริง"] = sure_of(system); out.insert(4, t + f" → S3s: {judge([r], 'S3s')}")
     else: out.insert(4, "ระบบรวม B: ไม่มีไม้พอให้วัด")
     return out
 
@@ -225,6 +238,11 @@ def before_entry(w, C):
     ok &= bad == 0 and min(min(z) for z in caught) > 0; print(f"ต้นทุนก่อนเข้า: ไม้ {sum(len(x[1]) for x in A):,} ตารางร่วม {len(at):,} จุด เปลี่ยนตามอนาคต {bad} · โค้ดผิดโดยตั้งใจถูกจับ (ไม้ทีละสูตร, จุดร่วม) ต่อ cut {[tuple(map(int, z)) for z in caught]} · ไม้ก่อนปี 2014 {early} ·", "PASS" if ok else "FAIL"); return ok
 
 
+def pooled(w, C):
+    """เดินทางของระบบรวมในตัวคุมด้วยไม้จริงของช่องหนึ่งที่ตั้งให้ถือตามแผน 300 นาที ซึ่ง stop ติดเพดาน $15: ความแกว่งต้องตรงสูตรเดียวกับสูตรเดี่ยว · โค้ดผิดโดยตั้งใจ (stop ÷ 2) ต้องต่าง"""
+    f = R.Fill(w); c = max(fixed(C, (60,)), key=lambda c: len(c["dec"])); row, i, g, net, low, x, st = f(c)[0][1]; k = np.flatnonzero(w.t[i] >= R.year0(2015)); k = k[np.r_[True, np.diff(i[k]) > 300]]; v = w.desk.v[i[k]] * 300 ** .5 * PRICE; stop = np.minimum(2 * v, 15.); T_ = [(int(i[a]), int(x[a]), 1, float(g[a]), float(net[a]), float(low[a]), 0, 0., 0., 0., float(z), 300.) for a, z in zip(k, stop)]; D = owned(w, T_); line, r = tell("ระบบรวม B", D, R.year0(2016) / DAY, R.year0(2021) / DAY, n=300); capped = (stop == 15).mean(); ok = len(T_) > 100 and capped > .05 and np.allclose(D[2], np.maximum(v, .05)) and not np.allclose(D[2], stop / 2) and set(r) == {"ไม่มีตัวคุม", *GU.METHODS}; print(f"ระบบรวมในตัวคุม: ไม้ {len(T_)} stop ติดเพดาน {capped:.0%} · {line} ·", "PASS" if ok else "FAIL"); return ok
+
+
 def study(w, C, rows, G, N, trades, parts=PARTS, system="", **k):
     for p in parts: s = time.time(); out = {"exit": exit_}.get(p, globals().get(p))(w, C, rows, G, N, *((trades, system) if p == "guard1" else ()), **k.get(p, {})); yield p, out, time.time() - s
 
@@ -234,5 +252,5 @@ if __name__ == "__main__" and sys.argv[1:2] == ["fake"]:
     if {"hidden", "guard1"} & set(parts):
         rows, G, N, _ = R.table(w, C)
         for r in rows: r["real"] = R.verdict(r, 1.)[0]
-    if "look" in parts: sys.exit(0 if before_entry(w, C) & years_apart() else 1)
+    if "look" in parts: sys.exit(0 if before_entry(w, C) & years_apart() & pooled(w, C) else 1)
     for p, out, z in study(w, C, rows, G, N, (), parts, first=dict(at=2012), guard40=dict(n=int(os.environ.get("R29_PATHS", 3000)))): print(f"== {p} {z:.0f} วินาที"); [print("[ราคาจำลอง]", x, flush=True) for x in out]

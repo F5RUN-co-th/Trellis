@@ -186,7 +186,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `td1_daily_trend` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0030(card TD-1 · แนวโน้ม 1–12 เดือนทายทิศวันถัดไป · ถือข้ามวัน · fixing รายวัน 1979–2017 · 2026-12-23)
 - `tm1_turn_of_month` :: EXPERIMENT=live→CLAIM-0043(card TM-1 · ช่วงเปลี่ยนเดือน → ทองรายวัน · 2026-12-24)
 - `test_b_direction_decomp` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0009
-- `thin_bars` :: EXPERIMENT=self-test(ตัดแท่ง M1 ให้บางเท่าช่วงขั้น 5 · ใช้เฉพาะเวลา ไม่อ่านราคา · ไม่มีผลวิจัยของตัวเอง)
+- `thin_bars` :: ASSET(imported 1) :: EXPERIMENT=self-test(ตัดแท่ง M1 ให้บางเท่าช่วงขั้น 5 · ใช้เฉพาะเวลา ไม่อ่านราคา · ไม่มีผลวิจัยของตัวเอง)
 - `tk1_tokyo` :: EXPERIMENT=live→CLAIM-0042(card TK-1 · ช่วงโตเกียว ค่าเงินและเงิน → ทอง 60/240 นาที · 12 ช่อง · 2026-12-24)
 - `tp1_card` :: ASSET(imported 7) :: EXPERIMENT=superseded→CLAIM-0015
 - `tp1_tick_features` :: ASSET(imported 1) :: EXPERIMENT=superseded→CLAIM-0015

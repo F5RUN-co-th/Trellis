@@ -1,6 +1,6 @@
 """r29 แถว 283 295 301 333: เปลี่ยนวิธีออกหรือวิธีคัดแล้วได้เงินเพิ่มไหม · แผน r29_math.md หัวข้อ 5 · ดอลลาร์ต่อ 0.01 lot
 ไม้ชุดเดิมทีละไม้ เทียบวิธีออกใหม่กับ "ออกตามเวลา" ที่ถือจริงเฉลี่ยเท่ากัน (จับคู่ในกลุ่มเวลาถือเดิมและปีเดียวกัน) · น้ำหนักเท่ากันต่อแถวสมุด · ความคลาดจากผลรวมรายวัน
-usage: exits.py --selftest <var|box|flip|flat|const|scale> <เริ่ม> <จบ>"""
+usage: exits.py --selftest <var|box|flip|flat|const|rows|scale> <เริ่ม> <จบ>"""
 import os, sys
 import numpy as np
 from scipy.optimize import brentq
@@ -49,9 +49,9 @@ def bound(x, row, day, n=None, share=SHARE / CLAIMS):
     many = np.ones(len(x)) if n is None else n; k = np.unique(row, return_inverse=True)[1]; N = np.bincount(k, many); m = np.bincount(k, x) / N; d = np.unique(day, return_inverse=True)[1]; s = np.bincount(d, (x - many * m[k]) / (N[k] * len(N))); n = len(s); c = T.ppf(1 - share / 2, n - 1); se = float(np.sqrt((s * s).sum() * n / (n - 1))); v = float(m.mean()); return dict(n=int(many.sum()), days=n, mean=v, se=se, crit=c, lo=v - c * se, hi=v + c * se)
 
 
-def compare(ex, w, q, i, side, row, hold, year, B, plan, flip=None, matched=True):
-    """→ (ผลวิธีใหม่ $0.39, ผลออกตามเวลา $0.39, แท่งออกใหม่, เหตุ) ของไม้ชุดเดียวกัน · B plan = {(ปี, เวลาถือเดิม): ค่า} · matched=False = โค้ดผิดโดยตั้งใจ"""
-    n = len(q); a, b, x, s = np.empty(n), np.empty(n), np.empty(n, int), np.empty(n, int); W = rows_weight(row)
+def compare(ex, w, q, i, side, row, hold, year, B, plan, flip=None, matched=True, W=None):
+    """→ (ผลวิธีใหม่ $0.39, ผลออกตามเวลา $0.39, แท่งออกใหม่, เหตุ) ของไม้ชุดเดียวกัน · B plan = {(ปี, เวลาถือเดิม): ค่า} · matched=False = โค้ดผิดโดยตั้งใจ · W = น้ำหนักต่อไม้ที่ bound จะใช้กับไม้ทุกปีรวมกัน (เรียกทีละปีต้องส่งมา ไม่งั้นเวลาถือเฉลี่ยไม่เท่ากัน)"""
+    n = len(q); a, b, x, s = np.empty(n), np.empty(n), np.empty(n, int), np.empty(n, int); W = rows_weight(row) if W is None else W
     for y, h in sorted(set(zip(year.tolist(), hold.tolist()))):
         k = np.flatnonzero((year == y) & (hold == h)); A = ex.way(w, q[k], i[k], side[k], B.get((y, h)), plan.get((y, h)), None if flip is None else flip[k]); C = ex.timed(q[k], i[k], side[k], float((W[k] * ex.held(i[k], A[3])).sum() / W[k].sum()), W[k]) if matched else ex.go(i[k], ex.bar(q[k], np.full(len(k), h), i[k]), side[k], np.full(len(k), h)); a[k], x[k], s[k] = A[1], A[3], A[4]; b[k] = C[1]
     return a, b, x, s
@@ -75,7 +75,7 @@ class Open:
 def world(kind, seed, pull, n=1500, L=300, warm=6):
     """pull = ดอลลาร์ต่อนาทีตามทิศไม้ · ความผันผวนรายวันเปลี่ยน ยกเว้น kind ที่ขึ้นต้น const"""
     g = np.random.default_rng([seed, 55]); N_ = n + warm; day = np.arange(N_) // 4; vol = np.full(N_, 2e-4) if kind in ("const",) else 2e-4 * np.exp(g.normal(0, .5, day.max() + 1))[day] * np.exp(g.normal(0, .3, N_)); r = g.normal(0, 1, (N_, L)) * vol[:, None]; side = g.choice([-1, 1], N_); p = side * pull / PRICE; B = 60 * 4e-8 * 1.2; flip = g.integers(15, MOST, N_) // 15 * 15 + 15; a = 30      # เข้าที่นาที 30 ของแต่ละเส้น
-    if kind == "const": r[:, a:] += p[:, None]
+    if kind in ("const", "rows"): r[:, a:] += p[:, None]
     if kind == "flip": r[:, a:] += p[:, None] * np.where(np.arange(L - a) < np.minimum(flip, MOST)[:, None], 1, -1)
     if kind == "var":
         live, acc = np.ones(N_, bool), np.zeros(N_)
@@ -93,6 +93,13 @@ def one(kind, seed, pull, w, matched=True):
     ex, q, i, side, flip, B = world(kind, seed, pull); n = len(q); y, h = np.zeros(n, int), np.full(n, 60); a, b, _, _ = compare(ex, w, q, i, side, np.zeros(n, int), h, y, {(0, 60): B}, {(0, 60): 60}, flip, matched); return bound(a - b, np.zeros(n, int), ex.t[i] // DAY)
 
 
+def rows(seed, pull, w, pooled=True):
+    """สองแถวสมุดที่ความผันผวนต่างกัน จำนวนไม้ไม่เท่ากันและสลับกันข้ามปี แรงดึงคงที่: ทุกวิธีที่ถือนานเท่ากันได้เงินเท่ากัน ผลต่างจึงต้องเป็นศูนย์ · pooled=False = โค้ดผิดโดยตั้งใจ (น้ำหนักของปีเดียว)"""
+    ex, q, i, side, _, B = world("rows", seed, pull, n=2400); g = np.random.default_rng([seed, 56]); y = (np.arange(len(q)) >= len(q) // 2).astype(int); row = (ex.k.v[i] > np.median(ex.k.v[i])).astype(int); k = (row == y) | (g.random(len(q)) < .1); q, i, side, y, row = (z[k] for z in (q, i, side, y, row)); W = rows_weight(row); d = np.empty(len(q))
+    for Y in (0, 1): z = np.flatnonzero(y == Y); a, b, _, _ = compare(ex, w, q[z], i[z], side[z], row[z], np.full(len(z), 60), y[z], {(Y, 60): B}, {(Y, 60): 60}, W=W[z] if pooled else None); d[z] = a - b
+    return bound(d, row, ex.t[i] // DAY)
+
+
 def scale(seed, power, n=120000, top=.05, const=False):
     """333 ก: คะแนนที่หารความผันผวนแล้วกับที่คูณกลับ · ผลหารความแกว่ง · แรงของสัญญาณ power"""
     g = np.random.default_rng([seed, 33]); d = np.arange(n) // 80; v = np.ones(n) if const else np.sqrt(4 / g.chisquare(4, n)); s = g.normal(0, 1, n); x = np.abs(s) * power + g.normal(0, 1, n); cut = lambda z: np.abs(z) >= np.quantile(np.abs(z), 1 - top); return [((x * v)[k], np.zeros(k.sum(), int), d[k]) for k in (cut(s), cut(s * v))]
@@ -103,6 +110,9 @@ def selftest(kind, a, b):
         r = [strength(scale(8000 + s, 0.)) for s in range(40)]; se, c, df = np.sqrt(np.mean([x["se"] ** 2 for x in r])), r[0]["crit"], r[0]["days"] - 1; d = brentq(lambda z: nct.sf(c, df, z) - .9, c, c + 9)
         def gap(x): y = [strength(scale(9000 + s, x)) for s in range(40)]; return np.mean([v["mean"] for v in y]) - d * np.sqrt(np.mean([v["se"] ** 2 for v in y]))      # ผลต่างโตถึงแรง 0.5 แล้วลดลง และความคลาดโตตามแรง จึงหาบนช่วงขาขึ้น 0–0.3 · 1,500 วันเท่าปี 2015–2020
         p = brentq(gap, 0, .3, xtol=.005); hit = sum(strength(scale(s, p))["lo"] > 0 for s in range(a, b)); R = [strength(scale(20000 + s, 0.)) for s in range(a, b)]; false = sum(x["lo"] > 0 or x["hi"] < 0 for x in R); ratio = np.std([x["mean"] / x["se"] for x in R]); same = max(abs(strength(scale(20000 + s, p, const=True))["mean"]) for s in range(a, min(b, a + 20))); ok = hit >= .8 * (b - a) and false <= max(1, (b - a) / 200) and .85 < ratio < 1.15 and same < 1e-12; print("RESULT scale", b - a, f"แรงสัญญาณ {p:.3f} หางหนา: หารแล้วดีกว่า {hit} · หางหนาไม่มีแรง แจ้งผิด {false} ความแกว่งของผลต่าง÷ความคลาด {ratio:.2f} · ความผันผวนคงที่ ผลต่างมากสุด {same:.1e} (ต้องเป็นศูนย์)", "PASS" if ok else "FAIL", flush=True); return
+    if kind == "rows":
+        good, bad = ([[rows(40000 + s, .08, w, p) for s in range(a, b)] for w in WAYS] for p in (True, False)); say = lambda R: {str(w): (sum(x["lo"] > 0 or x["hi"] < 0 for x in r), round(float(np.mean([x["mean"] for x in r]) / (np.std([x["mean"] for x in r]) / len(r) ** .5)), 1)) for w, r in zip(WAYS, R)}
+        G, W = say(good), say(bad); ok = max(v[0] for v in G.values()) <= max(1, (b - a) / 200) and max(abs(v[1]) for v in G.values()) < 3.5 and max(abs(v[1]) for v in W.values()) > 5; print("RESULT rows", b - a, "(แจ้งผิด, ค่าเฉลี่ยของผลต่างเป็นกี่เท่าของความคลาด) โค้ดถูก", G, "· โค้ดผิดโดยตั้งใจ (น้ำหนักปีเดียว)", W, "PASS" if ok else "FAIL", flush=True); return
     if kind in ("flat", "const"):
         pull = {"flat": 0., "const": .08}[kind]; n = {w: 0 for w in WAYS + [("flip",)]}; wrong = 0; means = {w: [] for w in n}
         for s in range(a, b):
