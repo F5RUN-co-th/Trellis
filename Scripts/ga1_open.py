@@ -212,16 +212,27 @@ def thin(args, out, k, target):
     os.replace(p + ".part", p); return 0                                                                     # มีไฟล์นี้ = รอบนี้ครบ
 
 
-def confirm(v):
-    """คำตอบขั้นยืนยัน (r29_worth_plan.md §6) จาก (อยู่รอด, กำไร, โอกาส) ของ goal_measure: ยืนยันกำไร = ขอบล่างเกินศูนย์และข้อโอกาสผ่าน · ไม่ยืนยัน = ขอบบนไม่เกินศูนย์ · ข้ออยู่รอดไม่ใช้"""
-    return G5.YES if v[1] == v[2] == G5.YES else G5.NO if v[1] == G5.NO else G5.UNK
+MAIN = G5.nweeks(S5.datetime(2021, 1, 1), S5.datetime(2027, 1, 1))                                             # ข้อสอบหลักหกปีเต็ม (r31_exam_order.md §3) · ข้อสอบเสริม = S5.W5
 
 
-def odds(x, pool, reps):
-    """→ {ขนาดก้อน: ส่วนของชุดสุ่มที่ (ยืนยันกำไร, ไม่ยืนยัน, บอกไม่ได้)} · สุ่มด้วย step5_sim._one ตัวเดียวกับที่ตรึง"""
+def confirm(v, low):
+    """คำตอบขั้นยืนยัน (r29_worth_plan.md §6) · v = (อยู่รอด, กำไร, โอกาส) ของ goal_measure ที่ $0.39 · low = คำตอบข้อกำไรที่ $0.28: ยืนยันกำไร = ขอบล่างที่ $0.39 เกินศูนย์และข้อโอกาสผ่าน · ไม่ยืนยัน = ขอบบนที่ $0.28 ไม่เกินศูนย์ · ข้ออยู่รอดไม่ใช้"""
+    return G5.YES if v[1] == v[2] == G5.YES else G5.NO if low == G5.NO else G5.UNK
+
+
+def _two(z):
+    """หนึ่งชุดสุ่ม: สัปดาห์ชุดเดียวกันทั้งสองต้นทุน · สุ่มแบบเดียวกับ step5_sim._one แต่รับความยาวเอง · ต้นทุนสูงยังไม่ถึง "ไม่ผ่าน" = ต้นทุนต่ำก็ไม่ถึง เพราะกำไรทุกสัปดาห์สูงกว่าหรือเท่ากันและสุ่มชุดเดียวกัน จึงไม่ต้องคิดซ้ำ"""
     import numpy as np
+    x, y, blk, s, weeks = z; k = G5.draw(np.random.default_rng([S5.SEED, blk, s]), len(x[0]), weeks, 1, blk)[0]; v = S5.judge(x, k)
+    return confirm(v, S5.judge(y, k)[1] if v[1] == G5.NO else G5.UNK)
+
+
+def odds(x, y, pool, reps, weeks=MAIN):
+    """x, y = S5.arrays ของไม้ชุด $0.39 และ $0.28 → {ขนาดก้อน: ส่วนของชุดสุ่มที่ (ยืนยันกำไร, ไม่ยืนยัน, บอกไม่ได้)}"""
+    import numpy as np
+    if len(x[0]) != len(y[0]) or (y[0] < x[0] - 1e-9).any(): raise SystemExit("STOP ไม้ชุด $0.28 ต้องมีสัปดาห์เท่ากันและกำไรไม่ต่ำกว่าชุด $0.39")
     r = {}
-    for b in G5.BLK: v = [confirm(q) for q in pool.map(S5._one, [(x, b, s, False) for s in range(reps)], chunksize=5)]; r[b] = np.array([v.count(G5.YES), v.count(G5.NO), reps - v.count(G5.YES) - v.count(G5.NO)]) / reps
+    for b in G5.BLK: v = list(pool.map(_two, [(x, y, b, s, weeks) for s in range(reps)], chunksize=5)); r[b] = np.array([v.count(G5.YES), v.count(G5.NO), reps - v.count(G5.YES) - v.count(G5.NO)]) / reps
     return r
 
 
@@ -236,12 +247,18 @@ def chances(out, reps=None):
     from concurrent.futures import ProcessPoolExecutor
     j, want = started(out), candidates(out); reps = reps or S5.REPS; thins = list(rounds(out).values()); full = len(thins) == S5.ROUNDS and reps == S5.REPS; base = {json.load(open(os.path.join(d, "thin.json"), encoding="utf-8"))["target"] for d in thins}
     if len(base) > 1: raise SystemExit("STOP แต่ละรอบใช้แท่งต้นแบบคนละไฟล์")
-    info = json.load(open(os.path.join(home(out, "ฐาน"), "systems.json"), encoding="utf-8")); L = [f"ที่มาของทุกเลข: {j['field']} · ลองทั้งหมด {info['rows']} สูตร และ {len(run29.SYSTEMS)} ระบบรวม · โอกาสยืนยันกำไรไม่ใช้ตัดสิทธิ์ · ค่าตั้งต้นคือตัวแรก · ไม่แสดงโอกาสได้ \"ถึงเป้าครบ\" เพราะการสุ่มรายสัปดาห์ไม่รักษาลำดับปีและสภาวะ" + ("" if full else f" · **ห้ามใช้ขอเปิดขั้นยืนยัน: ชุดแท่งบาง {len(thins)} จาก {S5.ROUNDS} รอบ สุ่ม {reps} จาก {S5.REPS} ชุด**"), "ยังไม่เผื่อตลาดที่เปลี่ยนนิสัย จำนวนไม้ที่ต่างไป และช่วงข้อมูลขาดในปี 2003–2010 · แท่งต้นแบบ sha " + (next(iter(base))[:12] if base else "ไม่มี"), "", *[f"{i}. {y[0]}: {worth.first_line(y[5])}" for i, y in enumerate(want, 1)], "", "| ลำดับ | ระบบ | คิดแบบ | หักต่อไม้ | ยืนยันกำไร | ไม่ยืนยัน | บอกไม่ได้ | จากชุด |", "|---|---|---|---|---|---|---|---|"]
+    info = json.load(open(os.path.join(home(out, "ฐาน"), "systems.json"), encoding="utf-8")); L = [f"ที่มาของทุกเลข: {j['field']} · ลองทั้งหมด {info['rows']} สูตร และ {len(run29.SYSTEMS)} ระบบรวม · โอกาสยืนยันกำไรไม่ใช้ตัดสิทธิ์ · ค่าตั้งต้นคือตัวแรก · ไม่แสดงโอกาสได้ \"ถึงเป้าครบ\" เพราะการสุ่มรายสัปดาห์ไม่รักษาลำดับปีและสภาวะ" + ("" if full else f" · **ห้ามใช้ขอเปิดขั้นยืนยัน: ชุดแท่งบาง {len(thins)} จาก {S5.ROUNDS} รอบ สุ่ม {reps} จาก {S5.REPS} ชุด**"), "ยังไม่เผื่อตลาดที่เปลี่ยนนิสัย จำนวนไม้ที่ต่างไป และช่วงที่ข้อมูลขาด · ข้อสอบเสริมรวมแท่งบาง แท่งต้นแบบ sha " + (next(iter(base))[:12] if base else "ไม่มี"), "", *[f"{i}. {y[0]}: {worth.first_line(y[5])}" for i, y in enumerate(want, 1)], "", "| ลำดับ | ระบบ | ข้อสอบ | คิดแบบ | หักต่อไม้ | ยืนยันกำไร | ไม่ยืนยัน | บอกไม่ได้ | จากชุด |", "|---|---|---|---|---|---|---|---|---|"]
     with ProcessPoolExecutor(3) as pool:
         for i, (name, f, least, first, cell, _) in enumerate(want, 1):
-            a, b = S5.datetime(first, 1, 1), S5.datetime(2021, 1, 1); get = lambda d: S5.load(os.path.join(d, "keep", f, "trades.csv"), os.path.join(d, "keep", f, "opps.csv"), a, b, BASE) if os.path.exists(os.path.join(d, "keep", f, "trades.csv")) else ([], []); sets = [get(d) for d in (home(out, "ฐาน"), *thins)]; d = max(S5.haircut(sets[0][0], a, b)[0], least)
-            for how, c in (("หักถึงขอบล่างที่นับการเลือกจากหลายสูตรแล้ว", d), ("เท่าที่วัดได้ มักสูงเกินจริง", 0.)): r = [odds(S5.arrays(S5.cut(tr, c), op, a, b), pool, reps) if tr else {k: np.array([0., 1., 0.]) for k in G5.BLK} for tr, op in sets]; y, n, u, w = pick(r[0], r[1:]); L.append(f"| {i} | {name}{' · ยังไม่ได้ตรวจกำไรของไม้ที่ข้าม' if cell else ''} | {how} | ${c:.2f} | {y:.0%} | {n:.0%} | {u:.0%} | {w} |")
-    L += ["", "- ระบบรวมในตารางนี้ปรับน้ำหนักทุกปี แต่ขั้นยืนยันใช้น้ำหนักที่ตรึงจากปี 2012–2020 · ช่องที่ไม่มีข้อมูลในปี 2003–2010 จะเงียบ สัดส่วนน้ำหนักที่หายต้องแจ้งก่อนเลือก", "- เลขแบบหักต่ำกว่าจริงมากสำหรับระบบที่ดีจริง ดูแถว 293 (ไม้สมมติ)"] if want else ["", "ไม่มีระบบหรือสูตรใดที่พิสูจน์กำไรได้และเข้าเมื่อเห็นโอกาส = ไม่เปิดขั้นยืนยัน"]; open(os.path.join(out, f"chance_{len(thins)}_{reps}.md"), "x", encoding="utf-8").write("\n".join(L) + "\n"); print("\n".join(L)); return 0
+            a, b = S5.datetime(first, 1, 1), S5.datetime(2021, 1, 1); at = lambda d, cost, n: os.path.join(d, "keep", f[:-2] + cost, n + ".csv")
+            def get(d):
+                """→ (ไม้ชุด $0.39, ไม้ชุด $0.28, โอกาส)"""
+                if not os.path.exists(at(d, "39", "trades")): return [], [], []
+                tr, op = S5.load(at(d, "39", "trades"), at(d, "39", "opps"), a, b, BASE); return tr, S5.load(at(d, "28", "trades"), at(d, "39", "opps"), a, b, BASE)[0], op
+            sets = [get(d) for d in (home(out, "ฐาน"), *thins)]; d = max(S5.haircut(sets[0][0], a, b)[0], least)
+            for exam, weeks, use in (("หลัก 2021–2026", MAIN, sets[:1]), ("เสริม 2003–2010", S5.W5, sets)):
+                for how, c in (("หักถึงขอบล่างที่นับการเลือกจากหลายสูตรแล้ว", d), ("เท่าที่วัดได้ มักสูงเกินจริง", 0.)): r = [odds(*(S5.arrays(S5.cut(t, c), op, a, b) for t in (tr, lo)), pool, reps, weeks) if tr else {k: np.array([0., 1., 0.]) for k in G5.BLK} for tr, lo, op in use]; y, n, u, w = pick(r[0], r[1:]); L.append(f"| {i} | {name}{' · ยังไม่ได้ตรวจกำไรของไม้ที่ข้าม' if cell else ''} | {exam} | {how} | ${c:.2f} | {y:.0%} | {n:.0%} | {u:.0%} | {w} |")
+    L += ["", "- ระบบรวมในตารางนี้และข้อสอบหลักปรับน้ำหนักทุกปี · ข้อสอบเสริมใช้น้ำหนักที่ตรึงจากปี 2012–2020 และช่องที่ไม่มีข้อมูลในปี 2003–2010 จะเงียบ สัดส่วนน้ำหนักที่หายต้องแจ้งก่อนเลือก", "- เลขแบบหักต่ำกว่าจริงมากสำหรับระบบที่ดีจริง ดูแถว 293 (ไม้สมมติ)"] if want else ["", "ไม่มีระบบหรือสูตรใดที่พิสูจน์กำไรได้และเข้าเมื่อเห็นโอกาส = ไม่เปิดขั้นยืนยัน"]; open(os.path.join(out, f"chance_{len(thins)}_{reps}.md"), "x", encoding="utf-8").write("\n".join(L) + "\n"); print("\n".join(L)); return 0
 
 
 def selftest():
@@ -250,7 +267,16 @@ def selftest():
     from concurrent.futures import ProcessPoolExecutor
     bad = []; ok = lambda n, c: (print("ok  " if c else "FAIL", n, flush=True), bad.extend([] if c else [n]))
     with ProcessPoolExecutor(3) as pool:
-        for p in (.50, .60, .70): tr, op, a, b = S5.fake(p, 1, 4., 3); x = S5.arrays(tr, op, a, b); r = odds(x, pool, 15); c = {k: np.mean([v[1] == v[2] == G5.YES for v in pool.map(S5._one, [(x, k, s, False) for s in range(15)])]) for k in G5.BLK}; ok(f"ไม้สมมติชนะ {p:.0%}: ข้อกำไรและข้อโอกาสตรงกับ step5_sim ทุกขนาดก้อน และสามช่องรวมเป็น 100% {[tuple(v.round(2)) for v in r.values()]}", all(abs(r[k][0] - c[k]) < 1e-12 and abs(r[k].sum() - 1) < 1e-12 for k in r))
+        for p in (.50, .60, .70):
+            tr, op, a, b = S5.fake(p, 1, 4., 3); x = S5.arrays(tr, op, a, b); r = odds(x, x, pool, 15, S5.W5); old = {k: list(pool.map(S5._one, [(x, k, s, False) for s in range(15)])) for k in G5.BLK}
+            ok(f"ไม้สมมติชนะ {p:.0%}: ความยาวเดิมต้นทุนเดียว สามช่องตรงกับ step5_sim ทุกขนาดก้อน {[tuple(v.round(2)) for v in r.values()]}", all(np.allclose(r[k], [np.mean([v[1] == v[2] == G5.YES for v in old[k]]), np.mean([v[1] == G5.NO for v in old[k]]), np.mean([v[1] != G5.NO and not v[1] == v[2] == G5.YES for v in old[k]])]) for k in r))
+        tr, op, a, b = S5.fake(.50, 1, 4., 3); lo = [dict(t, pnl=t["pnl"] + .11, worst=t["worst"] - .11, cost=t["cost"] - .11) for t in tr]; x, y = (S5.arrays(t, op, a, b) for t in (tr, lo)); same = []
+        for s in range(8): k = G5.draw(np.random.default_rng([S5.SEED, 4, s]), len(x[0]), MAIN, 1, 4)[0]; same.append(_two((x, y, 4, s, MAIN)) == confirm(S5.judge(x, k), S5.judge(y, k)[1]))
+        ok("ทางลัดไม่คิดต้นทุนต่ำซ้ำ ให้คำตอบเท่ากับคิดครบทั้งสองต้นทุน", all(same)); g = np.random.default_rng(5).normal(0, .5, len(x[0])); flat = lambda m: (g - g.mean() + m, *x[1:])
+        ok("ขอบบนไม่เกินศูนย์ที่ $0.39 แต่เกินที่ $0.28 = บอกไม่ได้ทุกชุด", all(np.allclose(v, (0, 0, 1)) for v in odds(flat(-.3), flat(.3), pool, 15).values())); ok("ไม่เกินศูนย์ทั้งสองต้นทุน = ไม่ยืนยันทุกชุด", all(np.allclose(v, (0, 1, 0)) for v in odds(flat(-.3), flat(-.2), pool, 15).values()))
+    try: odds(x, tuple(np.asarray(v) - 1 if n == 0 else v for n, v in enumerate(x)), None, 1); ok("ไม้สองชุดสลับกันต้องหยุด", False)
+    except SystemExit: ok("ไม้สองชุดสลับกันต้องหยุด", True)
+    ok("ข้อสอบหลักยาวหกปี", MAIN in (313, 314)); ok("คำตอบเหลือสามแบบ", [confirm(("", *v), w) for v, w in (((G5.YES, G5.YES), G5.UNK), ((G5.YES, G5.NO), G5.UNK), ((G5.NO, G5.YES), G5.UNK), ((G5.NO, G5.YES), G5.NO))] == [G5.YES, G5.UNK, G5.UNK, G5.NO])
     v = lambda *z: np.array(z); full, t1, t2 = {1: v(.9, 0, .1), 4: v(.8, .1, .1)}, {1: v(.7, .2, .1), 4: v(.9, 0, .1)}, {1: v(.3, .1, .6), 4: v(.9, 0, .1)}
     ok("เลือกชุดต่ำสุดหลังเฉลี่ยรอบแท่งบาง และใช้สามช่องของชุดนั้น", np.allclose(pick(full, [t1, t2])[:3], (.5, .15, .35)) and "บาง ก้อน 1" in pick(full, [t1, t2])[3]); ok("ไม่มีแท่งบาง = ใช้แท่งเต็มที่ต่ำสุด", np.allclose(pick(full, [])[:3], (.8, .1, .1)))
     print("SELFTEST", "FAIL" if bad else "PASS"); return 1 if bad else 0

@@ -61,7 +61,7 @@ def world(z):
     seed, per, mean, kind, share, more = z; first = KIND[kind][0]; g = np.random.default_rng([seed, 293]); mean = SHAPE[mean[0]](*mean[1:]) if isinstance(mean, tuple) else (lambda y, v, m=mean: m); a, b = datetime(first, 1, 1), datetime(2021, 1, 1); start = G.monday(a) + timedelta(days=7 * (a.weekday() > 0)); weeks = (b - start).days // 7
     tr, op, tag, wt = place(g, start, weeks, per, mean); at = [price(tr, k) for k in GOLD]; A = [gain(x, share) for x in at]; real = [x[0] for x in A]; say = [catch(x, op, a, b, True) if real[0] == V.REAL else G.UNK for x in at]; assert seed > 2 or all(catch(x, op, a, b) == catch(x, op, a, b, True) for x in at), "ทางลัดข้อโอกาสไม่ตรงตัวเต็ม"; _, lo, hi, gross, day = A[0]; r = V.assess(at[0], gross, gross - .28, day, tag, ([], []), real[0], lo, hi, say[0], None, a, b, more=False); f = V.final(r, len(set(zip(real, say))) > 1)
     out = dict(base=real[0] == V.REAL, three=set(real) == {V.REAL}, pick=f["pick"], full=f["full"], short=r["short"] > 0, steady=r["steady"], pays=V.pays(r["n"], r["income"][0], r["income"][2], V.COST), high=r["group"]["ผันผวนสูง"]["said"], label="เคยไม่พอ" in V.first_line(r), alive=V.alive(r)); say5 = lambda v: v[1] == v[2] == G.YES
-    if more: d = datetime(2003, 8, 1); m = G.monday(d) + timedelta(days=7); out.update({f"five{q}": bool(f["pick"] and say5(S5.judge(S5.arrays(*(lambda y: (price(y[0], 1.), y[1]))(place(g, m, 386, per, mean, q)), d, datetime(2011, 1, 1)), fast=True))) for q in (1., .7)})
+    if more: out.update({f"five{q}": bool(f["pick"] and say5(S5.judge(S5.arrays(*(lambda y: (price(y[0], 1.), y[1]))(place(g, G.monday(d) + timedelta(days=7), n, per, mean, q)), d, z), fast=True))) for q, d, z, n in ((1., datetime(2021, 1, 1), datetime(2027, 1, 1), 312), (.7, datetime(2003, 8, 1), datetime(2011, 1, 1), 386))})
     return out
 
 
@@ -100,7 +100,7 @@ def chain(cells, a, b):
     """293: ระบบที่ดีจริงไปถึงแต่ละขั้นกี่ส่วน"""
     from multiprocessing import Pool
     import worth as V
-    print(f"ไม้สมมติ ไม่ใช่ทอง · {b - a} ระบบต่อบรรทัด · ความแกว่ง ${SD} ต่อไม้ · ขั้นยืนยัน = วินเลือกได้แล้วยืนยันกำไรในปี 2003–2010\n| ชนิด | ไม้ต่อสัปดาห์ | กำไรสุทธิจริงต่อไม้ | ต่อปี | มีกำไรจริงที่ราคาฐาน | ทั้งสามราคา | วินเลือกได้ | ถึงเป้าครบ | ทุนเคยไม่พอเมื่อเผื่อ stop | สม่ำเสมอ | คุ้มที่ ${V.COST:g} | ยืนยันกำไร แท่งเต็ม | แท่งบาง 70% |\n|" + "---|" * 13, flush=True)
+    print(f"ไม้สมมติ ไม่ใช่ทอง · {b - a} ระบบต่อบรรทัด · ความแกว่ง ${SD} ต่อไม้ · ขั้นยืนยัน = วินเลือกได้แล้วยืนยันกำไรที่ $0.39 · ข้อสอบหลัก 2021–2026 แท่งเต็ม · ข้อสอบเสริม 2003–2010 แท่งบาง 70%\n| ชนิด | ไม้ต่อสัปดาห์ | กำไรสุทธิจริงต่อไม้ | ต่อปี | มีกำไรจริงที่ราคาฐาน | ทั้งสามราคา | วินเลือกได้ | ถึงเป้าครบ | ทุนเคยไม่พอเมื่อเผื่อ stop | สม่ำเสมอ | คุ้มที่ ${V.COST:g} | ยืนยันกำไร ข้อสอบหลัก | ข้อสอบเสริม |\n|" + "---|" * 13, flush=True)
     with Pool(int(os.environ.get("R29_POOL", 1))) as P:
         for kind, (first, c) in KIND.items():
             c = c or R.SHARE["O"] / (cells + R.PRIOR["O"]) / 2; W = (2021 - first) * 52
