@@ -106,10 +106,9 @@ def planted(base, p, seed, size, slow=True):
 
 def choose(base):
     """ช่องที่จำนวนไม้เป็นค่ากลางของชนิดไม้นั้น · ไม่อ่านกำไร"""
-    w = base.world(900000); X = {k: [] for k in KINDS}
-    for part in "OI":
-        with only(part):
-            f = R.Fill(w)
+    w = base.world(900000); X = {k: [] for k in KINDS}; f = R.Fill(w)
+    for part, tf in (("O", None), *(("I", m) for m in R.sig_in1.Q.TFS)):
+        with only(part, tf=tf):
             for c in R.cells(w):
                 if c.get("report") or c["kind"] not in X: continue
                 row, i, *_, x, st = f(c)[0][1]; q, free, _ = R.clockwork(w, c, row, i, x, st); k = R.single(q, free); days = len(np.unique(w.desk.day[i[k]]))
