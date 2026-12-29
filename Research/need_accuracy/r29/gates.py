@@ -34,19 +34,14 @@ NEED = lambda sd: float(__import__("scipy.optimize", fromlist=["brentq"]).brentq
 
 
 def world(z):
-    """หนึ่งระบบสมมติเดินทั้งสาย → (ผ่าน GA-1 ข้อกำไร, ผ่านข้ออยู่รอดและโอกาสด้วย, ด่านจำลองขั้น 5 ≥ 80%, ผ่านขั้น 5 แท่งเต็ม, แท่งบาง 70%)"""
+    """หนึ่งระบบสมมติเดินทั้งสาย → (ผ่าน GA-1 ข้อกำไร, ผ่านครบสามข้อ = ส่งให้วิน, ผ่านขั้น 5 แท่งเต็ม, แท่งบาง 70%, โอกาสที่รายงานเมื่อหักถึงขอบล่างซึ่งนับการเลือกจากหลายสูตร, โอกาสที่รายงานเท่าที่วัดได้) · สองค่าหลังคิดเฉพาะ 20 ระบบแรกที่ผ่าน (nan = ไม่ได้คิด)"""
     import goal_measure as G, step5_sim as S5
     seed, per, net, sd, c, fast = z; g = np.random.default_rng([seed, 293]); a, b = datetime(2012, 1, 2), datetime(2012, 1, 2) + timedelta(days=7 * 470); x, tr, op = trades(g, 470, per, net, sd, a); d = np.array([t["entry"].toordinal() for t in tr]); d = np.unique(d, return_inverse=True)[1]; m = x.mean(); r = np.bincount(d, x - m); k = d.max() + 1; se = (r @ r * k / (k - 1)) ** .5 / len(x)
-    if m - stats.t.ppf(1 - c / 2, k - 1) * se <= 0: return 0, 0, 0, 0, 0
+    if m - stats.t.ppf(1 - c / 2, k - 1) * se <= 0: return 0, 0, 0, 0, np.nan, np.nan
     v = lambda tr, op, a, b: S5.judge(S5.arrays(tr, op, a, b), fast=fast)
-    if G.overall(v(tr, op, a, b)) != G.YES: return 1, 0, 0, 0, 0
-    pnl, low = G.weeks(tr, a, b); cut, _ = S5.haircut(tr, a, b); x5 = S5.arrays(S5.cut(tr, cut), op, a, b)
-    for k in G.BLK:                                                                                 # ผ่านด่าน = อย่างน้อย 80% ของ 40 ชุดในทุกขนาดก้อน · ตกเกิน 8 ชุด = รู้คำตอบแล้ว หยุดได้
-        miss = 0
-        for j in range(40):
-            miss += G.overall(S5._one((x5, k, j, True))) != G.YES
-            if miss > 8: return 1, 1, 0, 0, 0
-    A, B = datetime(2003, 8, 4), datetime(2003, 8, 4) + timedelta(days=7 * 388); return (1, 1, 1, *(int(G.overall(v(*trades(g, 388, per, net, sd, A, q)[1:], A, B)) == G.YES) for q in (1., .7)))
+    if G.overall(v(tr, op, a, b)) != G.YES: return 1, 0, 0, 0, np.nan, np.nan
+    cut = max(S5.haircut(tr, a, b)[0], stats.t.ppf(1 - c / 2, k - 1) * se); said = [min(np.mean([G.overall(S5._one((x5, blk, j, True))) == G.YES for j in range(40)]) for blk in G.BLK) for x5 in (S5.arrays(S5.cut(tr, cut), op, a, b), S5.arrays(tr, op, a, b))] if seed < 20 else [np.nan, np.nan]
+    A, B = datetime(2003, 8, 4), datetime(2003, 8, 4) + timedelta(days=7 * 388); return (1, 1, *(int(G.overall(v(*trades(g, 388, per, net, sd, A, q)[1:], A, B)) == G.YES) for q in (1., .7)), *said)
 
 
 def chain(cells, a, b):
@@ -54,9 +49,9 @@ def chain(cells, a, b):
     c = R.SHARE["O"] / (cells + R.PRIOR["O"]); sd = 4.7; S = []
     for per, name in ((4, "4 ไม้ต่อสัปดาห์"), (23, "23 ไม้ต่อสัปดาห์")):
         n = per * 470; se = sd / n ** .5; line = NEED(sd); crit = float(stats.norm.ppf(1 - c / 2)); S += [(name, "ไม่มีกำไร (สุทธิ −$0.39)", per, -.39, sd), (name, f"กำไรพอดีรอด ${line:.2f}", per, line, sd), (name, f"รอดบวกระยะตรวจ ${line + (crit + 1.28) * se:.2f}", per, line + (crit + 1.28) * se, sd), (name, "แรง 0.175", per, .175 * sd - .39, sd), (name, "แรง 0.28", per, .28 * sd - .39, sd)]
-    S.append(("4 ไม้ต่อสัปดาห์ stop $5", "+0.20R", 4, 1., 5.5)); print(f"ไม้สมมติ ไม่ใช่ทอง · {b - a} ระบบต่อบรรทัด · ความแกว่ง ${sd} ต่อไม้ · ด่านจำลองขั้น 5 ใช้ 40 ชุดต่อขนาดก้อน (ของจริง 200)\n| จำนวนไม้ | กำไรจริงของระบบ | สุทธิต่อไม้ | ผ่านด่านกำไร GA-1 | และผ่านอยู่รอดกับโอกาส | และได้เปิดขั้น 5 | ผ่านทั้งสาย แท่งเต็ม | ผ่านทั้งสาย แท่งบาง 70% |\n|---|---|---|---|---|---|---|---|", flush=True)
+    S.append(("4 ไม้ต่อสัปดาห์ stop $5", "+0.20R", 4, 1., 5.5)); print(f"ไม้สมมติ ไม่ใช่ทอง · {b - a} ระบบต่อบรรทัด · ความแกว่ง ${sd} ต่อไม้ · โอกาสที่รายงาน = เฉลี่ยของระบบที่ผ่านใน 20 ระบบแรก 40 ชุดต่อขนาดก้อน (ของจริง 200) ไม่ใช้ตัดสิทธิ์\n| จำนวนไม้ | กำไรจริงของระบบ | สุทธิต่อไม้ | ผ่านด่านกำไร GA-1 | ผ่านครบสามข้อ = ส่งให้วิน | ผ่านทั้งสาย แท่งเต็ม | ผ่านทั้งสาย แท่งบาง 70% | โอกาสที่รายงาน หักถึงขอบล่าง | โอกาสที่รายงาน เท่าที่วัดได้ |\n|---|---|---|---|---|---|---|---|---|", flush=True)
     with Pool(int(os.environ.get("R29_POOL", 1))) as P:
-        for name, what, per, net, s in S: r = np.mean(P.map(world, [(k, per, net, s, c, True) for k in range(a, b)], chunksize=2), 0); print(f"| {name} | {what} | {net:+.2f} | " + " | ".join(f"{v:.0%}" for v in r) + " |", flush=True)
+        for name, what, per, net, s in S: r = [z[~np.isnan(z)] for z in np.array(P.map(world, [(k, per, net, s, c, True) for k in range(a, b)], chunksize=2), float).T]; print(f"| {name} | {what} | {net:+.2f} | " + " | ".join(f"{v.mean():.0%}" if len(v) else "ไม่มีตัวผ่าน" for v in r) + " |", flush=True)
 
 
 if __name__ == "__main__" and sys.argv[1:2] == ["old"]: old(int(sys.argv[2]))

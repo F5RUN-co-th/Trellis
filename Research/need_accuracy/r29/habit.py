@@ -5,7 +5,7 @@ import numpy as np
 from scipy.optimize import brentq
 from scipy.stats import nct, t as T
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from market import DAY, PRICE
-SPANS, SHARE, CLAIMS, GAP = (1, 5, 15, 60, 240), .004, 47, 5                                                         # ส่วนแบ่งและจำนวนประโยคของชุดเทียบ (แผนหัวข้อ 10)
+SPANS, SHARE, CLAIMS, GAP = (1, 5, 15, 60, 240), .004, 59, 5                                                         # ส่วนแบ่งและจำนวนประโยคของชุดเทียบ (แผนหัวข้อ 10)
 
 
 def moves(t, P, m, skip=0, bad=False):

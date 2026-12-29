@@ -10,11 +10,11 @@ upper = lambda k, n, z=1.96: (k / n + z * z / 2 / n + z * (k / n * (1 - k / n) /
 cap = lambda x: np.exp(np.minimum(x, 50))
 
 
-def one(y, c, s, day, live_ok=True):
-    """y = กำไรก่อนต้นทุน ÷ s · c = ต้นทุน $ · s = ความแกว่งคาด $ · day = วัน (เศษได้) · nan ใน y = ไม่มีไม้ · → {กติกา: เงินจริงเปิดอยู่ไหม ณ ก่อนรู้ผลไม้นั้น} (ครั้ง × เส้น) · ตัดสินไม้ที่ t จากไม้ก่อนหน้าเท่านั้น"""
-    n, W_ = y.shape; out = {m: np.zeros((n, W_), bool) for m in METHODS}; b, N0, W, last = np.zeros(W_), np.zeros(W_), np.zeros(W_), day[0].copy(); R, cu, live = np.zeros((W_, 4)), np.zeros(W_), np.zeros(W_, bool); E = {m: [np.zeros((W_, 4)), np.zeros(W_), np.zeros(W_, bool)] for m in ("E1s", "G")}
+def one(y, c, s, day, paid=None):
+    """y = กำไรก่อนต้นทุน ÷ s · c = ต้นทุนที่รู้ก่อนเข้า $ (ใช้ตัดสินใจ) · paid = ต้นทุนจริงหลังออก $ (ใช้จดผล · ไม่ใส่ = เท่า c) · s = ความแกว่งคาด $ · day = วัน (เศษได้) · nan ใน y = ไม่มีไม้ · → {กติกา: เงินจริงเปิดอยู่ไหม ณ ก่อนรู้ผลไม้นั้น} (ครั้ง × เส้น) · ตัดสินไม้ที่ t จากไม้ก่อนหน้าเท่านั้น"""
+    paid = c if paid is None else paid; n, W_ = y.shape; out = {m: np.zeros((n, W_), bool) for m in METHODS}; b, N0, W, last = np.zeros(W_), np.zeros(W_), np.zeros(W_), day[0].copy(); R, cu, live = np.zeros((W_, 4)), np.zeros(W_), np.zeros(W_, bool); E = {m: [np.zeros((W_, 4)), np.zeros(W_), np.zeros(W_, bool)] for m in ("E1s", "G")}
     for t in range(n):
-        ok = np.isfinite(y[t]); q = np.where(ok, y[t], 0.); S = np.where(ok, s[t], 1.); cs = np.where(ok, c[t], 0.) / S; x = q - cs; want = ok & (W * S > S * cs + TH / 2 * S * S); out["S3s"][t] = live & want
+        ok = np.isfinite(y[t]); q = np.where(ok, y[t], 0.); S = np.where(ok, s[t], 1.); cs = np.where(ok, c[t], 0.) / S; x = q - np.where(ok, paid[t], 0.) / S; want = ok & (W * S > S * cs + TH / 2 * S * S); out["S3s"][t] = live & want
         R = np.where(want[:, None], np.minimum((1 + R) * cap(GRID * x[:, None] - GRID ** 2 / 2), 1e200), R); cu = np.where(live & want, np.maximum(0, cu - (.1 * x - .005)), cu); stop = live & (cu > 3); go = ~live & (R.mean(1) > 2000); R[stop] = 0; cu = np.where(stop | go, 0, cu); live = (live & ~stop) | go
         for m, h in (("E1s", 5.5), ("G", 3.)):
             le, cz, L = E[m]; out[m][t] = L & ok; H = np.maximum(HELP - cs[:, None], 0.); le += np.where(ok[:, None], H * x[:, None] - H * H / 2, 0.); d = np.maximum(.2 - cs, 0.); z = d * x - d * d / 2 if m == "E1s" else .28 * q - .0392; cz = np.where(L & ok, np.maximum(0, cz - z), np.where(L, cz, 0.)); st = L & (cz > h); g = ~L & (np.exp(np.minimum(le, 600)).mean(1) >= 20); le[st] = 0; E[m] = [le, np.where(st, 0, cz), (L & ~st) | g]
@@ -22,11 +22,11 @@ def one(y, c, s, day, live_ok=True):
     return out
 
 
-def many(S, y, s, c, day, every=50):
+def many(S, y, s, c, day, paid=None, every=50):
     """310 (S3): S = เสียงของ M ช่อง (ครั้ง × เส้น × ช่อง) · y = การเดินครั้งถัดไป ÷ s · → ทิศเงินจริง, ทิศบนไม้เงา (ครั้ง × เส้น)"""
-    n, W_, M = S.shape; real, paper = np.zeros((n, W_), np.int8), np.zeros((n, W_), np.int8); A, b, N0, W, R, cu, live, last = np.zeros((W_, M, M)), np.zeros((W_, M)), np.zeros((W_, M)), np.zeros((W_, M)), np.zeros((W_, 4)), np.zeros(W_), np.zeros(W_, bool), day[0].copy(); I = np.eye(M); mark = 0
+    paid = c if paid is None else paid; n, W_, M = S.shape; real, paper = np.zeros((n, W_), np.int8), np.zeros((n, W_), np.int8); A, b, N0, W, R, cu, live, last = np.zeros((W_, M, M)), np.zeros((W_, M)), np.zeros((W_, M)), np.zeros((W_, M)), np.zeros((W_, 4)), np.zeros(W_), np.zeros(W_, bool), day[0].copy(); I = np.eye(M); mark = 0
     for t in range(n):
-        ok = np.isfinite(y[t]); q = np.where(ok, y[t], 0.); st = S[t].astype(float) * ok[:, None]; sd = np.where(ok, s[t], 1.); C = np.where(ok, c[t], 0.); m = (W * st).sum(1) * sd; a = np.where(ok & (np.abs(m) > C + TH / 2 * sd * sd), np.sign(m), 0.); paper[t] = a; real[t] = np.where(live, a, 0); u = a != 0; x = a * q - C / sd
+        ok = np.isfinite(y[t]); q = np.where(ok, y[t], 0.); st = S[t].astype(float) * ok[:, None]; sd = np.where(ok, s[t], 1.); C = np.where(ok, c[t], 0.); m = (W * st).sum(1) * sd; a = np.where(ok & (np.abs(m) > C + TH / 2 * sd * sd), np.sign(m), 0.); paper[t] = a; real[t] = np.where(live, a, 0); u = a != 0; x = a * q - np.where(ok, paid[t], 0.) / sd
         R = np.where(u[:, None], np.minimum((1 + R) * cap(GRID * x[:, None] - GRID ** 2 / 2), 1e200), R); cu = np.where(live & u, np.maximum(0, cu - (.1 * x - .005)), cu); stop = live & (cu > 3); go = ~live & (R.mean(1) > 2000); R[stop] = 0; cu = np.where(stop | go, 0, cu); live = (live & ~stop) | go
         f = .5 ** (np.where(ok, day[t] - last, 0.) / YEAR); last = np.where(ok, day[t], last); b = b * f[:, None] + st * q[:, None]; N0 = N0 * f[:, None] + st * st
         if t % every == every - 1:
@@ -68,12 +68,13 @@ def choose(row, value, per=3, most=40):
 
 
 # ---------- ราคาจำลองที่รู้คำตอบ ----------
-def draw(seed, power, W_, years=6, per=700, spells=True):
+def draw(seed, power, W_, years=6, per=700, spells=True, long=False):
     """ไม้ของสูตรเดียว: แรง power (จำนวน หรือ "dies" = 0.28 แล้วเป็น 0 กลางทางหลังปีไม้เงา) ความแกว่งเปลี่ยนเป็นช่วง และรู้ความแกว่งก่อนเข้า"""
     g = np.random.default_rng([seed, 7]); n = years * per; day = np.repeat(np.arange(n)[:, None] * YEAR / per, W_, 1); e = g.standard_normal((n, W_)); die = np.full(W_, n)
     if power == "dies": die = g.integers(2 * per, n - per, W_); m = np.where(np.arange(n)[:, None] < die, .28, 0.)
     else: m = power
-    if spells: k = np.repeat(g.standard_normal((n // 50 + 1, W_)), 50, 0)[:n]; s = 4.5 * np.exp(.45 * k - .1)
+    if long: s = 4.5 * np.exp(.8 * np.repeat(g.standard_normal((n // 700 + 1, W_)), 700, 0)[:n])                 # ความผันผวนสูงหรือต่ำค้างนานราวหนึ่งปี
+    elif spells: k = np.repeat(g.standard_normal((n // 50 + 1, W_)), 50, 0)[:n]; s = 4.5 * np.exp(.45 * k - .1)
     else: s = np.full((n, W_), 4.5)
     return m + e, np.full((n, W_), .39), s, day, die
 
@@ -87,7 +88,8 @@ def selftest(kind):
             print(name, {k: tuple(round(float(x), 3) for x in v) for k, v in r.items()}, "(เคยเปิด, ทุนหมด, เงิน 5 ปี, หยุดภายใน 1 ปีหลังตาย)", flush=True); return r
         good = show("แรง 0.28", draw(1, .28, W_)[:4]); none = show("ไม่มีสัญญาณ", draw(2, 0., W_)[:4]); y, c, s, day, die = draw(3, "dies", W_); dies = show("สัญญาณตาย", (y, c, s, day), die); quiet = draw(4, .28, W_, per=1314); show("แรง 0.28 ช่องเงียบ 95% (1,314 ไม้ต่อปี)", quiet[:4])
         fail += ["แรง 0.28 เปิดไม่ถึง 80%"] * int(good["S3s"][0] < .8) + ["ไม่มีสัญญาณเปิดเกิน 5%"] * int(none["S3s"][0] > .05) + ["สัญญาณตาย: ขอบบนล้างไม่ลด"] * int(upper(dies["S3s"][1] * W_, W_) >= dies["ไม่มีตัวคุม"][1]) + ["สัญญาณตาย: หยุดไม่ถึง 80%"] * int(dies["S3s"][3] < .8)
-        y, c, s, day, _ = draw(2, 0., W_); raw = one(y * s / 4.5, c, np.full_like(s, 4.5), day); w = raw["S3s"][700:].any(0).mean(), raw["E1s"][700:].any(0).mean(), one(y, c, s, day)["E1s"][700:].any(0).mean(); print("โค้ดผิดโดยตั้งใจ (ไม่หารความแกว่ง) ไม่มีสัญญาณ: S3s เปิด %.3f E1s เปิด %.3f เทียบถูก %.3f" % w)
+        y, c, s, day, _ = draw(6, 0., W_, long=True); raw, fair = one(y * s / 4.5, c, np.full_like(s, 4.5), day), one(y, c, s, day); w = [x[m][700:].any(0).mean() for x in (raw, fair) for m in ("S3s", "E1s")]; print("ความผันผวนค้างนาน ไม่มีสัญญาณ · โค้ดผิดโดยตั้งใจ (ไม่หารความแกว่ง) เปิดเงินจริง S3s %.3f E1s %.3f · โค้ดถูก S3s %.3f E1s %.3f" % tuple(w)); fail += ["ไม่หารความแกว่งแล้วจับไม่ได้"] * int(max(w[:2]) <= .05) + ["ความผันผวนค้างนาน: โค้ดถูกเปิดเกิน 5%"] * int(max(w[2:]) > .05); y, c, s, day, _ = draw(2, 0., W_)
+        y, c, s, day, _ = draw(8, .28, 40); g = np.random.default_rng(8); paid = c * (1 + 5 * (g.random(c.shape) < .1)); t0 = 1500; late = paid.copy(); late[t0:] *= 9; a, b, bad = one(y, c, s, day, paid), one(y, c, s, day, late), one(y, late, s, day); fail += [m + " ตัดสินใจจากต้นทุนหลังออก" for m in METHODS if not np.array_equal(a[m][:t0 + 1], b[m][:t0 + 1])] + ["ต้นทุนหลังออกในช่องตัดสินใจ: จับไม่ได้"] * int(np.array_equal(one(y, paid, s, day)["S3s"][:t0 + 1], bad["S3s"][:t0 + 1])); y, c, s, day, _ = draw(2, 0., W_)
         a, b = one(*(x[:2000] for x in (y, c, s, day))), one(y, c, s, day); fail += [m + " เห็นอนาคต" for m in METHODS if not np.array_equal(a[m], b[m][:2000])]
     if kind == "many":
         def cells40(seed, power, W2, n=6 * 23000, M=40):

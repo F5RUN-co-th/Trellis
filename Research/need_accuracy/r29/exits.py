@@ -39,9 +39,14 @@ class Exits:
 def rows_weight(row): u, k, n = np.unique(row, return_inverse=True, return_counts=True); return 1 / (len(u) * n[k])
 
 
-def bound(x, row, day, share=SHARE / CLAIMS):
-    """ค่าเฉลี่ยที่ทุกแถวสมุดหนักเท่ากัน และขอบ"""
-    w = rows_weight(row); k = np.unique(row, return_inverse=True)[1]; m = np.bincount(k, x) / np.bincount(k); d = np.unique(day, return_inverse=True)[1]; s = np.bincount(d, w * (x - m[k])); n = len(s); c = T.ppf(1 - share / 2, n - 1); se = float(np.sqrt((s * s).sum() * n / (n - 1))); v = float((w * x).sum()); return dict(n=len(x), days=n, mean=v, se=se, crit=c, lo=v - c * se, hi=v + c * se)
+def pack(x, row, day):
+    """รวมไม้เป็นผลรวมต่อ (แถวสมุด, วัน) → (ผลรวม, แถว, วัน, จำนวนไม้) · bound ใช้เท่านี้พอ จึงไม่ต้องเก็บทุกไม้ของทุกปี"""
+    u, k, n = np.unique(np.asarray(row, np.int64) * 2 ** 32 + np.asarray(day, np.int64), return_inverse=True, return_counts=True); return np.bincount(k, x), u >> 32, u & (2 ** 32 - 1), n
+
+
+def bound(x, row, day, n=None, share=SHARE / CLAIMS):
+    """ค่าเฉลี่ยที่ทุกแถวสมุดหนักเท่ากัน และขอบ · n = จำนวนไม้ที่รวมอยู่ในแต่ละค่า (ไม่ใส่ = ค่าละไม้)"""
+    many = np.ones(len(x)) if n is None else n; k = np.unique(row, return_inverse=True)[1]; N = np.bincount(k, many); m = np.bincount(k, x) / N; d = np.unique(day, return_inverse=True)[1]; s = np.bincount(d, (x - many * m[k]) / (N[k] * len(N))); n = len(s); c = T.ppf(1 - share / 2, n - 1); se = float(np.sqrt((s * s).sum() * n / (n - 1))); v = float(m.mean()); return dict(n=int(many.sum()), days=n, mean=v, se=se, crit=c, lo=v - c * se, hi=v + c * se)
 
 
 def compare(ex, w, q, i, side, row, hold, year, B, plan, flip=None, matched=True):
@@ -97,7 +102,7 @@ def selftest(kind, a, b):
     if kind == "scale":
         r = [strength(scale(8000 + s, 0.)) for s in range(40)]; se, c, df = np.sqrt(np.mean([x["se"] ** 2 for x in r])), r[0]["crit"], r[0]["days"] - 1; d = brentq(lambda z: nct.sf(c, df, z) - .9, c, c + 9)
         def gap(x): y = [strength(scale(9000 + s, x)) for s in range(40)]; return np.mean([v["mean"] for v in y]) - d * np.sqrt(np.mean([v["se"] ** 2 for v in y]))      # ผลต่างโตถึงแรง 0.5 แล้วลดลง และความคลาดโตตามแรง จึงหาบนช่วงขาขึ้น 0–0.3 · 1,500 วันเท่าปี 2015–2020
-        p = brentq(gap, 0, .3, xtol=.005); hit = sum(strength(scale(s, p))["lo"] > 0 for s in range(a, b)); R = [strength(scale(20000 + s, p, const=True)) for s in range(a, b)]; false = sum(x["lo"] > 0 or x["hi"] < 0 for x in R); print("RESULT scale", b - a, f"แรงสัญญาณ {p:.3f} หางหนา: หารแล้วดีกว่า {hit} · ความผันผวนคงที่ แจ้งผิด {false}", flush=True); return
+        p = brentq(gap, 0, .3, xtol=.005); hit = sum(strength(scale(s, p))["lo"] > 0 for s in range(a, b)); R = [strength(scale(20000 + s, 0.)) for s in range(a, b)]; false = sum(x["lo"] > 0 or x["hi"] < 0 for x in R); ratio = np.std([x["mean"] / x["se"] for x in R]); same = max(abs(strength(scale(20000 + s, p, const=True))["mean"]) for s in range(a, min(b, a + 20))); ok = hit >= .8 * (b - a) and false <= max(1, (b - a) / 200) and .85 < ratio < 1.15 and same < 1e-12; print("RESULT scale", b - a, f"แรงสัญญาณ {p:.3f} หางหนา: หารแล้วดีกว่า {hit} · หางหนาไม่มีแรง แจ้งผิด {false} ความแกว่งของผลต่าง÷ความคลาด {ratio:.2f} · ความผันผวนคงที่ ผลต่างมากสุด {same:.1e} (ต้องเป็นศูนย์)", "PASS" if ok else "FAIL", flush=True); return
     if kind in ("flat", "const"):
         pull = {"flat": 0., "const": .08}[kind]; n = {w: 0 for w in WAYS + [("flip",)]}; wrong = 0; means = {w: [] for w in n}
         for s in range(a, b):

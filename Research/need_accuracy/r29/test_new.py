@@ -1,5 +1,5 @@
 """r29 การทดสอบสูตรใหม่ 240 285 286 307 308 บนราคาจำลอง (แผน r29_math.md หัวข้อ 3) · ใช้โค้ดคัดสัญญาณ เติมไม้ และคิดความคลาดชุดเดียวกับที่ใช้กับทอง
-usage: test_new.py fill | nofuture | formulas <285|307|308> <เริ่ม> <จบ> | taught <0–5> <เริ่ม> <จบ>      ฝังกำไร = ขนาดที่ควรเจอ 90% · ต้องเจอ ≥ 80% · เส้นไม่มีผลแจ้งผิด ≤ 1 ใน 200"""
+usage: test_new.py fill | nofuture | formulas <285|307|308> <เริ่ม> <จบ> [แรง = เฉพาะแรงสุด 20% ในโลกเก้าปี] | taught <0–5> <เริ่ม> <จบ>      ฝังกำไร = ขนาดที่ควรเจอ 90% · ต้องเจอ ≥ 80% · เส้นไม่มีผลแจ้งผิด ≤ 1 ใน 200"""
 import datetime as D, os, sys
 from types import SimpleNamespace as N
 import numpy as np
@@ -148,13 +148,15 @@ def one(row, seed, key=None, size=0.):
     return result(row, t, build(t, r, np.random.default_rng(seed)), other, [key] if key else KEYS[row])
 
 
-def formulas(row, a, b):
+def formulas(row, a, b, only=None):
+    global SPAN; keys = [k for k in KEYS[row] if only is None or k[0].startswith(only)]
+    if only: SPAN = 3280                                                                                     # แรงสุด 20% มีราวสิบไม้ต่อปี จึงใช้โลกยาวเก้าปีเท่าทองที่จะเปิด
     null = [one(row, 700 + s) for s in range(6)]; ok = True; size = {}
-    for k in KEYS[row]: x = [y[k] for y in null]; c, df = np.mean([y["crit"] for y in x]), np.mean([y["days"] for y in x]) - 1; size[k] = brentq(lambda z: nct.sf(c, df, z) - .9, c, c + 9) * np.sqrt(np.mean([y["se"] ** 2 for y in x])) / np.mean([y["held"] for y in x]); print(row, k, f"ไม้ {np.mean([y['n'] for y in x]):.0f} ฝัง ${size[k]:.3f}", flush=True)
-    found, false = {k: 0 for k in KEYS[row]}, {k: 0 for k in KEYS[row]}
+    for k in keys: x = [y[k] for y in null]; c, df = np.mean([y["crit"] for y in x]), np.mean([y["days"] for y in x]) - 1; size[k] = brentq(lambda z: nct.sf(c, df, z) - .9, c, c + 9) * np.sqrt(np.mean([y["se"] ** 2 for y in x])) / np.mean([y["held"] for y in x]); print(row, k, f"ไม้ {np.mean([y['n'] for y in x]):.0f} ฝัง ${size[k]:.3f}", flush=True)
+    found, false = {k: 0 for k in keys}, {k: 0 for k in keys}
     for s in range(a, b):
-        for k in KEYS[row]: y = one(row, s, k, size[k])[k]; found[k] += y["gross"] - y["crit"] * y["se"] > 0
-        for k, y in one(row, 100000 + s).items(): false[k] += abs(y["gross"]) > y["crit"] * y["se"]
+        for k in keys: y = one(row, s, k, size[k])[k]; found[k] += y["gross"] - y["crit"] * y["se"] > 0
+        for k, y in ((k, y) for k, y in one(row, 100000 + s).items() if k in keys): false[k] += abs(y["gross"]) > y["crit"] * y["se"]
     print("RESULT", row, b - a, {str(k): (found[k], false[k]) for k in found}, flush=True)
 
 
@@ -175,6 +177,6 @@ def nofuture():
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "formulas": formulas(*map(int, sys.argv[2:5]))
+    if sys.argv[1] == "formulas": formulas(*map(int, sys.argv[2:5]), *sys.argv[5:6])
     elif sys.argv[1] == "taught": sys.exit(0 if taught(*map(int, sys.argv[2:5])) else 1)
     else: sys.exit(0 if {"fill": fill, "nofuture": nofuture}[sys.argv[1]]() else 1)
