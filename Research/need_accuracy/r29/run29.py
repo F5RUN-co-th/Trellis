@@ -60,7 +60,7 @@ class Fill:
     def raw(self, q, z, kind, stop=True, delay=0):
         D = self.w.desk; i, j, why = D.open(q, z, delay); ok = why == 0; i, j = i[ok], j[ok]; plan = (self.w.cap.next(q[ok]) if kind == "flip" else z[ok]) - D.t[i]; d = T.distance(D.v[i], plan); t = None
         if kind == "target": t = np.where(self.fixed, .005, d); d = np.where(self.fixed, .01, d)
-        return ok, i, D.both(i, j, "trail" if kind == "trail" else "plain", stop, t, d, plan), why, d
+        return ok, i, D.both(i, j, "trail" if kind == "trail" else "plain", stop, t, d if kind == "target" and self.fixed else None, plan), why, d
     def __call__(self, c, stop=True, delay=0):
         """→ {1: ตาม, −1: สวน} ค่าละ (แถวสัญญาณ, แท่งเข้า, ก่อนต้นทุน, $0.39, $0.28, แท่งออก, stop) , เหตุที่ไม่ได้เข้า"""
         q, s, z = c["dec"].astype(np.int64), c["s"], c["out"].astype(np.int64); self.fixed = c["row"] == 276                       # แถว 276: stop 1% เป้า 0.5%

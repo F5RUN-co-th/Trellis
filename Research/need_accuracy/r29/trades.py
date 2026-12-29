@@ -21,13 +21,15 @@ class Desk:
         """ระยะทะลุ stop · เลขสุ่มผูกกับนาทีเข้า จึงได้ค่าเดิมทุกครั้ง · ระยะถือระหว่างตารางใช้ช่องที่ยาวกว่า"""
         k = np.minimum(np.searchsorted(self.holds, hold), len(self.holds) - 1); u = self.t[i] * 2654435761 % 2 ** 32 / 2 ** 32 * (self.tab.shape[1] - 1); a = u.astype(int); return self.tab[k, a] * (1 - u + a) + self.tab[k, a + 1] * (u - a)
 
+    def like(self, i, d): """stop ที่กำหนดระยะเอง: เวลาถือที่ทำให้ stop ปกติอยู่ระยะเดียวกัน ใช้เลือกช่องของตารางระยะทะลุ"""; return (d / (K * self.v[i])) ** 2
+
     def open(self, dec, out, delay=0):
         """→ แท่งเข้า, แท่งออก, เหตุ (0 ใช้ได้ · 1 ไม่มีราคา · 2 หมดเวลาก่อนเข้า · 3 ไม่มีความผันผวน 24 ชม. · 4 ข้อมูลจบ)"""
         i, ok = enter(self.t, dec + delay); j = np.searchsorted(self.t, out); why = np.where(~ok, 1, np.where(j <= i, 2, np.where(~(self.v[i] > 0), 3, np.where(j >= len(self.t), 4, 0)))); return i, np.minimum(j, len(self.t) - 1), why
 
     def both(self, i, j, kind="plain", stop=True, target=None, dist=None, plan=None):
         """plan = นาทีถือตามแผนที่รู้ตอนเข้า (ใช้คิดระยะ stop และระยะทะลุ) · ผลของฝั่งซื้อและฝั่งขาย → {ฝั่ง: (ก่อนต้นทุน, หลัง $0.39, หลัง $0.28, แท่งออก, ชน stop)}"""
-        hold = self.t[j] - self.t[i] if plan is None else plan; d = (distance(self.v[i], hold) if dist is None else dist) if stop else np.full(len(i), np.inf); s = self.slide(i, hold); out = {}
+        hold = self.t[j] - self.t[i] if plan is None else plan; d = (distance(self.v[i], hold) if dist is None else dist) if stop else np.full(len(i), np.inf); s = self.slide(i, hold if dist is None else self.like(i, dist)); out = {}
         for side in (1, -1):
             if kind == "trail": g, x, st = self.trail(i, j, d, side, s)
             else:

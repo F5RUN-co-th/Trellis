@@ -68,7 +68,7 @@ class Bench:
 
     def trade(self, way, y, opt, plan, k=0., half=np.inf):
         s = self.yr == y; i, v = self.i[s], self.v[s]; timed = way[0] in ("time", "cash"); j = np.maximum(np.searchsorted(self.t, np.minimum(self.q[s] + (plan if timed else MOST), self.end[s])), i + 1); ok = j < len(self.t); i, v, j, plan = i[ok], v[ok], j[ok], plan[ok]
-        opt = {a: b for a, b in opt.items()}; opt.setdefault("dist", distance(v, plan)); slip = self.k.slide(i, plan); two = [walk(self.k, i, j, np.full(len(i), side), v, k, half, slip=slip, **opt) for side in (1, -1)]; return i, [np.concatenate(z) for z in zip(*two)]
+        opt = {a: b for a, b in opt.items()}; slip = self.k.slide(i, self.k.like(i, opt["dist"]) if "dist" in opt else plan); opt.setdefault("dist", distance(v, plan)); two = [walk(self.k, i, j, np.full(len(i), side), v, k, half, slip=slip, **opt) for side in (1, -1)]; return i, [np.concatenate(z) for z in zip(*two)]
 
     def held(self, way, y, opt, plan): i, r = self.trade(way, y, opt, plan); return float((self.t[r[3]] - self.t[np.r_[i, i]]).mean())
 
@@ -114,7 +114,7 @@ def selftest():
     n = 60000; g = np.random.default_rng(4); t = np.sort(g.choice(int(n * 1.05), n, replace=False)) + 20000 * DAY; P = path(n, 3); P = P * np.exp(np.cumsum((g.random(n) < .002) * g.normal(0, 2e-3, n))); D = Desk(t, P, .3 * (1 + (g.random(n) < .02) * 5), np.full(24, .39)); same = tot = stops = wins = 0
     for tp in (None, 1e-3):
         for hold in (3, 15, 60, 240):
-            i, j, why = D.open(t[1500:-300:7], t[1500:-300:7] + hold); i, j = i[why == 0], j[why == 0]; d = distance(D.v[i], hold); s = D.slide(i, hold); two = D.both(i, j, target=tp, plan=hold, dist=d if tp is None else np.full(len(i), 2e-3))
+            i, j, why = D.open(t[1500:-300:7], t[1500:-300:7] + hold); i, j = i[why == 0], j[why == 0]; d = distance(D.v[i], hold); s = D.slide(i, hold if tp is None else D.like(i, 2e-3)); two = D.both(i, j, target=tp, plan=hold, dist=None if tp is None else np.full(len(i), 2e-3))
             for side in (1, -1): r = walk(D, i, j, np.full(len(i), side), D.v[i], dist=d if tp is None else 2e-3, target=tp, slip=s); z = two[side]; same += ((abs(r[0] - z[0]) < 1e-6) & (abs(r[1] - z[1]) < 1e-6) & (abs(r[2] - z[2]) < 1e-6) & (r[3] == z[3])).sum(); tot += len(i); stops += (z[4] == 1).sum(); wins += (z[4] == 2).sum()
     print(f"ไม่มีแรงดึง: ตรง trades.py {same} จาก {tot} ไม้ · ชน stop {stops} · ถึงเป้า {wins}", flush=True); fail = [] if same == tot and stops > 500 and wins > 500 else ["ไม่ตรง trades.py"]
     Z = Desk(np.arange(5000) + 20000 * DAY, np.full((4, 5000), 1500.), np.full(5000, .3), np.full(24, .39)); i = np.arange(1500, 2500); v = np.full(len(i), 3e-4); wrong = 0

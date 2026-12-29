@@ -1428,3 +1428,13 @@
   - momentum trend-following losses after volatility jumps commodity futures time series momentum returns following high volatility shock rebound "volatility" gold futures event study hours days price recovery fire sale
   - commodity futures price reaction to large one-day price changes shocks overreaction underreaction gold Applied Financial Economics abstract
   - "The Unintended Consequences of Rebalancing" next day return basis points reversal two weeks threshold calendar rebalancing pension target date funds futures abstract
+
+## เปิดเพิ่ม 29 ธ.ค. 2026 (แถว 306 308 ของเล่ม 1)
+
+| คำถามที่แหล่งนี้ตอบ | แหล่ง | พบอะไร | ช่วงข้อมูล | คิดต้นทุนไหม | อ่านถึงไหน | ใช้กับเป้าของวินได้ไหม |
+|---|---|---|---|---|---|---|
+| option แยกฝั่งซื้อขายตามชนิดผู้เทรด มีฟรีไหม (open-close, GLD) | Cboe DataShop https://datashop.cboe.com/cboe-options-open-close-volume-summary | แยกซื้อ ขาย เปิด ปิด ตามชนิดผู้เทรด แต่ขายเป็นสินค้า และข้อมูลดิบใช้ภายในเท่านั้น · หน้านี้ไม่เอ่ยชื่อ GLD | 2005-01-03 เป็นต้นไป (C1) | ไม่ใช่งานทดสอบ | อ่านบางส่วน | ไม่ได้ฟรี จึงไม่เข้าเงื่อนไขข้อมูลฟรีของวิน |
+| รายงาน COT ออกช้าหรือถูกเลื่อนวันใดบ้าง ปี 2012–2020 | CFTC https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalSpecialAnnouncements/index.htm | มีประกาศเลื่อนและฉบับแก้ เช่น ปิดหน่วยงาน 22 ธ.ค. 2018 ถึง 30 ม.ค. 2019 · ไม่มีประกาศของ ต.ค.–พ.ย. 2013 | 2012–2020 | ไม่ใช่งานทดสอบ | อ่านบางส่วน | ได้ · แถว 308 ตัดสัปดาห์เหล่านี้ เพราะเวลาออกไม่แน่นอน |
+| หน่วยงานรัฐบาลกลางสหรัฐปิดวันใด ปี 2012–2020 | OPM https://www.opm.gov/policy-data-oversight/snow-dismissal-procedures/status-archives/ · https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/ | วันปิดพิเศษ 17 วันทำการ และกฎวันหยุดที่ตรงเสาร์อาทิตย์ · คำสั่งประธานาธิบดีช่วงคริสต์มาสยังไม่ยืนยัน | 2012–2020 | ไม่ใช่งานทดสอบ | อ่านบางส่วน | ได้ · ใช้หาวันที่รายงาน COT ออกจริง |
+| ข้อมูลฝั่งซื้อขายทองจากกระดานอื่น มีฟรีไหม (IEX, MOEX, OCC, CME) | IEX https://www.iex.io/products/market-data-connectivity · MOEX https://iss.moex.com/iss/reference/ · OCC https://www.theocc.com/market-data/market-data-reports/volume-and-open-interest/volume-query · CME https://www.cmegroup.com/market-data/datamine-historical-data.html | ไม่ได้อ่าน จึงบอกไม่ได้ว่ามีหรือไม่มี | ไม่รู้ | ไม่ใช่งานทดสอบ | เปิดไม่ได้ (403, ใบรับรอง, หมดเวลา) | ไม่รู้ |
+| ทองโทเค็น PAXG บน Kraken มีการซื้อขายพร้อมป้ายฝั่งพอใช้ไหม | Kraken public Trades API คู่ PAXGUSD | 147,148 รายการมีป้ายซื้อหรือขาย · หน้าต่าง 60 นาทีวันจันทร์ถึงศุกร์ที่มีการซื้อขาย 80.2% · เดือน พ.ย.–ธ.ค. 2019 มีเพียง 33–34% | 2019-11-01 ถึง 2020-12-31 | ไม่ใช่งานทดสอบ | อ่านบางส่วน (ดึงเฉพาะช่วงนี้) | พอสำหรับทดสอบแถว 307 · แรงซื้อขายของโทเค็นไม่ใช่ของตลาดทองทั้งหมด |
