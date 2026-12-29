@@ -11,8 +11,8 @@ DAY, FIRST, SPAN, V = 1440, 15340, 1100, 2e-4                                   
 
 
 def ticks(seed, n=6000):
-    """tick จำลอง spread คงที่ → tick, แท่ง M1 จาก tick เดียวกัน"""
-    g = np.random.default_rng([seed, 6]); t = np.cumsum(g.integers(500, 9000, n * 12)).astype(np.int64) + (FIRST * DAY) * 60000; p = 1500 * np.exp(np.cumsum(g.normal(0, 8e-5, len(t)))); m = t // 60000; u, f = np.unique(m, return_index=True); f2 = np.r_[f[1:], len(t)]; P = np.stack([p[f], np.maximum.reduceat(p, f), np.minimum.reduceat(p, f), p[f2 - 1]]); return t, p, u, P
+    """tick จำลอง spread คงที่ บางนาทีราคากระชากก่อนวินาทีที่ 3 แล้วกลับ (stop ต้องไม่นับช่วงก่อนเข้า) → tick, แท่ง M1 จาก tick เดียวกัน"""
+    g = np.random.default_rng([seed, 6]); t = np.cumsum(g.integers(500, 9000, n * 12)).astype(np.int64) + (FIRST * DAY) * 60000; p = 1500 * np.exp(np.cumsum(g.normal(0, 8e-5, len(t)))); p *= np.where((t % 60000 < 3000) & (g.random(len(t)) < .1), 1 + g.choice([-.006, .006], len(t)), 1); m = t // 60000; u, f = np.unique(m, return_index=True); f2 = np.r_[f[1:], len(t)]; P = np.stack([p[f], np.maximum.reduceat(p, f), np.minimum.reduceat(p, f), p[f2 - 1]]); return t, p, u, P
 
 
 def fill():
@@ -31,7 +31,7 @@ def fill():
                         if len(hit): b = int(hit[0]); opened = b > 0 and tm[b] != tm[b - 1]; mv = side * (y[b] - e) if opened else -max(d[n] * e - h[b], 0) - s[n] * e; stops += 1; first += tm[b] == z
                         else: mv = side * (P[0][x] - e)
                         want = mv / e * K.PRICE; total += 1; same += abs(want - A[side][0][n]) < 1e-6; wrong += abs(want - B[side][0][n]) > 1e-6
-    ok = same == total and first > 20 and wrong > 0; print(f"แถว 285 เติมไม้: ตรงกับการไล่ทีละ tick {same} จาก {total} · ชน stop {stops} ในนาทีที่เข้า {first} · โค้ดผิดโดยตั้งใจ (ตรวจ stop ทั้งแท่ง) ผิด {wrong} ไม้ · {'PASS' if ok else 'FAIL'}"); return ok
+    ok = same == total and first > 20 and wrong > 100; print(f"แถว 285 เติมไม้: ตรงกับการไล่ทีละ tick {same} จาก {total} · ชน stop {stops} ในนาทีที่เข้า {first} · โค้ดผิดโดยตั้งใจ (ตรวจ stop ทั้งแท่ง) ผิด {wrong} ไม้ · {'PASS' if ok else 'FAIL'}"); return ok
 
 
 def base(seed):
