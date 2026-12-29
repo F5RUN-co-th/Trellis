@@ -69,6 +69,15 @@ class Desk:
         n = len(at); d = distance(self.v[at], hold); hf = self.path.hf; O = self.P[0]; j = np.minimum(out, len(self.t) - 1); lv = px - side * d * px; k = self.path.hit(at, j, lv, side); st = k < j; x = np.where(st, k, j); gap = st & (k > at) & (side * (O[x] - lv) <= hf[x]); s = self.slide(at, np.full(n, hold))
         g = np.where(st & ~gap, -np.maximum(d * px - hf[x], 0) - s * px, side * (O[x] - px)) / px * PRICE; return g, g - (hf[at] / O[at] + hf[x] / O[x]) * PRICE, g - self.low[at] - self.low[x], x, st
 
+    def early(self, i, j, plan, gap, hi, lo, stop=True, whole=False):
+        """เข้ากลางแท่ง i ที่ราคาเปิด × (1 + gap) · hi lo = สูงสุดต่ำสุดหลังเข้าถึงสิ้นนาที เทียบราคาเข้า ใช้ตรวจ stop ของแท่งนั้น · ออกราคาเปิดแท่ง j · whole = โค้ดผิดโดยตั้งใจ (ตรวจทั้งแท่ง)"""
+        O, hf = self.P[0], self.path.hf; e = O[i] * (1 + gap); d = distance(self.v[i], plan) if stop else np.full(len(i), np.inf); s = self.slide(i, plan); out = {}
+        for side in (1, -1):
+            lv = e - side * d * e; worst = (self.P[2] if side > 0 else self.P[1])[i] if whole else e * (1 + (lo if side > 0 else hi)); now = side * (worst - lv) <= hf[i]; k = np.where(now, i, self.path.hit(i + 1, j, lv, side)); st = k < j; x = np.where(st, k, j); jump = st & ~now & (side * (O[x] - lv) <= hf[x]); mv = side * (O[x] - e)
+            if stop: mv = np.where(st & ~jump, -np.maximum(d * e - hf[x], 0.) - s * e, mv)
+            g = mv / e * PRICE; out[side] = g, g - (hf[i] / O[i] + hf[x] / O[x]) * PRICE, g - self.low[i] - self.low[x], x, st
+        return out, d
+
 
 def one(i, x, st):
     """ทีละไม้ · i = แท่งแรกหลังตัดสินใจ (คำสั่งรอ = แท่งที่วางคำสั่ง ไม่ใช่แท่งที่ได้ไม้) · ไม้ใหม่เข้าที่แท่งเดียวกับที่ไม้เดิมออกตามเวลาได้ · ออกเพราะ stop หรือเป้า ไม้ใหม่เข้าได้แท่งถัดไป → เลขแถวที่เข้า"""

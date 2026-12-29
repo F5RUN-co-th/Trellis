@@ -283,6 +283,16 @@ def rl(d, cost=.195, lam=.01956, rounds=8):
     return {("", "rule"): (q, hold.astype(float))}
 
 
+def ctw(c, s, depth):
+    """ความน่าจะเป็นที่สัญลักษณ์ถัดไปเป็น 1 ของทุกบริบท: KT ผสมทุกความลึก นับพร้อมภาพกระจก · c = บริบท (บิตต่ำสุด = ล่าสุด) s = สัญลักษณ์ถัดไป"""
+    lw = pr = None
+    for dep in range(depth, -1, -1):                                                                             # ใบ → ราก
+        i = c & (2 ** dep - 1); one = np.bincount(i, s, 2 ** dep); a = np.bincount(i, minlength=2 ** dep) - one; one, a = one + a[::-1], a + one[::-1]; kt = gammaln(a + .5) + gammaln(one + .5) - 2 * gammaln(.5) - gammaln(a + one + 1); e = (one + .5) / (a + one + 1)
+        if lw is None: lw, pr = kt, e
+        else: kid = lw[:2 ** dep] + lw[2 ** dep:]; tot = np.logaddexp(kt, kid); g = np.exp(kt - tot); full = np.arange(2 ** depth) & (2 ** dep - 1); pr = (g * e)[full] + (1 - g)[full] * (pr if len(pr) == 2 ** depth else pr[np.arange(2 ** depth) & (len(pr) - 1)]); lw = tot - np.log(2)
+    return pr
+
+
 def r286(d, size=1e-3, depth=8):
     """แท่งช่วงราคาเท่ากัน · CTW: ความน่าจะเป็นแบบ KT ผสมทุกความลึก นับจากปีสอนพร้อมภาพกระจกขึ้นลงแล้วตรึงตลอดปีที่ทำนาย"""
     lv, sym, at, p, t = d.p[0], [], [], d.p.tolist(), (d.t + 1).tolist()
@@ -295,13 +305,35 @@ def r286(d, size=1e-3, depth=8):
     for Y in np.unique(yr)[1:]:
         first = held(d.q, ok, Y)
         if first is None: continue
-        n = np.searchsorted(at, first * DAY, "right"); lw = pr = None; e0 = max(depth, int(np.searchsorted(at, 22089600)))      # 22089600 = 1 ม.ค. 2012: ปี 2011 ไม่ใช้สอน
-        for dep in range(depth, -1, -1):                                                                             # ใบ → ราก
-            i = c[e0:n] & (2 ** dep - 1); one = np.bincount(i, s[e0:n], 2 ** dep); a = np.bincount(i, minlength=2 ** dep) - one; one, a = one + a[::-1], a + one[::-1]; kt = gammaln(a + .5) + gammaln(one + .5) - 2 * gammaln(.5) - gammaln(a + one + 1); e = (one + .5) / (a + one + 1)
-            if lw is None: lw, pr = kt, e
-            else: kid = lw[:2 ** dep] + lw[2 ** dep:]; tot = np.logaddexp(kt, kid); g = np.exp(kt - tot); full = np.arange(2 ** depth) & (2 ** dep - 1); pr = (g * e)[full] + (1 - g)[full] * (pr if len(pr) == 2 ** depth else pr[np.arange(2 ** depth) & (len(pr) - 1)]); lw = tot - np.log(2)
+        n = np.searchsorted(at, first * DAY, "right"); e0 = max(depth, int(np.searchsorted(at, 22089600)))      # 22089600 = 1 ม.ค. 2012: ปี 2011 ไม่ใช้สอน
+        pr = ctw(c[e0:n], s[e0:n], depth)
         P[int(Y)] = pr
     for h in (15, 60): y, z = d.label(d.q, h, d.u); out["", h] = (d.q, walk(d.q, y, z, ok, lambda tr, te, Y: P[Y][c[k[te]]] - .5))
+    return out
+
+
+def bars240(t, p, tf, depth):
+    """แท่ง tf นาที: ขึ้นหรือลงเทียบราคาปิดแท่งก่อน (เท่าเดิม = ค่าของแท่งก่อนหน้า) · แท่งที่ไม่มีนาทีใดเลยทำให้ลำดับเริ่มใหม่ → นาทีที่แท่งจบ, สัญลักษณ์, บริบท depth ตัวรวมแท่งนี้, บริบทครบไหม"""
+    b = t // tf; e = np.r_[np.flatnonzero(np.diff(b)), len(b) - 1]; u, c = b[e], p[e]; out = np.zeros(len(u), int); ctx, ok = np.zeros(len(u), int), np.zeros(len(u), bool); mask = 2 ** depth - 1; x = n = 0; last = -1; ul, cl = u.tolist(), c.tolist()
+    for i in range(1, len(ul)):
+        if ul[i] != ul[i - 1] + 1: n, last = 0, -1; continue
+        v = 1 if cl[i] > cl[i - 1] else 0 if cl[i] < cl[i - 1] else last
+        if v < 0: continue
+        last = v; x = (x * 2 + v) & mask; n += 1; out[i], ctx[i], ok[i] = v, x, n >= depth
+    return (u + 1) * tf, out, ctx, ok
+
+
+def r240(d, depth=12):
+    """ลำดับ 12 แท่ง M5 หรือ M15 ล่าสุด · ต้นไม้บริบทแบบแถว 286 ทำนายแท่งถัดไป · ปีสอนเริ่ม 2012"""
+    out = {}; yr = year(d.q - 1)
+    for tf in (5, 15):
+        at, s, c, full = bars240(d.t, d.p, tf, depth); nxt = np.flatnonzero(full[:-1] & (at[1:] == at[:-1] + tf)); k = np.minimum(np.searchsorted(at, d.q), len(at) - 1); ok = (at[k] == d.q) & full[k] & (d.u > 0) & (d.at(d.q) == d.at(d.q)); P = {}
+        for Y in np.unique(yr)[1:]:
+            first = held(d.q, ok, Y)
+            if first is None: continue
+            i = nxt[(at[nxt] >= 22089600) & (at[nxt + 1] <= first * DAY)]
+            if len(i): P[int(Y)] = ctw(c[i], s[i + 1], depth)
+        for h in (15, 60): y, z = d.label(d.q, h, d.u); out[f"M{tf}", h] = (d.q, walk(d.q, y, z, ok, lambda tr, te, Y: P[Y][c[k[te]]] - .5))
     return out
 
 
@@ -376,7 +408,7 @@ def r316(d):
     return {**{("เรียนน้ำหนัก", h): (d.q, s) for h, s in linear(d, X, H, ok).items()}, **{("สวน 5 นาทีล่าสุด", h): (d.q, back) for h in H}}
 
 
-RUN = {"265": r265, "309": r309, "316": r316, "54": r54, "232": r232, "237": r237, "250": r250, "314": r314, "255": r255, "255RL": rl, "268": r268, "286": r286, "300": r300, "290": r290, "296": r296, "251": r251, "051": r51, "033": r33, "304": r304, "241": r241}
+RUN = {"265": r265, "309": r309, "316": r316, "54": r54, "232": r232, "237": r237, "250": r250, "314": r314, "255": r255, "255RL": rl, "268": r268, "286": r286, "240": r240, "300": r300, "290": r290, "296": r296, "251": r251, "051": r51, "033": r33, "304": r304, "241": r241}
 
 
 def selftest(names):

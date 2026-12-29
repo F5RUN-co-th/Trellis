@@ -10,7 +10,7 @@ import clock as C, defs as F, sig_clock as S
 import r11_cells as M
 from n1_alone import zmax
 DAY, NY = 1440, F.NY
-ROWS = (318, 319, 317, 328, 289, 273, 259, 47, 59, 86, 174, 202, 84, 57, 77, 90, 181, 213, 220, 281, 282, 189, 172, 208, 297, 299, 313, 323, 324, 326)
+ROWS = (318, 319, 317, 285, 307, 308, 328, 289, 273, 259, 47, 59, 86, 174, 202, 84, 57, 77, 90, 181, 213, 220, 281, 282, 189, 172, 208, 297, 299, 313, 323, 324, 326)
 
 
 class Cap:
@@ -55,7 +55,7 @@ def hard(x, d, top, need=60):
 
 
 def signals(t, P, V, other=None, rows=ROWS):
-    other = other or {}; O = {n: Other(*x) for n, x in other.items() if n not in ("cot", "lead", "burst", "wide")}; cap = Cap(t); g = S.Gold(t, P); w = S.Days(g); p = np.log(P[3]); r = np.r_[0., np.diff(p)]; s2 = np.cumsum(np.r_[0., r * r]); out = {}
+    other = other or {}; O = {n: Other(*x) for n, x in other.items() if n not in ("cot", "cot1", "early", "paxg", "lead", "burst", "wide")}; cap = Cap(t); g = S.Gold(t, P); w = S.Days(g); p = np.log(P[3]); r = np.r_[0., np.diff(p)]; s2 = np.cumsum(np.r_[0., r * r]); out = {}
     X5 = np.vstack([P, V]); q5, q15, q60 = (grid(t, m) for m in (5, 15, 60)); idx = lambda q: np.searchsorted(t, q) - 1; day = lambda q: (q - 1) // DAY
     rv = lambda k, n: np.where(k > n, np.sqrt(np.maximum(s2[k + 1] - s2[np.maximum(k + 1 - n, 0)], 0) / n), np.nan)
 
@@ -139,6 +139,11 @@ def signals(t, P, V, other=None, rows=ROWS):
         for i, a in enumerate(j):
             if a >= 51: h = x[a - 51:a + 1]; lev[i], ch[i] = np.sign((h < x[a]).sum() - (h > x[a]).sum()), np.sign(x[a] - x[a - 4])
         put(77, "ระดับ", dec, lev); put(77, "การเปลี่ยน", dec, ch)
+    if 308 in rows and "cot1" in other:                                                                          # นาที 15:31 วันศุกร์ของรายงาน, เปลี่ยนจากฉบับก่อน, ใช้ได้ (ไม่มีวันหยุดราชการ ไม่ล่าช้า ไม่มีฉบับแก้) · เทียบขนาดกับ 52 ฉบับก่อน
+        q, x, use = other["cot1"]; top = np.array([k >= 52 and abs(x[k]) >= np.quantile(np.abs(x[k - 52:k]), .8) for k in range(len(x))], bool); put(308, "ทุกสัปดาห์", q, np.sign(x) * use); put(308, "แรงสุด 20%", q, np.sign(x) * use * top)
+    if 285 in rows and "early" in other: put(285, "", other["early"][0], other["early"][1])
+    if 307 in rows and "paxg" in other:                                                                          # แรงซื้อลบขาย 60 นาที ÷ ปริมาณเฉลี่ยต่อ 60 นาทีของ 60 วันก่อน · เวลาตลาดทองเปิดเท่านั้น
+        m, a, b = other["paxg"]; sa, sb = np.r_[0., np.cumsum(a)], np.r_[0., np.cumsum(b)]; q = q15[(q15 >= m[0] + 61 * DAY) & (q15 <= m[-1] + DAY)]; at = lambda s, x: s[np.searchsorted(m, x, "right")]; mean = (at(sb, q - 60) - at(sb, q - 60 - 60 * DAY)) / (60 * 24); x = np.where(mean > 0, (at(sa, q) - at(sa, q - 60)) / np.maximum(mean, 1e-12), 0.); x[at(sb, q) == at(sb, q - 60)] = np.nan; put(307, "", q, hard(x, day(q), .2))
     if 181 in rows:
         for v, n in (("SPX", "spx"), ("WTI", "wti"), ("Brent", "brent")):
             if n not in O: continue
@@ -191,10 +196,11 @@ def fake(seed=4, first=15300, n=900):
     g = np.random.default_rng(seed); t = np.arange(first * DAY, (first + n) * DAY); wd = (t // DAY + 3) % 7; t = t[(wd < 5) & (t % DAY >= 60) & (g.random(len(t)) > .01)]; e = g.normal(0, 1, len(t)); z = np.repeat(np.exp(g.normal(0, .5, len(t) // 97 + 1)), 97)[:len(t)]; c = np.log(1500) + np.cumsum(2e-4 * z * e); o = np.r_[c[0], c[:-1]] + g.normal(0, 2e-5, len(t)); o[np.r_[False, np.diff(t) > DAY]] += g.normal(0, .003, int((np.diff(t) > DAY).sum())); u = 5e-5 * g.exponential(1, (2, len(t)))
     P = cents(np.exp(np.stack([o, np.maximum(o, c) + u[0], np.minimum(o, c) - u[1], c]))); V = np.round(40 * z * np.exp(g.normal(0, .4, len(t)))) + 1.; mk = lambda b: (t + 1, np.cumsum(2e-4 * z * (b * e + g.normal(0, 1, len(t))))); m5 = lambda x: (x[0][x[0] % 5 == 0], x[1][x[0] % 5 == 0])
     q5 = grid(t, 5); q = np.sort(g.choice(t[2 * DAY:], 900, replace=False)) + 1
-    return t, P, V, dict(lead=(q5, g.integers(-9, 10, len(q5)), g.normal(0, 1, len(q5)), g.normal(0, 1, len(q5))), burst=(q, g.choice([-1, 1], len(q))), wide=(q[::3] + 1, g.choice([-1, 1], len(q[::3]))), silver=mk(.8), eurusd=mk(.4), usdjpy=mk(-.4), spx=m5(mk(-.3)), wti=m5(mk(.2)), brent=m5(mk(.2)), cot=(np.arange(first - 700, first + n, 7) * DAY + 600, np.cumsum(g.normal(0, .02, len(np.arange(first - 700, first + n, 7))))))
+    fri = (np.arange(first + 5, first + n) + 3) % 7 == 4; fri = np.arange(first + 5, first + n)[fri]; fri = np.array([C.server(NY, C.E0 + D.timedelta(int(x)), "15:31") for x in fri]); m = np.unique(g.choice(t[len(t) // 3:], 60000)); em = np.sort(g.choice(t[2 * DAY:], 9000, replace=False)); vol = g.exponential(1, len(m))
+    return t, P, V, dict(cot1=(fri, g.normal(0, .02, len(fri)), g.random(len(fri)) < .8), paxg=(m + 1, vol * g.choice([-1, 1], len(m)), vol), early=(em, g.choice([-1, 1], len(em))), lead=(q5, g.integers(-9, 10, len(q5)), g.normal(0, 1, len(q5)), g.normal(0, 1, len(q5))), burst=(q, g.choice([-1, 1], len(q))), wide=(q[::3] + 1, g.choice([-1, 1], len(q[::3]))), silver=mk(.8), eurusd=mk(.4), usdjpy=mk(-.4), spx=m5(mk(-.3)), wti=m5(mk(.2)), brent=m5(mk(.2)), cot=(np.arange(first - 700, first + n, 7) * DAY + 600, np.cumsum(g.normal(0, .02, len(np.arange(first - 700, first + n, 7))))))
 
 
-SAME = {(208, ""), (328, "log(ผันผวน 15/60)"), (77, "ระดับ"), (77, "การเปลี่ยน"), (84, ""), (213, "หุ้นลง ซื้อทอง"), (213, "หุ้นขึ้น ขายทอง"), (273, ""), (281, ""), (282, ""), (282, "psi"), (189, "ดอลลาร์ขยับน้อยกว่า 0.5 ความแกว่ง"), (189, "ดอลลาร์ขยับ 0.5 ความแกว่งขึ้นไป")}      # ทิศไม่ขึ้นกับทิศทอง
+SAME = {(285, ""), (307, ""), (308, "ทุกสัปดาห์"), (308, "แรงสุด 20%"), (208, ""), (328, "log(ผันผวน 15/60)"), (77, "ระดับ"), (77, "การเปลี่ยน"), (84, ""), (213, "หุ้นลง ซื้อทอง"), (213, "หุ้นขึ้น ขายทอง"), (273, ""), (281, ""), (282, ""), (282, "psi"), (189, "ดอลลาร์ขยับน้อยกว่า 0.5 ความแกว่ง"), (189, "ดอลลาร์ขยับ 0.5 ความแกว่งขึ้นไป")}      # ทิศไม่ขึ้นกับทิศทอง
 
 
 def selftest():

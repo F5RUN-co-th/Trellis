@@ -34,6 +34,22 @@ def cot(old, cal):
     n = lambda d: (d - C.E0).days * DAY; use = np.maximum.accumulate([n(max(known(D.datetime(d.year, d.month, d.day)).date(), late.get(d, d))) for d in a]); keep = np.r_[use[1:] > use[:-1], True]; keep &= use < LAST; return use[keep], np.array([R[d] for d in a])[keep]
 
 
+def cot1(old, cal):
+    """แถว 308 → (นาที 15:31 นิวยอร์กของวันศุกร์ในสัปดาห์รายงาน, เปลี่ยนจากฉบับก่อน, ใช้ได้ไหม) · ใช้ไม่ได้: สัปดาห์มีวันหยุดราชการหรือวันปิดหน่วยงาน · ประกาศล่าช้า 2018–2019 · ช่วงปิดหน่วยงานปี 2013 จนถึงรายงานที่ประกาศก่อน 25 พ.ย. (กฎเดียวกับ CT-1) · มีฉบับแก้"""
+    from us_closed import read
+    R = {day(r["asof"]): (float(r["nc_long"]) - float(r["nc_short"])) / float(r["oi"]) for r in rows(old) if "2009" < r["asof"] < "2017"}; R.update({day(r["report_date"]): (float(r["noncomm_long"]) - float(r["noncomm_short"])) / float(r["open_interest"]) for r in rows(os.path.join(cal, "cot_gold_futonly_2017_2020.csv"))}); late = {day(r["report_date"]) for r in rows(os.path.join(cal, "cot_delayed_release_2018_2019.csv"))}; shut, fixed = read(), {day("2012-11-27"), day("2015-06-16")}; a = sorted(R); out = []
+    for x, y in zip(a, a[1:]):
+        mon = y - D.timedelta(y.weekday()); week = {mon + D.timedelta(k) for k in range(5)}; out.append((C.server(F.NY, mon + D.timedelta(4), "15:31"), R[y] - R[x], y.weekday() == 1 and y.year >= 2012 and not week & shut and y not in late | fixed and not day("2013-10-01") <= y <= day("2013-11-19")))
+    q, x, u = (np.array(z) for z in zip(*out)); assert (np.diff(q) > 0).all(); k = q < LAST; return q[k], x[k], u[k]
+
+
+def early(path, t, P, flat):
+    """แถว 285 → (นาที, ทิศ, [ราคาเข้า สูง ต่ำ] × วินาที 3 5 8) · flat = ราคาจำลอง: ส่วนต่างราคาเข้า 0 สูงต่ำของแท่งจำลอง (ส่วนต่างจริงบนเส้นจำลองทำให้ฝั่งสวนได้กำไรปลอม)"""
+    Z = [r.rstrip("\n").split(",") for r in open(path)]; m, s = (np.array([int(r[k]) for r in Z]) for k in (0, 1)); G = np.array([[float(r[k]) / 1e6 if r[k] else np.nan for k in (3, 4, 5, 7, 8, 9, 11, 12, 13)] for r in Z]); assert (np.diff(m) > 0).all() and m[-1] < LAST
+    if flat: i = np.minimum(np.searchsorted(t, m), len(t) - 1); f = np.stack([0 * m, P[1][i] / P[0][i] - 1, P[2][i] / P[0][i] - 1], 1); G = np.where(np.isfinite(G[:, [0, 0, 0, 3, 3, 3, 6, 6, 6]]), np.tile(f, 3), np.nan)
+    return m, s, G
+
+
 def calendar(cal):
     from m4_news_spread import payroll
     f = lambda n: rows(os.path.join(cal, n)); ip = [(day(r["release_date"]), float(r["first_mom_pct"])) for r in f("ip_first_print_2011_2020.csv")]; assert ip == sorted(ip); up = {}
@@ -47,7 +63,7 @@ def calendar(cal):
 def world(m1, data, fx, ag, old, fake=None):
     from run29 import World, path
     t, P, V, sp = K.load(m1); P = P if fake is None else path(len(t), *fake); assert t[-1] < LAST; z, a = np.load(fx), np.load(ag); cal = os.path.join(data, "cal"); q = [r.rstrip("\n").split(",") for r in open(os.path.join(data, "lead.csv"))]; lead = cut([int(r[0]) for r in q], [int(r[1]) for r in q], *([float(r[k]) if r[k] else np.nan for r in q] for k in (2, 3))); b = np.loadtxt(os.path.join(data, "burst.csv"), delimiter=",", dtype=np.int64)
-    X = dict(silver=pair(a, "XAGUSD", 2011), eurusd=pair(z, "EURUSD", 2012), usdjpy=pair(z, "USDJPY", 2012), spx=m5(os.path.join(data, "SPXUSD_M5.csv")), wti=m5(os.path.join(data, "WTIUSD_M5.csv")), brent=m5(os.path.join(data, "BCOUSD_M5.csv")), cot=cot(old, cal), lead=lead, burst=cut(b[:, 0], b[:, 1]), wide=cut(*np.loadtxt(os.path.join(data, "wide.csv"), delimiter=",", dtype=np.int64, ndmin=2).T))
+    X = dict(silver=pair(a, "XAGUSD", 2011), eurusd=pair(z, "EURUSD", 2012), usdjpy=pair(z, "USDJPY", 2012), spx=m5(os.path.join(data, "SPXUSD_M5.csv")), wti=m5(os.path.join(data, "WTIUSD_M5.csv")), brent=m5(os.path.join(data, "BCOUSD_M5.csv")), cot=cot(old, cal), cot1=cot1(old, cal), early=early(os.path.join(data, "early.csv"), t, P, fake is not None), paxg=cut(*np.loadtxt(os.path.join(data, "paxg.csv"), delimiter=",", ndmin=2).T), lead=lead, burst=cut(b[:, 0], b[:, 1]), wide=cut(*np.loadtxt(os.path.join(data, "wide.csv"), delimiter=",", dtype=np.int64, ndmin=2).T))
     hours = np.array([float(r.split(",")[1]) for r in open(os.path.join(HERE, "..", "db1_cost.csv")).read().split()[1:]]); return World(t, P, V, sp, hours, X, calendar(cal))
 
 

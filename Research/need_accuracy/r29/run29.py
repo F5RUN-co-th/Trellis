@@ -14,7 +14,7 @@ PRIOR = {"I": 2867, "O": sum(SEEN.values())}                                    
 APART = {272: 2019, 275: 2019, 276: 2018.5}                                                          # แถวที่ทิศเลือกจากช่วงที่ทับกัน: ปีที่ไม่ทับเริ่มเมื่อไร
 SHARE = {"I": .02, "O": .02, "S": .01}
 SYSTEMS = ("A", "B", "A0", "B0")                                                                       # 0 = ไม่ใช้ช่องที่คำถามมาจากช่วงปีเดียวกัน (same)
-TOP = {"54": (.1,), "051": (.1,), "033": (1.,), "251": (.05,), "268": (.01, .001)}
+TOP = {"54": (.1,), "051": (.1,), "033": (1.,), "251": (.05,), "268": (.01, .001), ("316", "เรียนน้ำหนัก"): (.2, .05, .01, .001), "290": (.2, .05, .01, .001)}
 
 
 class World:
@@ -34,7 +34,8 @@ def cells(w, learners=(), names=None):
         dec, s, out = np.asarray(dec, np.int32), np.asarray(s, np.int8), np.asarray(out, np.int32); u = dec <= last                          # หลังแท่งสุดท้ายไม่มีราคา (คืน 31 ธ.ค. นิวยอร์กเป็นปีใหม่ของ server)
         C.append(dict(id=len(C), row=row, name=name, pool=pool, dec=dec[u], s=s[u], out=out[u], kind=kind, first=first, **k))
     for (row, var, e, sig, x), (q, s, z) in {**sig_clock.signals(w.t, w.P, w.cal), **sig_bars.signals(w.t, w.P, w.V, w.other), **sig_more.signals(w.t, w.P, w.V, w.other, w.mult)}.items():
-        name = f"{row} · {sig} {var} · {e} · {x[0]} {x[-1]}"; d = next(d for d in F.A if d["rows"][0] == row and d["sig"][:12] == sig and x in d["leave"] and var in d["var"]); tag = d["tag"]; kind = "target" if row == 276 and str(var).startswith("stop 1%") or row == 259 and str(var).startswith("ตลาด") else "limit" if row == 259 and str(var).startswith("คำสั่งรอ") else "flip" if row == 299 else "plain"; add(row, name, q, s, z, kind, learn=d["side"] == "learn", same=tag == "same", hold=x[1] if x[0] == "hold" else None)
+        name = f"{row} · {sig} {var} · {e} · {x[0]} {x[-1]}"; d = next(d for d in F.A if d["rows"][0] == row and d["sig"][:12] == sig and x in d["leave"] and var in d["var"]); tag = d["tag"]; kind = "target" if row == 276 and str(var).startswith("stop 1%") or row == 259 and str(var).startswith("ตลาด") else "limit" if row == 259 and str(var).startswith("คำสั่งรอ") else "flip" if row == 299 else "tick" if row == 285 else "plain"; add(row, name, q, s, z, kind, learn=d["side"] == "learn", same=tag == "same", hold=x[1] if x[0] == "hold" else None, **(dict(system=False) if row == 285 else {}))
+        if row == 285 and x[1] > 1: add(row, name + " · เข้านาทีถัดไป (ใช้ในระบบรวมเท่านั้น)", np.asarray(q) + 1, s, z, report=True, system=True)      # ระบบรวมตัดสินใจเป็นนาที จึงเห็นสัญญาณนี้ตั้งแต่นาทีถัดไป
     if learners:
         d = L.Data(w.t, w.P, w.V, w.other, w.cal["jobs_min"])
         for n in learners:
@@ -42,7 +43,7 @@ def cells(w, learners=(), names=None):
             for (v, h), (q, s) in L.RUN[n](d).items():
                 if h == "rule":                                                                      # นโยบาย: ไม้เริ่มเมื่อสถานะเปลี่ยน จบเมื่อเปลี่ยนอีกครั้งหรือ 16:45
                     p = s.astype(int); new = np.r_[True, (p[1:] != p[:-1]) | (np.diff(q) != 15)]; i = np.flatnonzero(new); e = np.r_[q[i[1:]], q[-1] + 15]; e = np.minimum(e, d.cap.next(q[i]) - 5); k = p[i] != 0; add(row, "255 · RL", q[i][k], p[i][k], e[k], "flip", first=2015); continue      # flip = เวลาออกยังไม่รู้ตอนเข้า stop จึงคิดจากเวลาถึง 16:50
-                for top in TOP.get(n, (.05, .01)):
+                for top in TOP.get((n, v), TOP.get(n, (.05, .01))):
                     p = L.pick(q, s, top); z = d.cap.next(q) if h == "END" else q + h; k = (p != 0) & d.cap.open(q) & (z <= d.cap.next(q)); add(row, f"{row} · {n} {v} · hold {h} · แรงสุด {top:.1%}", q[k], p[k], z[k], first=2013 if n in ("54", "051", "033") else 2015, report=n == "251", same=n in ("265", "241") or v.startswith("สวน 5 นาที"))
     grid = None
     for n, q, s, f in sig_in1.signals(w.t, w.P, w.V):
@@ -63,6 +64,8 @@ class Fill:
         """→ {1: ตาม, −1: สวน} ค่าละ (แถวสัญญาณ, แท่งเข้า, ก่อนต้นทุน, $0.39, $0.28, แท่งออก, stop) , เหตุที่ไม่ได้เข้า"""
         q, s, z = c["dec"].astype(np.int64), c["s"], c["out"].astype(np.int64); self.fixed = c["row"] == 276                       # แถว 276: stop 1% เป้า 0.5%
         if c["kind"] == "limit": return self.wait(c, q, z, delay)
+        if c["kind"] == "tick" and delay != 2: ok, i, R, why, d = self.early(q, z, stop, {0: 0, 3: 1, 1: 2}[delay]); row = np.flatnonzero(ok); self.dist = {1: d, -1: d}; up = s[row] > 0; mix = lambda a, b: tuple(np.where(up, x, y) for x, y in zip(R[a], R[b])); return {1: (row, i, *mix(1, -1)), -1: (row, i, *mix(-1, 1))}, why
+        delay = 1 if c["kind"] == "tick" else delay                                                  # แถว 285: ช้า 1 = วินาทีที่ 8 · 2 = เปิดนาทีถัดไป · 3 = วินาทีที่ 5
         if c["pool"] == "I" and c["kind"] != "flip" and len(q) != 1:                                  # ไม้เดียวคิดตรง ไม่สร้างตารางทั้งช่วงต่อทุกนาทีที่เข้าช้า
             k = (c["key"], stop, delay)
             if k not in self.memo: g = np.unique(np.concatenate([np.unique((self.w.t // m + 1) * m) for m in sig_in1.Q.TFS])); g = g[self.w.cap.open(g)]; e = self.w.cap.next(g); y = g + int(c["key"][5:]) if c["key"].startswith("hold") else e; g, y = g[y <= e], y[y <= e]; self.memo[k] = (g, *self.raw(g, y, c["kind"], stop, delay))
@@ -70,6 +73,9 @@ class Fill:
         else: ok, i, R, why, d = self.raw(q, z, c["kind"], stop, delay); row = np.flatnonzero(ok)
         self.dist = {1: d, -1: d}                                                                    # ระยะ stop ของผลที่เพิ่งคืน เรียงตรงกับแถว
         up = s[row] > 0; mix = lambda a, b: tuple(np.where(up, x, y) for x, y in zip(R[a], R[b])); return {1: (row, i, *mix(1, -1)), -1: (row, i, *mix(-1, 1))}, why
+    def early(self, q, z, stop, k):
+        """แถว 285: เติมที่ tick แรกตั้งแต่วินาทีที่ 3 5 8 (k = 0 1 2)"""
+        D = self.w.desk; E = self.w.other["early"]; a = np.searchsorted(E[0], q); assert (E[0][a] == q).all(); G = E[2][a][:, 3 * k:3 * k + 3]; i, j, why = D.open(q, z); why = np.where((D.t[i] != q) | ~np.isfinite(G[:, 0]), 1, why); ok = why == 0; i, j, G = i[ok], j[ok], G[ok]; R, d = D.early(i, j, z[ok] - q[ok], *G.T, stop); return ok, i, R, why, d
     def wait(self, c, q, z, delay):
         w, D = self.w, self.w.desk; b = np.searchsorted(w.t, q); out = {}
         if "edge" not in self.memo: self.memo["edge"] = tuple(fn(np.lib.stride_tricks.sliding_window_view(np.r_[np.full(59, e), y], 60), 1) for fn, e, y in ((np.min, np.inf, w.P[2]), (np.max, -np.inf, w.P[1])))
@@ -178,7 +184,7 @@ def verdict(r, delayed):
 
 def weights(G, N, HOLD, days, C, clean=False):
     """กำไรคาดต่อไม้ของแต่ละปี → {ปี: (ตาม+สวน (ช่อง × 2), เวลาถือเฉลี่ย (ช่อง × 2))}"""
-    out = {}; pool = np.array([c["pool"] for c in C]); live = np.array([not c.get("report", False) and not (clean and c.get("same", False)) for c in C])
+    out = {}; pool = np.array([c["pool"] for c in C]); live = np.array([c.get("system", not c.get("report", False)) and not (clean and c.get("same", False)) for c in C])
     for Y in range(2015, 2021):
         k = (days >= year0(2012) // DAY) & (days < year0(Y) // DAY); g, n, h = G[k].astype(float), N[k].astype(float), HOLD[k].astype(float); tot = n.sum(0); dn = (n > 0).sum(0); m = g.sum(0) / np.maximum(tot, 1); se = np.sqrt(((g - n * m) ** 2).sum(0) * dn / np.maximum(dn - 1, 1)) / np.maximum(tot, 1); hold = h.sum(0) / np.maximum(tot, 1); mu = np.zeros_like(m)
         for p in "IO":
