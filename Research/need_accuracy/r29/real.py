@@ -88,5 +88,5 @@ if __name__ == "__main__":
         from collections import Counter
         from run29 import L, whole
         w = world(*sys.argv[2:7], fake=(int(sys.argv[7]), float(sys.argv[8]))); _, rows, S, _, good = whole(w, () if "quick" in sys.argv else tuple(L.RUN), lambda x: print("[ราคาจำลอง]", x, flush=True)); print("[ราคาจำลอง] คำตัดสิน", Counter(r["real"] for r in rows), "ออกช้าเกิน 5 นาที", sum(r["waited"] for r in rows), "ไม้ นานสุด", max(r["waited_max"] for r in rows), "นาที")
-        for g in good[:20]: print("  ", g["name"][:90], g["way"], g["n"], round(g["net"], 3), round(g["lo39"], 3), g["late"], g["alone"])
+        for g in good[:20]: print("  ", g["name"][:90], g["way"], g["n"], round(g["net"], 3), round(g["lo39"], 3), g["late"], g["worth"]["steady"])
     else: print(__doc__)
