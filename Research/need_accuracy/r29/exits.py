@@ -44,7 +44,7 @@ def pack(x, row, day):
     u, k, n = np.unique(np.asarray(row, np.int64) * 2 ** 32 + np.asarray(day, np.int64), return_inverse=True, return_counts=True); return np.bincount(k, x), u >> 32, u & (2 ** 32 - 1), n
 
 
-def bound(x, row, day, n=None, share=SHARE / CLAIMS):
+def bound(x, row, day, n=None, *, share=SHARE / CLAIMS):
     """ค่าเฉลี่ยที่ทุกแถวสมุดหนักเท่ากัน และขอบ · n = จำนวนไม้ที่รวมอยู่ในแต่ละค่า (ไม่ใส่ = ค่าละไม้)"""
     many = np.ones(len(x)) if n is None else n; k = np.unique(row, return_inverse=True)[1]; N = np.bincount(k, many); m = np.bincount(k, x) / N; d = np.unique(day, return_inverse=True)[1]; s = np.bincount(d, (x - many * m[k]) / (N[k] * len(N))); n = len(s); c = T.ppf(1 - share / 2, n - 1); se = float(np.sqrt((s * s).sum() * n / (n - 1))); v = float(m.mean()); return dict(n=int(many.sum()), days=n, mean=v, se=se, crit=c, lo=v - c * se, hi=v + c * se)
 

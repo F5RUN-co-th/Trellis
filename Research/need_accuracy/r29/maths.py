@@ -154,7 +154,7 @@ def tell(name, D, first, last, methods=GU.METHODS, n=3000):
     return f"{name}: " + " · ".join(f"{m} {show(v)}" for m, v in res.items()), res
 
 
-def proven(net, day, cells): return X.bound(net, np.zeros(len(net), int), day.astype(int), R.SHARE["O"] / (cells + R.PRIOR["O"]))["lo"] > 0 if len(np.unique(day.astype(int))) >= 30 else False
+def proven(net, day, cells): return X.bound(net, np.zeros(len(net), int), day.astype(int), share=R.SHARE["O"] / (cells + R.PRIOR["O"]))["lo"] > 0 if len(np.unique(day.astype(int))) >= 30 else False
 
 
 def judge(R_, m):
@@ -259,6 +259,8 @@ def worded():
     test = lambda fn: [w for R_, w in want if not (fn(R_, "S3s") + " ·").startswith(w)]; bad = test(judge); src = inspect.getsource(judge)
     for name, a, b in (("ไม่ดูการเก็บรายได้", "a >= .7 * b", "a >= 0"), ("ไม่ดูสูตรที่แย่ลง", "or worse or", "or")): assert src.count(a) == 1; D = dict(globals()); exec(src.replace(a, b), D); got = test(D["judge"]); print(f"โค้ดผิด {name}: {'จับได้' if got else 'จับไม่ได้'}"); bad += [] if got else [name]
     first, last = R.year0(2015) / DAY, R.year0(2021) / DAY; day = np.array([first + 40, first + 41.5, first + 800.]); r = count(day, np.array([-60., 5., 700.]), np.array([-60., -42., -3.]), np.array([True] * 3), first, last, .5); s_ = count(day, np.array([-60., 5., 700.]), np.array([-60., -42., -3.]), np.array([False, True, True]), first, last, .5)
+    d40 = np.repeat(np.arange(40.), 2); wave = np.repeat(np.where(np.arange(40) % 2, 1., -1.), 2); edge_ = float(R.stats.t.ppf(1 - R.SHARE["O"] / (5000 + R.PRIOR["O"]) / 2, 39)) / 39 ** .5      # 40 วัน วันละสองไม้ ±1 รอบค่าเฉลี่ย: ความคลาดคิดมือ = 1/√39
+    bad += [] if [proven(wave + edge_ * z, d40, 5000) for z in (1.01, .99)] == [True, False] and not proven(wave[:58] + 9, d40[:58], 5000) else ["คำว่าพิสูจน์แล้วของ 310 ไม่ตรงกับที่คิดมือ"]
     bad += [] if (r["short"], r["starts"], r["n"], round(r["year"], 6)) == (2, 72, 3, 107.5) and (s_["short"], s_["n"], round(s_["year"], 6)) == (0, 2, 117.5) else [f"นับจุดเริ่มผิด {r} {s_}"]; print("คำตอบ 310/311:", "PASS" if not bad else f"FAIL {bad}"); return not bad
 
 
