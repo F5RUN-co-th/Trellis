@@ -64,16 +64,20 @@ class Ahead(R.Fill):
 
 
 def null(base, part, seed, wrong=False, jump=False):
-    w = base.world(seed, jump=jump); fill = R.Fill
-    with only(part):
-        C = R.cells(w); n = COUNTS(C)[part]; assert n == FULL[part] - TAUGHT * (part == "O"), (part, n, FULL, TAUGHT)
-        if wrong:
-            C = [c for c in C if c["row"] != 285]                                                    # แถว 285 เติมไม้จาก tick เข้าก่อนไม่ได้
-            for k, c in enumerate(C): c["id"] = k
-            R.Fill = Ahead
-        try: rows = R.table(w, C)[0]
-        finally: R.Fill = fill
-    return count(rows, {c["id"]: c["kind"] for c in C})
+    """หนึ่งโลก · ชุดอินดิเคเตอร์คิดทีละกรอบเวลาแท่งเพื่อไม่ให้หน่วยความจำเต็ม: ช่องเดิมครบ ค่าวิกฤตจากจำนวนเต็ม และใช้ตารางไม้ร่วมกัน"""
+    w = base.world(seed, jump=jump); fill = R.Fill; shared = (Ahead if wrong else fill)(w); n, out = 0, dict(bad=[], loose=0, by={})
+    for tf in R.sig_in1.Q.TFS if part == "I" else (None,):
+        with only(part, tf=tf):
+            C = R.cells(w); n += COUNTS(C)[part]
+            if wrong:
+                C = [c for c in C if c["row"] != 285]                                                # แถว 285 เติมไม้จาก tick เข้าก่อนไม่ได้
+                for k, c in enumerate(C): c["id"] = k
+            R.Fill = lambda w: shared
+            try: rows = R.table(w, C)[0]
+            finally: R.Fill = fill
+        y = count(rows, {c["id"]: c["kind"] for c in C}); out["bad"] += y["bad"]; out["loose"] += y["loose"]
+        for g, v in y["by"].items(): out["by"][g] = [a + b for a, b in zip(out["by"].get(g, [0] * 4), v)]
+    assert n == FULL[part] - TAUGHT * (part == "O"), (part, n, FULL, TAUGHT); return out
 
 
 def cell(w, p):
