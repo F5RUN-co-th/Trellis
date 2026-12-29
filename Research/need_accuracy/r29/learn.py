@@ -39,15 +39,15 @@ def ranks(q, s, n=60):
     return o
 
 
-def walk(q, y, z, ok, fit, last=None):
-    """fit(แถวสอน, แถวทำนาย, ปี) → คะแนนของแถวทำนาย · last = ใช้เฉพาะกี่ปีล่าสุด · ก่อนกัน 60 วัน ปีสอนต้องมีอย่างน้อย 200 วัน
+def walk(q, y, z, ok, fit, last=None, scale=None):
+    """fit(แถวสอน, แถวทำนาย, ปี) → คะแนนของแถวทำนาย · last = ใช้เฉพาะกี่ปีล่าสุด · ก่อนกัน 60 วัน ปีสอนต้องมีอย่างน้อย 200 วัน · scale = คูณคะแนนก่อนจัดอันดับ (แบบเทียบของแถว 333 ก)
     โมเดลปี Y สอนจากผลที่จบก่อน 60 วันสุดท้ายของปีก่อน แล้วให้คะแนนทั้ง 60 วันนั้นและปี Y → อันดับจึงเทียบกับคะแนนนอกชุดสอนของโมเดลเดียวกันเสมอ"""
     yr = year(q - 1); s = np.zeros(len(q)); day = (q - 1) // DAY
     for Y in np.unique(yr)[1:]:
         first = held(q, ok, Y)
         if first is None: continue
         now = (yr == Y) & ok; past = (yr >= 2012) & (yr < Y) & np.isfinite(y) & ok & ((yr >= Y - last) if last else True); te = np.flatnonzero(now | ((yr < Y) & (day >= first) & ok)); tr = np.flatnonzero(past & (z <= first * DAY))
-        if now.any() and len(np.unique(day[past])) >= 200: x = np.zeros(len(q)); x[te] = fit(tr, te, int(Y)); s[now] = ranks(q, x)[now]
+        if now.any() and len(np.unique(day[past])) >= 200: x = np.zeros(len(q)); x[te] = fit(tr, te, int(Y)); s[now] = ranks(q, x if scale is None else x * np.nan_to_num(scale))[now]
     return s
 
 
@@ -86,13 +86,13 @@ def r314(d):
     return trees(d, more(d, c), (15, 60))
 
 
-def r290(d):
+def r290(d, scaled=False):
     """ตัวแปรที่ไม่หันตามทิศ + แถวสอนกระจก · ต้นไม้เดิมหันตามทิศอยู่แล้วจึงสมมาตรโดยรูปแบบ ข้อนี้ถามว่าให้เรียนความสมมาตรเองดีกว่าไหม"""
     X = d.X.copy(); X[:, ODD] *= d.way[:, None].astype(np.float32); R = X.copy(); R[:, ODD] *= -1; n = len(X); Z = np.r_[X, R]; ok = np.isfinite(X[:, :7]).all(1) & (d.way != 0) & np.isfinite(d.u); out = {}
     for h in (15, 60):
         y, z = d.label(d.q, h, d.u); yy = np.r_[y, -y]
         def fit(tr, te, Y): s = I.tree(Z, yy, np.r_[tr, tr + n], np.r_[te, te + n]); return (s[:len(te)] - s[len(te):]) / 2
-        out["", h] = (d.q, walk(d.q, y, z, ok, fit))
+        out["", h] = (d.q, walk(d.q, y, z, ok, fit, scale=d.u * h ** .5 if scaled else None))
     return out
 
 
@@ -385,14 +385,14 @@ def r241(d):
     return out
 
 
-def linear(d, X, holds, ok):
+def linear(d, X, holds, ok, scaled=False):
     """ridge · โทษเลือกด้วยหนึ่งในสี่ท้ายของปีสอน"""
     out = {}
     for h in holds:
         y, z = d.label(d.q, h, d.u)
         def solve(tr, te, w): f = np.isfinite(X[tr]); n = np.maximum(f.sum(0), 1); A = np.where(f, X[tr], 0.); m = A.sum(0) / n; s = np.sqrt((np.where(f, A - m, 0.) ** 2).sum(0) / n) + 1e-9; Z = lambda x: np.clip(np.nan_to_num((x - m) / s), -5, 5); A = Z(X[tr]); return Z(X[te]) @ np.linalg.solve(A.T @ A + w * len(A) * np.eye(A.shape[1]), A.T @ (y[tr] - y[tr].mean()))
         def fit(tr, te, Y): a, b = late(tr); a = a[z[a] < d.q[b[0]]]; W = (.001, .01, .1); return solve(tr, te, W[int(np.argmax([gain(solve(a, b, w), y[b]) for w in W]))])
-        out[h] = walk(d.q, y, z, ok, fit)
+        out[h] = walk(d.q, y, z, ok, fit, scale=d.u * h ** .5 if scaled else None)
     return out
 
 
@@ -403,9 +403,9 @@ def r265(d):
 def r309(d): X = more(d, moves(d, ("usdjpy",), (5, 15, 60, 240))).astype(float); X[:, ODD] *= d.way[:, None]; X[:, 21:] *= d.way[:, None]; return {("", h): (d.q, s) for h, s in linear(d, X, (15, 60), np.isfinite(X[:, :7]).all(1) & (d.way != 0) & (d.u > 0)).items()}
 
 
-def r316(d):
+def r316(d, scaled=False):
     B = (0, 5, 15, 30, 60, 120, 240, 480, 960, 1440); P = np.stack([d.p[np.maximum(d.k - b, 0)] for b in B], 1); u = np.where(d.u > 0, d.u, np.nan); X = (P[:, :-1] - P[:, 1:]) / (u[:, None] * np.sqrt(np.diff(B))); ok = (d.k > 1440) & (d.u > 0); H = (5, 15, 60); back = ranks(d.q, np.where(ok, -np.nan_to_num(X[:, 0]), 0.))
-    return {**{("เรียนน้ำหนัก", h): (d.q, s) for h, s in linear(d, X, H, ok).items()}, **{("สวน 5 นาทีล่าสุด", h): (d.q, back) for h in H}}
+    return {**{("เรียนน้ำหนัก", h): (d.q, s) for h, s in linear(d, X, H, ok, scaled).items()}, **{("สวน 5 นาทีล่าสุด", h): (d.q, back) for h in H}}
 
 
 RUN = {"265": r265, "309": r309, "316": r316, "54": r54, "232": r232, "237": r237, "250": r250, "314": r314, "255": r255, "255RL": rl, "268": r268, "286": r286, "240": r240, "300": r300, "290": r290, "296": r296, "251": r251, "051": r51, "033": r33, "304": r304, "241": r241}

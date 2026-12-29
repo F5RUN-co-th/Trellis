@@ -18,7 +18,7 @@ TOP = {"54": (.1,), "051": (.1,), "033": (1.,), "251": (.05,), "268": (.01, .001
 
 
 class World:
-    def __init__(self, t, P, V, sp, hours, other, cal, slip=None): self.t, self.P, self.V, self.other, self.cal = t, P, V, other, cal; self.sp = sp; self.desk = T.Desk(t, P, sp, hours, slip); self.hours = np.asarray(hours); self.mult = K.times(t, sp)[0]; self.cap = sig_bars.Cap(t); self.lp = np.log(P[0]); self.news = [np.array(sorted(x)) for x in cal["news"]]; b = np.r_[0, np.flatnonzero(np.diff(t) >= DAY) + 1]; self.fresh = t - t[b[np.searchsorted(b, np.arange(len(t)), "right") - 1]] < 60; self.op = None      # fresh = ชั่วโมงแรกของสัปดาห์ (หรือหลังตลาดหยุดเกินหนึ่งวัน)
+    def __init__(self, t, P, V, sp, hours, other, cal, slip=None): self.t, self.P, self.V, self.other, self.cal = t, P, V, other, cal; self.sp = sp; self.desk = T.Desk(t, P, sp, hours, slip); self.hours = np.asarray(hours); self.mult = K.times(t, sp)[0]; self.cap = sig_bars.Cap(t); self.lp = np.log(P[0]); self.news = [np.array(sorted(x)) for x in cal["news"]]; b = np.r_[0, np.flatnonzero(np.diff(t) >= DAY) + 1]; self.fresh = t - t[b[np.searchsorted(b, np.arange(len(t)), "right") - 1]] < 60; self.op, self.scores = None, {}      # scores = คะแนนของแถว 316 290 ให้ maths.py ใช้ต่อ · fresh = ชั่วโมงแรกของสัปดาห์ (หรือหลังตลาดหยุดเกินหนึ่งวัน)
     def seen(self, a, z, first):
         """สัดส่วนโอกาส (นิยาม IN-1) ที่ถือหรือเข้าไม้ในช่วงโอกาสนั้น"""
         if self.op is None: import in1_system as I1; k = self.t < year0(2021); self.op = np.array([y[:2] for y in I1.chances(self.t[k], np.vstack([self.P, self.V])[:, k], [], start=year0(2012))], np.int64).reshape(-1, 2)
@@ -40,7 +40,8 @@ def cells(w, learners=(), names=None):
         d = L.Data(w.t, w.P, w.V, w.other, w.cal["jobs_min"])
         for n in learners:
             row = int(n[:3]) if n != "54" else 54
-            for (v, h), (q, s) in L.RUN[n](d).items():
+            got = L.RUN[n](d); w.scores.update({(n, v, h): x for (v, h), x in got.items()} if n in ("316", "290") else {})
+            for (v, h), (q, s) in got.items():
                 if h == "rule":                                                                      # นโยบาย: ไม้เริ่มเมื่อสถานะเปลี่ยน จบเมื่อเปลี่ยนอีกครั้งหรือ 16:45
                     p = s.astype(int); new = np.r_[True, (p[1:] != p[:-1]) | (np.diff(q) != 15)]; i = np.flatnonzero(new); e = np.r_[q[i[1:]], q[-1] + 15]; e = np.minimum(e, d.cap.next(q[i]) - 5); k = p[i] != 0; add(row, "255 · RL", q[i][k], p[i][k], e[k], "flip", first=2015); continue      # flip = เวลาออกยังไม่รู้ตอนเข้า stop จึงคิดจากเวลาถึง 16:50
                 for top in TOP.get((n, v), TOP.get(n, (.05, .01))):
@@ -442,7 +443,7 @@ def whole(w, learners, say=print):
         if r["real"] in ("มีกำไรจริง", SAME): good.append(r)
     W = weights(G, N, H, w.desk.days, C); sw, ov = Swing(w), Overlap(w, C, f); S = {}
     W0 = weights(G, N, H, w.desk.days, C, True); asked = minutes(C); shadow = {k: system(w, C, x, "C", f, sw, ov)[0] for k, x in (("", W), ("0", W0))}
-    if learners and len(learners) == len(L.RUN): n = sum(map(F.cells, F.A + F.B)); assert len(C) == n and {c["row"] for c in C} == {d["rows"][0] for d in F.A + F.B}, ("จำนวนช่องไม่ตรง defs.py", len(C), n, {d["rows"][0] for d in F.A + F.B} ^ {c["row"] for c in C})
+    if learners and len(learners) == len(L.RUN): n = sum(map(F.cells, F.A + F.B)); assert sum(not c.get("system", False) for c in C) == n and {c["row"] for c in C} == {d["rows"][0] for d in F.A + F.B}, ("จำนวนช่องไม่ตรง defs.py", len(C), n, {d["rows"][0] for d in F.A + F.B} ^ {c["row"] for c in C})
     for r in good:
         if r["alone"].startswith(("รอด", "อาจรอด")): c = C[r["id"]]; tr = solo(w, c, r, f); assert len(tr) == r["n"], (r["name"], len(tr), r["n"]); r["goal_text"], op, r["goal"] = goal(w, tr, {}, first=2021 - r["years"], asked=c["dec"]); say(f"สูตรเดี่ยว {r['name']} {r['way']}: {r['goal']}")
     for k in SYSTEMS: x = W0 if k.endswith("0") else W; tr, miss = system(w, C, x, k, f, sw, ov); S[k] = score(w, tr), tr, miss; more = [score(w, system(w, C, x, k, f, sw, ov, z)[0])["net"] for z in (1, 2)]; S[k][0].update(chance=chance(w, tr), late=more); S[k][0].update(judge(w, tr, miss, S[k][0], shadow=shadow[k[1:]], fill=f, C=C, asked=asked)); say(f"ระบบ {k}: { {a: b for a, b in S[k][0].items() if a != 'text'} } · {time.time() - s:.0f} วินาที")
