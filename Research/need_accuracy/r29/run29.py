@@ -12,7 +12,7 @@ DAY, PRICE, END, WAIT = 1440, K.PRICE, F.END, 15                                
 SEEN = {"DE-1": 79, "NL-1": 219, "EV-1": 14, "EV-2": 2, "AL-1": 420, "NL-2": 459, "MS-1": 204, "XA-1": 12, "SV-1": 6, "LG-1": 18, "FL-1": 36, "TK-1": 12, "DB-1": 9, "IN-2": 12, "MA-1": 108}      # ช่องบอกทิศที่เคยเปิดบนทอง 2012–2020 (LEDGER)
 PRIOR = {"I": 2867, "O": sum(SEEN.values())}                                                         # I = IN-1
 APART = {272: 2019, 275: 2019, 276: 2018.5}                                                          # แถวที่ทิศเลือกจากช่วงที่ทับกัน: ปีที่ไม่ทับเริ่มเมื่อไร
-SHARE = {"I": .02, "O": .02, "S": .01}
+SHARE = {"I": .02, "O": .016, "S": .01}                                                              # อีก .004 = ชุดเทียบของแถวคณิตศาสตร์ (habit.SHARE) · รวม .05
 SYSTEMS = ("A", "B", "A0", "B0")                                                                       # 0 = ไม่ใช้ช่องที่คำถามมาจากช่วงปีเดียวกัน (same)
 TOP = {"54": (.1,), "051": (.1,), "033": (1.,), "251": (.05,), "268": (.01, .001), ("316", "เรียนน้ำหนัก"): (.2, .05, .01, .001), "290": (.2, .05, .01, .001)}
 
@@ -414,6 +414,7 @@ def judge(w, tr, miss, s, first=2015, shadow=(), fill=None, C=(), asked=None):
 def fake_world(seed, years=9, effect=0., span=None):
     """ราคาจำลองเต็มช่วง: แกว่งเปลี่ยนตามเวลา หางหนา นาทีหาย พักกลางวัน spread กว้างเป็นช่วง · effect = แรงต่อนาทีที่วิ่ง 15 นาทีแล้วไปต่อ"""
     first = year0(2012) // DAY; n = span or int(365.25 * years); t, P, V, X = sig_bars.fake(seed, first, n) if not effect else L.follow_world(effect, seed) if span == 1000 and first == 15300 else planted(seed, first, n, effect); g = np.random.default_rng([seed, 9]); sp = .3 * (1 + (g.random(len(t)) < .02) * g.exponential(2, len(t))); cal = sig_clock.fake_calendar(); m = lambda d, h: sig_clock.C.server(F.NY, d, h); cal["news"] = [[m(d, "08:30") for d in cal["jobs"]], [m(d, "08:30") for d in cal["cpi"]], [m(d, h) for d, h in cal["fomc"]]]; cal["jobs_min"] = cal["news"][0]
+    if len(X.get("early", ())) == 2: m, s = X["early"]; i = np.minimum(np.searchsorted(t, m), len(t) - 1); X["early"] = m, s, np.tile(np.stack([0 * m, P[1][i] / P[0][i] - 1, P[2][i] / P[0][i] - 1], 1), 3)      # เหมือน real.early แบบ flat
     hours = np.array([float(r.split(",")[1]) for r in open(os.path.join(HERE, "..", "db1_cost.csv")).read().split()[1:]]); return World(t, P, V, sp, hours, X, cal)
 
 
