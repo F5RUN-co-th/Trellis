@@ -15,7 +15,7 @@ LEVELS, KINDS, LINE, NEED, V = (.01, .001, .0001), ("plain", "target", "trail", 
 TAUGHT = sum(F.cells(d) for d in F.A + F.B if d in F.B and d["rows"][0] != 251 or d["rows"][0] == 54)      # ช่องของวิธีเรียน (แถว 54 อยู่ใน F.A แต่ตัวรันสร้างจากวิธีเรียน · แถว 251 รายงานอย่างเดียว)
 FULL = {"I": sum(F.cells(d) for d in F.A if d["rows"][0] in (235, 236)), "O": sum(F.cells(d) * (1 + (d["side"] == "learn")) for d in F.A if d["rows"][0] not in (54, 235, 236)) + TAUGHT}      # จำนวนการทดสอบเต็มของ GA-1 รวมวิธีเรียน
 WORLDS = {"null_O": (0, 400), "null_I": (0, 400), "early": (0, 40), "jump": (0, 60), "plant_": (500000, 500200), "plant2_": (600000, 600200)}      # เลขสุ่มที่ตรึงไว้ · plant2 = ฝังใหม่ครั้งเดียวเมื่อขนาดจริงไม่ถึงเป้า
-LATER = ("m4_news_spread",)      # โมดูลที่ถูกเรียกระหว่างอ่านข้อมูล ต้องนับด้วยทุกครั้ง · each() หยุดเองถ้ารายการนี้ขาด
+LATER = ("m4_news_spread", "ct1_positions", "us_closed", "ev1_events", "r26_stopmap")      # โมดูลที่ถูกเรียกระหว่างอ่านข้อมูล ต้องนับด้วยทุกครั้ง · each() หยุดเองถ้ารายการนี้ขาด
 READ = "# ---------- อ่านผล "      # โค้ดหลังบรรทัดนี้อ่านผลอย่างเดียว ไม่เปลี่ยนตัวเลขของโลก
 SIGNALS = R.sig_clock.signals, R.sig_bars.signals, R.sig_more.signals, R.sig_in1.signals; COUNTS = R.counts
 
@@ -64,7 +64,7 @@ def count(rows, kind):
 def code():
     """ลายนิ้วมือของโค้ดและตารางทุกไฟล์ในโครงการที่ใช้คำนวณ · ส่วนอ่านผลของไฟล์นี้ไม่นับ"""
     for m in LATER: __import__(m)
-    root = os.path.realpath(os.path.join(HERE, "..", "..", "..")); F_ = {os.path.realpath(m.__file__) for m in list(sys.modules.values()) if getattr(m, "__file__", None)} | {os.path.realpath(__file__)} | {os.path.join(root, "Research", "need_accuracy", x) for x in ("db1_cost.csv", os.path.join("r29", "in1_names.txt"))}; h = hashlib.sha256()
+    root = os.path.realpath(os.path.join(HERE, "..", "..", "..")); F_ = {os.path.realpath(m.__file__) for m in list(sys.modules.values()) if getattr(m, "__file__", None)} | {os.path.realpath(__file__)} | {os.path.join(root, "Research", "need_accuracy", x) for x in ("db1_cost.csv", os.path.join("r29", "in1_names.txt"), os.path.join("r29", "us_federal_closed_2012_2020.csv"))}; h = hashlib.sha256()
     for p in sorted(x for x in F_ if x.startswith(root + os.sep)): b = open(p, "rb").read().replace(b"\r\n", b"\n"); h.update(os.path.relpath(p, root).replace(os.sep, "/").encode() + b"\0" + (b.split(b"\n" + READ.encode())[0] if os.path.basename(p) == "false_find.py" else b) + b"\0")
     return h.hexdigest()[:16]
 
@@ -150,8 +150,22 @@ def each(out, seeds, run):
     for s in seeds:
         if s in done: continue
         R.stop_here(); a = time.time(); r = dict(seed=s, code=me, **run(s), seconds=round(time.time() - a))
-        with open(out, "a", encoding="utf-8") as f: f.write(json.dumps(r, ensure_ascii=False) + "\n")
         if code() != START: raise SystemExit("STOP มีโมดูลที่ถูกเรียกระหว่างคำนวณ แต่ไม่อยู่ใน LATER หรือไฟล์โค้ดเปลี่ยนระหว่างรัน")
+        with open(out, "a", encoding="utf-8") as f: f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+
+def main(a):
+    if a[0] == "--selftest": return selftest()
+    if a[0] == "judge": return 0 if judge(a[1]) == "PASS" else 1
+    R.limit_memory(8); base = Base(a[-5:]); load = lambda f: json.load(open(f, encoding="utf-8"))
+    def save(f, x):
+        with open(f, "w", encoding="utf-8") as h: json.dump(x, h, ensure_ascii=False, indent=1)
+    if a[0] == "null": each(a[4], range(int(a[2]), int(a[3])), lambda s: null(base, a[1], s))
+    elif a[0] in ("early", "jump"): each(a[3], range(int(a[1]), int(a[2])), lambda s: null(base, "O", s, a[0] == "early", a[0] == "jump"))
+    elif a[0] == "choose": x = choose(base); save(a[1], x); print(json.dumps(x, ensure_ascii=False, indent=1))
+    elif a[0] == "size": again = a[1].endswith("2"); x = fit(base, load(a[2])[a[1].rstrip("2")], 850000 if again else 800000); y = load(a[3]) if os.path.exists(a[3]) else {}; y[a[1]] = dict(x, code=code()); save(a[3], y); print(a[1], x)
+    elif a[0] == "plant": p, z = load(a[4])[a[1].rstrip("2")], load(a[5])[a[1]]; x = z["size"]; assert z["code"] == code(), "ขนาดมาจากโค้ดคนละรุ่น"; o = 600000 if a[1].endswith("2") else 500000; each(a[6], range(o + int(a[2]), o + int(a[3])), lambda s: dict(planted(base, p, s, x), size=x, cell=p["name"]))
+    else: raise SystemExit(__doc__)
 
 
 # ---------- อ่านผล ----------
@@ -190,17 +204,21 @@ def judge(folder):
         if X: high = show(list(X.values()), "นับทุกระดับ " + name); ok["นับทุกระดับ " + name] = False if high else None if len(X) < 400 else True
     E, J = read("early"), read("jump")
     if E: ok["โค้ดผิด: เข้าก่อนหนึ่งแท่ง"] = bool(show(list(E.values()), "โค้ดผิด เข้าก่อนหนึ่งแท่ง")) if len(E) >= 40 else None
+    ok["ราคากระโดดรันครบ (ไม่ตัดสินค่า)"] = True if len(J) == 60 else None
     if J: show(list(J.values()), "ราคากระโดด (รายงานอย่างเดียว)"); print("แจ้งผิด", sum(bool(r["bad"]) for r in J.values()), "จาก", len(J), "โลก")
     Y = [r for X in (O, I, E, J) for r in X.values()]; wide = sum(r["bound"] for r in Y); print("ช่องที่ขอบล่างซึ่งคำตัดสินใช้สูงกว่าที่ค่าวิกฤตยอมให้:", wide, "จาก", len(Y), "โลก"); ok["ขอบล่างของคำตัดสิน"] = False if wide else True if len(both) >= 400 else None
     aim = json.load(open(os.path.join(folder, "size.json"), encoding="utf-8")) if os.path.exists(os.path.join(folder, "size.json")) else {}
     for k in KINDS:
-        second = read("plant2_" + k); X = list((second or read("plant_" + k)).values()); hit = sum(r["answer"] in ("มีกำไรจริง", R.SAME) for r in X); strict = sum(r["net"] > 1.5 * r["crit"] * r["se"] for r in X)
-        if X: print(f"ฝัง {k}: เจอ {hit} จาก {len(X)} · กำไรสุทธิเฉลี่ย ${np.mean([r['net'] for r in X]):.3f} · ค่าวิกฤตสูงผิด 1.5 เท่าเจอ {strict}")
-        if not X: ok["ฝัง " + k] = None; continue
-        want = aim[k + "2" if second else k]["net"]; real_ = float(np.mean([r["net"] for r in X])); short = (want - real_) / float(np.sqrt(np.mean([r["se"] ** 2 for r in X]))); wrong = [r["seed"] for r in X if r["lo39"] > r["net"] - r["crit"] * r["se"] + 1e-9 or r["answer"] in ("มีกำไรจริง", R.SAME) and not (r["lo39"] > 0 and r["late"] > 0)]; print(f"   เป้าสุทธิ ${want:.3f} · ต่ำกว่าเป้า {short:+.2f} เท่าของความคลาด · คำตอบขัดกับขอบล่างหรือผลเข้าช้า {len(wrong)} โลก")
-        missed = len(X) - hit > 200 - NEED; again = missed and short > .2 and not second and len(X) == 200
+        first, second = list(read("plant_" + k).values()), list(read("plant2_" + k).values())
+        if not first and not second: ok["ฝัง " + k] = None; continue
+        def look(X, name):
+            hit = sum(r["answer"] in ("มีกำไรจริง", R.SAME) for r in X); strict = sum(r["net"] > 1.5 * r["crit"] * r["se"] for r in X); want = aim[name]["net"]; real_ = float(np.mean([r["net"] for r in X])); short = (want - real_) / float(np.sqrt(np.mean([r["se"] ** 2 for r in X]))); wrong = sum(r["lo39"] > r["net"] - r["crit"] * r["se"] + 1e-9 or r["answer"] in ("มีกำไรจริง", R.SAME) and not (r["lo39"] > 0 and r["late"] > 0) for r in X); missed = len(X) - hit > 200 - NEED
+            print(f"ฝัง {name}: เจอ {hit} จาก {len(X)} · สุทธิ ${real_:.3f} เป้า ${want:.3f} ต่ำกว่าเป้า {short:+.2f} เท่าของความคลาด · ค่าวิกฤตสูงผิด 1.5 เท่าเจอ {strict} · คำตอบขัดกับขอบล่างหรือผลเข้าช้า {wrong} โลก"); return wrong or strict >= NEED, missed, missed and short > .2
+        bad_, missed, weak = look(first, k) if first else (False, False, False); again = weak and not bad_ and len(first) == 200
+        if second and not again: raise SystemExit(f"STOP มีผลฝังรอบสองของ {k} ทั้งที่รอบแรกไม่มีสิทธิ์ฝังใหม่")
+        if second: bad_, missed, weak = look(second, k + "2"); ok["ฝัง " + k] = False if bad_ or missed else None if len(second) < 200 else True; continue
         if again: print("   ฝังไม่ถึงขนาด: ปรับแรงใหม่ด้วยเลขสุ่มชุดใหม่ได้หนึ่งครั้ง (plant2)")
-        ok["ฝัง " + k] = False if wrong or strict >= NEED else None if again or missed and short > .2 and not second else False if missed else None if len(X) < 200 else True
+        ok["ฝัง " + k] = False if bad_ else None if weak else False if missed else None if len(first) < 200 else True
     for k in ("แจ้งผิดรวม", "โค้ดผิด: หารสิบเท่า", "นับทุกระดับ ชุดอื่น", "นับทุกระดับ อินดิเคเตอร์", "โค้ดผิด: เข้าก่อนหนึ่งแท่ง", "ขอบล่างของคำตัดสิน"): ok.setdefault(k, None)
     for k, v in ok.items(): print(k, "·", {True: "ผ่าน", False: "ไม่ผ่าน", None: "ยังไม่ครบ"}[v])
     end = "FAIL" if False in ok.values() else "ยังไม่ครบ" if None in ok.values() else "PASS"; print("GATE", end); return end
@@ -210,11 +228,12 @@ def judged():
     """ไล่คำตัดสินของด่านกับโฟลเดอร์ผลที่แต่งขึ้น: ครบและถูก = PASS · ผิดทีละเรื่องต้องได้คำตอบตามแผน"""
     g = np.random.default_rng(5); me = code(); crit, se = 4.5, .1; want = (crit + 1.28) * se
     def rows(n, p, k=600): return [[k, *(int(v) for v in g.poisson(k * np.array(LEVELS) * p))] for _ in range(n)]
-    def nulls(n, bad=0, loose=60, bound=0, part="O"): return [dict(seed=s, code=me, bad=["c ตาม"] if s < bad else [], loose=int(s < loose), bound=bound, by={f"{part} plain 100+ วัน": v}) for s, v in enumerate(rows(n, 1.))]
-    def plant(hit, n=200, low=0., start=500000, k=1.): return [dict(seed=start + s, code=me, net=want - low * se, se=se, crit=crit * k, lo39=.1 if s < hit else -.1, late=1., answer="มีกำไรจริง" if s < hit else "บอกไม่ได้") for s in range(n)]
+    def nulls(n, bad=0, loose=60, bound=0, part="O", at=0): return [dict(seed=s, code=me, bad=["c ตาม"] if at <= s < at + bad else [], loose=int(s < loose), bound=bound, by={f"{part} plain 100+ วัน": v}) for s, v in enumerate(rows(n, 1.))]
+    def plant(hit, n=200, low=0., start=500000, k=1.): return [dict(seed=start + s, code=me, net=want - low * se, se=se, crit=crit * k, lo39=.05 if s < hit else -.1, late=1., answer="มีกำไรจริง" if s < hit else "บอกไม่ได้") for s in range(n)]
     good = {"null_O": nulls(400), "null_I": nulls(400, part="I"), "early": [dict(r, by={"O plain 100+ วัน": v}) for r, v in zip(nulls(40), rows(40, 4.))], "jump": nulls(60), **{"plant_" + k: plant(180) for k in KINDS}}; size = {k: dict(net=want) for k in (*KINDS, *(k + "2" for k in KINDS))}; end = {}
     cases = {"ถูกครบ": ({}, "PASS"), "แจ้งผิด 12": ({"null_O": nulls(400, 12)}, "PASS"), "แจ้งผิด 13": ({"null_O": nulls(400, 13)}, "FAIL"), "แจ้งผิด 13 ก่อนครบ": ({"null_O": nulls(100, 13)}, "FAIL"), "ขาดหนึ่งโลก": ({"null_I": nulls(399, part="I")}, "ยังไม่ครบ"), "โค้ดผิดหารสิบจับไม่ได้": ({"null_O": nulls(400, 0, 5), "null_I": nulls(400, 0, 5, part="I")}, "FAIL"), "ขอบล่างหลวมหนึ่งช่องต่อโลก": ({"null_I": nulls(400, bound=1, part="I")}, "FAIL"), "เข้าก่อนแท่งจับไม่ได้": ({"early": nulls(40)}, "FAIL"), "นับทุกระดับเกิน": ({"null_I": [dict(r, by={"I plain 100+ วัน": v}) for r, v in zip(nulls(400), rows(400, 3.))]}, "FAIL"),
              "ฝังเจอ 160": ({"plant_flip": plant(160)}, "PASS"), "ฝังเจอ 159 ถึงขนาด": ({"plant_flip": plant(159)}, "FAIL"), "ฝังเจอ 159 ไม่ถึงขนาด": ({"plant_flip": plant(159, low=.3)}, "ยังไม่ครบ"), "ฝังใหม่แล้วเจอ": ({"plant_flip": plant(159, low=.3), "plant2_flip": plant(170, start=600000)}, "PASS"), "ฝังใหม่ยังไม่ถึง": ({"plant_flip": plant(159, low=.3), "plant2_flip": plant(159, low=.3, start=600000)}, "FAIL"), "พลาดเกิน 40 ก่อนครบ": ({"plant_flip": plant(20, 80)}, "FAIL"), "ยังไม่ฝัง": ({"plant_trail": []}, "ยังไม่ครบ"), "ค่าวิกฤตสูงยังเจอ": ({"plant_flip": plant(180, k=.5)}, "FAIL"), "คำตอบขัดขอบล่าง": ({"plant_flip": [dict(r, lo39=-.1) for r in plant(180)]}, "FAIL"),
+             "ฝังรอบสองโดยไม่มีสิทธิ์": ({"plant_flip": plant(159), "plant2_flip": plant(170, start=600000)}, "STOP"), "แจ้งผิดคนละโลก 7 และ 6": ({"null_O": nulls(400, 7), "null_I": nulls(400, 6, part="I", at=50)}, "FAIL"), "แจ้งผิดเจ็ดโลกเดียวกัน": ({"null_O": nulls(400, 7), "null_I": nulls(400, 7, part="I")}, "PASS"), "เข้าช้าไม่กำไรแต่ตอบว่ามี": ({"plant_flip": [dict(r, late=-.1) for r in plant(180)]}, "FAIL"), "ฝังรอบสองยังไม่ครบ": ({"plant_flip": plant(159, low=.3), "plant2_flip": plant(80, 100, start=600000)}, "ยังไม่ครบ"), "เลขสุ่มซ้ำสองไฟล์": ({"null_O_b": nulls(1)}, "STOP"), "ไม่ได้รันโลกกระโดด": ({"jump": nulls(59)}, "ยังไม่ครบ"),
              "เลขสุ่มนอกชุด": ({"jump": nulls(61)}, "STOP"), "โค้ดคนละรุ่น": ({"jump": [dict(r, code="x") for r in nulls(60)]}, "STOP")}
     for name, (new, need) in cases.items():
         with tempfile.TemporaryDirectory() as d:
@@ -239,20 +258,6 @@ def selftest():
     assert R.counts is COUNTS
     with only("O"): assert R.counts([]) == FULL
     assert R.counts is COUNTS and R.sig_in1.signals is SIGNALS[3]; n = judged(); print("SELFTEST PASS · คำตัดสินที่ไล่", n, "กรณี · โค้ด", code(), "· จำนวนการทดสอบเต็ม", FULL)
-
-
-def main(a):
-    if a[0] == "--selftest": return selftest()
-    if a[0] == "judge": return 0 if judge(a[1]) == "PASS" else 1
-    R.limit_memory(8); base = Base(a[-5:]); load = lambda f: json.load(open(f, encoding="utf-8"))
-    def save(f, x):
-        with open(f, "w", encoding="utf-8") as h: json.dump(x, h, ensure_ascii=False, indent=1)
-    if a[0] == "null": each(a[4], range(int(a[2]), int(a[3])), lambda s: null(base, a[1], s))
-    elif a[0] in ("early", "jump"): each(a[3], range(int(a[1]), int(a[2])), lambda s: null(base, "O", s, a[0] == "early", a[0] == "jump"))
-    elif a[0] == "choose": x = choose(base); save(a[1], x); print(json.dumps(x, ensure_ascii=False, indent=1))
-    elif a[0] == "size": again = a[1].endswith("2"); x = fit(base, load(a[2])[a[1].rstrip("2")], 850000 if again else 800000); y = load(a[3]) if os.path.exists(a[3]) else {}; y[a[1]] = dict(x, code=code()); save(a[3], y); print(a[1], x)
-    elif a[0] == "plant": p, z = load(a[4])[a[1].rstrip("2")], load(a[5])[a[1]]; x = z["size"]; assert z["code"] == code(), "ขนาดมาจากโค้ดคนละรุ่น"; o = 600000 if a[1].endswith("2") else 500000; each(a[6], range(o + int(a[2]), o + int(a[3])), lambda s: planted(base, p, s, x))
-    else: raise SystemExit(__doc__)
 
 
 if __name__ == "__main__": sys.exit(main(sys.argv[1:]))
