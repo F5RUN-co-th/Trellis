@@ -5,7 +5,7 @@ import os, re, sys, tempfile, time
 from types import SimpleNamespace
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "..", "Scripts")]
-import defs as F, core, learn as L, sig_bars, sig_clock, sig_in1, sig_more, trades as T, market as K, worth as V_
+import defs as F, core, hold as HO, learn as L, sig_bars, sig_clock, sig_in1, sig_more, trades as T, market as K, worth as V_
 import goal_measure as GOAL
 from scipy import stats
 DAY, PRICE, END, WAIT = 1440, K.PRICE, F.END, 15                                                    # WAIT: คำสั่งรอหมดอายุเมื่อถึงการตัดสินใจรอบถัดไป (ได้ไม้ในแท่งที่ 0–13)
@@ -63,7 +63,7 @@ class Fill:
         return ok, i, D.both(i, j, "trail" if kind == "trail" else "plain", stop, t, d if kind == "target" and self.fixed else None, plan), why, d
     def __call__(self, c, stop=True, delay=0):
         """→ {1: ตาม, −1: สวน} ค่าละ (แถวสัญญาณ, แท่งเข้า, ก่อนต้นทุน, $0.39, $0.28, แท่งออก, stop) , เหตุที่ไม่ได้เข้า"""
-        q, s, z = c["dec"].astype(np.int64), c["s"], c["out"].astype(np.int64); self.fixed = c["row"] == 276                       # แถว 276: stop 1% เป้า 0.5%
+        q, s, z = c["dec"].astype(np.int64), c["s"], c["out"].astype(np.int64); self.entry = {}; self.fixed = c["row"] == 276                       # แถว 276: stop 1% เป้า 0.5%
         if c["kind"] == "limit": return self.wait(c, q, z, delay)
         if c["kind"] == "tick" and delay != 2: ok, i, R, why, d = self.early(q, z, stop, {0: 0, 3: 1, 1: 2}[delay]); row = np.flatnonzero(ok); self.dist = {1: d, -1: d}; up = s[row] > 0; mix = lambda a, b: tuple(np.where(up, x, y) for x, y in zip(R[a], R[b])); return {1: (row, i, *mix(1, -1)), -1: (row, i, *mix(-1, 1))}, why
         delay = 1 if c["kind"] == "tick" else delay                                                  # แถว 285: ช้า 1 = วินาทีที่ 8 · 2 = เปิดนาทีถัดไป · 3 = วินาทีที่ 5
@@ -76,12 +76,12 @@ class Fill:
         up = s[row] > 0; mix = lambda a, b: tuple(np.where(up, x, y) for x, y in zip(R[a], R[b])); return {1: (row, i, *mix(1, -1)), -1: (row, i, *mix(-1, 1))}, why
     def early(self, q, z, stop, k):
         """แถว 285: เติมที่ tick แรกตั้งแต่วินาทีที่ 3 5 8 (k = 0 1 2)"""
-        D = self.w.desk; E = self.w.other["early"]; a = np.searchsorted(E[0], q); assert (E[0][a] == q).all(); G = E[2][a][:, 3 * k:3 * k + 3]; i, j, why = D.open(q, z); why = np.where((D.t[i] != q) | ~np.isfinite(G[:, 0]), 1, why); ok = why == 0; i, j, G = i[ok], j[ok], G[ok]; R, d = D.early(i, j, z[ok] - q[ok], *G.T, stop); return ok, i, R, why, d
+        D = self.w.desk; E = self.w.other["early"]; a = np.searchsorted(E[0], q); assert (E[0][a] == q).all(); G = E[2][a][:, 3 * k:3 * k + 3]; i, j, why = D.open(q, z); why = np.where((D.t[i] != q) | ~np.isfinite(G[:, 0]), 1, why); ok = why == 0; i, j, G = i[ok], j[ok], G[ok]; e = D.P[0][i] * (1 + G[:, 0]); self.entry = {1: e, -1: e}; R, d = D.early(i, j, z[ok] - q[ok], *G.T, stop); return ok, i, R, why, d
     def wait(self, c, q, z, delay):
         w, D = self.w, self.w.desk; b = np.searchsorted(w.t, q); out = {}
         if "edge" not in self.memo: self.memo["edge"] = tuple(fn(np.lib.stride_tricks.sliding_window_view(np.r_[np.full(59, e), y], 60), 1) for fn, e, y in ((np.min, np.inf, w.P[2]), (np.max, -np.inf, w.P[1])))
         lo, hi = self.memo["edge"]; self.dist = {}
-        for v in (1, -1): p = (lo if v > 0 else hi)[b - 1]; at, px, e, mid = D.limit(q + delay, p, c["hold"], q + WAIT - 2, w.cap.next(q), v); k = np.flatnonzero((at >= 0) & (e < len(w.t)) & (e > at)); k = k[D.v[at[k]] > 0]; R = D.limited(at[k], px[k], e[k], mid[k], c["hold"], v); o = np.argsort(at[k], kind="stable"); self.dist[v] = T.distance(D.v[at[k]], c["hold"])[o]; out[v] = (k[o], at[k][o], *(x[o] for x in R))
+        for v in (1, -1): p = (lo if v > 0 else hi)[b - 1]; at, px, e, mid = D.limit(q + delay, p, c["hold"], q + WAIT - 2, w.cap.next(q), v); k = np.flatnonzero((at >= 0) & (e < len(w.t)) & (e > at)); k = k[D.v[at[k]] > 0]; R = D.limited(at[k], px[k], e[k], mid[k], c["hold"], v); o = np.argsort(at[k], kind="stable"); self.dist[v] = T.distance(D.v[at[k]], c["hold"])[o]; self.entry[v] = px[k][o]; out[v] = (k[o], at[k][o], *(x[o] for x in R))
         return out, np.zeros(len(q), int)
 
 
@@ -274,12 +274,12 @@ SPAN = 20 * DAY          # นาทีต่อช่วงใน system
 BLOCK = 4_000_000      # จำนวนแถวสัญญาณ × นาทีที่กางต่อครั้งใน system
 
 
-def system(w, C, W, which, fill, swing, over, delay=0):
-    """which: A = ต้นทุน + ส่วนที่ทุนต้องมี · B = ต้นทุน · C = เข้าทุกครั้งที่กำไรคาดสุทธิสองฝั่งมากกว่าศูนย์ (ใช้วัดไม้ที่ A B ข้ามเท่านั้น)
+def system(w, C, W, which, fill, swing, over, delay=0, log=None, moves=(True, True)):
+    """which: S = B ที่ถือต่อหรือสลับไม้ระหว่างถือได้ (hold.py) · log = รายการที่จะเติมช่องและการเปลี่ยนของไม้ S ทีละไม้ · moves = (ถือต่อได้, สลับได้) · A = ต้นทุน + ส่วนที่ทุนต้องมี · B = ต้นทุน · C = เข้าทุกครั้งที่กำไรคาดสุทธิสองฝั่งมากกว่าศูนย์ (ใช้วัดไม้ที่ A B ข้ามเท่านั้น)
     ระบบรวมปี 2015–2020 → ไม้ [(แท่งเข้า, แท่งออก, ทิศ, ก่อนต้นทุน, $0.39, $0.28, ช่อง, ผลสามค่าของฝั่งตรงข้าม, stop, นาทีถือตามแผนตอนเข้า)], เหตุที่ไม่เข้าต่อนาที
     ตัดก่อนเรียก decide เฉพาะนาทีที่ผลรวมสูงสุดเท่าที่เป็นไปได้ยังไม่ถึงเส้น และส่งเฉพาะช่องที่แรงสุดของครอบครัว (decide เลือกตัวเดียวกันอยู่แล้ว)
     นาทีที่ตัดก่อนได้เหตุ "กำไรคาดไม่ถึงเส้น" แม้สองฝั่งเท่ากัน หรือทุกสัญญาณถูกตัดเพราะข่าวที่ประวัติไม่พอ (ไม่เปลี่ยนไม้)"""
-    which = which[0]; risk = Risk(w, C, swing); done, miss, free, why, busy = [], {}, -1, "", []; fam = np.array([c["row"] for c in C]); rule = np.array([c["kind"] in ("flip", "trail", "target", "limit") for c in C])
+    which = which[0]; risk = Risk(w, C, swing); done, miss, free, why, busy = [], {}, -1, "", []; own, told, more = None, set(), which == "S" and any(moves); log = [] if log is None else log; fam = np.array([c["row"] for c in C]); rule = np.array([c["kind"] in ("flip", "trail", "target", "limit") for c in C])
     for Y, (mu, hold) in W.items():
         stop_here(); best = mu.max(1); v = np.where(mu[:, 1] > mu[:, 0], -1, 1); hb = np.where(v > 0, hold[:, 0], hold[:, 1]); use = np.flatnonzero(best > 0).tolist()
         for c in use: d = C[c]["dec"]; assert (d[1:] >= d[:-1]).all(), C[c]["name"]
@@ -304,20 +304,33 @@ def system(w, C, W, which, fill, swing, over, delay=0):
             e, at = (np.concatenate(x) for x in zip(*kept)); del kept; miss.update((x, "กำไรคาดไม่ถึงเส้น") for x in now[~may].tolist()); lo, hi = np.searchsorted(at, np.arange(len(now))), np.searchsorted(at, np.arange(len(now)), "right"); mode = v.tolist(); rho = lambda x, sx, y, sy: over(x, mode[x], y, mode[y], Y)
             for p in np.flatnonzero(may).tolist():
                 t = int(now[p])
-                if t < free: miss[t] = why; continue
+                held = t < free
+                if held and not (more and own and t > own.lock): miss[t] = why; continue
                 E = e[lo[p]:hi[p]].tolist(); sig = [(int(ch[y]), int(fam[ch[y]]), int(s[y]), mu[ch[y], 0], mu[ch[y], 1], int(q[y]), h[y], risk(int(ch[y]), int(q[y]), h[y])) for y in E]
                 if any(np.isinf(y[7]) for y in sig):                                                     # ข่าวใหญ่ที่ยังไม่มีประวัติพอ: ตัดช่องนั้นออก แล้วให้ช่องรองของครอบครัวเข้าแทน
                     full = np.flatnonzero((q <= t) & (end >= t)); sig = [y for y in ((int(ch[y]), int(fam[ch[y]]), int(s[y]), mu[ch[y], 0], mu[ch[y], 1], int(q[y]), h[y], risk(int(ch[y]), int(q[y]), h[y])) for y in full.tolist()) if np.isfinite(y[7])]
                 x = core.decide(sig, t, rho, float(cost[p]), which)
-                if isinstance(x, str): miss[t] = x; continue
-                y, = np.flatnonzero((ch == x[1]) & (q <= t) & (end >= t)).tolist(); d = enter_one(w, C, fill, delay, x[1], int(q[y]), int(out[y]), int(s[y]), x[0], t)
-                free, why = blocked(C[x[1]], int(q[y]), d); busy.append((t, free, why))
+                if isinstance(x, str): miss[t] = why if held else x; continue
+                y, = np.flatnonzero((ch == x[1]) & (q <= t) & (end >= t)).tolist(); c, kind, gain = x[1], C[x[1]]["kind"], x[3] + float(cost[p]); no = None
+                if held:                                                                                 # ถือไม้อยู่: ฝั่งเดียวกัน = ถือต่อ · ฝั่งตรงข้าม = สลับ (แผน §4.2)
+                    if kind == "limit": no = HO.LIMIT
+                    elif x[0] == own.side:
+                        no = HO.SIDE if not (moves[0] and own.kind in HO.TIMED and kind in HO.TIMED and out[y] > own.out) else own.extend(t, delay, c, int(q[y]), float(h[y]), int(out[y]), gain)
+                        if no is None: done[-1], free = own.trade, own.free; busy[-1] = busy[-1][0], free, why; continue
+                    elif not (moves[1] and x[3] > own.left(t)): no = HO.LESS
+                    if no: miss[t] = no; told.add(t); continue
+                d = enter_one(w, C, fill, delay, c, int(q[y]), int(out[y]), int(s[y]), x[0], t)
+                if held:
+                    if d is None or own.gone(d[0]): miss[t] = HO.NONE if d is None else HO.GONE; told.add(t); continue
+                    done[-1] = own.close(d[0], c, t)
+                free, why = blocked(C[c], int(q[y]), d); busy.append((t, free, why)); own = None
                 if d is None: miss[t] = "ไม่มีราคาหรือไม่ได้ไม้"; continue
-                done.append((*d[:6], x[1], *d[7:], float(h[y])))
+                done.append((*d[:6], c, *d[7:], float(h[y])))
+                if which == "S": own = HO.Held(w, kind, d, c, h[y], fill.entry[1 if x[0] == s[y] else -1][0] if fill.entry else w.P[0][d[0]], t, int(q[y]), float(h[y]), int(out[y]), gain); log.append(own.log)
     A = np.array([y[0] for y in busy] + [2 ** 62])                                                   # นาทีที่ตัดไว้ก่อนแต่อยู่ระหว่างถือไม้ = เหตุคือถือไม้อยู่
     for t in miss:
         k = int(np.searchsorted(A, t)) - 1
-        if k >= 0 and t < busy[k][1]: miss[t] = busy[k][2]
+        if k >= 0 and t < busy[k][1] and t not in told: miss[t] = busy[k][2]
     return done, miss
 
 
