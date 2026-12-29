@@ -216,12 +216,13 @@ def years_apart(seed=1):
 def unlike(a, b): return max(len(a), len(b)) if len(a) != len(b) else int((a != b).sum())                      # จำนวนไม้ไม่เท่ากัน = ต่างทั้งชุด
 
 
-def before_entry(w, C, cut=None):
-    """เปลี่ยน spread ทุกนาทีตั้งแต่ cut เป็นห้าเท่า: ต้นทุนที่ใช้ตัดสินใจของไม้ที่เข้าไม่เกิน cut ต้องเหมือนเดิมทั้งจำนวน เวลา และค่า (ไม้หลัง cut เปลี่ยนได้ เพราะ stop ฝั่งขายใช้ ask) · ต้นทุนจริงของไม้ที่ออกหลัง cut ต้องเปลี่ยน (ถ้าใช้ตัวนั้นตัดสินใจ = ถูกจับ)"""
-    use = fixed(C, (15, 60)); T0 = w.t[len(w.t) * 2 // 3] if cut is None else cut; sp = w.sp.copy(); sp[w.t >= T0] *= 5; V = R.World(w.t, w.P, w.V, sp, w.hours, w.other, w.cal); bad = caught = seen = first = 0
-    for c in use:
-        for v in (1, -1): a, b = feed(w, c, v, R.Fill(w)), feed(V, c, v, R.Fill(V)); p, q = ([z[(y[3] * DAY).round() <= T0] for z in y] for y in (a, b)); seen += len(p[1]); bad += unlike(p[1], q[1]) + unlike(p[3], q[3]); caught += unlike(p[6], q[6]); first += (a[3] < R.year0(2014) / DAY).sum()
-    pick = [(c, 1) for c in use if hold_of(c) == 15 and (c["dec"] % 15 == 0).any()]; a, b = board(w, pick, R.Fill(w)), board(V, pick, R.Fill(V)); p, q = ([y[z][(y[4] * DAY).round() <= T0] for z in (3, 4, 7)] for y in (a, b)); bad += unlike(p[0], q[0]) + unlike(p[1], q[1]); caught2 = unlike(p[2], q[2]); first += (a[4] < R.year0(2014) / DAY).sum(); ok = bad == 0 and caught > 0 and seen > 1000 and first == 0; print(f"ต้นทุนก่อนเข้า: ไม้ {seen:,} เปลี่ยนตามอนาคต {bad} · โค้ดผิดโดยตั้งใจ (ใช้ต้นทุนหลังออก) ถูกจับ {caught} ไม้ และ {caught2} จุดร่วม · ไม้ก่อนปี 2014 {first} ·", "PASS" if ok else "FAIL"); return ok
+def before_entry(w, C):
+    """เปลี่ยน spread ทุกนาทีตั้งแต่ cut เป็นห้าเท่า (cut = นาทีเข้าของไม้จริงสามไม้ ต้นทุนหลังออกของไม้นั้นจึงต้องเปลี่ยน): ไม้ที่เข้าไม่เกิน cut ต้องเหมือนเดิมทั้งจำนวน เวลา และต้นทุนที่ใช้ตัดสินใจ (ไม้หลัง cut เปลี่ยนได้ เพราะ stop ฝั่งขายใช้ ask)
+    โค้ดผิดโดยตั้งใจ = ใช้ต้นทุนหลังออกตัดสินใจ ต้องถูกจับทุก cut ทั้งไม้ทีละสูตรและตารางร่วม"""
+    use = fixed(C, (15, 60)); pick = [(c, 1) for c in use if hold_of(c) == 15 and (c["dec"] % 15 == 0).any()]; mins = lambda day: (day * DAY).round(); all_ = lambda V: ([feed(V, c, v, f) for f in [R.Fill(V)] for c in use for v in (1, -1)], board(V, pick, R.Fill(V))); A, B = all_(w); early = sum((x[3] < R.year0(2014) / DAY).sum() for x in A) + (B[4] < R.year0(2014) / DAY).sum(); at = mins(B[4]); ok = early == 0; bad = 0; caught = []
+    for part in (.3, .6, .9):
+        cut = at[int(part * len(at))]; sp = w.sp.copy(); sp[w.t >= cut] *= 5; A2, B2 = all_(R.World(w.t, w.P, w.V, sp, w.hours, w.other, w.cal)); same = lambda x, y, day, cols: sum(unlike(x[z][mins(x[day]) <= cut], y[z][mins(y[day]) <= cut]) for z in cols); bad += sum(same(x, y, 3, (1, 3)) for x, y in zip(A, A2)) + same(B, B2, 4, (3, 4)); caught.append((sum(same(x, y, 3, (6,)) for x, y in zip(A, A2)), same(B, B2, 4, (7,))))
+    ok &= bad == 0 and min(min(z) for z in caught) > 0; print(f"ต้นทุนก่อนเข้า: ไม้ {sum(len(x[1]) for x in A):,} ตารางร่วม {len(at):,} จุด เปลี่ยนตามอนาคต {bad} · โค้ดผิดโดยตั้งใจถูกจับ (ไม้ทีละสูตร, จุดร่วม) ต่อ cut {[tuple(map(int, z)) for z in caught]} · ไม้ก่อนปี 2014 {early} ·", "PASS" if ok else "FAIL"); return ok
 
 
 def study(w, C, rows, G, N, trades, parts=PARTS, system="", **k):
