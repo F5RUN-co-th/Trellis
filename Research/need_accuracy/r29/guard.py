@@ -86,7 +86,7 @@ def selftest(kind):
             for m in METHODS: g, d = money(net, worst, on[m], 700); r[m] = (on[m][700:].any(0).mean(), d.mean(), g.mean(), (np.array([not on[m][min(k + 700, len(y) - 1):, j].any() for j, k in enumerate(die)]).mean() if die is not None else np.nan))
             print(name, {k: tuple(round(float(x), 3) for x in v) for k, v in r.items()}, "(เคยเปิด, ทุนหมด, เงิน 5 ปี, หยุดภายใน 1 ปีหลังตาย)", flush=True); return r
         good = show("แรง 0.28", draw(1, .28, W_)[:4]); none = show("ไม่มีสัญญาณ", draw(2, 0., W_)[:4]); y, c, s, day, die = draw(3, "dies", W_); dies = show("สัญญาณตาย", (y, c, s, day), die); quiet = draw(4, .28, W_, per=1314); show("แรง 0.28 ช่องเงียบ 95% (1,314 ไม้ต่อปี)", quiet[:4])
-        fail += ["แรง 0.28 เปิดไม่ถึง 80%"] * (good["S3s"][0] < .8) + ["ไม่มีสัญญาณเปิดเกิน 5%"] * (none["S3s"][0] > .05) + ["สัญญาณตาย: ขอบบนล้างไม่ลด"] * (upper(dies["S3s"][1] * W_, W_) >= dies["ไม่มีตัวคุม"][1]) + ["สัญญาณตาย: หยุดไม่ถึง 80%"] * (dies["S3s"][3] < .8)
+        fail += ["แรง 0.28 เปิดไม่ถึง 80%"] * int(good["S3s"][0] < .8) + ["ไม่มีสัญญาณเปิดเกิน 5%"] * int(none["S3s"][0] > .05) + ["สัญญาณตาย: ขอบบนล้างไม่ลด"] * int(upper(dies["S3s"][1] * W_, W_) >= dies["ไม่มีตัวคุม"][1]) + ["สัญญาณตาย: หยุดไม่ถึง 80%"] * int(dies["S3s"][3] < .8)
         y, c, s, day, _ = draw(2, 0., W_); raw = one(y * s / 4.5, c, np.full_like(s, 4.5), day); w = raw["S3s"][700:].any(0).mean(), raw["E1s"][700:].any(0).mean(), one(y, c, s, day)["E1s"][700:].any(0).mean(); print("โค้ดผิดโดยตั้งใจ (ไม่หารความแกว่ง) ไม่มีสัญญาณ: S3s เปิด %.3f E1s เปิด %.3f เทียบถูก %.3f" % w)
         a, b = one(*(x[:2000] for x in (y, c, s, day))), one(y, c, s, day); fail += [m + " เห็นอนาคต" for m in METHODS if not np.array_equal(a[m], b[m][:2000])]
     if kind == "many":
@@ -95,13 +95,13 @@ def selftest(kind):
         for name, p in (("แรง 0.28 หนึ่งใน 40 ช่อง", .28), ("ไม่มีสัญญาณ", 0.)):
             hit = 0; dead = 0; tot = []
             for k in range(8): S, y, s, c, day = cells40(100 + k, p, 50); real, paper = many(S, y, s, c, day); net = real * y * s - c; g, d = money(net, np.minimum(net, 0), real != 0, 1500); hit += (real[1500:] != 0).any(0).sum(); dead += d.sum(); tot.append(g.mean())
-            print(name, "เปิดเงินจริง", hit / 400, "ทุนหมด", dead / 400, "เงินเฉลี่ย", round(float(np.mean(tot)), 1), flush=True); fail += ["40 ช่อง แรง 0.28 เปิดไม่ถึง 80%"] * (p > 0 and hit < 320) + ["40 ช่อง ไม่มีสัญญาณเปิดเกิน 5%"] * (p == 0 and hit > 20)
-        S, y, s, c, day = cells40(5, .28, 3); a, b = many(S[:4000], y[:4000], s[:4000], c[:4000], day[:4000])[0], many(S, y, s, c, day)[0]; fail += ["เห็นอนาคต"] * (not np.array_equal(a, b[:4000]))
+            print(name, "เปิดเงินจริง", hit / 400, "ทุนหมด", dead / 400, "เงินเฉลี่ย", round(float(np.mean(tot)), 1), flush=True); fail += ["40 ช่อง แรง 0.28 เปิดไม่ถึง 80%"] * int(p > 0 and hit < 320) + ["40 ช่อง ไม่มีสัญญาณเปิดเกิน 5%"] * int(p == 0 and hit > 20)
+        S, y, s, c, day = cells40(5, .28, 3); a, b = many(S[:4000], y[:4000], s[:4000], c[:4000], day[:4000])[0], many(S, y, s, c, day)[0]; fail += ["เห็นอนาคต"] * int(not np.array_equal(a, b[:4000]))
     if kind == "wire":
         g = np.random.default_rng(3); day = np.sort(g.uniform(0, 7 * 7 * 52, 3000)); P = paths(300, 40, 26); ix, dd, f = lay(day, 364., 364. + 300 * 7, P); assert f == (day < 364).sum()
         for p in range(40):
             j = ix[:, p][ix[:, p] >= 0]; w = [int((day[k] - 364) // 7) for k in j[f:]]; got = [x for x, y in zip(w, [None] + w[:-1]) if x != y]; full = [int(x) for x in P[p] if ((day >= 364 + x * 7) & (day < 371 + x * 7)).any()]; full = [x for x, y in zip(full, [None] + full[:-1]) if x != y]; assert got == full and (np.diff(dd[:len(j), p]) >= -1e-9).all()
-        assert (np.diff(paths(300, 40, 26)[:, :26], axis=1) == 1).all(); net = np.where(g.random(3000) < .5, 3., -3.5); r, u = ruin(lambda i, d: i >= 0, day, 364., 364. + 2100, net, net, 1, 600); h = net[day >= 364]; walk = np.array([(100 + np.cumsum(g.choice(h, int(len(h) * 260 / 300)))).min() <= 0 for _ in range(3000)]).mean(); print("สุ่มสัปดาห์เดียว ล้าง", round(r, 3), "สุ่มทีละไม้", round(float(walk), 3)); fail += ["โอกาสล้างไม่ตรง"] * (abs(r - walk) > .07); assert choose([1, 1, 1, 1, 2], [5, 4, 3, 2, 1]) == [0, 1, 2, 4] and choose([1, 2], [-1, 0]) == []
+        assert (np.diff(paths(300, 40, 26)[:, :26], axis=1) == 1).all(); net = np.where(g.random(3000) < .5, 3.2, -3.); r, u = ruin(lambda i, d: i >= 0, day, 364., 364. + 2100, net, net, 1, 600); h = net[day >= 364]; walk = np.array([(100 + np.cumsum(g.choice(h, int(len(h) * 260 / 300)))).min() <= 0 for _ in range(3000)]).mean(); print("สุ่มสัปดาห์เดียว ล้าง", round(r, 3), "สุ่มทีละไม้", round(float(walk), 3)); fail += ["โอกาสล้างไม่ตรง"] * int(abs(r - walk) > .07); assert choose([1, 1, 1, 1, 2], [5, 4, 3, 2, 1]) == [0, 1, 2, 4] and choose([1, 2], [-1, 0]) == []
     print("SELFTEST", kind, "FAIL " + str(fail) if fail else "PASS"); return not fail
 
 

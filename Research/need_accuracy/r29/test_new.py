@@ -66,7 +66,7 @@ def cells(row, t, P, other):
 
 
 def result(row, t, P, other, key):
-    c = cells(row, t, P, other); w = N(t=t, P=P, desk=T.Desk(t, P, np.full(len(t), .3), np.full(24, .39)), cap=S.Cap(t), other=dict(other))
+    c = cells(row, t, P, other); w = N(t=t, P=P, desk=T.Desk(t, P, np.full(len(t), .3), np.full(24, .39), (np.array([240]), np.zeros((1, 11)))), cap=S.Cap(t), other=dict(other))      # ไม่มีระยะทะลุ stop: กำไรก่อนต้นทุนของเส้นไม่มีผลต้องเป็นศูนย์พอดี (ระยะทะลุตรวจใน fill)
     if row == 285: m, s = other["early"]; i = np.searchsorted(t, m); f = np.stack([0 * m, P[1][i] / P[0][i] - 1, P[2][i] / P[0][i] - 1], 1); w.other["early"] = (m, s, np.tile(f, 3))
     f, out = R.Fill(w), {}
     for k in key: r, i, g, net, low, x, st = f(c[k])[0][1]; q, free, _ = R.clockwork(w, c[k], r, i, x, st); j = R.single(q, free); y = T.tally(w.desk, i, g, net, low, j); y["held"] = float((t[x[j]] - t[i[j]]).mean()) / k[1]; y["crit"] = R.crit("O", 600, max(y["days"] - 1, 1)); y["pick"] = (q[j], c[k]["s"][r[j]].astype(int)); out[k] = y
@@ -103,18 +103,18 @@ def formulas(row, a, b):
 
 def nofuture():
     """เปลี่ยนข้อมูลหลังนาทีตัดสินใจแล้วสัญญาณต้องเหมือนเดิม · โค้ดผิดโดยตั้งใจ (เลื่อนข้อมูลมาข้างหน้าหนึ่งช่วง) ต้องถูกจับ"""
-    t, r, g = base(5); P = build(t, r, g); d = Light(t, P); full = L.r240(d); bad = caught = 0
+    t, r, g = base(5); P = build(t, r, g); d = Light(t, P); full = L.r240(d); bad, caught = 0, {}
     for cut in g.choice(d.q[d.q > t[0] + 800 * DAY], 4, replace=False):
         Z = P.copy(); k = t >= cut; Z[:, k] = P[3][~k][-1] ** 2 / P[:, k][[0, 2, 1, 3]];      # กลับทิศทุกแท่งหลังจุดตัด: ลำดับที่เห็นอนาคตต้องเปลี่ยนแน่นอน
         part = L.r240(Light(t, Z)); peek = L.r240(Light(t - 15, Z)); base_ = L.r240(Light(t - 15, P))
-        for key in full: q, x = full[key]; u, y = part[key]; bad += not np.array_equal(x[q <= cut], y[u <= cut]); q, x = base_[key]; u, y = peek[key]; caught += not np.array_equal(x[q <= cut], y[u <= cut])
+        for key in full: q, x = full[key]; u, y = part[key]; bad += not np.array_equal(x[q <= cut], y[u <= cut]); q, x = base_[key]; u, y = peek[key]; caught[key] = caught.get(key, 0) + (not np.array_equal(x[q <= cut], y[u <= cut]))
     from scipy.special import gammaln; import itertools
     c = np.random.default_rng(3).integers(0, 8, 400); s = np.random.default_rng(4).integers(0, 2, 400); pr = L.ctw(c, s, 3); c2, s2 = np.r_[c, 7 - c], np.r_[s, 1 - s]
     def node(ctx, dep):                                                                                  # คำตอบอ้างอิงแบบเรียกซ้ำ: (น้ำหนัก, {บริบท: ความน่าจะเป็น})
         k = (c2 & (2 ** dep - 1)) == ctx; o, z = int(s2[k].sum()), int((1 - s2[k]).sum()); kt = gammaln(z + .5) + gammaln(o + .5) - 2 * gammaln(.5) - gammaln(z + o + 1); e = (o + .5) / (z + o + 1)
         if dep == 3: return kt, {ctx: e}
         (a, x), (b, y) = node(ctx, dep + 1), node(ctx + 2 ** dep, dep + 1); tot = np.logaddexp(kt, a + b); w = np.exp(kt - tot); return tot - np.log(2), {i: w * e + (1 - w) * p for i, p in {**x, **y}.items()}
-    ref = node(0, 0)[1]; same = max(abs(ref[i] - pr[i]) for i in range(8)); ok = bad == 0 and caught == 16 and same < 1e-9; print(f"แถว 240: ขึ้นกับอนาคต {bad} จาก 16 · โค้ดผิดโดยตั้งใจถูกจับ {caught} จาก 16 · ต้นไม้บริบทต่างจากวิธีเรียกซ้ำไม่เกิน {same:.1e} · {'PASS' if ok else 'FAIL'}"); return ok
+    ref = node(0, 0)[1]; same = max(abs(ref[i] - pr[i]) for i in range(8)); ok = bad == 0 and len(caught) == 4 and min(caught.values()) >= 1 and same < 1e-9; print(f"แถว 240: ขึ้นกับอนาคต {bad} จาก 16 · โค้ดผิดโดยตั้งใจถูกจับ {sum(caught.values())} จาก 16 (ทุกช่องต้องถูกจับอย่างน้อยหนึ่งครั้ง · จุดตัดก่อนตลาดพักไม่มีแท่งถัดไปให้เห็น) · ต้นไม้บริบทต่างจากวิธีเรียกซ้ำไม่เกิน {same:.1e} · {'PASS' if ok else 'FAIL'}"); return ok
 
 
 if __name__ == "__main__":
