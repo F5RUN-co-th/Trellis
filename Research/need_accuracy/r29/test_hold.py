@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """test_hold — ทดสอบระบบ S (r30_stronger_plan.md §5) บนราคาจำลอง · ตัวเดินทีละนาทีไม่ใช้ hold.py หรือตารางค่าสุดขั้วของ market.Paths: ไล่ทีละแท่งเอง
-usage: test_hold.py off [seed]     ข้อ 1: S ที่ปิดสองอย่าง = B ทุกไม้ทุกเหตุ ช้า 0 1 2
+usage: test_hold.py book [seed]    ข้อ 3: ไม้ของ S ทุกไม้ รวมที่ยืดหรือสลับ ตรงกับ core.Book ที่เดินทีละแท่ง
+       test_hold.py off [seed]     ข้อ 1: S ที่ปิดสองอย่าง = B ทุกไม้ทุกเหตุ ช้า 0 1 2
        test_hold.py walk [seed]    ข้อ 3: S เทียบตัวเดินทีละนาที ช้า 0 1 2 และนับว่าทุกทางของแผน §4 เกิดจริง
+       test_hold.py join [seed]    S ในระบบตัดสินร่วม: ช่อง same จากการยืดหรือสลับ ผลต่าง S − B ลำดับ และการปิดช่องที่เคยเห็นปี 2021+
        test_hold.py diff [seed]    ข้อ 6ก: ตัวตัดสินผลต่าง S − B
        test_hold.py old <โฟลเดอร์ r29 ของโค้ดก่อนเพิ่ม> [seed]    ข้อ 1: B A C B0 A0 เท่าโค้ดเดิมทุกค่า"""
 import os, pickle, subprocess, sys, time
@@ -33,9 +35,9 @@ def scan(w, i, j, e, s, level, slip, fresh):
     return j, float(P[0][j]), False, True
 
 
-def walk(w, C, W, fill, swing, over, delay=0, seen=None, ch=None):
-    """คำตอบอ้างอิงของ S: ส่งทุกสัญญาณเข้า decide ทุกนาที ถือไม้ด้วยการไล่ทีละแท่ง"""
-    seen = Counter() if seen is None else seen; ch = [] if ch is None else ch; D, m = w.desk, w.t; risk = R.Risk(w, C, swing); done, miss, z, free, why = [], {}, None, -1, ""
+def walk(w, C, W, fill, swing, over, delay=0, seen=None, ch=None, tape=None):
+    """คำตอบอ้างอิงของ S: ส่งทุกสัญญาณเข้า decide ทุกนาที ถือไม้ด้วยการไล่ทีละแท่ง · tape = คำสั่งทุกคำสั่งที่ส่ง รวมที่ไม่สำเร็จเพราะไม้เดิมออกก่อน (ให้ replay ใช้)"""
+    seen = Counter() if seen is None else seen; ch = [] if ch is None else ch; tape = [] if tape is None else tape; D, m = w.desk, w.t; risk = R.Risk(w, C, swing); done, miss, z, free, why = [], {}, None, -1, ""
     def money(p, x, price): g = p["s"] * (price - p["e"]) / p["e"] * PRICE; return g, g - p["in39"] - float(D.hf[x]), g - p["in28"] - float(D.low[x])
     def first(t): i = int(np.searchsorted(m, t + delay)); return i if i < len(m) and m[i] - t - delay <= 5 else None
     for Y, (mu, hold) in W.items():
@@ -58,25 +60,60 @@ def walk(w, C, W, fill, swing, over, delay=0, seen=None, ch=None):
                     if z["kind"] not in ("plain", "tick") or kind not in ("plain", "tick") or y[8] <= z["out"]: miss[t] = "ถือไม้อยู่ · ข้อเสนอฝั่งเดียวกันไม่ช้ากว่า"; seen["ฝั่งเดียวกันถือตามเดิม"] += 1; continue
                     j = int(np.searchsorted(m, y[8]))
                     if n is None or j <= n or j >= len(m) or not D.v[n] > 0: miss[t] = "ถือไม้อยู่ · ไม่มีราคาให้เปลี่ยน"; seen["ถือต่อไม่มีราคา"] += 1; continue
+                    o = float(w.P[0][n]); plan = y[8] - int(m[n]); far = min(2 * float(D.v[n]) * plan ** .5, 15 / PRICE); level = o - side * far * o; edge = z["e"] - side * 15 / PRICE * z["e"]; slip = float(D.slide(np.array([z["i"]]), np.array([plan]))[0]); tape.append((n, "ถือต่อ", t, side, side * max(side * level, side * edge), y[8], slip * z["e"]))
                     if gone: miss[t] = "ไม้เดิมออกก่อนสลับ"; seen["ออกก่อนถือต่อ"] += 1; continue
-                    o = float(w.P[0][n]); plan = y[8] - int(m[n]); far = min(2 * float(D.v[n]) * plan ** .5, 15 / PRICE); level = o - side * far * o; edge = z["e"] - side * 15 / PRICE * z["e"]; seen["ถือต่อ"] += 1
+                    seen["ถือต่อ"] += 1
                     if side * level < side * edge: level = edge; seen["เพดาน $15"] += 1
-                    z["x"], price, st, z["open"] = scan(w, n, j, z["e"], side, level, float(D.slide(np.array([z["i"]]), np.array([plan]))[0]), False); seen["ถือต่อแล้วชน stop" if st else "ถือต่อจนครบเวลา"] += 1; z["stop"] = max(z["stop"], side * (z["e"] - level) / z["e"] * PRICE)
+                    z["x"], price, st, z["open"] = scan(w, n, j, z["e"], side, level, slip, False); seen["ถือต่อแล้วชน stop" if st else "ถือต่อจนครบเวลา"] += 1; z["stop"] = max(z["stop"], side * (z["e"] - level) / z["e"] * PRICE)
                     done[-1] = (z["i"], z["x"], side, *money(z, z["x"], price), done[-1][6], z["stop"], done[-1][8]); z.update(out=y[8], lock=int(m[n]), gain=extra + cost, t0=t, till=y[5] + y[6]); ch[-1].append(c); free = int(m[z["x"]]) + 1 if st else min(int(m[z["x"]]), y[8]); continue
                 if extra <= max(0., z["gain"] * (z["till"] - t) / (z["till"] - z["t0"])): miss[t] = "ถือไม้อยู่ · ไม้เดิมคาดได้มากกว่า"; seen["ไม้เดิมคาดมากกว่า"] += 1; continue
             d = R.enter_one(w, C, fill, delay, c, y[5], y[8], y[2], side, t); e = float(fill.entry[1 if side == y[2] else -1][0]) if d and fill.entry else None
             if busy:
                 if d is None: miss[t] = "ถือไม้อยู่ · ไม่มีราคาให้เปลี่ยน"; seen["สลับไม่มีราคา"] += 1; continue
-                n = d[0]
+                n = d[0]; tape.append((n, "สลับ", t, side))
                 if z["x"] < n or z["x"] == n and z["open"]: miss[t] = "ไม้เดิมออกก่อนสลับ"; seen["ออกก่อนสลับ"] += 1; continue
                 done[-1] = (z["i"], n, z["s"], *money(z, n, float(w.P[0][n])), done[-1][6], z["stop"], done[-1][8]); ch[-1].append(c); seen["สลับ"] += 1; seen["สลับในแท่งที่ stop เดิมจะโดน"] += z["x"] == n
             free, why = (d[6], "ถือไม้อยู่") if d else (y[5] + 5, "มีคำสั่งรออยู่") if kind == "limit" else (-1, ""); z = None
             if d is None: miss[t] = "ไม่มีราคาหรือไม่ได้ไม้"; continue
-            e = float(w.P[0][d[0]]) if e is None else e; z = dict(i=d[0], s=side, e=e, kind=kind, x=d[1], out=y[8], lock=int(m[d[0]]), gain=extra + cost, t0=t, till=y[5] + y[6], stop=d[10], in39=d[3] - d[4] - float(D.hf[d[1]]), in28=d[3] - d[5] - float(D.low[d[1]])); z["open"] = abs(d[3] - side * (float(w.P[0][d[1]]) - e) / e * PRICE) < 1e-6
+            e = float(w.P[0][d[0]]) if e is None else e; z = dict(i=d[0], s=side, e=e, kind=kind, x=d[1], out=y[8], lock=int(m[d[0]]), gain=extra + cost, t0=t, till=y[5] + y[6], stop=d[10], in39=d[3] - d[4] - float(D.hf[d[1]]), in28=d[3] - d[5] - float(D.low[d[1]])); z["open"] = abs(d[3] - side * (float(w.P[0][d[1]]) - e) / e * PRICE) < 1e-6; end = min(int(m[d[0]]) + C[c]["hold"], int(w.cap.next(np.array([y[5]]))[0])) if kind == "limit" else y[8]; tape.append((d[0], "เข้า", side, e, kind, C[c]["row"], d[10] / PRICE, end, (int(w.cap.next(np.array([y[5]]))[0]) if kind == "flip" else y[8]) - int(m[d[0]]) if kind != "limit" else C[c]["hold"], d[1]))
             if kind == "plain":                                                                          # ไม้ที่ยังไม่เปลี่ยน: ไล่ทีละแท่งต้องได้เท่าโค้ดเดิม
                 r = scan(w, d[0], int(np.searchsorted(m, y[8])), e, side, e - side * d[10] / PRICE * e, float(D.slide(np.array([d[0]]), np.array([y[8] - int(m[d[0]])]))[0]), True); assert r[0] == d[1] and r[3] == z["open"] and abs(side * (r[1] - e) / e * PRICE - d[3]) < 1e-6, (r, d, z)
             done.append((*d[:6], c, d[10], float(y[6]))); ch.append([c])
     return done, miss
+
+
+def replay(w, tape, forget=False):
+    """เดิน core.Book ตามคำสั่งใน tape → ไม้ [(นาทีเข้า, นาทีออก, ทิศ, ก่อนต้นทุน)], เหตุที่คำสั่งไม่สำเร็จ, จำนวนต่อเหตุที่ออก · ไม้จากคำสั่งรอและแถว 285 วางเข้า Book หลังแท่งที่ได้ไม้ เพราะเข้ากลางแท่ง (แท่งนั้นตรวจแล้วใน trades.py)
+    forget = โค้ดผิดโดยตั้งใจ: ยืดเวลาแต่ไม่ย้าย stop"""
+    D, m, book, k, b, out = w.desk, w.t, core.Book(), 0, 0, []
+    def order(z): _, _, s, e, kind, row, d, end, plan, x = z; i = np.array([z[0]]); slip = float(D.slide(i, D.like(i, np.array([d])) if row == 276 and kind == "target" else np.array([plan]))[0]) * e; g = {"trail": True} if kind == "trail" else {"target": (.005 if row == 276 else d) * e} if kind == "target" else {}; return s, d * e, end, {**g, "slip": slip}
+    while k < len(tape) or book.pos:
+        if not book.pos and k < len(tape): b = max(b, tape[k][0])
+        turn = k < len(tape) and tape[k][0] == b and tape[k][1] != "เข้า" and book.pos; late = None
+        if turn:
+            z = tape[k]; k += 1
+            if z[1] == "ถือต่อ": book.turn = (z[2] - 1, z[3], 0., z[5], {"level": book.pos["e"] - z[3] * book.pos["d"] if forget else z[4], "slip": z[6]})
+            else: real = k < len(tape) and tape[k][:2] == (b, "เข้า"); q = order(tape[k]) if real else (z[3], 1., 10 ** 12, {}); late = tape[k] if real and tape[k][4] in ("limit", "tick") else None; k += real; book.turn = (z[2] - 1, *q)
+        elif k < len(tape) and tape[k][:2] == (b, "เข้า") and not book.pos:
+            z = tape[k]; k += 1; q = order(z); late = z if z[4] in ("limit", "tick") else None
+            if late is None: book.pend = (int(m[b]) - 1, *q)
+        elif not book.pos: raise SystemExit(f"BOOK FAIL คำสั่งไม่มีไม้รองรับ {tape[k]}")
+        n = len(book.done)
+        if late is None or turn: book.step((int(m[b]), *w.P[:3, b], D.path.hf[b]))
+        if late:
+            s, d, end, g = order(late); book.pos = None; del book.done[n + bool(turn):]
+            if late[9] > b: book.pos = dict(t=int(m[b]), s=s, e=late[3], d=d, end=end, out=False, tp=None, trail=None, slip=g["slip"], moved=False)
+            else: book.done.append((int(m[b]), int(m[b]), s, None, "ออกในแท่งที่ได้ไม้"))
+        b += 1
+    return book
+
+
+def books(seed):
+    w, C, W, f, sw, ov = small(seed); tape = []; tr, _ = R.system(w, C, W[False], "S", f, sw, ov); walk(w, C, W[False], f, sw, ov, 0, tape=tape); E = {(int(w.t[z[0]]), z[2]): z[3] for z in tape if z[1] == "เข้า"}; got = []
+    for forget in (False, True):
+        book = replay(w, tape, forget); mine = [(int(w.t[y[0]]), int(w.t[y[1]]), y[2]) for y in tr]; bad = [(a, y[3], d) for a, y, d in zip(mine, tr, book.done) if a != d[:3] or d[3] is not None and abs(d[3] / E[a[0], a[2]] * PRICE - y[3]) > 1e-6]; got.append(len(bad) + abs(len(mine) - len(book.done)))
+        print(f"seed {seed} {'โค้ดผิด: ยืดแต่ไม่ย้าย stop' if forget else 'S เทียบ Book'} · ไม้ {len(mine)} / {len(book.done)} ต่าง {len(bad)} · ออกเพราะ {dict(Counter(d[4] for d in book.done))} · ยืด {sum(z[1] == 'ถือต่อ' for z in tape)} สลับ {sum(z[1] == 'สลับ' for z in tape)} · ไม่สำเร็จ {dict(Counter(x[1] for x in book.miss))}", bad[:2], flush=True)
+    assert got[0] == 0 < got[1], got
 
 
 def same(a, b): return len(a) == len(b) and all(x[:3] == y[:3] and np.allclose(x[3:], y[3:], rtol=0, atol=1e-6) for x, y in zip(a, b))
@@ -127,10 +164,24 @@ def diff(seed):
     real = H.versus(D, S, B, w.desk.day[-1] / 365.25 - w.desk.day[0] / 365.25); print(f"seed {seed} วันที่ต่าง {len(u)} สัปดาห์ {week.max() + 1} · แจ้งผิดจาก {n}:", {f"{a:.6f}": hit[a] for a in hit}, "· S − B บนราคาจำลอง", real, flush=True)
     for a in (.05, .01): assert hit[a] <= n * a + 3 * (n * a * (1 - a)) ** .5, (a, hit[a])
 
+
+def join(seed):
+    import defs as F, hold as H
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "Scripts")); import ga1_open as O
+    w, C, W, f, sw, ov = small(seed); log = []; tr, miss = R.system(w, C, W[False], "S", f, sw, ov, 0, log); B, gone = R.system(w, C, W[False], "B", f, sw, ov); assert len(log) == len(tr); asked = R.minutes(C)
+    late = [c for l in log for c in l["ch"][1:]]; first = {y[6] for y in tr}; pick = next(c for c in late if c not in first) if set(late) - first else None; print("ช่องที่มีเฉพาะตอนยืดหรือสลับ", pick, flush=True)
+    c = pick if pick is not None else late[0]; D = [dict(x, same=k == c) for k, x in enumerate(C)]; s = R.score(w, tr); s.update(late=[1.]); s["net"] += 50; tag = R.V_.Tags(w); a, b = (R.judge(w, tr, miss, dict(s), fill=f, C=D, asked=asked, tags=tag, log=z) for z in (log, None)); want = sum(c in l["ch"] for l in log), sum(y[6] == c for y in tr); print("นับช่อง same จากทุกคำสั่ง / จากคำสั่งเข้าเท่านั้น", (a["same"], b["same"]), "คิดเอง", want, "คำตัดสิน", a["real"], flush=True); assert (a["same"], b["same"]) == want and want[0] > want[1]
+    v = R.versus(w, C, W[False], "S", {"S": (None, tr), "B": (None, B)}, log, f, sw, ov); n = Counter(x[1] for l in log for x in l["moves"]); r = H.versus(w.desk.day, tr, B, 2192 / 365.25); print("ผลต่าง", v, flush=True); assert v["moves"] == {k: n[k] for k in ("ถือต่อ", "สลับ")} and v["say"] == r["say"] and abs(v["39"]["total"] * 2192 / 365.25 - sum(y[4] for y in tr) + sum(y[4] for y in B)) < 1e-6 and v["left"][0] >= n["สลับ"] and v["each"]["ถือต่อ"][0] > 0 < v["each"]["สลับ"][0]
+    say = lambda x, y: O.ordered({k: dict(versus=dict(say=z)) if z else {} for k, z in zip(R.SYSTEMS, (x, None, None, y, None, None))}); assert say("ช่วยจริง", "บอกไม่ได้") == list(R.SYSTEMS) and say("ไม่ช่วย", "ช่วยจริง") == ["B", "S", "A", "S0", "B0", "A0"] and say("บอกไม่ได้", "ไม่ช่วย") == ["S", "B", "A", "B0", "S0", "A0"]
+    rows, G, N, HH = R.table(w, C); row = np.array([x["row"] for x in C]); shut = tuple(F.SEEN21); full, cut = (R.weights(G, N, HH, w.desk.days, C, False, z)[2015][0] for z in ((), shut)); k = np.isin(row, shut); print("ช่องแถว", shut, int(k.sum()), "ช่อง น้ำหนักก่อนปิด", int((full[k] > 0).sum()), "หลังปิด", int((cut[k] > 0).sum()), flush=True); assert k.any() and not cut[k].any()
+
+
 if __name__ == "__main__":
     R.limit_memory(); a = sys.argv[1:]; seeds = [int(a[-1])] if a and a[-1].isdigit() else [1, 2]; left = set(NEED)
     for n in seeds:
-        if a[0] == "off": off(n)
+        if a[0] == "book": books(n)
+        elif a[0] == "join": join(n)
+        elif a[0] == "off": off(n)
         elif a[0] == "walk": left &= walks(n)
         elif a[0] == "diff": diff(n)
         elif a[0] == "old": old(os.path.abspath(a[1]), n)

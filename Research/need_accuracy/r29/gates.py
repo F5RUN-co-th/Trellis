@@ -25,7 +25,7 @@ def old(cells):
 # ---------- 293 และการทดสอบเกณฑ์ (r29_worth_plan.md §8 ข้อ 3–8) ----------
 _z = np.maximum(np.random.default_rng(0).standard_t(5, 2_000_000) / (5 / 3) ** .5, -2.5); BASE = float(_z.mean()), float(_z.std()); del _z
 SD, SLOTS, GOLD = 4.7, np.arange(480, 6900, 62), (1., .75, 1.25)                                     # ความแกว่งต่อไม้ $ · นาทีเข้าในสัปดาห์ (ห่างกันอย่างน้อย 62 นาที ไม้จึงไม่ซ้อน) · ราคาทองสามค่าเหมือน ga1_open
-KIND = {"ระบบรวม": (2015, .01 / 8), "สูตรเดี่ยว": (2012, None)}                                      # ปีแรก, ส่วนแบ่งความผิดพลาดต่อฝั่ง (สี่ระบบ · None = ตามจำนวนช่อง)
+PART_ = R.SHARE["S"] / len(R.SYSTEMS) / 2; KIND = {"ระบบรวม": (2015, PART_), "สูตรเดี่ยว": (2012, None)}                                      # ปีแรก, ส่วนแบ่งความผิดพลาดต่อฝั่ง (ตามจำนวนระบบ · None = ตามจำนวนช่อง)
 
 
 def place(g, a, weeks, per, mean, keep=1.):
@@ -74,14 +74,14 @@ def size(per, weeks, share, k=1., over=0., find=.9):
     n = per * weeks; df = min(per, 5) * weeks - 1; q = stats.t.ppf(1 - share, df); d = brentq(lambda d: stats.nct.sf(q, df, d) - find, 0, 20); return (d * SD * k / n ** .5 + over + .39) / k - .39
 
 
-def rate(P, n, per, mean, kind="ระบบรวม", share=.01 / 8, more=False, a=0): return P.map(world, [(s, per, mean, kind, share, more) for s in range(a, a + n)], chunksize=4)
+def rate(P, n, per, mean, kind="ระบบรวม", share=PART_, more=False, a=0): return P.map(world, [(s, per, mean, kind, share, more) for s in range(a, a + n)], chunksize=4)
 
 
 def tests(n=200, pers=(4, 23)):
     """§8 ข้อ 3–8 · เส้นตรึงก่อนรัน · pers แยกรันพร้อมกันได้"""
     from multiprocessing import Pool
     import worth as V
-    bad = []; c = lambda r, k, v=True: sum(x[k] == v for x in r); W = 312; share = .01 / 8
+    bad = []; c = lambda r, k, v=True: sum(x[k] == v for x in r); W = 312; share = PART_
     def need(what, got, line, most=False): ok = got <= line if most else got >= line; print(f"{'ok  ' if ok else 'FAIL'} {what}: {got} จาก {n} (ต้อง{'ไม่เกิน' if most else 'อย่างน้อย'} {line:g})", flush=True); bad.extend([] if ok else [what])
     with Pool(int(os.environ.get("R29_POOL", 1))) as P:
         seen = []; go = lambda *a, **k: (seen.extend(r := rate(P, n, *a, **k)), r)[1]

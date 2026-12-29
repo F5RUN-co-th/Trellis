@@ -51,10 +51,11 @@ def decide(sig, now, rho, cost, system):
 class Book:
     """ไม้เดียว · step(แท่ง, ข้อเสนอ, สัญญาณออก) · แท่ง = (นาที, เปิด, สูง, ต่ำ, ครึ่ง spread) ราคากลาง
     ข้อเสนอ = (ทิศ, ระยะ stop, นาทีที่ต้องออก[, แบบ]) เหตุที่ไม่เข้า หรือ None · แบบ: target = ระยะเป้า · trail = stop เลื่อน · limit = ราคาคำสั่งรอ until = นาทีสุดท้าย hold = นาทีถือหลังได้ไม้
-    ลำดับในแท่ง: ไม้เดิมออกที่ราคาเปิด → ไม้ที่รอเข้า → stop → เป้า → เลื่อน stop (มีผลแท่งถัดไป) → รับข้อเสนอใหม่
+    turn = คำสั่งระหว่างถือไม้ (นาที, ทิศ, ระยะ stop, นาทีที่ต้องออก, แบบ): ทิศเดิม = เลื่อนเวลาออกและย้าย stop ไปที่ราคา level · ทิศตรงข้าม = ปิดแล้วเปิดไม้ใหม่ · slip ในแบบ = ระยะทะลุ stop ของไม้นั้น
+    ลำดับในแท่ง: ไม้เดิมออกที่ราคาเปิด → ถือต่อหรือสลับ → ไม้ที่รอเข้า → stop → เป้า → เลื่อน stop (มีผลแท่งถัดไป) → รับข้อเสนอใหม่
     stop และเป้านับจาก bid ของไม้ซื้อหรือ ask ของไม้ขาย · ได้ไม้จากคำสั่งรอกลางแท่ง: แท่งนั้นชน stop ได้แต่ไม่นับเป้า
     done = (เข้า, ออก, ทิศ, กำไรก่อนต้นทุน, เหตุออก) · miss = โอกาสที่ไม่ได้เข้าพร้อมเหตุ"""
-    def __init__(self, slip=0.): self.pos = self.pend = None; self.done, self.miss, self.offers, self.slip = [], [], 0, slip
+    def __init__(self, slip=0.): self.pos = self.pend = self.turn = None; self.done, self.miss, self.offers, self.slip = [], [], 0, slip
 
     def close(self, t, price, why): p = self.pos; self.done.append((p["t"], t, p["s"], p["s"] * (price - p["e"]), why)); self.pos = None
 
@@ -66,6 +67,12 @@ class Book:
             elif t >= p["end"]: self.close(t, o, "ครบเวลา")
             elif p["out"]: self.close(t, o, "สัญญาณออก")
             elif p["tp"] is not None and gain >= p["tp"] - TOUCH: self.close(t, o, "ถึงเป้า")
+        if self.turn:
+            w, s, dist, end, k = self.turn; self.turn = None; p = self.pos
+            if t - w - 1 > WAIT or t >= end: self.miss.append((w, "ไม่มีราคาให้เปลี่ยน"))
+            elif not p: self.miss.append((w, "ไม้เดิมออกก่อนสลับ"))
+            elif s == p["s"]: p.update(d=s * (p["e"] - k["level"]), end=end, moved=True, slip=k.get("slip", p["slip"]))
+            else: self.close(t, o, "สลับ"); self.pend = (w, s, dist, end, k)
         if self.pend:
             w, s, dist, end, k = self.pend; e = None
             if "limit" in k:
@@ -75,11 +82,11 @@ class Book:
             elif t - w - 1 > WAIT: self.miss.append((w, "ไม่มีราคา")); self.pend = None
             elif t >= end: self.miss.append((w, "หมดเวลาถือก่อนเข้า")); self.pend = None
             else: e = o
-            if e is not None: self.pend = None; self.pos = dict(t=t, s=s, e=e, d=dist, end=min(end, t + k.get("hold", 10 ** 9)), out=False, tp=k.get("target"), trail=dist if k.get("trail") else None)
+            if e is not None: self.pend = None; self.pos = dict(t=t, s=s, e=e, d=dist, end=min(end, t + k.get("hold", 10 ** 9)), out=False, tp=k.get("target"), trail=dist if k.get("trail") else None, slip=k.get("slip", self.slip), moved=False)
         p = self.pos
         if p:
             worst, best = (lo, hi) if p["s"] > 0 else (hi, lo)
-            if p["s"] * (worst - p["e"]) - half <= -p["d"] + TOUCH: self.close(t, p["e"] - p["s"] * (max(p["d"] - half, 0.) if p["trail"] is None else p["d"] - half) - p["s"] * self.slip, "stop")
+            if p["s"] * (worst - p["e"]) - half <= -p["d"] + TOUCH: self.close(t, p["e"] - p["s"] * (max(p["d"] - half, 0.) if p["trail"] is None and not p["moved"] else p["d"] - half) - p["s"] * p["slip"], "stop")
             elif p["tp"] is not None and not inside and p["s"] * (best - p["e"]) - half >= p["tp"] - TOUCH: self.close(t, p["e"] + p["s"] * (p["tp"] + half), "ถึงเป้า")
             elif p["trail"] is not None and not inside: p["d"] = min(p["d"], p["trail"] - p["s"] * (best - p["e"]))
         p = self.pos

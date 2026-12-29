@@ -15,13 +15,17 @@ class Held:
     def __init__(self, w, kind, d, c, plan, entry, t, q, h, out, gain):
         """d = ผลของ run29.enter_one · entry = ราคากลางตอนเข้า · t = นาทีตัดสินใจ · q = นาทีของสัญญาณ · h = เวลาถือที่ใช้คิดกำไรคาด · out = นาทีที่ต้องออก · gain = กำไรคาดก่อนต้นทุน"""
         D = w.desk; self.w, self.D, self.kind, self.e, self.out = w, D, kind, float(entry), int(out); self.i, x, self.side, g, net, low, self.free = d[:7]; self.trade = (*d[:6], c, *d[7:], float(plan))
-        self.pay = g - net - float(D.hf[x]), g - low - float(D.low[x]); self.lock = int(w.t[self.i]); self.expect(t, q, h, gain); self.log = dict(ch=[c], moves=[])
+        self.pay = g - net - float(D.hf[x]), g - low - float(D.low[x]); self.lock = int(w.t[self.i]); self.expect(t, q, h, gain); self.log = dict(ch=[c], moves=[], left=[])
 
     def expect(self, t, q, h, gain): self.gain, self.t0, self.till = float(gain), t, q + h
 
     def left(self, t):
         """กำไรคาดที่เหลือของไม้เดิม (ก่อนต้นทุน เพราะต้นทุนเข้าจ่ายไปแล้ว และขาออกต้องจ่ายไม่ว่าออกเมื่อไร)"""
         return max(self.gain * (self.till - t) / (self.till - self.t0), 0.)
+
+    def note(self, t):
+        """รายงานอย่างเดียว ไม่ใช้ตัดสินใจ: กำไรที่เหลือที่คาด เทียบกับที่ได้จริงถ้าถือตามแผน (ก่อนต้นทุน)"""
+        k = int(np.searchsorted(self.w.t, t)); self.log["left"].append((self.left(t), float(self.trade[3] - self.at(k)))) if k <= self.trade[1] else None
 
     def gone(self, k):
         """ไม้เดิมออกไปแล้วที่หรือก่อนราคาเปิดของแท่ง k ไหม · ออกที่ราคาเปิด = กำไรเท่ากับที่ราคาเปิดพอดี (stop กลางแท่งได้น้อยกว่าราคาเปิดเสมอ เป้ากลางแท่งได้มากกว่าเสมอ)"""

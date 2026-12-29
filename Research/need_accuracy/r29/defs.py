@@ -10,6 +10,9 @@ at = lambda z, h, d=WK: ("at", z, h, d)
 A, B, OUT = [], [], {}
 
 
+SEEN21 = (67, 33)                                                                                       # แถวที่คำถามเคยเห็นทองปี 2021+: 67 เคยคัดบนปี 2023–2024 · 33 ใช้กรอบเวลาคล้าย v4 (r31_exam_order.md §8) · สูตรเดี่ยวใช้สิทธิ์ข้อสอบหลักไม่ได้
+
+
 def a(rows, sig, side, var, enter, leave, data=(), tag="", todo="", fam=None, trade=True): A.append(dict(rows=rows, sig=sig, side=side, var=var, enter=enter, leave=leave, data=data, tag=tag, todo=todo, fam=fam or rows[0], trade=trade))
 def b(rows, how, var, leave, data=(), todo="", every=15, top=(5, 1), money=True): B.append(dict(rows=rows, how=how, var=var, leave=leave, data=data, todo=todo, every=every, top=top, money=money, fam=rows[0]))
 
