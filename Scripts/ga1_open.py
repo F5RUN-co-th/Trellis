@@ -15,7 +15,7 @@ test หยุดก่อนอ่านราคาเมื่อข้อม
 คำตอบใช้ราคาฐาน · ที่ −25% และ +25% ใช้กติกาของ r29_worth_plan.md §11.2 (worth.final) · ราคาอื่นเริ่มได้เมื่อราคาฐานมีตารางหลักครบ เพราะต้องรู้ว่าสูตรใดมีกำไรจริงที่ฐาน"""
 import ast, contextlib, csv, glob, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); R29 = os.path.join(ROOT, "Research", "need_accuracy", "r29"); sys.path[:0] = [R29, os.path.dirname(R29), os.path.join(ROOT, "Scripts")]
-import apart, defs, core, learn, maths, market, real, run29, worth
+import apart, defs, core, learn, maths, market, quick, real, run29, worth
 import goal_measure as G5, step5_sim as S5, thin_bars
 CARD = "Plan/TRELLIS-010_card_GA1_all_open_rows.md"
 FREEZE = "Research/need_accuracy/r29/freeze.json"
@@ -107,45 +107,52 @@ def walkers():
 
 
 def alike(a, b):
-    """ผลของ run29.system สองชุด (ไม้, เหตุ, log) เท่ากันทุกตัวเลขและชนิด"""
-    return all(len(x) == len(y) and all(repr(p) == repr(q) for p, q in zip(x.items() if isinstance(x, dict) else x, y.items() if isinstance(y, dict) else y)) for x, y in zip(a, b))
+    """ผลของ run29.system สองชุด (ไม้, เหตุ, log) เท่ากันทุกตัวเลขและชนิด · เหตุเป็น dict ที่ผู้ใช้เรียงหรือนับก่อนใช้ จึงไม่เทียบลำดับ"""
+    return all(x == y if isinstance(x, dict) else len(x) == len(y) and all(repr(p) == repr(q) for p, q in zip(x, y)) for x, y in zip(a, b))
 
 
 @contextlib.contextmanager
 def together(home, thin=False, check=False):
     """ระหว่างอยู่ใน with run29.whole เดินระบบรวมทุกรอบพร้อมกันหลาย process แล้วรับผลตามลำดับเดิม (r29_false_find_plan.md §8.8–8.9) · ทุกรอบไม่ขึ้นต่อกัน จึงได้ไม้เดิม
     ชุดแรก = C, หกระบบที่เข้าช้า 0 1 2 นาที และ versus (thin ไม่มี versus) · ชุดสอง = หกระบบแบบปิดช่อง · รอบที่ไม่ได้เตรียม หรือเตรียมแล้วไม่ถูกเรียก = หยุด
-    check = แม่เดิน S และ B0 เองระหว่างรอ แล้วเทียบกับผลของลูกทุกค่า (เฉพาะการซ้อม · ครอบน้ำหนักทั้งสองชุด · มี process เดียว = เดินก่อนแยกลูก) · เวลาและหน่วยความจำของทุกรอบอยู่ใน walks.txt"""
-    keep = run29.weights, run29.system; W, box, both = [], [None, {}, {}, 0], (True, True); names = sorted(run29.SYSTEMS, key=lambda k: "SBA".index(k[0])); note = lambda x: open(os.path.join(home, "walks.txt"), "a", encoding="utf-8").write(f"{time.strftime('%H:%M:%S', time.gmtime())} {x}\n")
+    ลูกใช้ทางลัดของ quick.py (§8.12) · check = เดิน S และ A0 ซ้ำด้วยโค้ดเดิมที่ไม่มีทางลัดเป็นสองงานแรก แล้วเทียบทุกค่า (เฉพาะการซ้อม · ครอบน้ำหนักทั้งสองชุด การถือต่อและสลับ และทางของ A) · เวลาและหน่วยความจำของทุกรอบอยู่ใน walks.txt"""
+    keep = run29.weights, run29.system; W, box, both = [], [None, {}, None, 0], (True, True); names = sorted(run29.SYSTEMS, key=lambda k: "SBA".index(k[0])); note = lambda x: open(os.path.join(home, "walks.txt"), "a", encoding="utf-8").write(f"{time.strftime('%H:%M:%S', time.gmtime())} {x}\n")
     def weights(G, N, H, days, C, clean=False, shut=(), *a, **k): r = keep[0](G, N, H, days, C, clean, shut, *a, **k); W.append((r, bool(clean), bool(shut))); return r
     def start(w, C, fill, swing, over):
         close(True); side = W[box[3]:]; box[3] = len(W); first = len(W) == 2
         if [y[1:] for y in side] != [(False, not first), (True, not first)]: raise RuntimeError(f"ลำดับของน้ำหนักไม่ตรงที่เตรียมไว้ {[y[1:] for y in W]}")
         jobs = [(k[0], k.endswith("0"), z, both) for k in names for z in ((0, 1, 2) if first else (0,))]
         if first: jobs = [("C", c, 0, both) for c in (False, True)] + sorted(jobs + ([] if thin else [("S", c, 0, m) for c in (False, True) for m in ((True, False), (False, True))]), key=lambda y: "SBA".index(y[0]))
-        def walk(j): s = time.time(); log = []; tr, miss = keep[1](w, C, side[j[1]][0], j[0], fill, swing, over, j[2], log, j[3]); return tr, miss, log, time.time() - s, apart.private()
-        twice = [("S", False, 0, both), ("B", True, 0, both)] if check and first else []; n = walkers(); note(f"เริ่ม {len(jobs)} รอบ · {n} process" + (" รวมแม่ที่เดินเทียบ" if twice else "")); box[1] = {j: k for k, j in enumerate(jobs)}; box[2] = {}
-        def mine(): box[2].update((j, walk(j)[:3]) for j in twice); note(f"แม่เดินเทียบเสร็จ · ใช้เอง {apart.private()} MB") if twice else None
-        if n == 1: mine()
-        box[0] = apart.Walks(jobs, walk, max(1, n - bool(twice)), run29, home)
-        if n > 1: mine()
+        twice = [("S", False, 0, both, "เดิม"), ("A", True, 0, both, "เดิม")] if check and first else []; jobs = twice + jobs; n = walkers(); q = box[2] = box[2] or quick.Quick(home, C)
+        for c in {c["key"]: c for c in C if c["pool"] == "I" and c["kind"] != "flip" and len(c["dec"]) > 1}.values() if first else (): fill(dict(c, dec=c["dec"][:2], s=c["s"][:2], out=c["out"][:2]))      # ตารางร่วมของ Fill สร้างก่อนแยกลูก ลูกทุกตัวใช้ชุดเดียวกัน
+        def walk(j):
+            s = time.time(); log = []; old = len(j) > 4; q.on(not old); f, sw, ov = (run29.Fill(w), None, None) if old else (fill, swing, over)
+            if old: sw, ov = run29.Swing(w), run29.Overlap(w, C, f)                                          # ของใหม่ทั้งหมด ไม่เห็นค่าที่ทางลัดเคยเก็บ
+            tr, miss = keep[1](w, C if old else q.C, side[j[1]][0], j[0], f, sw, ov, j[2], log, j[3]); u = q.used()
+            if any(u) if old else not (u[0] and u[2]): raise RuntimeError(f"งานเทียบใช้ทางลัด หรืองานปกติไม่ได้ใช้ {j} {u}")
+            return tr, miss, log, time.time() - s, apart.private()
+        note(f"เริ่ม {len(jobs)} รอบ · {n} process" + (" · สองรอบแรกเดินด้วยโค้ดเดิม" if twice else "")); box[1] = {j: k for k, j in enumerate(jobs)}; box[0] = apart.Walks(jobs, walk, n, run29, home)
+    def take(j): tr, miss, lines, z, mb = box[0].get(box[1][j]); note(f"{j[0]}{'0' if j[1] else ''} ช้า {j[2]} {'' if j[3] == both else j[3]}{' ปิดช่อง' if len(W) > 2 else ''}{' โค้ดเดิม' if len(j) > 4 else ''} · {len(tr)} ไม้ · {z:.0f} วินาที · ใช้เอง {mb} MB"); return tr, miss, lines
     def close(good):
         if box[0] is not None: x, box[0] = box[0], None; x.__exit__(None if good else True)
     def system(w, C, x, which, fill, swing, over, delay=0, log=None, moves=both):
         if len(W) != box[3]: start(w, C, fill, swing, over)
         c = [y[0] is x for y in W[-2:]]
         if sum(c) != 1 or (j := (which[0], c[1], delay, tuple(moves))) not in box[1]: raise RuntimeError(f"ระบบที่ไม่ได้เตรียมไว้ {which} ช้า {delay} {moves}")
-        tr, miss, lines, z, mb = box[0].get(box[1][j]); note(f"{j[0]}{'0' if j[1] else ''} ช้า {delay} {'' if j[3] == both else moves}{' ปิดช่อง' if len(W) > 2 else ''} · {len(tr)} ไม้ · {z:.0f} วินาที · ใช้เอง {mb} MB")
-        if j in box[2]:
-            if not alike(box[2].pop(j), (tr, miss, lines)): raise RuntimeError(f"ผลของ process ลูกไม่ตรงกับที่แม่เดินเอง {j}")
-            note(f"{which} ตรงกับที่แม่เดินเองทุกค่า")
+        tr, miss, lines = r = take(j)
+        if (*j, "เดิม") in box[1]:
+            if not alike(take((*j, "เดิม")), r): raise RuntimeError(f"ผลของทางลัดไม่ตรงกับโค้ดเดิม {j}")
+            note(f"{which} ตรงกับโค้ดเดิมทุกค่า")
         if log is not None: log.extend(lines)
         return tr, miss
     run29.weights, run29.system = weights, system; good = False
     try:
         yield; good = True
         if len(W) != 4 or box[3] != 4: raise RuntimeError(f"เดินไม่ครบสองชุด น้ำหนัก {len(W)}")
-    finally: run29.weights, run29.system = keep; close(good and sys.exc_info()[0] is None)
+    finally:
+        run29.weights, run29.system = keep
+        try: close(good and sys.exc_info()[0] is None)
+        finally: box[2] and box[2].close()
 
 
 def sources(w, C, G, N, H):
@@ -617,9 +624,9 @@ def path():
 
 def together_test(part=""):
     """เดินพร้อมกันต้องได้ผลเท่าเดินทีละรอบทุกค่า บนราคาจำลองชุดเล็กและช่องส่วนหนึ่ง · ผลที่สลับรอบหรือสลับน้ำหนัก ลูกที่ล้ม และไฟล์ stop ต้องถูกจับ · ข้อที่ลูกล้มใน answers ต้องถูกจดแล้วทำข้อถัดไป
-    part = same | thin | swap | fail แยกรันพร้อมกันได้ · ว่าง = ทั้งหมด"""
+    part = same | thin | swap | quick | fail แยกรันพร้อมกันได้ · ว่าง = ทั้งหมด"""
     import copy
-    t0 = time.time(); bad = []; ok = lambda n, c: (print("ok  " if c else "FAIL", n, f"· {time.time() - t0:.0f} วินาที", flush=True), bad.extend([] if c else [n])); w = run29.fake_world(1, effect=.15, span=1500); keep = {k: getattr(run29, k) for k in ("cells", "table", "weights", "system")}; get = apart.Walks.get; back = os.getcwd(); old = os.environ.get("GA1_WALKS"); seen = defs.SEEN21
+    t0 = time.time(); bad = []; ok = lambda n, c: (print("ok  " if c else "FAIL", n, f"· {time.time() - t0:.0f} วินาที", flush=True), bad.extend([] if c else [n])); w = run29.fake_world(1, effect=.15, span=1200); keep = {k: getattr(run29, k) for k in ("cells", "table", "weights", "system")}; get = apart.Walks.get; back = os.getcwd(); old = os.environ.get("GA1_WALKS"); seen = defs.SEEN21
     A = keep["cells"](w, (), set(sorted(run29.sig_in1.NAMES)[::60])); few = [c for k, c in enumerate(A) if k % 9 == 0 or c["row"] in seen]; few = [dict(c, id=k, **({"same": True} if k % 3 == 0 else {})) for k, c in enumerate(few)]; made = keep["table"](w, few); defs.SEEN21 = (*seen, 235)      # ช่อง same และช่องที่ปิดมีมากพอให้น้ำหนักสี่ชุดต่างกันจริง
     run29.cells = lambda *a, **k: [dict(c) for c in few]; run29.table = lambda *a, **k: (copy.deepcopy(made[0]), *made[1:]); intact = lambda: run29.system is keep["system"] and run29.weights is keep["weights"]; print("ช่อง", len(few), "จาก", len(A), f"· {time.time() - t0:.0f} วินาที", flush=True)
     def deep(x): return [deep(y) for y in (sorted(x.items(), key=repr) if isinstance(x, dict) else x)] if isinstance(x, (dict, list, tuple)) else x.tobytes() if hasattr(x, "tobytes") and getattr(x, "ndim", 0) else repr(x)
@@ -639,14 +646,22 @@ def together_test(part=""):
                 if part not in ("", "thin" if thin else "same"): continue
                 all_ = {}; run29.system = lambda w, C, x, which, *a: all_.setdefault((which, len(all_)), keep["system"](w, C, x, which, *a)); a = go(os.path.join(T, f"one{thin}"), thin); run29.system = keep["system"]; R = [repr(v[0]) for v in all_.values()]; print("ไม้ต่อรอบ", [(k[0], len(v[0])) for k, v in all_.items()], "ไฟล์", len(a[2]), flush=True)
                 ok(f"ทุกรอบมีไม้ และไม้ต่างกันทุกรอบ จึงจับการสลับได้ทุกคู่ (thin={thin}) {len(set(R))} จาก {len(R)}", len(R) == len(set(R)) == total and all(v[0] for v in all_.values()))
-                for n, check in ((1, True), (4, True), (30, False)):                                          # 1 = แม่เดินเทียบก่อนแยกลูก · 30 = ลูกส่วนใหญ่ได้รอบเดียว จึงเริ่มจาก cache ว่าง
-                    d = os.path.join(T, f"many{thin}{n}"); b = go(d, thin, n, check); lines = open(os.path.join(d, "walks.txt"), encoding="utf-8").read(); ok(f"thin={thin} {n} process ตรงทุกค่า: ผล {a[0] == b[0]} บรรทัด {a[1] == b[1]} ไฟล์ {a[2] == b[2]}", a == b); ok(f"เดิน {total} รอบ และเทียบ {2 * check} รอบ", lines.count(" ไม้ · ") == total and lines.count("ตรงกับที่แม่เดินเอง") == 2 * check and intact())
+                for n, check in ((1, True), (4, True), (30, False)):                                          # 1 = ลูกตัวเดียวรับทุกงาน · 30 = ลูกส่วนใหญ่ได้รอบเดียว จึงเริ่มจาก cache ว่าง
+                    d = os.path.join(T, f"many{thin}{n}"); b = go(d, thin, n, check); lines = open(os.path.join(d, "walks.txt"), encoding="utf-8").read(); ok(f"thin={thin} {n} process ตรงทุกค่า: ผล {a[0] == b[0]} บรรทัด {a[1] == b[1]} ไฟล์ {a[2] == b[2]}", a == b); ok(f"เดิน {total} รอบ และเทียบ {2 * check} รอบ", lines.count(" ไม้ · ") == total + 2 * check and lines.count("ตรงกับโค้ดเดิม") == 2 * check and intact())
             if part in ("", "swap"):
                 base = go(os.path.join(T, "base")); both = (True, True); kinds = {"ช้า 1 กับ 2 นาที": lambda j: (*j[:2], {1: 2, 2: 1}.get(j[2], j[2]), j[3]), "ถือต่อกับสลับ": lambda j: j if j[3] == both else (*j[:3], j[3][::-1]), "น้ำหนักสองชุดของรอบที่ไม่ได้เดินเทียบ": lambda j: j if j[2] == 0 else (j[0], not j[1], *j[2:]), "น้ำหนักสองชุดของรอบปิดช่อง A": lambda j: j if j[0] != "A" or j[2] else (j[0], not j[1], *j[2:])}
                 for name, f in kinds.items(): apart.Walks.get = swapped(f); c = go(os.path.join(T, name), n=6); ok(f"สลับ{name} ต้องเห็นว่าต่าง", base[0] != c[0])
                 apart.Walks.get = lambda self, k: (lambda z: (*z[:2], [], *z[3:]))(get(self, k)); ok("ไม่ส่ง log ของ S กลับ ต้องเห็นว่าต่าง", base[0] != go(os.path.join(T, "log"), n=6)[0])
-                apart.Walks.get = swapped(lambda j: (j[0], not j[1], *j[2:]) if j[2] == 0 and j[3] == both else j); fails("สลับน้ำหนักสองชุด", RuntimeError, "ไม่ตรงกับที่แม่เดินเอง", n=6, check=True)
-                apart.Walks.get = swapped(lambda j: ({"S": "B", "B": "S"}.get(j[0], j[0]), *j[1:])); fails("สลับ S กับ B", RuntimeError, "ไม่ตรงกับที่แม่เดินเอง", n=6, check=True); apart.Walks.get = get
+                apart.Walks.get = swapped(lambda j: (j[0], not j[1], *j[2:]) if j[2] == 0 and j[3] == both else j); fails("สลับน้ำหนักสองชุด", RuntimeError, "ไม่ตรงกับโค้ดเดิม", n=6, check=True)
+                apart.Walks.get = swapped(lambda j: ({"S": "B", "B": "S"}.get(j[0], j[0]), *j[1:])); fails("สลับ S กับ B", RuntimeError, "ไม่ตรงกับโค้ดเดิม", n=6, check=True); apart.Walks.get = get
+            if part in ("", "quick"):
+                for name, k, v in (("คีย์ของเมทริกซ์มีแค่จำนวนเสียง", "key", len), ("สองช่องใช้ไฟล์สถานะเดียวกัน", "name", lambda c, v: f"{c // 2}_{v}")):
+                    good = getattr(quick, k); setattr(quick, k, v)
+                    try: fails(name, RuntimeError, "ไม่ตรงกับโค้ดเดิม", n=6, check=True)
+                    finally: setattr(quick, k, good)
+                on = quick.Quick.on; quick.Quick.on = lambda self, fast: on(self, True)
+                try: fails("งานเทียบที่ยังใช้ทางลัด", RuntimeError, "งานเทียบใช้ทางลัด", n=1, check=True)
+                finally: quick.Quick.on = on
             if part in ("", "fail"):
                 def broken(how):
                     def system(w, C, x, which, *a):
