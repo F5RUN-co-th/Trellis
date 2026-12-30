@@ -210,6 +210,19 @@ def only_base(base, by):
     bad = [f"ที่ราคา{worth.spot(n)} ขาด: {', '.join(worth.final(x)['lack'])}" for n, x in by.items() if n != "ฐาน" and not worth.final(x)["full"]]; return " · **ถึงเป้าครบเฉพาะที่ราคาฐาน** · " + " · ".join(bad) if bad else ""
 
 
+UNMEASURED = "อัตราที่โปรแกรมบอกว่ามีกำไรทั้งที่ไม่มี วัดด้วยราคาจำลองเฉพาะสูตรที่กติกาตายตัว (r29_false_find_plan.md) · ของแถวที่ทิศมาจากการเรียน และของระบบรวมทุกตัว ไม่ได้วัดตรง ตรวจแทนด้วยการทดสอบว่าไม่เห็นข้อมูลอนาคตและการทดสอบเส้นตัด"
+
+
+def apart_lines(base):
+    """ผลเฉพาะปีที่ไม่ทับกับงานที่ใช้เลือกทิศ (run29.APART) · ไม่เปลี่ยนคำตอบ · ไม่มีไม้ก็ต้องบอก ไม่ทิ้งแถวเงียบ"""
+    out = []
+    for r in base:
+        if int(r["row"]) not in run29.APART or not int(r["n"] or 0): continue
+        cut = run29.APART[int(r["row"])]; when = f"{'กลาง' if cut % 1 else ''}ปี {int(cut)}"; about = int(r["n"]) / max(int(r["years"]), 1) * (2021 - cut)
+        out.append(f"- แถว {r['row']} {r['name']} {r['way']}: ทุกปี {dollars(float(r['net']))} ({r['n']} ไม้) · ตั้งแต่{when} " + ("ไม่มีไม้" if r["apart"] in ("", "nan") else f"{dollars(float(r['apart']))} (ราว {about:.0f} ไม้ ประมาณจากไม้ต่อปี)"))
+    return out and ["", "กำไรสุทธิเฉลี่ยต่อไม้ที่ $0.39 เฉพาะปีหลังงานวิจัยที่ใช้เลือกทิศ (ไม้น้อยและไม่มีขอบความคลาด เลขบวกไม่ได้ยืนยันกำไร · แถว 73, 90 และ 201 มาจากงานที่ช่วงปีทับกันเช่นกัน แต่ยังไม่ได้แยกปี):", *out]
+
+
 def report(out, say=print, quick=False, to=None):
     """ตารางคำตอบต่อแถวสมุด รวมสามราคา · อ่านจากไฟล์ที่เขียนแล้วเท่านั้น"""
     H = {n: home(out, n) for n, _ in PRICES if home(out, n)}; T = {n: table_of(d) for n, d in H.items()}; lost = missing(out, quick)
@@ -220,8 +233,7 @@ def report(out, say=print, quick=False, to=None):
     for n in sorted(by):
         q = by[n]; c = lambda s: sum(r["real"].startswith(s) for r in q); f = lambda r, k: float(r[k]) if r[k] not in ("", "nan") else float("nan"); ok = [r for r in q if r["days"] and int(r["days"]) >= 30]; b = max(ok, key=lambda r: f(r, "net")) if ok else None
         L.append(f"| {n} | {len(q)} | {c('มีกำไรจริง')} | {c('มีกำไร แต่')} | {c('ไม่มีกำไร')} | {c('บอกไม่ได้') + c('รายงาน')} | {sum('ตก' in r['flip'] for r in q)} | " + (" | ".join(dollars(f(b, k)) for k in ("net", "lo39", "hi28", "find")) if b else "ไม้น้อยกว่า 30 วัน | | |") + " |")
-    part = [r for r in base if r.get("apart") not in (None, "", "nan")]                              # ทิศของแถวเหล่านี้เลือกจากงานที่ใช้ช่วงปีทับกัน จึงพิมพ์ผลเฉพาะปีที่ไม่ทับคู่กัน (run29.APART) · ไม่เปลี่ยนคำตอบ
-    if part: L += ["", "ผลเฉพาะปีที่ไม่ทับกับงานที่ใช้เลือกทิศ (กำไรสุทธิเฉลี่ยต่อไม้ที่ $0.39 ไม่มีขอบความคลาด ใช้ดูประกอบ):", *(f"- แถว {r['row']} {r['name']} {r['way']}: ทุกปี {dollars(float(r['net']))} · ปีที่ไม่ทับ {dollars(float(r['apart']))}" for r in part), ""]
+    L += ["", UNMEASURED, *apart_lines(base), ""]
     for k in S["ฐาน"]["systems"]: x = S["ฐาน"]["systems"][k]; z = sys_(k); flip = verdict(f"ระบบ {k}", x["worth"], z)["flip"]; L.append(f"- ระบบ {k}: {x.get('real')}{within(x)} · ไม้ {x.get('n')}{active(x)} · สุทธิ {dollars(x.get('net'))} · {worth.first_line(x['worth'], z)}" + (" · ไม้ที่พลาดระหว่างถือดูที่ผลต่าง S − B" if k in ("S", "S0") else "") + (worth.label(flip) or only_base(x["worth"], z)) + "".join(f" · ไม้ที่ข้ามที่ราคา{worth.spot(n)}: {S[n]['systems'][k].get('skip')}" for n in S if S[n]["systems"][k].get("skip") and (n == "ฐาน" or S[n]["systems"][k]["worth"]["skip"] == G5.NO)) + f" · กำไรหายที่ไหน (คำว่าคุ้มคิดที่ ${worth.COST:g} ต่อเดือน): {x.get('where', 'บอกไม่ได้')} · กำไรต่อไม้เล็กสุดที่จับได้ 80%: {dollars(x.get('find')) or 'ไม้น้อยเกินคำนวณ'}")
     big = lambda v: f"${v:+,.0f}" if v is not None and abs(v) < 1e300 else "ไม่รู้"
     for k in ("S", "S0"):
@@ -418,7 +430,7 @@ def flow():
     g = globals(); keep = {k: g[k] for k in ("compute", "sources", "spawn", "state", "ours", "thinned", "odds")}; study, limit = maths.study, run29.limit_memory; bad = []; now = dict(how="ครบ", net=1., calls=0, state={"a": 1}, price="ฐาน", also=[], twist={}); TABLE = ("ครบ", "ข้อหนึ่งล้ม", "ปิดกลางข้อ", "ปิดก่อนเริ่มข้อแรก"); ok = lambda n, c: bad.append(n) if not c else None; P = parts_of(True); X = ["x"] * 5
     END = ("ครบ", "ล้มก่อนตาราง", "ปิดก่อนสร้างโฟลเดอร์", "ปิดระหว่างเขียนตาราง", "ปิดระหว่างเขียนไม้", "ปิดก่อนสลับชื่อ", "ข้อหนึ่งล้ม", "ปิดกลางข้อ", "ปิดก่อนเริ่มข้อแรก"); AGAIN = ("ครบ", "ล้มก่อนตาราง", "ปิดระหว่างเขียนไม้", "ข้อหนึ่งล้ม", "ปิดกลางข้อ")
     fake_worth = lambda real: worth.assess([], *(__import__("numpy").zeros(0),) * 3, ([], []), ([], []), real, 1., 2., G5.YES, None, G5.datetime(2015, 1, 1), G5.datetime(2021, 1, 1), more=False) | dict(n=10, days=50, each=1., late=1., cost=.39, gold=BASE)
-    row = lambda: {**{k: 1 for k in COLS}, "name": "c", "way": "ตาม", "row": 1, "real": "มีกำไรจริง", "n": 10, "years": 6, "days": 50, "net": now["net"], "lo39": .5, "late": None, "goal": {**{k: G5.YES for k in "23"}, "1": G5.NO}, "worth": fake_worth("มีกำไรจริง"), **now["twist"].get(now["price"], {})}
+    row = lambda: {**{k: 1 for k in COLS}, "name": "c", "way": "ตาม", "row": 1, "real": "มีกำไรจริง", "n": 10, "years": 6, "days": 50, "net": now["net"], "apart": -.25, "lo39": .5, "late": None, "goal": {**{k: G5.YES for k in "23"}, "1": G5.NO}, "worth": fake_worth("มีกำไรจริง"), **now["twist"].get(now["price"], {})}
     import hold; day = __import__("numpy").arange(4000); more = dict(moves={"ถือต่อ": 3, "สลับ": 4}, limit=5); versus = {"S": dict(where="บอกไม่ได้", find=.5, versus=dict(hold.versus(day, [(0, 7 * n, 1, 0., 1. + n % 2, 1.1 + n % 2) for n in range(40)], [], 6., .05), each={"ถือต่อ": [3, .1], "สลับ": [4, -.1]}, left=[9, 1., .5], **more)), "S0": dict(versus=dict(hold.versus(day, [], [], 6., .05), each={"ถือต่อ": [0, None], "สลับ": [0, None]}, left=[0, None, None], **more))}
     def fake_compute(args, fake, quick, say, d, also=()):
         now["calls"] += 1; os.makedirs(d); now["also"].append((now["price"], also))
@@ -466,7 +478,7 @@ def flow():
                     r = redo_(out, lost[0][0]); ok(f"{H} {again} ทำต่อแล้วไม่จบ {r}", r == 0)
                 ok(f"{H} {again} ทำต่อแล้วยังขาด", not missing(out, True)); ok(f"{H} {again} คำตอบเดิมเปลี่ยน", all(sections(out, p).get(x) == v for (p, x), v in had.items())); ok(f"{H} ตัวที่ส่งให้วินไม่ออก", len(candidates(out)) == 1); c = now["calls"]; ok(f"{H} ทำซ้ำของที่มีแล้วได้", main(["redo", *X, out, "ฐาน", P[0]]) != 0 and main(["redo", *X, out, "ฐาน", "ตารางหลัก"]) != 0 and now["calls"] == c)
             m = marked(out, P[0]); ok("ป้ายราคาทองของคำตอบ: ตัวเลขเปลี่ยนไม่ติด คำเปลี่ยนต้องติด", "ขึ้นกับ" not in m[0] and "ขึ้นกับ" in m[1]); ok("ข้ออื่นไม่ติดป้าย", not any("ขึ้นกับ" in x for x in marked(out, P[1])))
-            L = []; report(out, L.append, True, os.path.join(T, "read.md")); L = [str(x) for x in L]; ok("รายงานขาดผลเฉพาะปีที่ไม่ทับ", any(x.startswith("- แถว 1 c ตาม: ทุกปี ") and x.endswith("ปีที่ไม่ทับ +1.00") for x in L)); ok("รายงานมีผลต่าง S − B และ S0 − B0 กรณีมีไม้และไม่มีไม้", any("S ได้เงินมากกว่า B ไหม: ช่วยจริง · ต่างต่อปี $+10" in x for x in L) and any("S0 ได้เงินมากกว่า B0 ไหม: บอกไม่ได้" in x and "ไม่รู้" in x for x in L)); ok("รายงานบอกว่ากำไรหายที่ไหนและราคาอื่น", sum("กำไรหายที่ไหน" in x for x in L) == len(run29.SYSTEMS) and sum(x.startswith("- ราคา") for x in L) == 2 * (len(run29.SYSTEMS) + 1))
+            run29.APART[1] = 2018.5; L = []; report(out, L.append, True, os.path.join(T, "read.md")); L = [str(x) for x in L]; none = apart_lines([dict(row="1", name="c", way="ตาม", n="10", years="6", net="1", apart="nan")]); del run29.APART[1]; ok("รายงานขาดผลเฉพาะปีที่ไม่ทับ", "- แถว 1 c ตาม: ทุกปี +1.00 (10 ไม้) · ตั้งแต่กลางปี 2018 -0.25 (ราว 4 ไม้ ประมาณจากไม้ต่อปี)" in L); ok("ปีที่ไม่ทับไม่มีไม้แล้วหายเงียบ", none[-1].endswith("ตั้งแต่กลางปี 2018 ไม่มีไม้")); ok("รายงานขาดข้อความเรื่องอัตราที่ไม่ได้วัดตรง", UNMEASURED in L and "ระบบรวมทุกตัว ไม่ได้วัดตรง" in UNMEASURED and "การเรียน" in UNMEASURED); ok("รายงานมีผลต่าง S − B และ S0 − B0 กรณีมีไม้และไม่มีไม้", any("S ได้เงินมากกว่า B ไหม: ช่วยจริง · ต่างต่อปี $+10" in x for x in L) and any("S0 ได้เงินมากกว่า B0 ไหม: บอกไม่ได้" in x and "ไม่รู้" in x for x in L)); ok("รายงานบอกว่ากำไรหายที่ไหนและราคาอื่น", sum("กำไรหายที่ไหน" in x for x in L) == len(run29.SYSTEMS) and sum(x.startswith("- ราคา") for x in L) == 2 * (len(run29.SYSTEMS) + 1))
             ok("รายชื่อสูตรที่ส่งให้ราคาอื่นไม่ตรงตารางฐาน", {x for x in now["also"]} == {("ฐาน", ()), ("ต่ำ25", (("c", "ตาม"),)), ("สูง25", (("c", "ตาม"),))})
             alone = dict(fake_worth(worth.REAL), skip=worth.UNSEEN); few = lambda n: dict(n=n, days=n, worth=dict(alone, n=n, days=n) if n else None); full = dict(fake_worth(worth.REAL), skip=G5.YES, group={}, steady=worth.STEADY, short=0, starts=72, income=[306., 514., 722.]); sys_ = lambda x: dict(real=x["real"], worth=x, net=1., lo39=.5)
             def alone_(out, name):
