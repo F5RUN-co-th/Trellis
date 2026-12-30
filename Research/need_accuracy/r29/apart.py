@@ -30,8 +30,9 @@ class Walks:
     def _child(self):
         if self.owner is not None: self.owner.stop_here = self._stop
         for k, j in enumerate(self.jobs):
-            if os.path.exists(self._p("stop")): return
-            self._stop(); self._at("ก่อนจอง", k)
+            try: self._stop()                                                                                # ยังไม่ได้จองงาน จึงจบปกติ: แม่ดูไฟล์ stop เอง และแม่ที่ปิดงานหลังได้ผลครบจะไม่เห็นว่าลูกล้ม
+            except SystemExit: return
+            self._at("ก่อนจอง", k)
             try: os.close(os.open(self._p(f"{k}.mine"), os.O_CREAT | os.O_EXCL | os.O_WRONLY))
             except FileExistsError: continue
             self._at("หลังจอง", k)
