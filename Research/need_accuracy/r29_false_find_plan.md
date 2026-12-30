@@ -192,3 +192,40 @@
 **`st96`:** เดินต่อเพื่อวัดเวลาและ RAM ไม่นับเป็นการซ้อมสุดท้าย · หยุดด้วยไฟล์ `stop` เมื่อการซ้อมด้วยโค้ดใหม่เริ่มแล้ว เว้นแต่ราคาฐานครบหกระบบ
 
 **ข้อเสีย:** แม่ถือน้ำหนักสองชุดของ log และผลไว้นานขึ้น · การเดินซ้ำในการซ้อมใช้อีกหนึ่ง process · จุดช้าใน `run29.system` เองยังอยู่ (MB-175 ทำพร้อม SR-33)
+
+### 8.9 เดินระบบรวมพร้อมกัน (ร่าง 3 · แทนข้อ 5, 6, 7 ของ 8.8 · ข้ออื่นคงเดิม · ยังไม่แก้โค้ด)
+
+**5. ตัวแยก process (`Research/need_accuracy/r29/apart.py` ไฟล์ใหม่ ไม่ส่ง signal ใดๆ):** `ProcessPoolExecutor` ส่ง `terminate` ให้ลูกที่เหลือเมื่อลูกตัวหนึ่งตาย (`process.py` ของ Python 3.11) ขัดคำสั่งวินเรื่องห้ามส่ง signal บน .19 จึงใช้ `multiprocessing.Process` แบบ fork กับไฟล์ในโฟลเดอร์ชั่วคราวแทน
+
+```python
+class Walks:
+    def __init__(self, jobs, work, n):                 # fork n ตัว หลัง gc.collect() + gc.freeze() แล้ว unfreeze ในแม่
+    def _child(self, jobs, work):
+        run29.stop_here = self._stop                    # เดิม + มีไฟล์ d/stop หรือแม่ไม่อยู่แล้ว (getppid เปลี่ยน) = SystemExit
+        for k, j in enumerate(jobs):
+            if os.path.exists(d/stop) or not claim(k): continue      # claim = os.open(d/k.mine, O_CREAT|O_EXCL)
+            r = work(j); write(d/k.part, pickle(r)); os.replace(d/k.part, d/k.done)
+    def get(self, k):                                   # เรียกได้ครั้งเดียวต่อ k แล้วลบไฟล์
+        while True:
+            bad = any(p.exitcode not in (None, 0) for p in self.P)       # อ่านก่อนดูไฟล์ผล
+            over = all(p.exitcode is not None for p in self.P)
+            if bad: raise SystemExit("STOP ลูกล้ม …")
+            if exists(d/k.done): return unpickle
+            if over: raise SystemExit("STOP ไม่มีผลของรอบ …")
+            time.sleep(.2)
+    def close(self):                                    # สร้าง d/stop แล้ว join ทุกตัว ลบโฟลเดอร์ · เรียกใน finally เสมอ
+```
+
+- ส่งให้ลูกเฉพาะเลขรอบ ข้อมูลใหญ่มาจากหน้าที่ใช้ร่วมหลัง fork · ผลอยู่ในไฟล์ แม่จึงไม่ถือไบต์ที่ยังไม่ถูกเรียก
+- เมื่อล้ม: ลูกที่เหลือหยุดเองที่ต้นปีถัดไปของการเดิน แม่รอจนครบแล้วจบพร้อมข้อความแรก
+- `maths.force` เปลี่ยนมาใช้ตัวเดียวกัน · `gates.py` เติม `close()` และ `join()` ก่อนออกจาก `with Pool` เพื่อไม่ให้เกิด `terminate`
+
+**6. จำนวน process:** (RAM ว่างตอนแยก − 4,200 MB) ÷ 3,500 MB ไม่ต่ำกว่า 1 ไม่เกิน 4 โดยการเดินซ้ำของแม่นับเป็นหนึ่งในจำนวนนี้ · จดต่อรอบ: เวลา จำนวนไม้ และ `Private_Dirty` จาก `smaps_rollup`
+
+**7. RAM ที่คิวกันให้การซ้อม:** ยังไม่มีลูก 20,000 MB · มี process ของการซ้อมที่ `Rss` เกิน 1,000 MB ตั้งแต่สองตัว 28,000 MB · ทั้งสองแบบหักด้วยผลรวม `Pss` · อ่านไม่ได้ = ไม่หัก
+
+**พิสูจน์เพิ่มจาก 8.8:**
+- จำนวนรอบ 30 และ 26 ตรงตัว · จบปกติหรือล้มแล้ว `run29.weights` และ `run29.system` เป็นตัวเดิม
+- ลูกล้มสามแบบ: เกิดข้อผิดพลาดใน `work`, ออกทันทีด้วย `os._exit(9)`, มีไฟล์ `stop` ในโฟลเดอร์ที่รัน · ทุกแบบแม่จบพร้อมข้อความ ลูกหมดทุกตัว และไม่มี signal
+- การเดินซ้ำของแม่เปิดเฉพาะราคาจำลอง ที่ราคาฐาน และไม่ใช่แท่งบาง · การเรียก `test` ต้องไม่เปิด
+- คิว: ลองงานปลอมทั้งช่วงยังไม่มีลูก (ต้องเปิดได้หนึ่งงาน) และช่วงมีลูก (ต้องไม่เปิด)
