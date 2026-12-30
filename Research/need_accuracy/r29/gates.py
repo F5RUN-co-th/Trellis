@@ -80,7 +80,7 @@ def rate(P, n, per, mean, kind="ระบบรวม", share=PART_, more=False,
 
 def tests(n=200, pers=(4, 23)):
     """§8 ข้อ 3–8 · เส้นตรึงก่อนรัน · pers แยกรันพร้อมกันได้"""
-    from multiprocessing import Pool
+    from apart import Pool
     import worth as V
     bad = []; c = lambda r, k, v=True: sum(x[k] == v for x in r); W = 312; share = PART_
     def need(what, got, line, most=False): ok = got <= line if most else got >= line; print(f"{'ok  ' if ok else 'FAIL'} {what}: {got} จาก {n} (ต้อง{'ไม่เกิน' if most else 'อย่างน้อย'} {line:g})", flush=True); bad.extend([] if ok else [what])
@@ -122,7 +122,7 @@ def limits(zero=20000, skip=2000, W=312):
 
 def chain(cells, a, b):
     """293: ระบบที่ดีจริงไปถึงแต่ละขั้นกี่ส่วน"""
-    from multiprocessing import Pool
+    from apart import Pool
     import worth as V
     print(f"ไม้สมมติ ไม่ใช่ทอง · {b - a} ระบบต่อบรรทัด · ความแกว่ง ${SD} ต่อไม้ · ขั้นยืนยัน = วินเลือกได้แล้วยืนยันกำไรที่ $0.39 · ข้อสอบหลัก 2021–2026 แท่งเต็ม · ข้อสอบเสริม 2003–2010 แท่งบาง 70%\nถือว่าไม้ที่ข้ามผ่านทุกราคา และเข้าช้าได้กำไรเท่าเดิม สัดส่วนจึงเป็นขอบบน โดยเฉพาะ \"ถึงเป้าครบ\" ของระบบรวม\n| ชนิด | ไม้ต่อสัปดาห์ | กำไรสุทธิจริงต่อไม้ | ต่อปี | มีกำไรจริงที่ราคาฐาน | ทั้งสามราคา | วินเลือกได้ | ถึงเป้าครบ | ทุนเคยไม่พอเมื่อเผื่อ stop | สม่ำเสมอ | คุ้มที่ ${V.COST:g} | ยืนยันกำไร ข้อสอบหลัก | ข้อสอบเสริม |\n|" + "---|" * 13, flush=True)
     with Pool(int(os.environ.get("R29_POOL", 1))) as P:

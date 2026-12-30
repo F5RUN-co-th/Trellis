@@ -9,13 +9,13 @@ usage: ga1_open.py freeze <ข้อมูล 5 ช่อง> <freeze.json>     
        ga1_open.py redo <ข้อมูล 5 ช่อง> <โฟลเดอร์ผล> <ฐาน|ต่ำ25|สูง25> <ตารางหลัก|ข้อ,ข้อ>    ทำต่อเฉพาะสิ่งที่ล้ม · สิ่งที่มีคำตอบแล้วทำซ้ำไม่ได้ · ไม้และตารางไม่ตรงครั้งเดิม = หยุดโดยไม่เขียนผล
        ga1_open.py thin <ข้อมูล 5 ช่อง> <โฟลเดอร์ผล> <รอบ 1-5> <แท่งต้นแบบ 2003-2010>    ตัดแท่งบางเองตามเลขรอบ แล้วเดินกติกาเดิม
        ga1_open.py chance <โฟลเดอร์ผล>                          โอกาสผ่านขั้นยืนยันสองค่า ให้วินใช้เลือก
-       ga1_open.py --selftest | --table | --flow | --path        ตรวจการนับโอกาส | ตารางโอกาสจากไฟล์ไม้ | ไล่ทุกลำดับ เริ่ม ล้ม ทำต่อ ครบ | สูตรและระบบทุกตัวไปถึงตารางให้วินเลือก
+       ga1_open.py --selftest | --table | --flow | --path | --together        ตรวจการนับโอกาส | ตารางโอกาสจากไฟล์ไม้ | ไล่ทุกลำดับ เริ่ม ล้ม ทำต่อ ครบ | สูตรและระบบทุกตัวไปถึงตารางให้วินเลือก
 ข้อมูล 5 ช่อง = <M1> <data> <fx.npz> <ag.npz> <cot_gold.csv>
 test หยุดก่อนอ่านราคาเมื่อข้อมูล ตาราง หรือไลบรารีไม่ตรง freeze.json · คิดที่ราคาทองสามค่า (ฐาน, −25%, +25%) · เขียนผลทุกช่องลงไฟล์ก่อนพิมพ์
 คำตอบใช้ราคาฐาน · ที่ −25% และ +25% ใช้กติกาของ r29_worth_plan.md §11.2 (worth.final) · ราคาอื่นเริ่มได้เมื่อราคาฐานมีตารางหลักครบ เพราะต้องรู้ว่าสูตรใดมีกำไรจริงที่ฐาน"""
 import ast, contextlib, csv, glob, hashlib, io, json, os, re, shutil, subprocess, sys, tempfile, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); R29 = os.path.join(ROOT, "Research", "need_accuracy", "r29"); sys.path[:0] = [R29, os.path.dirname(R29), os.path.join(ROOT, "Scripts")]
-import defs, core, learn, maths, market, real, run29, worth
+import apart, defs, core, learn, maths, market, real, run29, worth
 import goal_measure as G5, step5_sim as S5, thin_bars
 CARD = "Plan/TRELLIS-010_card_GA1_all_open_rows.md"
 FREEZE = "Research/need_accuracy/r29/freeze.json"
@@ -96,7 +96,53 @@ def folders(out, n): return [os.path.join(out, n), *sorted(glob.glob(os.path.joi
 def home(out, n): return next((d for d in folders(out, n) if os.path.exists(os.path.join(d, "systems.json"))), None)                # โฟลเดอร์ที่มีตารางหลักครบของราคานั้น
 
 
-def compute(args, fake, quick, say, keep, also=()): w = real.world(*args, fake=fake); return w, *run29.whole(w, () if quick else tuple(learn.RUN), say, keep, also)[:4]
+def compute(args, fake, quick, say, keep, also=()):
+    w = real.world(*args, fake=fake)
+    with together(os.path.dirname(keep), check=fake is not None and market.PRICE == BASE): return w, *run29.whole(w, () if quick else tuple(learn.RUN), say, keep, also)[:4]
+
+
+def walkers():
+    """เดินพร้อมกันได้กี่ process ตาม RAM ที่ว่างตอนนี้ (r29_false_find_plan.md §8.9 ข้อ 6)"""
+    free = next(int(x.split()[1]) // 1024 for x in open("/proc/meminfo") if x.startswith("MemAvailable")); return int(os.environ.get("GA1_WALKS", 0)) or min(4, max(1, (free - 4200) // 3500))
+
+
+def alike(a, b):
+    """ผลของ run29.system สองชุด (ไม้, เหตุ, log) เท่ากันทุกตัวเลขและชนิด"""
+    return all(len(x) == len(y) and all(repr(p) == repr(q) for p, q in zip(x.items() if isinstance(x, dict) else x, y.items() if isinstance(y, dict) else y)) for x, y in zip(a, b))
+
+
+@contextlib.contextmanager
+def together(home, thin=False, check=False):
+    """ระหว่างอยู่ใน with run29.whole เดินระบบรวมทุกรอบพร้อมกันหลาย process แล้วรับผลตามลำดับเดิม (r29_false_find_plan.md §8.8–8.9) · ทุกรอบไม่ขึ้นต่อกัน จึงได้ไม้เดิม
+    ชุดแรก = C, หกระบบที่เข้าช้า 0 1 2 นาที และ versus (thin ไม่มี versus) · ชุดสอง = หกระบบแบบปิดช่อง · รอบที่ไม่ได้เตรียม หรือเตรียมแล้วไม่ถูกเรียก = หยุด
+    check = แม่เดิน S และ B เองระหว่างรอ แล้วเทียบกับผลของลูกทุกค่า (เฉพาะการซ้อม) · เวลาและหน่วยความจำของทุกรอบอยู่ใน walks.txt"""
+    keep = run29.weights, run29.system; W, box, both = [], [None, {}, {}, 0], (True, True); names = sorted(run29.SYSTEMS, key=lambda k: "SBA".index(k[0])); note = lambda x: open(os.path.join(home, "walks.txt"), "a", encoding="utf-8").write(f"{time.strftime('%H:%M:%S', time.gmtime())} {x}\n")
+    def weights(G, N, H, days, C, clean=False, shut=(), *a, **k): r = keep[0](G, N, H, days, C, clean, shut, *a, **k); W.append((r, bool(clean), bool(shut))); return r
+    def start(w, C, fill, swing, over):
+        close(True); side = W[box[3]:]; box[3] = len(W); first = len(W) == 2
+        if [y[1:] for y in side] != [(False, not first), (True, not first)]: raise RuntimeError(f"ลำดับของน้ำหนักไม่ตรงที่เตรียมไว้ {[y[1:] for y in W]}")
+        jobs = [(k[0], k.endswith("0"), z, both) for k in names for z in ((0, 1, 2) if first else (0,))]
+        if first: jobs = [("C", c, 0, both) for c in (False, True)] + sorted(jobs + ([] if thin else [("S", c, 0, m) for c in (False, True) for m in ((True, False), (False, True))]), key=lambda y: "SBA".index(y[0]))
+        def walk(j): s = time.time(); log = []; tr, miss = keep[1](w, C, side[j[1]][0], j[0], fill, swing, over, j[2], log, j[3]); return tr, miss, log, time.time() - s, apart.private()
+        twice = [("S", False, 0, both), ("B", False, 0, both)] if check and first else []; n = walkers(); note(f"เริ่ม {len(jobs)} รอบ · {n} process" + (" รวมแม่ที่เดินเทียบ" if twice else "")); box[0] = apart.Walks(jobs, walk, max(1, n - bool(twice)), run29, home); box[1] = {j: k for k, j in enumerate(jobs)}; box[2] = {j: walk(j)[:3] for j in twice}
+        if twice: note(f"แม่เดินเทียบเสร็จ · ใช้เอง {apart.private()} MB")
+    def close(good):
+        if box[0] is not None: x, box[0] = box[0], None; x.__exit__(None if good else True)
+    def system(w, C, x, which, fill, swing, over, delay=0, log=None, moves=both):
+        if len(W) != box[3]: start(w, C, fill, swing, over)
+        c = [y[0] is x for y in W[-2:]]
+        if sum(c) != 1 or (j := (which[0], c[1], delay, tuple(moves))) not in box[1]: raise RuntimeError(f"ระบบที่ไม่ได้เตรียมไว้ {which} ช้า {delay} {moves}")
+        tr, miss, lines, z, mb = box[0].get(box[1][j]); note(f"{j[0]}{'0' if j[1] else ''} ช้า {delay} {'' if j[3] == both else moves}{' ปิดช่อง' if len(W) > 2 else ''} · {len(tr)} ไม้ · {z:.0f} วินาที · ใช้เอง {mb} MB")
+        if j in box[2]:
+            if not alike(box[2].pop(j), (tr, miss, lines)): raise RuntimeError(f"ผลของ process ลูกไม่ตรงกับที่แม่เดินเอง {j}")
+            note(f"{j[0]} ตรงกับที่แม่เดินเองทุกค่า")
+        if log is not None: log.extend(lines)
+        return tr, miss
+    run29.weights, run29.system = weights, system; good = False
+    try:
+        yield; good = True
+        if len(W) != 4 or box[3] != 4: raise RuntimeError(f"เดินไม่ครบสองชุด น้ำหนัก {len(W)}")
+    finally: run29.weights, run29.system = keep; close(good and sys.exc_info()[0] is None)
 
 
 def sources(w, C, G, N, H):
@@ -300,7 +346,7 @@ def thinned(args, d, k, target, j, more):
     m1 = os.path.join(d, "M1"); src = lambda y: os.path.join(args[0], f"XAUUSD_M1_{y}.csv")
     if thin_bars.main([target, m1, str(k), *map(src, range(2012, 2021))]): raise SystemExit("STOP แท่งบางไม่ตรงเป้า")
     shutil.copy(src(2011), m1)
-    with open(os.path.join(d, "log.txt"), "x", encoding="utf-8") as log: run29.whole(real.world(m1, *args[1:], fake=j["fake"]), () if j["quick"] else tuple(learn.RUN), lambda x: (log.write(f"[{j['field']}] {x}\n"), log.flush()), os.path.join(d, "keep"), more, True)
+    with open(os.path.join(d, "log.txt"), "x", encoding="utf-8") as log, together(d, thin=True): run29.whole(real.world(m1, *args[1:], fake=j["fake"]), () if j["quick"] else tuple(learn.RUN), lambda x: (log.write(f"[{j['field']}] {x}\n"), log.flush()), os.path.join(d, "keep"), more, True)
     return {y: digest(os.path.join(m1, f"XAUUSD_M1_{y}.csv")) for y in range(2012, 2021)}
 
 
@@ -348,11 +394,10 @@ def pick(full, thins):
 def chances(out, reps=None):
     """ตารางให้วินเลือก (goal_system.md §1 ข้อ 2–3) · ไม่ตัดใครออก · ระบบที่ไม่มีไม้บนแท่งบาง = ไม่ผ่านทุกชุด"""
     import numpy as np
-    from concurrent.futures import ProcessPoolExecutor
     no = []; j, want = started(out), candidates(out, no); reps = reps or S5.REPS; thins = list(rounds(out).values()); full = len(thins) == S5.ROUNDS and reps == S5.REPS; base = {json.load(open(os.path.join(d, "thin.json"), encoding="utf-8"))["target"] for d in thins}
     if len(base) > 1: raise SystemExit("STOP แต่ละรอบใช้แท่งต้นแบบคนละไฟล์")
     info = json.load(open(os.path.join(home(out, "ฐาน"), "systems.json"), encoding="utf-8")); L = [f"ที่มาของทุกเลข: {j['field']} · ลองทั้งหมด {info['rows']} สูตร และ {len(run29.SYSTEMS)} ระบบรวม · โอกาสยืนยันกำไรไม่ใช้ตัดสิทธิ์ · ค่าตั้งต้นคือตัวแรก · ไม่แสดงโอกาสได้ \"ถึงเป้าครบ\" เพราะการสุ่มรายสัปดาห์ไม่รักษาลำดับปีและสภาวะ" + ("" if full else f" · **ห้ามใช้ขอเปิดขั้นยืนยัน: ชุดแท่งบาง {len(thins)} จาก {S5.ROUNDS} รอบ สุ่ม {reps} จาก {S5.REPS} ชุด**"), "ยังไม่เผื่อตลาดที่เปลี่ยนนิสัย จำนวนไม้ที่ต่างไป และช่วงที่ข้อมูลขาด · ข้อสอบเสริมรวมแท่งบาง แท่งต้นแบบ sha " + (next(iter(base))[:12] if base else "ไม่มี"), "", *[f"{i}. {y[0]}: {worth.first_line(y[5], y[7])}{y[6]}" for i, y in enumerate(want, 1)], "", "| ลำดับ | ระบบ | ข้อสอบ | คิดแบบ | หักต่อไม้ | ยืนยันกำไร | ไม่ยืนยัน | บอกไม่ได้ | จากชุด |", "|---|---|---|---|---|---|---|---|---|"]
-    with ProcessPoolExecutor(3) as pool:
+    with apart.Pool(3) as pool:
         for i, (name, f, least, first, cell, *_) in enumerate(want, 1):
             a, b = S5.datetime(first, 1, 1), S5.datetime(2021, 1, 1); shut = info.get("systems", {}).get(f[:-3], {}).get("closed") if not cell else None
             def get(d, f):
@@ -376,9 +421,8 @@ def chances(out, reps=None):
 def selftest():
     """ส่วนที่เลือกและนับของโอกาสผ่านขั้น 5 · ต้องตรงกับ step5_sim.chance เมื่อนับเฉพาะผ่าน"""
     import numpy as np
-    from concurrent.futures import ProcessPoolExecutor
     bad = []; ok = lambda n, c: (print("ok  " if c else "FAIL", n, flush=True), bad.extend([] if c else [n]))
-    with ProcessPoolExecutor(3) as pool:
+    with apart.Pool(3) as pool:
         for p in (.50, .60, .70):
             tr, op, a, b = S5.fake(p, 1, 4., 3); x = S5.arrays(tr, op, a, b); r = odds(x, x, pool, 15, S5.W5); old = {k: list(pool.map(S5._one, [(x, k, s, False) for s in range(15)])) for k in G5.BLK}
             ok(f"ไม้สมมติชนะ {p:.0%}: ความยาวเดิมต้นทุนเดียว สามช่องตรงกับ step5_sim ทุกขนาดก้อน {[tuple(v.round(2)) for v in r.values()]}", all(np.allclose(r[k], [np.mean([v[1] == v[2] == G5.YES for v in old[k]]), np.mean([v[1] == G5.NO for v in old[k]]), np.mean([v[1] != G5.NO and not v[1] == v[2] == G5.YES for v in old[k]])]) for k in r))
@@ -568,6 +612,47 @@ def path():
     print("PATH", "FAIL" if bad else "PASS", bad or ""); return 1 if bad else 0
 
 
+def together_test():
+    """เดินพร้อมกันต้องได้ผลเท่าเดินทีละรอบทุกค่า บนราคาจำลองชุดเล็ก · ผลที่สลับรอบ ลูกที่ล้ม และไฟล์ stop ต้องถูกจับ · ข้อที่ลูกล้มใน answers ต้องถูกจดแล้วทำข้อถัดไป"""
+    bad = []; ok = lambda n, c: (print("ok  " if c else "FAIL", n, flush=True), bad.extend([] if c else [n])); names = set(sorted(run29.sig_in1.NAMES)[::60]); w = run29.fake_world(1, effect=.15, span=1500); keep = {k: getattr(run29, k) for k in ("cells", "weights", "system")}; get = apart.Walks.get; back = os.getcwd(); old = os.environ.get("GA1_WALKS")
+    run29.cells = lambda w, learners=(), n=None: keep["cells"](w, learners, names); intact = lambda: run29.system is keep["system"] and run29.weights is keep["weights"]
+    def deep(x): return [deep(y) for y in (sorted(x.items(), key=repr) if isinstance(x, dict) else x)] if isinstance(x, (dict, list, tuple)) else x.tobytes() if hasattr(x, "tobytes") and getattr(x, "ndim", 0) else repr(x)
+    def go(d, thin=False, n=0, check=False):
+        """→ (ผลของ whole, บรรทัดที่พิมพ์ไม่รวมเวลา, ไฟล์ใน keep)"""
+        os.mkdir(d); say = []; os.environ["GA1_WALKS"] = str(n)
+        with together(d, thin, check) if n else contextlib.nullcontext(): r = run29.whole(w, (), lambda x: say.append(re.sub(r"\d+ วินาที", "", x)), os.path.join(d, "keep"), (), thin)
+        return r, say, {os.path.relpath(os.path.join(a, f), d): open(os.path.join(a, f), "rb").read() for a, _, F in os.walk(os.path.join(d, "keep")) for f in F}
+    def fails(name, kind, word, **k):
+        try: go(os.path.join(T, name), **k); ok(f"{name}: ต้องหยุด", False)
+        except (Exception, SystemExit) as e: ok(f"{name}: {type(e).__name__} {str(e)[:160]}", type(e) is kind and word in str(e))
+        ok(f"{name}: คืนฟังก์ชันเดิมและไม่มีโฟลเดอร์ค้าง", intact() and not glob.glob(os.path.join(T, name, "walks_*")))
+    with tempfile.TemporaryDirectory(dir=back) as T:
+        try:
+            for thin, total in ((False, 30), (True, 26)):
+                a = go(os.path.join(T, f"one{thin}"), thin); S = a[0][2]; print("ไม้", {k: len(v[1]) for k, v in S.items()}, "ถือต่อ/สลับ", {k: S[k][0].get("versus", {}).get("moves") for k in ("S", "S0")}, "ไฟล์", len(a[2]), flush=True); ok(f"ทุกระบบมีไม้ (thin={thin})", all(len(v[1]) > 0 for v in S.values()) and len(a[2]) >= 24)
+                if not thin: ok("S มีทั้งถือต่อและสลับ", all(S["S"][0]["versus"]["moves"].values()))
+                for n, check in ((1, False), (4, True), (30, False)):                                         # 30 = ลูกหนึ่งตัวต่อรอบ จึงเริ่มจาก cache ว่างทุกรอบ
+                    d = os.path.join(T, f"many{thin}{n}"); b = go(d, thin, n, check); lines = open(os.path.join(d, "walks.txt"), encoding="utf-8").read(); ok(f"thin={thin} {n} process ตรงทุกค่า: ผล {deep(a[0]) == deep(b[0])} บรรทัด {a[1] == b[1]} ไฟล์ {a[2] == b[2]}", deep(a[0]) == deep(b[0]) and a[1:] == b[1:]); ok(f"เดิน {total} รอบ และเทียบ {2 * check} รอบ", lines.count(" ไม้ · ") == total and lines.count("ตรงกับที่แม่เดินเอง") == 2 * check and intact())
+            def swapped(p, q): return lambda self, k: get(self, self.jobs.index(z) if (z := {p: q, q: p}.get(self.jobs[k][:3], self.jobs[k][:3]) + self.jobs[k][3:]) in self.jobs else k)
+            apart.Walks.get = swapped(("S", False, 1), ("S", False, 2)); c = go(os.path.join(T, "swap"), False, 4); base = go(os.path.join(T, "base"), False); ok("สลับผลเข้าช้า 1 กับ 2 นาทีต้องเห็นว่าต่าง", deep(base[0]) != deep(c[0]))
+            apart.Walks.get = swapped(("S", False, 0), ("B", False, 0)); fails("สลับ S กับ B", RuntimeError, "ไม่ตรงกับที่แม่เดินเอง", n=4, check=True); apart.Walks.get = get
+            def broken(how):
+                def system(w, C, x, which, *a):
+                    if which == "B": os._exit(9) if how == "exit" else open("stop", "w").close() if how == "stop" else (_ for _ in ()).throw(ValueError("ตั้งใจ"))
+                    return keep["system"](w, C, x, which, *a)
+                return system
+            for how, kind, word in (("exit", RuntimeError, "exit [9"), ("raise", RuntimeError, "ValueError: ตั้งใจ"), ("stop", SystemExit, "stop")):
+                was = keep["system"]; run29.system = mine = broken(how); os.chdir(T); intact = lambda: run29.system is mine and run29.weights is keep["weights"]
+                try: fails(f"ลูกล้มแบบ {how}", kind, word, n=3)
+                finally: os.chdir(back); run29.system = was
+            study = maths.study; maths.study = lambda w, C, rows, G, N, S, p, system="": [(p[0], [str(apart.Pool(3).map(lambda x: os._exit(9) if p[0] == "force" and x == 2 else x, range(4)))], 0.)]
+            try: r = answers(None, None, None, None, None, {"B": ({}, [])}, "ทดสอบ", os.path.join(T, "maths.txt"), lambda x: None, ["habit", "force", "exit"])
+            finally: maths.study = study
+            text = open(os.path.join(T, "maths.txt"), encoding="utf-8").read(); ok("ลูกของข้อหนึ่งล้ม: จดข้อนั้นแล้วทำข้อถัดไป", r == ["force"] and "== จบ exit" in text and "== ล้ม force" in text)
+        finally: apart.Walks.get = get; [setattr(run29, k, v) for k, v in keep.items()]; os.chdir(back); os.environ.pop("GA1_WALKS", None); os.environ.update({"GA1_WALKS": old} if old else {})
+    print("TOGETHER", "FAIL" if bad else "PASS", bad or ""); return 1 if bad else 0
+
+
 def power(args, out):
     import numpy as np
     w = real.world(*args); by = {}; C = run29.cells(w, tuple(learn.RUN)); [by.setdefault(r["row"], []).append(r) for r in run29.power(w, C)]
@@ -606,6 +691,7 @@ def main(a):
     if a == ["--table"]: return table_test()
     if a == ["--flow"]: return flow()
     if a == ["--path"]: return path()
+    if a == ["--together"]: return together_test()
     if a[:1] == ["test"] and len(a) == 7:
         want, got = json.load(open(os.path.join(ROOT, FREEZE), encoding="utf-8")), state(a[1:6]); bad = [f"{k}: {x}" for k in want for x in (sorted(set(want[k].items()) ^ set(got[k].items())) if isinstance(want[k], dict) else [(want[k], got[k])] if want[k] != got[k] else [])]
         if bad or set(want) != set(got) or market.PRICE != BASE: print("STOP ไม่ตรง freeze.json", bad[:10]); return 1

@@ -3,7 +3,7 @@ study(w, C, rows, G, N, trades, ส่วน) → บรรทัดคำตอ
 import os, sys, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
-import core, defs as F, exits as X, force as FO, goal_measure as GOAL, guard as GU, habit as HA, hidden as HI, learn as L, run29 as R, slope as SL, trades as T, worth as V_
+import apart, core, defs as F, exits as X, force as FO, goal_measure as GOAL, guard as GU, habit as HA, hidden as HI, learn as L, run29 as R, slope as SL, trades as T, worth as V_
 from market import DAY, PRICE
 year = lambda t: np.asarray(t).astype("M8[m]").astype("M8[Y]").astype(int) + 1970
 FIXED = {d["rows"][0] for d in F.A}; PARTS = ("habit", "slope", "force", "exit", "scale", "hidden", "guard1", "guard40", "first"); FIND = []                                      # FIND = (คำถาม, ขนาดเล็กสุดที่จับได้ 80%) · ไม่มีค่าเฉลี่ยหรือทิศ
@@ -57,9 +57,8 @@ def slope(w, C, *_):
 
 
 def force(w, C, *_, every=15, years=range(2012, 2021)):
-    from concurrent.futures import ProcessPoolExecutor; from multiprocessing import get_context
     global BENCH; BENCH = FO.Bench(w.desk, every, years, cap=w.cap); out = ["แถว 283 295 301 · แรงน้อยสุดที่ทำให้โอกาสทุนหมดเท่ากันที่ 2% (ระดับเทียบ ไม่ใช่เส้นผ่าน) เทียบออกตามเวลาที่ถือเฉลี่ยเท่ากัน"]
-    with ProcessPoolExecutor(3, mp_context=get_context("fork")) as P:                                          # ลูกถูกระบบปิด = แจ้งข้อผิดพลาด ไม่ค้าง
+    with apart.Pool(3) as P:                                                                                 # ลูกถูกระบบปิด = แจ้งข้อผิดพลาด ไม่ค้าง
         for (way, cost), lines, (word, cut) in P.map(_force, [(x, c) for c in (1, 2) for x in FO.WAYS]): out += [f"[$0.{(0, 39, 28)[cost]}] {way}: {word} · ลดแรงรวม {' '.join(f'หายครึ่ง {s:g} นาที {v:+.1%}' for s, v in cut.items())}"] + (lines if cost == 1 else [])
     return out
 
