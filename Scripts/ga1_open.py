@@ -20,6 +20,7 @@ import goal_measure as G5, step5_sim as S5, thin_bars
 CARD = "Plan/TRELLIS-010_card_GA1_all_open_rows.md"
 FREEZE = "Research/need_accuracy/r29/freeze.json"
 NEEDS = (FREEZE, "Research/need_accuracy/r29_plan.md", "Research/need_accuracy/r29_rules.md", "Research/need_accuracy/r29/slip.csv", "Research/need_accuracy/r29/in1_names.txt", "Research/need_accuracy/db1_cost.csv")                                                                                           # ไฟล์ที่ไม่ใช่ .py ซึ่ง review_gate ต้องเห็นในรายการที่ตรวจ
+GB = 20                                                                                                      # เพดานหน่วยความจำต่อ process: ซ้อมเต็มขนาดใช้ถึง 13.6 GB ก่อนเดินหกระบบ (ฑ6.360)
 PRICES = (("ฐาน", 1.), ("ต่ำ25", .75), ("สูง25", 1.25)); BASE = 4132.477
 COLS = ("id", "row", "name", "way", "pool", "signals", "none", "n", "days", "years", "week", "gross", "net", "low", "se", "sd", "crit", "lo39", "hi28", "find", "half", "ruin", "stops", "nostop", "waited", "waited_max", "chance", "vol", "same", "report", "real", "apart")
 
@@ -594,12 +595,12 @@ def redo(args, out, n, what):
 
 def main(a):
     if a[:1] == ["freeze"] and len(a) == 7: json.dump(state(a[1:6]), open(a[6], "w", encoding="utf-8", newline="\n"), ensure_ascii=False, indent=1); print("จดแล้ว", a[6]); return 0
-    if a[:1] == ["power"] and len(a) == 7: run29.limit_memory(); return power(a[1:6], a[6])
+    if a[:1] == ["power"] and len(a) == 7: run29.limit_memory(GB); return power(a[1:6], a[6])
     if a[:1] == ["fake"] and len(a) in (9, 10) and a[9:] in ([], ["quick"]): return run(a[1:6], a[6], [int(a[7]), float(a[8])], bool(a[9:]))
-    if a[:1] == ["_one"] and len(a) == 8: j = started(a[6]); run29.limit_memory(); return 3 if one(a[1:6], os.path.join(a[6], a[7]), j, also=proven(a[6], a[7])) else 0
-    if a[:1] == ["_redo"] and len(a) == 10: j = started(a[6]); run29.limit_memory(); return 3 if one(a[1:6], a[8], j, [d for d in folders(a[6], a[7]) if d != a[8]], a[9].split(",") if a[9] else None, proven(a[6], a[7])) else 0
+    if a[:1] == ["_one"] and len(a) == 8: j = started(a[6]); run29.limit_memory(GB); return 3 if one(a[1:6], os.path.join(a[6], a[7]), j, also=proven(a[6], a[7])) else 0
+    if a[:1] == ["_redo"] and len(a) == 10: j = started(a[6]); run29.limit_memory(GB); return 3 if one(a[1:6], a[8], j, [d for d in folders(a[6], a[7]) if d != a[8]], a[9].split(",") if a[9] else None, proven(a[6], a[7])) else 0
     if a[:1] == ["redo"] and len(a) == 9: return redo(a[1:6], *a[6:])
-    if a[:1] == ["thin"] and len(a) == 9: run29.limit_memory(); return thin(a[1:6], a[6], int(a[7]), a[8])
+    if a[:1] == ["thin"] and len(a) == 9: run29.limit_memory(GB); return thin(a[1:6], a[6], int(a[7]), a[8])
     if a[:1] == ["chance"] and len(a) == 2: return chances(a[1], int(os.environ.get("GA1_REPS", 0)))
     if a == ["--selftest"]: return selftest()
     if a == ["--table"]: return table_test()
