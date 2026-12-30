@@ -101,9 +101,9 @@ def compute(args, fake, quick, say, keep, also=()):
     with together(os.path.dirname(keep), check=fake is not None and market.PRICE == BASE): return w, *run29.whole(w, () if quick else tuple(learn.RUN), say, keep, also)[:4]
 
 
-def walkers():
-    """เดินพร้อมกันได้กี่ process ตาม RAM ที่ว่างตอนนี้ (r29_false_find_plan.md §8.12 ข้อ 9)"""
-    free = next(int(x.split()[1]) // 1024 for x in open("/proc/meminfo") if x.startswith("MemAvailable")); return int(os.environ.get("GA1_WALKS", 0)) or min(8, max(1, (free - 4200) // 1800))
+def walkers(old=0):
+    """เดินพร้อมกันได้กี่ process ตาม RAM ที่ว่างตอนนี้ · old = งานเทียบที่เดินด้วยโค้ดเดิม ซึ่งเก็บสถานะถือไม้ 1,500 ช่องในหน่วยความจำของตัวเอง (r29_false_find_plan.md §8.12 ข้อ 9)"""
+    free = next(int(x.split()[1]) // 1024 for x in open("/proc/meminfo") if x.startswith("MemAvailable")); return int(os.environ.get("GA1_WALKS", 0)) or min(8, max(1, (free - 4200 - 2200 * old) // 2500))
 
 
 def alike(a, b):
@@ -126,12 +126,11 @@ def together(home, thin=False, check=False):
         twice = [("S", False, 0, both, "เดิม"), ("A", True, 0, both, "เดิม")] if check and first else []; jobs = twice + jobs; q = box[2] = box[2] or quick.Quick(home, C)
         for c in {c["key"]: c for c in C if c["pool"] == "I" and c["kind"] != "flip" and len(c["dec"]) > 1}.values() if first else (): fill(dict(c, dec=c["dec"][:2], s=c["s"][:2], out=c["out"][:2]))      # ตารางร่วมของ Fill สร้างก่อนแยกลูก ลูกทุกตัวใช้ชุดเดียวกัน
         def walk(j):
-            s = time.time(); log = []; old = len(j) > 4; q.on(not old); f, sw, ov = (run29.Fill(w), None, None) if old else (fill, swing, over)
-            if old: sw, ov = run29.Swing(w), run29.Overlap(w, C, f)                                          # ของใหม่ทั้งหมด ไม่เห็นค่าที่ทางลัดเคยเก็บ
+            s = time.time(); log = []; old = len(j) > 4; q.on(not old); f = run29.Fill(w) if old else fill; sw, ov = run29.Swing(w), run29.Overlap(w, C, f)      # ค่าที่จำเริ่มว่างทุกงาน: งานเทียบไม่เห็นของที่ทางลัดเก็บ และหน่วยความจำไม่สะสมข้ามงาน
             tr, miss = keep[1](w, C if old else q.C, side[j[1]][0], j[0], f, sw, ov, j[2], log, j[3]); u = q.used()
             if any(u) if old else tr and not (u[0] and u[2]): raise RuntimeError(f"งานเทียบใช้ทางลัด หรืองานปกติไม่ได้ใช้ {j} {u}")
             return tr, miss, log, time.time() - s, apart.private()
-        n = walkers(); note(f"เริ่ม {len(jobs)} รอบ · {n} process" + (" · สองรอบแรกเดินด้วยโค้ดเดิม" if twice else "")); box[1] = {j: k for k, j in enumerate(jobs)}; box[0] = apart.Walks(jobs, walk, n, run29, home)
+        n = walkers(len(twice)); note(f"เริ่ม {len(jobs)} รอบ · {n} process" + (" · สองรอบแรกเดินด้วยโค้ดเดิม" if twice else "")); box[1] = {j: k for k, j in enumerate(jobs)}; box[0] = apart.Walks(jobs, walk, n, run29, home)
     def take(j): tr, miss, lines, z, mb = box[0].get(box[1][j]); note(f"{j[0]}{'0' if j[1] else ''} ช้า {j[2]} {'' if j[3] == both else j[3]}{' ปิดช่อง' if len(W) > 2 else ''}{' โค้ดเดิม' if len(j) > 4 else ''} · {len(tr)} ไม้ · {z:.0f} วินาที · ใช้เอง {mb} MB"); return tr, miss, lines
     def close(good):
         if box[0] is not None: x, box[0] = box[0], None; x.__exit__(None if good else True)

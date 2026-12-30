@@ -5,7 +5,7 @@
 ห้าม import ไฟล์นี้จาก run29.py หรือไฟล์ที่มันเรียก: ต้องอยู่นอกลายนิ้วมือของด่าน false_find.py · usage: quick.py --selftest"""
 import mmap, os, pickle, shutil, sys, tempfile
 import numpy as np, core, run29, voices
-KEEP, MOST, FILES = 100_000, 1500, 4096                                                                      # เมทริกซ์ที่จำ · ช่องที่เปิดไว้ (เท่ากับ run29.Overlap) · ไฟล์ที่ process นี้เปิดได้
+KEEP, MOST, FILES = 20_000, 800, 4096                                                                      # เมทริกซ์ที่จำ · ช่องที่เปิดไว้ · ไฟล์ที่ process นี้เปิดได้
 SPAN = 2 * run29.DAY                                                                                         # ขนาดการแบ่งงานของ run29.system ไม่เปลี่ยนผล
 key = lambda R: tuple(map(tuple, R))                                                                         # แยกไว้ให้ชุดทดสอบใส่โค้ดผิด
 name = lambda c, v: f"{c}_{v}"
@@ -23,7 +23,7 @@ class Quick:
     def __init__(self, home, C):
         self.d = tempfile.mkdtemp(prefix="walks_hold_", dir=home); self.plain = core.combine, run29.Overlap.pos, run29.SPAN; self.memo, self.n = {}, [0, 0]; self.C = [dict(c, dec=c["dec"].view(Keys)) for c in C]
     def on(self, fast):
-        self.n[:] = 0, 0; Keys.used[0] = 0; q = self
+        self.n[:] = 0, 0; Keys.used[0] = 0; self.memo.clear(); q = self
         core.combine, run29.Overlap.pos, run29.SPAN = (self.combine, lambda over, c, v: q.pos(over, c, v), SPAN) if fast else self.plain
         if fast and os.name == "posix":
             import resource; low, high = resource.getrlimit(resource.RLIMIT_NOFILE)
