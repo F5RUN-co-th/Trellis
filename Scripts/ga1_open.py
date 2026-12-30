@@ -717,7 +717,7 @@ def main(a):
     if a == ["--table"]: return table_test()
     if a == ["--flow"]: return flow()
     if a == ["--path"]: return path()
-    if a[:1] == ["--together"] and a[1:] in ([], ["same"], ["thin"], ["swap"], ["fail"]): return together_test(*a[1:])
+    if a[:1] == ["--together"] and a[1:] in ([], ["same"], ["thin"], ["swap"], ["quick"], ["fail"]): return together_test(*a[1:])
     if a[:1] == ["test"] and len(a) == 7:
         want, got = json.load(open(os.path.join(ROOT, FREEZE), encoding="utf-8")), state(a[1:6]); bad = [f"{k}: {x}" for k in want for x in (sorted(set(want[k].items()) ^ set(got[k].items())) if isinstance(want[k], dict) else [(want[k], got[k])] if want[k] != got[k] else [])]
         if bad or set(want) != set(got) or market.PRICE != BASE: print("STOP ไม่ตรง freeze.json", bad[:10]); return 1
