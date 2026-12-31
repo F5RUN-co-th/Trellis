@@ -30,7 +30,8 @@ import numpy as np
 import blind as B
 from blind import PRICE, WAIT, EPS, CAPS, ymin, say
 
-SUB = ("extend_capped_15", "extended_left_by_moved_stop")     # parts of "extend", not further outcomes of a minute
+SUB = ("extend_capped_15", "extended_left_by_moved_stop",      # parts of "extend", not further outcomes of a minute
+       "limit_not_extended")                                   # part of "same_side_other": would be extended if the held trade were plain, but it came from a waiting order
 WHY = ("no_offer", "limit_offer", "same_side_other", "opposite_not_better", "before_entry", "waiting_for_price",
        "no_price_switch", "no_price_extend", "old_left_before_switch", "old_left_before_extend", "offer_cannot_enter",
        "turned_off", "limit_order_waiting", "flat_no_offer", "flat_not_entered", "flat_limit_not_filled")
@@ -238,7 +239,9 @@ def run_s(M, C, W, hold, fuse, swing, fix, delay=0, Y=2015, tell="", offer=None,
             continue
         if o["d"] == pos.side:
             timed = q["kind"] == "plain" and pos.kind in (("plain",) if OPT["limitext"] else ("plain", "limit"))
-            act = "extend" if timed and int(q["out"][o["k"]]) > pos.out else "same_side_other"
+            later = int(q["out"][o["k"]]) > pos.out
+            act = "extend" if timed and later else "same_side_other"
+            count["limit_not_extended"] += bool(OPT["extend"] and not timed and later and q["kind"] == "plain" and pos.kind == "limit")
         else:
             act = "switch" if o["over"] > pos.left(m) else "opposite_not_better"
         if act in ("extend", "switch") and not OPT[act]:

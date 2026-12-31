@@ -251,11 +251,18 @@ def tests(S):
         eq(f"4.3/7 offer at {m}", n, k)
     eq("4.3/7 filled order closed by the switch", a[0], [1508, 1509, 1, 1.195 / e * P, 1.195 / e * P - .39, 1.195 / e * P - .28, 0])
     a, n, _ = play(S, M, [lim, ch(1530, 1594, 1)], [.6, 5])
-    eq("4.3/7 filled order cannot be extended", (a[0][:2], n), ([1508, 1568], dict(same_side_other=1)))
+    eq("4.3/7 filled order cannot be extended", (a[0][:2], n), ([1508, 1568], dict(same_side_other=1, limit_not_extended=1)))
+    # filled in 1508, planned out 1568: 1569 is later, 1568 and 1567 are not; an offer that is not plain does not count; nor does a held flip
+    for o, kind, k in ((1569, "plain", 1), (1568, "plain", 0), (1567, "plain", 0), (1594, "target", 0), (1594, "flip", 0), (1594, "trail", 0)):
+        n = play(S, M, [lim, ch(1530, o, 1, kind)], [.6, 5])[1]
+        eq(f"limit_not_extended, {kind} offer out {o}", n, dict(same_side_other=1, **(dict(limit_not_extended=1) if k else {})))
+    eq("limit_not_extended, held flip", play(S, market(), [ch(1500, 1560, 1, "flip"), ch(1530, 1594, 1)], [.6, 5])[1], dict(same_side_other=1))
+    eq("limit_not_extended, opposite side", play(S, M, [lim, ch(1530, 1594, -1)], [.6, .4])[1], dict(opposite_not_better=1))
+    eq("limit_not_extended, twice", play(S, M, [lim, ch(1530, 1594, 1), ch(1540, 1700, 1)], [.6, 5, 5])[1], dict(same_side_other=2, limit_not_extended=2))
     a, n, _ = play(S, M, [lim, ch(1530, 1594, 1)], [.6, 5], limitext=0)
     eq("4.3/7 other reading", (a[0][:2], n), ([1508, 1594], dict(extend=1)))
     a, n, _ = play(S, M, [lim, ch(1530, 1594, 1), ch(1540, 1600, -1)], [.6, 5, 5])
-    eq("4.3/7 filled order can still be switched", ([q[:2] for q in a], n), ([[1508, 1540], [1540, 1600]], dict(same_side_other=1, switch=1)))
+    eq("4.3/7 filled order can still be switched", ([q[:2] for q in a], n), ([[1508, 1540], [1540, 1600]], dict(same_side_other=1, limit_not_extended=1, switch=1)))
     # the first bar comes 7, 13, 14 minutes after the signal, delays 0 and 2: held from that bar, or never filled
     for d in (0, 2):
         for k, there in ((7, 1), (13, 1), (14, 0)):
@@ -427,7 +434,7 @@ def replica(M, C, W, hold, fuse, delay, V):
 
 def rnd(S, eq):
     rng = np.random.default_rng(3)
-    same = late = diff = total = most = links = fars = stops = 0
+    same = late = diff = total = most = links = fars = stops = limits = 0
     acts = {}
     ahead = 0
     for rep in range(6):
@@ -445,6 +452,18 @@ def rnd(S, eq):
             late += len(ref)
             log = []
             a, n, _ = S.run_s(M, C, W, H, fuse, sw, {}, d, log=log)
+            # the added count from the finished lists: every "same_side_other" minute, the trade held then, and the offer of that minute
+            seen, V, new = 0, S.Voices(M, C, W, H, fuse, sw, {}), {}
+            sig = sorted((int(x), c, k) for c, q in enumerate(C) for k, x in enumerate(q["dec"]))
+            for m in [m for m, w in log if w == "same_side_other"]:
+                new = {}
+                for x, c, k in sig:
+                    if m - 5 <= x <= m: new[c] = (x, k)
+                o = V(m, new)
+                r = [r for r in a if M.t[r[0]] < m][-1]
+                ny = min(z for z in M.ny if z > max(x for x, c, k in sig if c == r[6] and x <= M.t[r[0]]))
+                seen += C[r[6]]["kind"] == "limit" and C[o["c"]]["kind"] == "plain" and C[o["c"]]["out"][o["k"]] > min(M.t[r[0]] + 45, ny)
+            limits += seen != n["limit_not_extended"]
             for k, v in n.items(): acts[k] = acts.get(k, 0) + v
             total += len(a)
             most += sum(r[7] > 15 + 1e-9 for r in a)
@@ -476,6 +495,7 @@ def rnd(S, eq):
     eq("random worlds: furthest stop, bar-by-bar copy, lists that differ", fars, 0)
     eq("random worlds: left by the moved stop, bar-by-bar copy, lists that differ", stops, 0)
     eq("random worlds: stop beyond 15, broken lists of channels", [most, links], [0, 0])
+    eq("random worlds: limit_not_extended counted again from the lists, runs that differ", limits, 0)
     eq("random worlds: B trades compared", late > 500, True)
     eq("random worlds: later prices change an earlier decision", ahead, 0)
     eq("random worlds: bar-by-bar copy, lists that differ of 18", diff, 0)
@@ -513,6 +533,10 @@ MUT = {
     "deaf after the old trade left": ('pos.wait = 1 << 60 if OPT["leftwait"] else -1', "pos.wait = 1 << 60"),
     "extension brings back a trade that has left": ("if gone or pos.over:", "if gone:"),
     "offer that cannot enter closes the held trade": ('            pos.wait = -1 if OPT["cannot"] else until - 1\n', '            pos.wait = -1; pos.free = m + 1\n'),
+    "limit_not_extended also for the same exit": ('later = int(q["out"][o["k"]]) > pos.out', 'later = int(q["out"][o["k"]]) >= pos.out'),
+    "limit_not_extended for every held kind": ('q["kind"] == "plain" and pos.kind == "limit")', 'q["kind"] == "plain")'),
+    "limit_not_extended for every offer": ('later and q["kind"] == "plain" and pos.kind', 'later and pos.kind'),
+    "limit_not_extended without looking at the exit": ('not timed and later and', 'not timed and'),
     "filled waiting order extended": ('("plain",) if OPT["limitext"] else ("plain", "limit")', '("plain", "limit")'),
     "filled waiting order never switched": ('act = "switch" if o["over"] > pos.left(m) else', 'act = "switch" if o["over"] > pos.left(m) and pos.kind != "limit" else'),
     "15 dollar limit dropped": ("stop = max(ref - share * M.O[i], v * E -", "stop = max(ref - share * M.O[i], -1e9 + v * E -"),
