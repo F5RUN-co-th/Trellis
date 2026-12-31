@@ -90,7 +90,7 @@ def runs(src, moved, slip, *data):
     for k, tr in S.items():
         old = got["systems"][k]; late, sh = old["late"][0], S[PAIR[k]]; run, r = one(M, D, k, tr, late, False, sh, own=True); a, b = old["worth"], r["worth"]                            # ค่าที่คิดใหม่ต้องเท่ากับที่การซ้อมเก็บไว้
         check(k + " เทียบผลซ้อมที่เก็บไว้", [(x, old[x], r[x]) for x in ("n", "days", "net", "lo39", "hi28", "find") if x in r] + [("lo39", old["lo39"], r["lo39"]), ("chance", a["chance"], b["chance"])] + [(x, str(a[x]), str(json.loads(json.dumps(b[x])))) for x in ("y1", "y5", "short", "broke", "other", "steady", "full")] + [(x, a[x], b[x]) for x in ("low_closed", "low_stop", "each")] + [(g, a["group"][g]["lo"], b["group"][g]["lo"]) for g in a["group"]])
-        for n, q in (("39", run["file39"]), ("28", run["file28"])): check(f"{k} ไฟล์ {n}", [("ไม้", True, bool(np.array_equal(q, table(os.path.join(src, "keep", f"{k}_{n}", "trades.csv")))))])
+        for n, q in (("39", run["file39"]), ("28", run["file28"])): old_ = table(os.path.join(src, "keep", f"{k}_{n}", "trades.csv")); far = np.abs(q - old_).max(0) if q.shape == old_.shape else np.full(9, np.inf); print(k, "ไฟล์", n, "ต่างสุดต่อช่อง", far.tolist(), flush=True); check(f"{k} ไฟล์ {n}", [("ไม้", True, bool((far <= 2e-6).all()))])                    # stop ที่เก็บไว้มีหกตำแหน่ง แย่สุดจึงปัดต่างได้หลักสุดท้าย
         say("ระบบ", k, r["real"])
         if k not in moved: continue
         E = J.edges(D, run); say("เส้น", len(E)); up = max(-r["lo39"], 0) + 1
