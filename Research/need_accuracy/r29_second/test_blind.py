@@ -302,6 +302,24 @@ M = flat(); M.L[1450] = P - 1; M.L[1500] = P - 5; M.L[1513] = P - 2
 eq("waiting order, on time and late", [lates(M, ch("limit", [1500], [0]), d)[0][1] for d in (0, 1)], [1500, 1513])
 M.L[1513] = P; M.L[1514] = P - 2
 eq("late waiting order still ends at +13", len(lates(M, ch("limit", [1500], [0]), 1)), 0)
+# no bars from the signal on: the order (60-bar low P-1) is alive until 1513, however late the first bar comes; other kinds wait 5 minutes
+for d in (0, 2):
+    for k, there in ((7, 1), (13, 1), (14, 0)):
+        M = flat(gone=range(1500, 1500 + k)); M.L[1450] = P - 1; i = int(np.searchsorted(M.t, 1500 + k + START)); M.L[i] = P - 2
+        r = lates(M, ch("limit", [1500], [0]), d)
+        # filled at P-1.195 inside the first bar, held 30 minutes, closed at P
+        eq(f"waiting order, first bar {k} minutes after the signal, late {d}", [(int(M.t[a[1]]) - START, int(M.t[a[2]]) - START, a[3]) for a in r],
+           [(1500 + k, 1530 + k, 1.195 / (P - 1.195) * P)] if there else [])
+        eq(f"plain order there, late {d}", len(lates(M, ch("plain", [1500], [1560]), d)), int(k - d <= 5))
+        B.OPT["limitwait"] = 1
+        eq(f"waiting order, first bar {k}, late {d}, other reading", len(lates(M, ch("limit", [1500], [0]), d)), int(k - d <= 5))
+        B.OPT["limitwait"] = 0
+# the first bar opens below the order: filled at the open P-3
+M = flat(gone=range(1500, 1507)); M.L[1450] = P - 1; i = int(np.searchsorted(M.t, 1507 + START)); M.O[i] = M.L[i] = P - 3
+eq("waiting order, late first bar opens below it", lates(M, ch("limit", [1500], [0]), 0)[0][3], 3 / (P - 3) * P)
+# bar 1501 reaches the price, then nothing until 1507: on time filled at 1501, two minutes late at 1507
+M = flat(gone=[1500, *range(1502, 1507)]); M.L[1450] = P - 1; a, b = np.searchsorted(M.t, [1501 + START, 1507 + START]); M.L[a] = M.L[b] = P - 2
+eq("waiting order placed late does not see the bar before", [int(M.t[lates(M, ch("limit", [1500], [0]), d)[0][1]]) - START for d in (0, 2)], [1501, 1507])
 # stop 3*sqrt(9)=9 dollars, bid low P-8.6: signals 1500 and 1505, both out at 1509. on time: vol3 3, first stop 9 holds -> only the first.
 # late: entry 1501, stop 3*sqrt(8) = 8.49 is hit at 1503 -> free at 1504, so the signal of 1505 is taken too
 M = flat(); M.L[1503] = P - 8.405; c = ch("plain", [1500, 1505], [1509, 1509])
@@ -364,7 +382,7 @@ def slow(M, kind, own, s, dec, out, hold, late=0):
     """the same trade, one bar at a time; late = minutes added to the decision minute"""
     t, n = M.t, M.n
     e = next((i for i in range(n) if t[i] >= dec + late), None)
-    if e is None or t[e] - dec - late > 5:
+    if e is None or kind != "limit" and t[e] - dec - late > 5:
         return None
     E, ny = M.O[e], min(a for a in M.ny if a > dec)
     if kind == "limit":
@@ -429,10 +447,13 @@ def slow_list(M, c, own, v, late):
 
 
 rng = np.random.default_rng(1)
+slowfirst = 0
 why, miss, tot, lt, moved, lbad = {}, 0, 0, 0, 0, 0
 for rep in range(6):
     n = 2600
     t = np.sort(rng.choice(3000, n, replace=False)) + START
+    for a in rng.choice(np.arange(1300, 2900), 40, replace=False): t = t[(t < START + a) | (t >= START + a + 9)]       # holes of 9 minutes
+    n = len(t)
     st = rng.normal(0, .0006, (n, 4))
     C = 1500 * np.exp(np.cumsum(st.sum(1)) * .5)
     O = np.r_[1500, C[:-1]] * np.exp(rng.normal(0, .0003, n))
@@ -450,6 +471,7 @@ for rep in range(6):
             a = slow(M, kind, sp, s[j], dec[j], out[j], 45)
             b = [r[q][j] for q in ("e", "x", "why", "gross", "n39", "n28", "free")] if r["ok"][j] else None
             tot += 1
+            slowfirst += kind == "limit" and a is not None and t[np.searchsorted(t, dec[j])] - dec[j] > 5
             q = (kind, sp, None if a is None else a[2])
             why[q] = why.get(q, 0) + 1
             if (a is None) != (b is None) or a is not None and not np.allclose(a, b, atol=1e-8, rtol=0):
@@ -473,6 +495,8 @@ print("late channels: trades", lt, "lists that differ from the on-time ones", mo
 bad += lbad
 print("random orders", tot, "different", miss, why)
 bad += miss
+print("random waiting orders filled though the first bar came after more than 5 minutes:", slowfirst)
+bad = int(bad + (slowfirst == 0))
 
 if "full" in sys.argv:
     base = dt.date(1970, 1, 1)

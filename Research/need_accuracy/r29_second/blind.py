@@ -13,7 +13,8 @@ SHARE = {"I": 0.02, "O": 0.016}                             # plan: rows 235/236
 COUNT_I = 5442 + 2867                                        # plan: channels of rows 235/236, now and opened before
 OWN_ROWS = ("283", "295", "301")                             # rules 2: rows with their own fixed target and stop
 CAPS = np.array([5, 15, 30, 60, 120, 300])
-OPT = dict(latepick=0,    # late entry: 0 = one trade at a time chosen again, old decision minutes against the late trades' own free minutes; 1 = the trades of the on-time run, entered late
+OPT = dict(limitwait=0,   # waiting order whose first bar comes more than 5 minutes after the decision: 0 = still alive, until signal + 13 (rule), 1 = cancelled like the other kinds
+           latepick=0,    # late entry: 0 = one trade at a time chosen again, old decision minutes against the late trades' own free minutes; 1 = the trades of the on-time run, entered late
            sub=0,         # R made a correlation matrix: 0 = for the set being fused, 1 = again for every layer, 2 = once for all channels
            rawhold=0,     # 1 = sqrt(expected hold) in the swing uses the unrounded hold
            avggroup=0,    # 1 = time group of a voice from the average hold, not from the expected hold
@@ -154,7 +155,8 @@ def simulate(M, kind, own, side, now, sig, out, hold):
     e0 = np.searchsorted(t, now)
     ok = e0 < n
     e0 = np.where(ok, e0, 0)
-    ok &= t[e0] - now <= WAIT
+    if kind != "limit" or OPT["limitwait"]:                  # a waiting order lies at the broker, also when there is no price
+        ok &= t[e0] - now <= WAIT
     e, E, close = e0.copy(), M.O[e0].copy(), out.copy()
     if kind == "limit":
         hold = np.broadcast_to(np.asarray(hold, float), (N,))

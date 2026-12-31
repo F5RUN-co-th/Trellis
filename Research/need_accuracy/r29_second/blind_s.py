@@ -7,7 +7,7 @@ env ALT="name=value,..." takes the names of blind.OPT and of OPT below. ALT="ext
 import os, sys, math, pickle
 
 OPT = dict(extend=1, switch=1,   # 0 = turned off
-           limitext=0,    # row "both leave by time": 0 = a filled waiting order counts as leaving by time, 1 = only channels of kind plain
+           limitext=1,    # row "both leave by time": 1 = only channels of kind plain (rule), 0 = a filled waiting order counts as leaving by time
            extwait=0,     # extending with no bar for 5 minutes: 0 = not extended, 1 = extended at the first bar, however late
            extgone=0,     # the planned exit falls on the very open where extending takes effect: 0 = the trade has left, 1 = it is extended
            gapfirst=0,    # switch bar opens beyond the old stop or target: 0 = the old trade has left, nothing opens, 1 = switch

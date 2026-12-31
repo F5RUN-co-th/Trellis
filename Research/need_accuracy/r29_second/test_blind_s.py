@@ -251,8 +251,17 @@ def tests(S):
         eq(f"4.3/7 offer at {m}", n, k)
     eq("4.3/7 filled order closed by the switch", a[0], [1508, 1509, 1, 1.195 / e * P, 1.195 / e * P - .39, 1.195 / e * P - .28, 0])
     a, n, _ = play(S, M, [lim, ch(1530, 1594, 1)], [.6, 5])
-    eq("4.3/7 filled order can be extended", (a[0][:2], n), ([1508, 1594], dict(extend=1)))
-    eq("4.3/7 other reading", play(S, M, [lim, ch(1530, 1594, 1)], [.6, 5], limitext=1)[1], dict(same_side_other=1))
+    eq("4.3/7 filled order cannot be extended", (a[0][:2], n), ([1508, 1568], dict(same_side_other=1)))
+    a, n, _ = play(S, M, [lim, ch(1530, 1594, 1)], [.6, 5], limitext=0)
+    eq("4.3/7 other reading", (a[0][:2], n), ([1508, 1594], dict(extend=1)))
+    a, n, _ = play(S, M, [lim, ch(1530, 1594, 1), ch(1540, 1600, -1)], [.6, 5, 5])
+    eq("4.3/7 filled order can still be switched", ([q[:2] for q in a], n), ([[1508, 1540], [1540, 1600]], dict(same_side_other=1, switch=1)))
+    # the first bar comes 7, 13, 14 minutes after the signal, delays 0 and 2: held from that bar, or never filled
+    for d in (0, 2):
+        for k, there in ((7, 1), (13, 1), (14, 0)):
+            M7 = market(gone=range(1500, 1500 + k)); M7.L[1450] = P - 1; M7.L[1500] = P - 2          # position 1500 = first bar after the hole
+            a, n, _ = play(S, M7, [lim], [.6], delay=d)
+            eq(f"4.3/7 first bar {k} minutes after the signal, delay {d}", ([q[:2] for q in a], n), ([[1500 + k, 1560 + k]], {}) if there else ([], dict(flat_limit_not_filled=1)))
     a, n, _ = play(S, market(), [lim, ch(1514, 1574, 1), ch(1515, 1575, 1)], [.6, .5, .5])
     eq("4.3/7 never filled: busy 15 minutes, as in B", ([q[:2] for q in a], n), ([[1515, 1575]], dict(flat_limit_not_filled=1, limit_order_waiting=1)))
     # ---- bullet 8: channels that opened, extended or replaced are listed (checked above); bullet 9: every minute has a reason
@@ -368,7 +377,7 @@ def replica(M, C, W, hold, fuse, delay, V):
                 q = C[o["c"]]
                 if q["kind"] != "limit":
                     if o["d"] == pos["s"]:
-                        if q["kind"] == "plain" and pos["kind"] in ("plain", "limit") and q["out"][o["k"]] > pos["out"]: todo = ("extend", o, T)
+                        if q["kind"] == "plain" and pos["kind"] == "plain" and q["out"][o["k"]] > pos["out"]: todo = ("extend", o, T)
                     else:
                         z = pos["o"]; X = z["sg"] + z["H"]
                         if o["over"] > max(0, z["g"] * (X - T) / (X - pos["m"])): todo = ("switch", o, T)
@@ -504,6 +513,8 @@ MUT = {
     "deaf after the old trade left": ('pos.wait = 1 << 60 if OPT["leftwait"] else -1', "pos.wait = 1 << 60"),
     "extension brings back a trade that has left": ("if gone or pos.over:", "if gone:"),
     "offer that cannot enter closes the held trade": ('            pos.wait = -1 if OPT["cannot"] else until - 1\n', '            pos.wait = -1; pos.free = m + 1\n'),
+    "filled waiting order extended": ('("plain",) if OPT["limitext"] else ("plain", "limit")', '("plain", "limit")'),
+    "filled waiting order never switched": ('act = "switch" if o["over"] > pos.left(m) else', 'act = "switch" if o["over"] > pos.left(m) and pos.kind != "limit" else'),
     "15 dollar limit dropped": ("stop = max(ref - share * M.O[i], v * E -", "stop = max(ref - share * M.O[i], -1e9 + v * E -"),
 }
 for name, (a, b) in MUT.items():
