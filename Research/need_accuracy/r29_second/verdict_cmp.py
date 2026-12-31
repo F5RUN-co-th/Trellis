@@ -73,7 +73,7 @@ def one(M, D, name, tr, late, same, shadow, own=False, unsaid=False, miss=None, 
     m = w.get("miss") or {}; k += [("ไม้ที่ข้าม", m.get("n", 0), q["skip"]["n"] or 0)] + ([(f"ข้าม {x}", m[x], q["skip"][x]) for x in ("lo", "hi", "find") if np.isfinite(m[x])] if m.get("n") else [])
     if len(edges) == bool(m.get("n")) + 2:
         for z, e in zip(("with_", "against"), edges[-2:]): k += [(f"ลอง {z} n", e[0], q["skip"][z]["n"])] + ([(f"ลอง {z} {x}", e[i], q["skip"][z][x]) for i, x in ((1, "lo39"), (2, "hi28"), (3, "find"))] if np.isfinite(e[1]) else []); SEEN["ลองตามและสวน"] += bool(np.isfinite(e[1])); SEEN[f"ลองแล้วขอบล่างเกินศูนย์ {z}"] += bool(e[1] > 0)
-    else: k += [("ไม่ลอง", None, q["skip"]["with_"])]
+    else: SEEN["ไม่ลอง"] += 1; k += [("ไม่ลอง", None, q["skip"]["with_"])]
     for a, b in (("กำไรจริง", word(r["real"])), ("โอกาส", word(w["chance"])), ("ข้าม", word(w["skip"]))): SEEN[f"{a}: {b}"] += 1
     check(name, k); return run, r
 
@@ -134,17 +134,18 @@ def extra(slip, *data):
     for name, x in (("ตาม", f), ("สวน", n)): one(M, D, f"ลอง{name}แล้วชนะ", tr, .1, False, sh, miss=only(set(a[x > np.quantile(x, .5)].tolist())))
     for m in (29, 30, 31): one(M, D, f"ไม่เห็น {m} โอกาส", tr, .1, False, sh, miss=only(set(a[:: len(a) // m][:m].tolist())))
     def few(m):
-        def part(op): k = [i for i, x in enumerate(op) if not x[3]][:: 7][:m]; return [x for i, x in enumerate(op) if x[3] or i in set(k)]
+        def part(op): k = [i for i, x in enumerate(op) if not x[3]]; k = k[:: len(k) // m][:m]; return [x for i, x in enumerate(op) if x[3] or i in set(k)]
         return part
-    for m in (29, 30): one(M, D, f"เข้า {m} โอกาส", move(tr, 12), 12., False, sh, part=few(m))
-    day = np.array([T[y[1]] // 1440 for y in tr]); fresh = np.array([bool(w.fresh[y[0]]) for y in tr]); main = np.unique(day[~fresh]); alone = np.setdiff1d(day[fresh], main); print("วันที่มีเฉพาะไม้ชั่วโมงแรก", len(alone), flush=True); assert len(alone) >= 3
-    for m in (29, 30): keep = set(main[:: 11][:m].tolist()) | set(alone[:3].tolist()); one(M, D, f"ตัดชั่วโมงแรกเหลือ {m} วัน", move([y for y, v in zip(tr, day) if v in keep], 5), 5., False, sh)
-    done(["ลองตามและสวน", "ลองแล้วขอบล่างเกินศูนย์ with_", "ลองแล้วขอบล่างเกินศูนย์ against", "ข้าม: ไม่ผ่าน"])
+    say = [one(M, D, f"เข้า {m} โอกาส", move(tr, 12), 12., False, sh, part=few(m))[1]["worth"]["chance"] for m in (29, 30)]; print("29 และ 30 โอกาส", [word(x) for x in say], flush=True); assert [word(x) for x in say] == [J.UNKNOWN, J.PASS], "กรณีนี้ไม่ได้อยู่คนละฝั่งของเส้น 30 โอกาส"
+    real_ = {}; day = np.array([T[y[1]] // 1440 for y in tr]); fresh = np.array([bool(w.fresh[y[0]]) for y in tr]); alone = np.unique(day[fresh])[:: 40][:3]; use = fresh | ~np.isin(day, alone); main = np.setdiff1d(day, alone); print("ไม้ชั่วโมงแรก", int(fresh.sum()), "วันที่เหลือเฉพาะไม้ชั่วโมงแรก", len(alone), flush=True); assert len(alone) == 3; main = np.setdiff1d(main, day[fresh])
+    for m in (29, 30): keep = set(main[:: len(main) // m][:m].tolist()) | set(alone.tolist()); real_[m] = word(one(M, D, f"ตัดชั่วโมงแรกเหลือ {m} วัน", move([y for y, v, u in zip(tr, day, use) if v in keep and u], 5), 5., False, sh)[1]["real"])
+    print("ตัดชั่วโมงแรกเหลือ 29 และ 30 วัน", real_, flush=True); assert real_ == {29: J.UNKNOWN, 30: J.REAL}, "กรณีนี้ไม่ได้อยู่คนละฝั่งของเส้น 30 วัน"
+    done(["ลองตามและสวน", "ลองแล้วขอบล่างเกินศูนย์ with_", "ลองแล้วขอบล่างเกินศูนย์ against", "ข้าม: ไม่ผ่าน", "โอกาส: ผ่าน", "ไม่ลอง"], True)
 
 
-def done(want=None):
+def done(want=None, need=False):
     want = want or ["ลองตามและสวน", "ทุนเคยหมด", "ทุนไม่เคยหมด", *(f"กำไรจริง: {x}" for x in (J.REAL, J.LOSS, J.UNKNOWN, J.SAME, J.NONE)), *(f"{a}: {x}" for a in ("โอกาส", "ข้าม") for x in (J.PASS, J.FAIL, J.UNKNOWN)), V.STEADY, V.MIDDLE, V.UNSTEADY, V.PAYS, V.NOTPAY, V.MAYBE, *(f"สภาวะ {x}" for x in (V.PLUS, V.MINUS, V.LOSES, V.DARK))]
-    print("คำตอบที่เกิด", dict(SEEN)); print("ยังไม่ได้ตรวจ", [x for x in want if not SEEN[x]]); print("COMPARE", f"DIFFERENT {len(BAD)}" if BAD else "SAME", "ชุด", SEEN["ชุด"], "ค่า", SEEN["ค่า"]); sys.exit(bool(BAD))
+    print("คำตอบที่เกิด", dict(SEEN)); print("ยังไม่ได้ตรวจ", [x for x in want if not SEEN[x]]); print("COMPARE", f"DIFFERENT {len(BAD)}" if BAD else "SAME", "ชุด", SEEN["ชุด"], "ค่า", SEEN["ค่า"]); sys.exit(bool(BAD or need and [x for x in want if not SEEN[x]]))
 
 
 # ---------- คำตอบสุดท้ายจากสามราคา ----------
