@@ -23,7 +23,7 @@ def note(out, cost):
 
 
 def selftest():
-    """made tables: system S earns $140-260 a year, B $330-470, A $1000-1400; all other answers are good at every price"""
+    """made tables: system S earns $200-260 a year, B $400-470, A $1000-1400; all other answers are good at every price"""
     import numpy as np
     z = np.zeros(0); base = worth.assess([], z, z, z, ([], []), ([], []), worth.REAL, 1., 2., G.G5.YES, None, G.G5.datetime(2015, 1, 1), G.G5.datetime(2021, 1, 1), more=False); bad = []
     good = lambda lo, hi: dict(base, n=7000, days=1500, each=.4, late=.4, skip=G.G5.YES, real=worth.REAL, chance=G.G5.YES, short=0, broke=0, starts=72, group={}, steady=worth.STEADY, untagged=0, cost=.39, gold=G.BASE, income=[lo, (lo + hi) / 2, hi])
@@ -38,7 +38,7 @@ def selftest():
             with contextlib.redirect_stdout(t): r = note(T, cost)
             return [x[-1] for x in r], t.getvalue()
         for cost, want in ((5, "SBA"), (15, "SBA"), (20, "BAS"), (30, "BA"), (35, "AB"), (50, "A"), (200, "")):
-            r, t = run(cost); ok(f"${cost}: {r}", "".join(r) == want and t.count(" OUT ") == 3 - len(want) and all(f"${cost:g}" in x for x in t.splitlines() if " OUT " in x) and "[made]" in t and worth.WIN_COST is None)
+            r, t = run(cost); ok(f"${cost}: {r}", "".join(r) == want and t.count(" OUT ") == 3 - len(want) and all(f"${cost:g}" in x for x in t.splitlines() if " OUT " in x) and all(f"ที่ ${cost:g} ต่อเดือน" in x for x in t.splitlines() if " OUT " not in x and "could be chosen" not in x) and "[made]" in t and worth.WIN_COST is None)
         for name, state in (("other code", {k: "x" for k in G.ours()}),):
             put(state)
             try: run(20); ok(name + " stops", False)
