@@ -1,5 +1,5 @@
 """learnable.py: can the seven weak learning channels of GA-1 learn a trend that was planted? (r29_false_find_plan.md 8.15, draft 3) · made-up prices only, decides nothing about gold
-usage (inside r29/):  learnable.py run <first> <last> <window> <k> <out.jsonl>     worlds first..last-1; k = 0 is the no-trend world
+usage (inside r29/):  learnable.py run <first> <last> <window> <k> <out.jsonl> [rows, e.g. 033,54]     worlds first..last-1; k = 0 is the no-trend world
                       learnable.py judge <folder of jsonl>   |   learnable.py --selftest
 push per minute = k / sqrt(window) x volatility x tanh(move of the last <window> bars / its usual size). k below 1 keeps the price from running away.
 control = the planted move itself, scored at the same decision points, holding time and top share as the method it is compared with"""
@@ -90,4 +90,4 @@ if __name__ == "__main__":
         old = {json.loads(x)["seed"] for x in open(a[5], encoding="utf-8")} if os.path.exists(a[5]) else set()
         for s in range(int(a[1]), int(a[2])):
             if s in old: continue
-            r = one(s, int(a[3]), float(a[4])); open(a[5], "a", encoding="utf-8").write(json.dumps(r) + "\n"); print(s, a[3], a[4], r["took"], round(r["span"], 3), flush=True)
+            r = one(s, int(a[3]), float(a[4]), a[6].split(",") if a[6:] else None); open(a[5], "a", encoding="utf-8").write(json.dumps(r) + "\n"); print(s, a[3], a[4], r["took"], round(r["span"], 3), flush=True)
