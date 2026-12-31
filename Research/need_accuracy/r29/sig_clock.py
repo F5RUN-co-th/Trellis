@@ -73,7 +73,7 @@ def event_days(row, var, sig, cal):
     if row == 204: return [at(FR, d, "13:45", 6) for d in cal["ecb"]]
     if row == 221: return [at(NY, d, "12:00" if "ก่อน" in sig else "13:05") for d in cal["auction"]]
     if row == 223: H = holidays(); return [at(NY, last_day(y, m, H), "09:00") for y in range(2012, 2021) for m in (3, 6, 9, 12)]
-    if row == 225: return [at(LN, d, "15:00", 1) if var == "15:00" else at(LN, d, "10:30", 1) for d in weekdays() if not (var == "15:00" and (d.month, d.day) in ((12, 24), (12, 31)))]
+    if row == 225: return [at(LN, d, "15:00", 1) if var == "15:00" else at(LN, d, "10:30", 1) for shut in (no_auction(),) for d in weekdays() if d not in shut and not (var == "15:00" and (d.month, d.day) in ((12, 24), (12, 31)))]
     if row == 261: return [at(NY, d, "09:30") for d in cal["ip"]]
     if row == 305:
         if sig.startswith("วันหยุด"): return [at(LN, d, "10:30") for d in sorted(uk())]
@@ -86,6 +86,13 @@ def uk():
     S = set(); mon = lambda y, m, n: D.date(y, m, 1) + D.timedelta(-D.date(y, m, 1).weekday() % 7 + 7 * (n - 1)); easter = [x + D.timedelta(3) for x in holidays() if x.month in (3, 4) and x.year > 2011]
     for y in range(2012, 2021): e = D.date(y, 5, 31); a = D.date(y, 8, 31); S |= {mon(y, 5, 1), e - D.timedelta(e.weekday()), a - D.timedelta(a.weekday())}
     return (S | set(easter) | {D.date(2012, 6, 4), D.date(2012, 6, 5), D.date(2020, 5, 8)}) - {D.date(2012, 5, 28), D.date(2020, 5, 4)}
+
+
+def no_auction():
+    """วันหยุดธนาคารอังกฤษครบทุกวัน 2012–2020 = ไม่มีประมูลทองลอนดอน (LBMA: ไม่ประกาศราคาในวันหยุดธนาคาร) · ใช้กับแถว 225 เท่านั้น"""
+    S = uk() | {x for x in holidays() if x.month in (3, 4) and x.year > 2011}
+    for y in range(2012, 2021): n = D.date(y, 1, 1); S |= {n + D.timedelta((7 - n.weekday()) % 7 if n.weekday() > 4 else 0)} | {d + D.timedelta(2 * (d.weekday() > 4)) for d in (D.date(y, 12, 25), D.date(y, 12, 26))}
+    return S
 
 
 def last_day(y, m, H):
@@ -144,6 +151,8 @@ def selftest():
         if d["side"] in ("follow", "fade") and n[0] != 276: assert np.array_equal(full[n][0], m[n][0]) and np.array_equal(full[n][1], -m[n][1]), n
         assert (full[n][2] > full[n][0]).all() and (np.diff(full[n][0]) >= 0).all(), n
     assert {D.date(2015, 5, 4), D.date(2015, 5, 25), D.date(2015, 8, 31), D.date(2015, 4, 6), D.date(2016, 3, 28)} <= uk() and len(uk()) == 37, len(uk()); assert len(holidays() & {D.date(2012, 4, 6), D.date(2015, 7, 3), D.date(2019, 11, 28), D.date(2017, 1, 2), D.date(2020, 5, 25), D.date(2016, 12, 26)}) == 6 and D.date(2011, 1, 1) not in holidays()
+    shut = no_auction(); assert len(shut) == 73 and {D.date(2020, 1, 1), D.date(2020, 4, 10), D.date(2020, 4, 13), D.date(2020, 5, 8), D.date(2020, 5, 25), D.date(2020, 8, 31), D.date(2020, 12, 25), D.date(2020, 12, 28)} == {x for x in shut if x.year == 2020}, len(shut)      # ปี 2020 ตรงปฏิทินประมูลของ ICE
+    assert not [n for n in full if n[0] == 225 and {day(x) for x in full[n][0]} & shut] and any(n[0] == 225 for n in full), "แถว 225 เข้าในวันที่ไม่มีประมูล"
     print("SELFTEST PASS ช่อง", len(full), "แถว", len({n[0] for n in full}), sorted({n[0] for n in full}), "ไม้น้อยสุด", min(len(v[0]) for v in full.values()))
 
 

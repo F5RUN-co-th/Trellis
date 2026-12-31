@@ -7,13 +7,13 @@ from zoneinfo import ZoneInfo
 import numpy as np
 from scipy import stats
 
-PRICE, WAIT, DAY, EPS = 4132.477, 5, 1440, 1e-9
+PRICE, WAIT, DAY, EPS = 4132.477, 5, 1440, 1e-9              # EPS in dollars; a touch of the target inside a bar: share of the entry price
 VOLN = 1440
 SHARE = {"I": 0.02, "O": 0.016}                             # plan: rows 235/236 2%, every other row 1.6%
 COUNT_I = 5442 + 2867                                        # plan: channels of rows 235/236, now and opened before
 OWN_ROWS = ("283", "295", "301")                             # rules 2: rows with their own fixed target and stop
 CAPS = np.array([5, 15, 30, 60, 120, 300])
-OPT = dict(report=0,      # 1 = report-only channels also vote and shape the shrinkage
+OPT = dict(latepick=0,    # late entry: 0 = one trade at a time chosen again, old decision minutes against the late trades' own free minutes; 1 = the trades of the on-time run, entered late
            sub=0,         # R made a correlation matrix: 0 = for the set being fused, 1 = again for every layer, 2 = once for all channels
            rawhold=0,     # 1 = sqrt(expected hold) in the swing uses the unrounded hold
            avggroup=0,    # 1 = time group of a voice from the average hold, not from the expected hold
@@ -226,7 +226,7 @@ def simulate(M, kind, own, side, now, sig, out, hold):
             k = np.flatnonzero(s == v)
             ps[k] = M.first_le(("w", v), ee[k], v * EE[k] - D[k] + EPS, xx[k] - ee[k])
             if kind == "target":
-                pt[k] = M.first_le(("b", v), ee[k], -(v * EE[k] + G[k] - EPS), xx[k] - ee[k])
+                pt[k] = M.first_le(("b", v), ee[k], -(v * EE[k] + G[k] - EPS * EE[k]), xx[k] - ee[k])
         ps, pt = np.where(ps < xx, ps, n), np.where(pt < xx, pt, n)
         q = np.minimum(pt, n - 1)
         topen = (pt < n) & (pt > ee) & (s * M.O[q] - M.hm[q] >= s * EE + G - EPS)
@@ -261,6 +261,28 @@ def one_at_a_time(dec, free, use):
         if i < len(D) and D[i] < f:
             i = bisect.bisect_left(D, f, i)
     return k[np.array(out, int)]
+
+
+def alone(M, c, own, v, late=0):
+    """every signal of channel c on side v (1 with, -1 against) as if alone, entered late minutes after the decision;
+    planned exit, price and end of a waiting order stay those of the signal"""
+    dec, s, out = (np.asarray(c[k], np.int64) for k in ("dec", "s", "out"))
+    return simulate(M, c["kind"], own, s * v, dec + late, dec, out, c.get("hold", 0) if c["kind"] == "limit" else 0)
+
+
+def as_list(r, k):
+    return list(zip(k.tolist(), *(r[a][k].tolist() for a in ("e", "x", "gross", "n39", "n28", "why"))))
+
+
+def late_trades(M, c, own, v, late, ontime):
+    """ontime = signals taken without delay"""
+    r, dec = alone(M, c, own, v, late), np.asarray(c["dec"], np.int64)
+    return as_list(r, ontime[r["ok"][ontime]] if OPT["latepick"] else one_at_a_time(dec, r["free"], r["ok"]))
+
+
+def in_system(c):
+    """rules 8: the key system decides; when it is not set, report-only channels stay out"""
+    return not c.get("report") if c.get("system") is None else bool(c["system"])
 
 
 def spread_err(g, day):
@@ -323,8 +345,7 @@ def weights(M, C, own, Y):
             err[c, v] = spread_err(g, tx[k] // DAY)[1]
     exp, grp = np.zeros((N, 2)), np.searchsorted(CAPS, hold)
     use = np.isfinite(err) & (err > 0)
-    if not OPT["report"]:
-        use &= ~np.array([bool(c.get("report")) for c in C])[:, None]
+    use &= np.array([in_system(c) for c in C])[:, None]
     pool = np.array([c["pool"] for c in C])
     for v in (0, 1):
         for p in ("I", "O"):
@@ -485,7 +506,7 @@ def run_system(M, C, W, hold, fuse, swing, fix, risk, Y=2015, tell=""):
     N = len(C)
     pick = np.where(W[:, 1] > W[:, 0], 1, 0)
     w = W[np.arange(N), pick]
-    live = [c for c in range(N) if w[c] > 0 and (OPT["report"] or not C[c].get("report"))
+    live = [c for c in range(N) if w[c] > 0 and in_system(C[c])
             and (C[c]["kind"] == "plain" or np.isfinite(hold[c, pick[c]]))]
     ev = [np.zeros((0, 3), np.int64)]
     for c in live:
@@ -594,17 +615,19 @@ def main(src, dst):
     assert not odd, odd
     fix = own_distances(C)
     say("channel counts", dict(Z["count"]), "| plan, rows 235/236:", COUNT_I, "" if Z["count"].get("I") == COUNT_I else "WARNING differs")
-    trades, table, own, y1 = {}, {}, [], ymin(2021)
+    trades, late, table, own, y1 = {}, {}, {}, [], ymin(2021)
     for i, c in enumerate(C):
-        dec, s, out = (np.asarray(c[k], np.int64) for k in ("dec", "s", "out"))
+        dec, s = (np.asarray(c[k], np.int64) for k in ("dec", "s"))
         share, al, mine = SHARE[c["pool"]] / Z["count"][c["pool"]], [], []
         for v in (1, -1):
-            r = simulate(M, c["kind"], fix.get(i), s * v, dec, dec, out, c.get("hold", 0) if c["kind"] == "limit" else 0)
+            r = alone(M, c, fix.get(i), v)
             r["te"], r["tx"] = M.t[r["e"]], M.t[r["x"]]
             al.append(r)
             k = one_at_a_time(dec, r["free"], r["ok"])
             mine.append(dict(side=s[k] * v, **{a: r[a][k] for a in ("e", "x", "why", "gross")}))
-            trades[c["id"], v] = list(zip(k.tolist(), *(r[a][k].tolist() for a in ("e", "x", "gross", "n39", "n28", "why"))))
+            trades[c["id"], v] = as_list(r, k)
+            for d in (1, 2) if c["pool"] == "O" else (1,):
+                late[d, c["id"], v] = late_trades(M, c, fix.get(i), v, d, k)
             k = one_at_a_time(dec, r["free"], r["ok"] & (r["te"] >= ymin(int(c["first"]))) & (r["te"] < y1))
             table[c["id"], "ตาม" if v > 0 else "สวน"] = summary(M, *(r[a][k] for a in ("e", "gross", "n39", "n28")), share)
         own.append(mine)
@@ -625,7 +648,7 @@ def main(src, dst):
         for ab in "AB":
             system[name, ab] = run_system(M, C, w, H, fuse, swing, fix, ab == "A", tell=name + ab)
     with open(dst, "wb") as f:
-        pickle.dump(dict(trades=trades, table=table, W={2015: (W, H)}, system=system), f)
+        pickle.dump(dict(trades=trades, late=late, table=table, W={2015: (W, H)}, system=system), f)
     say("written", dst)
 
 

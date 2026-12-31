@@ -169,6 +169,7 @@ def main(a):
 
 
 # ---------- อ่านผล ----------
+OLD, NEW, KEPT = "28c03d6d581f147f", "", ("null_I", "plant_trail", "plant_flip")      # แผน 8.16: แก้เฉพาะแถว 225 และ 331 ซึ่งสามชุดนี้ไม่เรียก ผลของโค้ดเดิมจึงใช้ต่อได้ เฉพาะลายนิ้วมือสองค่านี้ และหลังพิสูจน์ว่าตัวเลขดิบเท่ากัน
 
 
 def over(X):
@@ -188,13 +189,13 @@ def show(X, title):
 
 def judge(folder):
     """คำตัดสินของด่าน ตามแผนหัวข้อ 4"""
-    now = code()
+    now = code(); used = {}
     def read(name):
-        X = {}; key = next(k for k in WORLDS if name.startswith(k)); a, b = WORLDS[key]
+        fit = {now, OLD} if name in KEPT and now == NEW else {now}; X = {}; key = next(k for k in WORLDS if name.startswith(k)); a, b = WORLDS[key]
         for f in sorted(glob.glob(os.path.join(folder, name + "*.jsonl"))):
             for r in map(json.loads, open(f, encoding="utf-8")):
-                if r["seed"] in X or not a <= r["seed"] < b or r["code"] != now: raise SystemExit(f"STOP {f}: เลขสุ่ม {r['seed']} ซ้ำ นอกชุดที่ตรึง หรือมาจากโค้ดคนละรุ่น ({r['code']} ตอนนี้ {now})")
-                X[r["seed"]] = r
+                if r["seed"] in X or not a <= r["seed"] < b or r["code"] not in fit: raise SystemExit(f"STOP {f}: เลขสุ่ม {r['seed']} ซ้ำ นอกชุดที่ตรึง หรือมาจากโค้ดคนละรุ่น ({r['code']} ตอนนี้ {now})")
+                X[r["seed"]] = r; used.setdefault(name, {}).setdefault(r["code"], 0); used[name][r["code"]] += 1
         return X
     O, I = read("null_O"), read("null_I"); both = sorted(set(O) & set(I)); ok = {}; print("ราคาจำลองทั้งหมด ไม่ใช่ทอง · จำนวนการทดสอบที่ใช้คิดค่าวิกฤต", FULL, "บวกที่เคยเปิด", R.PRIOR)
     n = len(both); bad = sum(bool(O[s]["bad"] or I[s]["bad"]) for s in both); loose = sum(bool(O[s]["loose"] or I[s]["loose"]) for s in both); rate = lambda k, m: (stats.beta.ppf(.025, k, m - k + 1) if k else 0., stats.beta.ppf(.975, k + 1, m - k) if k < m else 1.)
@@ -221,6 +222,7 @@ def judge(folder):
         ok["ฝัง " + k] = False if bad_ else None if weak else False if missed else None if len(first) < 200 else True
     for k in ("แจ้งผิดรวม", "โค้ดผิด: หารสิบเท่า", "นับทุกระดับ ชุดอื่น", "นับทุกระดับ อินดิเคเตอร์", "โค้ดผิด: เข้าก่อนหนึ่งแท่ง", "ขอบล่างของคำตัดสิน"): ok.setdefault(k, None)
     for k, v in ok.items(): print(k, "·", {True: "ผ่าน", False: "ไม่ผ่าน", None: "ยังไม่ครบ"}[v])
+    print("ผลมาจากโค้ดรุ่นใด (จำนวนโลก):", {k: v for k, v in used.items() if set(v) != {now}} or f"ทุกชุดจาก {now}")
     end = "FAIL" if False in ok.values() else "ยังไม่ครบ" if None in ok.values() else "PASS"; print("GATE", end); return end
 
 
@@ -234,7 +236,8 @@ def judged():
     cases = {"ถูกครบ": ({}, "PASS"), "แจ้งผิด 12": ({"null_O": nulls(400, 12)}, "PASS"), "แจ้งผิด 13": ({"null_O": nulls(400, 13)}, "FAIL"), "แจ้งผิด 13 ก่อนครบ": ({"null_O": nulls(100, 13)}, "FAIL"), "ขาดหนึ่งโลก": ({"null_I": nulls(399, part="I")}, "ยังไม่ครบ"), "โค้ดผิดหารสิบจับไม่ได้": ({"null_O": nulls(400, 0, 5), "null_I": nulls(400, 0, 5, part="I")}, "FAIL"), "ขอบล่างหลวมหนึ่งช่องต่อโลก": ({"null_I": nulls(400, bound=1, part="I")}, "FAIL"), "เข้าก่อนแท่งจับไม่ได้": ({"early": nulls(40)}, "FAIL"), "นับทุกระดับเกิน": ({"null_I": [dict(r, by={"I plain 100+ วัน": v}) for r, v in zip(nulls(400), rows(400, 3.))]}, "FAIL"),
              "ฝังเจอ 160": ({"plant_flip": plant(160)}, "PASS"), "ฝังเจอ 159 ถึงขนาด": ({"plant_flip": plant(159)}, "FAIL"), "ฝังเจอ 159 ไม่ถึงขนาด": ({"plant_flip": plant(159, low=.3)}, "ยังไม่ครบ"), "ฝังใหม่แล้วเจอ": ({"plant_flip": plant(159, low=.3), "plant2_flip": plant(170, start=600000)}, "PASS"), "ฝังใหม่ยังไม่ถึง": ({"plant_flip": plant(159, low=.3), "plant2_flip": plant(159, low=.3, start=600000)}, "FAIL"), "พลาดเกิน 40 ก่อนครบ": ({"plant_flip": plant(20, 80)}, "FAIL"), "ยังไม่ฝัง": ({"plant_trail": []}, "ยังไม่ครบ"), "ค่าวิกฤตสูงยังเจอ": ({"plant_flip": plant(180, k=.5)}, "FAIL"), "คำตอบขัดขอบล่าง": ({"plant_flip": [dict(r, lo39=-.1) for r in plant(180)]}, "FAIL"),
              "ฝังรอบสองโดยไม่มีสิทธิ์": ({"plant_flip": plant(159), "plant2_flip": plant(170, start=600000)}, "STOP"), "แจ้งผิดคนละโลก 7 และ 6": ({"null_O": nulls(400, 7), "null_I": nulls(400, 6, part="I", at=50)}, "FAIL"), "แจ้งผิดเจ็ดโลกเดียวกัน": ({"null_O": nulls(400, 7), "null_I": nulls(400, 7, part="I")}, "PASS"), "เข้าช้าไม่กำไรแต่ตอบว่ามี": ({"plant_flip": [dict(r, late=-.1) for r in plant(180)]}, "FAIL"), "ฝังรอบสองยังไม่ครบ": ({"plant_flip": plant(159, low=.3), "plant2_flip": plant(80, 100, start=600000)}, "ยังไม่ครบ"), "เลขสุ่มซ้ำสองไฟล์": ({"null_O_b": nulls(1)}, "STOP"), "ไม่ได้รันโลกกระโดด": ({"jump": nulls(59)}, "ยังไม่ครบ"),
-             "เลขสุ่มนอกชุด": ({"jump": nulls(61)}, "STOP"), "โค้ดคนละรุ่น": ({"jump": [dict(r, code="x") for r in nulls(60)]}, "STOP")}
+             "เลขสุ่มนอกชุด": ({"jump": nulls(61)}, "STOP"), "โค้ดคนละรุ่น": ({"jump": [dict(r, code="x") for r in nulls(60)]}, "STOP"),
+             "I รุ่นเดิมปนรุ่นใหม่": ({"null_I": [dict(r, code=OLD) if r["seed"] < 300 else r for r in nulls(400, part="I")]}, "PASS" if me == NEW else "STOP"), "ฝัง trail รุ่นเดิม": ({"plant_trail": [dict(r, code=OLD) for r in plant(180)]}, "PASS" if me == NEW else "STOP"), "I รุ่นที่สาม": ({"null_I": [dict(r, code="x") for r in nulls(400, part="I")]}, "STOP"), "O รุ่นเดิม": ({"null_O": [dict(r, code=OLD) for r in nulls(400)]}, "STOP"), "ฝัง plain รุ่นเดิม": ({"plant_plain": [dict(r, code=OLD) for r in plant(180)]}, "STOP")}
     for name, (new, need) in cases.items():
         with tempfile.TemporaryDirectory() as d:
             json.dump(size, open(os.path.join(d, "size.json"), "w")); X = {**good, **new}

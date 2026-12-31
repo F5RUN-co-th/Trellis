@@ -42,6 +42,31 @@ M = flat(); M.L[1502] = P - 2.805
 eq("stop touched exactly", go(M, "plain", 1, 1500, 1504), [1, 1500, 1502, 1, -2.805, -3.195, -3.085, START + 1503])
 M = flat(); M.L[1502] = P - 2.80
 eq("stop missed", go(M, "plain", 1, 1500, 1504)[2:5], [1504, 0, 0])
+# every touch may miss by 1e-9 dollars: .5e-9 short counts, 2e-9 short does not
+near, far_ = .5e-9, 2e-9
+def tol(kind, bar, L=None, O=None, H=None, look=2, more=0., **k):
+    """same case with the price short of the level by near and far_"""
+    out = []
+    for m in (near, far_) if kind != "inside" else (3e-6, 5e-6):
+        M = flat(); M.slip = M.slip + more
+        if k.get("trail"): M.H[1501] = P + 10; M.O[1502:] = P + 8; M.L[1502:] = P + 7.9; M.H[1502:] = P + 8
+        if kind == "limit": M.L[1450] = P - 1
+        if O is not None: M.O[bar] = O + m * k.get("sg", 1)
+        if L is not None: M.L[bar] = L + m * (O is None)
+        if H is not None: M.H[bar] = H - m * (O is None)
+        out.append(go(M, "target" if kind == "inside" else kind, 1, 1500, 1504, hold=30)[look])
+    return out
+eq("tolerance, stop", tol("plain", 1502, L=P - 2.805), [1502, 1504])
+eq("tolerance, trailing stop", tol("trail", 1503, L=P + 7 + .195 * (P + 8) / P, trail=1), [1503, 1504])
+eq("tolerance, waiting order", tol("limit", 1503, L=P - 1.195, look=0), [1, 0])
+# bid at the open = O - .195*O/P = P-3: beyond the stop -> no slippage; a hair above -> stop inside the bar, slippage 1/10,000 = P/10,000
+o = (P - 3) / (1 - .195 / P)
+eq("tolerance, open beyond the stop", tol("plain", 1502, O=o, L=P - 6, look=4, more=1.), [o - P, o - P - P / 1e4], 1e-7)
+# bid at the open = P+3: beyond the target -> 2; a hair short, and the same bar also reaches the stop -> 1
+o = (P + 3) / (1 - .195 / P)
+eq("tolerance, open beyond the target", tol("target", 1502, O=o, L=P - 6, H=P + 9, look=3, sg=-1), [2, 1])
+# only a touch of the target inside a bar: 1e-9 of the entry price = .0000041 dollars; .000003 short counts, .000005 short does not
+eq("tolerance, target inside a bar", tol("inside", 1502, H=P + 3.195), [1502, 1504])
 M = flat(); M.O[1502] = P - 5; M.L[1502] = P - 6
 eq("open beyond stop", go(M, "plain", 1, 1500, 1504)[2:5], [1502, 1, -5])
 M = flat(); M.H[1504] = P + 50
@@ -261,17 +286,92 @@ eq("shrink, z = 8", B.shrink(np.array([4.]), np.array([.5])),
    [(1 - (1 - p) * math.exp(-z * z / 2) / like(p, k)) * 4 * k * k / (1 + k * k)])
 
 
-def slow(M, kind, own, s, dec, out, hold):
-    """the same trade, one bar at a time"""
+# late entry by hand: price P+1 at 1501, P+2 at 1504. In at 1501 instead of 1500, out still at 1504 -> gain 1
+ch = lambda kind, d, o, **k: dict(kind=kind, dec=np.array(d) + START, s=np.ones(len(d), int), out=np.array(o) + START, hold=30, **k)
+def lates(M, c, d, vol3=9.):
+    M.vol[:] = vol3 / P / 2; M.hm = M.h39 * M.O / P
+    r = B.alone(M, c, None, 1)
+    return [a[:4] for a in B.late_trades(M, c, None, 1, d, B.one_at_a_time(c["dec"], r["free"], r["ok"]))]
+M = flat(); M.O[1501] += 1; M.H[1501] += 1; M.O[1504] += 2; M.H[1504] += 2
+r = lates(M, ch("plain", [1500], [1504]), 1)
+eq("late 1 minute", r, [(0, 1501, 1504, 1 / (P + 1) * P)])
+eq("late to the exit minute: no trade", len(lates(M, ch("plain", [1500], [1502]), 2)), 0)
+eq("late, five more minutes from the new minute", [len(lates(flat(gone=range(1500, 1506)), ch("plain", [1500], [1520]), d)) for d in (0, 1)], [0, 1])
+# order of 1500: price = low of 1440..1499 = P-1, the low P-5 of bar 1500 is no part of it; reached at 1500 already, late one waits
+M = flat(); M.L[1450] = P - 1; M.L[1500] = P - 5; M.L[1513] = P - 2
+eq("waiting order, on time and late", [lates(M, ch("limit", [1500], [0]), d)[0][1] for d in (0, 1)], [1500, 1513])
+M.L[1513] = P; M.L[1514] = P - 2
+eq("late waiting order still ends at +13", len(lates(M, ch("limit", [1500], [0]), 1)), 0)
+# stop 3*sqrt(9)=9 dollars, bid low P-8.6: signals 1500 and 1505, both out at 1509. on time: vol3 3, first stop 9 holds -> only the first.
+# late: entry 1501, stop 3*sqrt(8) = 8.49 is hit at 1503 -> free at 1504, so the signal of 1505 is taken too
+M = flat(); M.L[1503] = P - 8.405; c = ch("plain", [1500, 1505], [1509, 1509])
+eq("on time, one trade", [a[:3] for a in lates(M, c, 0, 3.)], [(0, 1500, 1509)])
+eq("late, chosen again", [a[:3] for a in lates(M, c, 1, 3.)], [(0, 1501, 1503), (1, 1506, 1509)])
+B.OPT["latepick"] = 1
+eq("late, other reading: on-time choice", [a[:3] for a in lates(M, c, 1, 3.)], [(0, 1501, 1503)])
+B.OPT["latepick"] = 0
+
+
+# who takes part: every mix of the two keys; expected answers typed from the rule
+WHO = [({}, 1), (dict(report=False), 1), (dict(report=True), 0), (dict(system=None), 1), (dict(system=None, report=True), 0),
+       (dict(system=True), 1), (dict(system=True, report=True), 1), (dict(system=False), 0), (dict(system=False, report=True), 0),
+       (dict(system=True, report=False), 1), (dict(system=False, report=False), 0), (dict(system=None, report=False), 1)]
+def slow_weight(tr, tm, Y):
+    """mean, error, average hold of one channel and side, trade by trade"""
+    day, g, h = {}, [], []
+    for e, x, v in zip(tr["e"], tr["x"], tr["gross"]):
+        if dt.date(2012, 1, 1) <= dt.date(1970, 1, 1) + dt.timedelta(int(tm[x]) // 1440) < dt.date(Y, 1, 1):
+            day.setdefault(int(tm[x]) // 1440, []).append(v); g.append(v); h.append(tm[x] - tm[e])
+    m = sum(g) / len(g)
+    return m, math.sqrt(sum((sum(a) - len(a) * m) ** 2 for a in day.values()) * len(day) / (len(day) - 1)) / len(g), sum(h) / len(h)
+def slow_shrink(ms):
+    """expected gain of each (m, error), plain products instead of logs"""
+    z = [m / s for m, s in ms]
+    f = lambda a, w: math.exp(-a * a / 2 / w) / math.sqrt(w)
+    best = max(((p, k) for p in (.001, .003, .01, .03, .1, .3) for k in (1, 2, 3, 5, 8)),
+               key=lambda q: math.prod((1 - q[0]) * f(a, 1) + q[0] * f(a, 1 + q[1] ** 2) for a in z))
+    p, k = best
+    return [max(0, p * f(a, 1 + k * k) / ((1 - p) * f(a, 1) + p * f(a, 1 + k * k)) * a * k * k / (1 + k * k) * s) for a, (_, s) in zip(z, ms)]
+rs = np.random.default_rng(5)
+q = Fake(); q.t = B.ymin(2013) + np.arange(80 * 96) * 15                     # 80 days of 15-minute bars
+C = [dict(id=i, row=i, pool="O", kind="plain", **a) for i, (a, _) in enumerate(WHO)]
+book = []
+for i in range(len(C)):
+    e = np.arange(0, 80 * 96 - 9, 48)
+    g = rs.normal(.2 + .1 * i, 2, len(e))
+    book.append([dict(e=e, x=e + 1 + (i % 2), gross=a * g) for a in (1, -1)])
+W, H = B.weights(q, C, book, 2015)
+ref, hold = np.zeros(W.shape), np.zeros(W.shape)
+for v in (0, 1):
+    st = [slow_weight(book[i][v], q.t, 2015) for i in range(len(C))]
+    hold[:, v] = [a[2] for a in st]
+    for h in (15, 30):                                                        # the two hold groups used here
+        k = [i for i in range(len(C)) if WHO[i][1] and st[i][2] == h]
+        ref[k, v] = slow_shrink([st[i][:2] for i in k])
+eq("weights, who takes part", W, ref)
+eq("average holds of all channels", H, hold)
+eq("weights, some positive, none outside", [(W[[i for i in range(12) if WHO[i][1]]] > 0).sum() > 3, W[[i for i in range(12) if not WHO[i][1]]].sum()], [1, 0])
+# decisions: one channel alone with a voice above the cost trades only when it takes part
+def voice(a, w=.5):
+    M = flat(4000); M.vol[:] = 1.5 / P / 2
+    C = [dict(id=0, row=1, pool="O", kind="plain", dec=np.array([1500]) + START, s=np.array([1]), out=np.array([1560]) + START, **a),
+         dict(id=1, row=2, pool="O", kind="plain", dec=np.array([1700]) + START, s=np.array([1]), out=np.array([1760]) + START)]
+    return [r[6] for r in B.run_system(M, C, np.array([[w, 0], [w, 0]]), np.full((2, 2), 60.), B.Fuse(np.eye(2)), lambda a, b: 1., {}, False)]
+eqs("decisions, who takes part", [voice(a) for a, _ in WHO], [[0, 1] if y else [1] for _, y in WHO])
+
+
+def slow(M, kind, own, s, dec, out, hold, late=0):
+    """the same trade, one bar at a time; late = minutes added to the decision minute"""
     t, n = M.t, M.n
-    e = next((i for i in range(n) if t[i] >= dec), None)
-    if e is None or t[e] - dec > 5:
+    e = next((i for i in range(n) if t[i] >= dec + late), None)
+    if e is None or t[e] - dec - late > 5:
         return None
     E, ny = M.O[e], min(a for a in M.ny if a > dec)
     if kind == "limit":
-        if e < 60:
+        z = [i for i in range(e + 1) if t[i] < dec][-60:]                # bars closed before the signal, not before the late minute
+        if len(z) < 60:
             return None
-        lim, f = (min(M.L[e - 60:e]) if s > 0 else max(M.H[e - 60:e])), None
+        lim, f = (min(M.L[i] for i in z) if s > 0 else max(M.H[i] for i in z)), None
         for i in range(e, n):
             if t[i] > dec + 13:
                 break
@@ -306,7 +406,7 @@ def slow(M, kind, own, s, dec, out, hold):
         elif s * (worst - S) <= 1e-9:
             end = (i, 1, s * (M.O[i] / E - 1) * P) if i > e and s * (op - S) <= 1e-9 else \
                   (i, 1, s * (best - E) / E * P * (kind == "trail") - max(0, d * P - h / E * P) - more)
-        elif kind == "target" and s * (good - tg) >= -1e-9:
+        elif kind == "target" and s * (good - tg) >= -1e-9 * E:
             end = (i, 2, (g + h / E) * P)
         if end:
             break
@@ -315,8 +415,21 @@ def slow(M, kind, own, s, dec, out, hold):
     return [e, i, w, v, v - M.h39[e] - M.h39[i], v - M.h28[e] - M.h28[i], t[i] + 1 if w else min(t[i], out)]
 
 
+
+def slow_list(M, c, own, v, late):
+    """one trade at a time over a channel, plainly: old decision minutes, free minute of the late trade"""
+    free, res = -1, []
+    for k in sorted(range(len(c["dec"])), key=lambda k: c["dec"][k]):
+        if c["dec"][k] >= free:
+            a = slow(M, c["kind"], own, int(c["s"][k]) * v, int(c["dec"][k]), int(c["out"][k]), c["hold"], late)
+            if a:
+                free = a[6]
+                res.append((k, a[0], a[1], a[3], a[4], a[5], a[2]))
+    return res
+
+
 rng = np.random.default_rng(1)
-why, miss, tot = {}, 0, 0
+why, miss, tot, lt, moved, lbad = {}, 0, 0, 0, 0, 0
 for rep in range(6):
     n = 2600
     t = np.sort(rng.choice(3000, n, replace=False)) + START
@@ -343,6 +456,21 @@ for rep in range(6):
                 miss += 1
                 if miss < 6:
                     print("DIFF", kind, a, b)
+    # late entry: whole channels, both sides, 0 1 2 minutes
+    for kind, sp in (("plain", None), ("flip", None), ("trail", None), ("target", None), ("target", (.002, .003)), ("limit", None)):
+        dec = np.sort(rng.integers(1300, 2990, 60)) + START
+        c = dict(kind=kind, dec=dec, s=rng.choice([-1, 1], 60), out=dec + rng.integers(1, 60, 60), hold=45)
+        r0 = {v: B.alone(M, c, sp, v) for v in (1, -1)}
+        for v in (1, -1):
+            for d in (0, 1, 2):
+                k0 = B.one_at_a_time(dec, r0[v]["free"], r0[v]["ok"])
+                a, b = slow_list(M, c, sp, v, d), B.late_trades(M, c, sp, v, d, k0)
+                lt += len(b); moved += d > 0 and [q[:2] for q in b] != [q[:2] for q in B.as_list(r0[v], k0)]
+                if len(a) != len(b) or len(a) and not np.allclose(a, b, atol=1e-8, rtol=0):
+                    lbad += 1
+                    print("DIFF late", kind, v, d, len(a), len(b))
+print("late channels: trades", lt, "lists that differ from the on-time ones", moved, "of 144, wrong", lbad)
+bad += lbad
 print("random orders", tot, "different", miss, why)
 bad += miss
 
@@ -361,7 +489,7 @@ if "full" in sys.argv:
         fwd = np.where(C[np.minimum(k + 10, n - 1)] > O[k], 1, -1)
         s = np.where(rng.random(6000) < .85, fwd, rng.choice([-1, 1], 6000))
         ch.append(dict(id=f"c{i}", row=300 + i // 2, pool="IO"[i % 2], kind=("plain", "flip", "trail", "target", "limit", "plain")[i % 6],
-                       dec=dec, s=s, out=dec + (15, 40, 90)[i % 3], hold=30, first=2012, learn=i < 4, report=i == 5))
+                       dec=dec, s=s, out=dec + (15, 40, 90)[i % 3], hold=30, first=2012, learn=i < 4, report=i in (5, 11), **({"system": True} if i == 11 else {"system": False} if i == 17 else {})))
     ch[3].update(row=283, stop=.002, goal=.003); ch[9].update(row=295)       # 295 without its distances
     ev = lambda h, k: days[5::k] * 1440 + h
     with open("t_in.pkl", "wb") as f:
@@ -376,6 +504,10 @@ if "full" in sys.argv:
             assert b[0] >= a[1]
     print(Z["table"]["c0", "ตาม"])
     eqs("row 283 traded, row 295 without distances not", [Z["table"]["c3", "ตาม"]["n"] > 0, Z["table"]["c9", "ตาม"]["n"]], [True, 0])
+    eqs("late keys", set(Z["late"]), {(d, c["id"], v) for c in ch for v in (1, -1) for d in ((1, 2) if c["pool"] == "O" else (1,))})
+    eqs("late trades exist, 7 fields", [min(len(a) for q, a in Z["late"].items() if q[1] != "c9") > 0, {len(b) for a in Z["late"].values() for b in a}], [True, {7}])
+    eqs("weights of report, report+system, system False", [bool(Z["W"][2015][0][i].any()) for i in (5, 11, 17)], [False, True, False])
+    eqs("none of the channels outside owns a trade", {a[6] for v in Z["system"].values() for a in v} & {5, 17}, set())
     r = Z["table"]["c1", "ตาม"]; eq("limit of the other rows", r["crit"], B.stats.t.isf(.016 / 100 / 2, r["days"] - 1))
     print(np.round(np.c_[Z["W"][2015]], 2)[:8])
 print("checks", cnt, "failed", bad)

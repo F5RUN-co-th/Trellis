@@ -48,9 +48,9 @@ def events(t, P, V=None, mult=None):
 
 
 def voters(t, P, V, m):
-    """→ นาทีที่แท่ง m นาทีปิด, {อินดิเคเตอร์ตามแนวโน้ม: ฝั่งของแต่ละแท่ง}"""
+    """→ นาทีที่แท่ง m นาทีปิด, {อินดิเคเตอร์ตามแนวโน้ม: ฝั่งของแต่ละแท่ง} · ตัวละหนึ่งเสียง: คอลัมน์ "พลิก" เป็นสำเนาของสถานะในแท่งที่พลิก จึงไม่นับ"""
     import in1_path as Q, in1_ind as I
-    end, *x = Q.bars(t, np.vstack([P, V]), m); return end, {n: np.sign(np.nan_to_num(np.asarray(y, float))) for n, y in I.signals(*x, end).items() if n[0] == "T"}
+    end, *x = Q.bars(t, np.vstack([P, V]), m); return end, {n: np.sign(np.nan_to_num(np.asarray(y, float))) for n, y in I.signals(*x, end).items() if n[0] == "T" and not n.endswith(" พลิก")}
 
 
 def trend(t, P, V, m):
@@ -170,7 +170,7 @@ def selftest():
         x = set(zip(a[0].tolist(), a[1].tolist())); same = [len(x & y) / max(len(x), len(y), 1) for y in (set(zip(m[n][0].tolist(), (-m[n][1]).tolist())) for m in M)]
         if max(same) < .97: low.append((n[:2], n[4], len(x), [round(z, 3) for z in same]))
     for m in (60, 240):                                                                                    # 331 รวมเสียงจากสูตรทั้งสองแบบ จึงไม่มีการกลับราคาแบบเดียวที่ตรงทุกเสียง: ตรวจทีละเสียง ผลรวมของเครื่องหมายกลับทิศตามเสียงเอง
-        v, *R = [voters(t, x, V, m)[1] for x in (P, 1500 ** 2 / P[[0, 2, 1, 3]], K - P[[0, 2, 1, 3]])]; assert len(v) > 50, len(v); curved = []
+        v, *R = [voters(t, x, V, m)[1] for x in (P, 1500 ** 2 / P[[0, 2, 1, 3]], K - P[[0, 2, 1, 3]])]; assert len(v) > 50 and len({n.rsplit(" ", 1)[0] for n in v}) == len(v), ("อินดิเคเตอร์ได้มากกว่าหนึ่งเสียง", len(v)); curved = []
         for n in v:
             on = v[n] != 0; same = [float(((v[n] == -r[n]) & on).sum() / max(on.sum(), (r[n] != 0).sum(), 1)) for r in R]
             if max(same) < .97: curved.append((n, int(on.sum()), [round(z, 3) for z in same]))
