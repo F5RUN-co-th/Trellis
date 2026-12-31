@@ -28,10 +28,10 @@
 6. จดงบ ตรึง sha แจ้งวิน
 
 ### คำสั่งเต็มของวันเปิด (.19 · ใช้ทุกคำสั่ง ห้ามพิมพ์จากความจำ)
-`env.sh` ตั้งจำนวน thread ทุกตัวเป็น 1 เหมือนการซ้อม · จำนวน thread อื่นทำให้หลักท้ายของวิธีเรียนต่าง แล้ว `redo` จะหยุดเองทั้งที่โค้ดและข้อมูลเดิม
+`env.sh` ตั้งจำนวน thread ทุกตัวเป็น 1 เหมือนการซ้อม · จำนวน thread อื่นทำให้หลักท้ายของวิธีเรียนต่าง แล้ว `redo` จะหยุดเองทั้งที่โค้ดและข้อมูลเดิม · เขียนคำสั่งลงไฟล์ `.sh` แล้วเริ่มด้วย `setsid -f sh <ไฟล์> < /dev/null > /dev/null 2>&1` เพื่อให้รันต่อเมื่อ ssh หลุด
 ```
-. /home/dev-ai/trellis-test/probe_in4/env.sh; unset GA1_WALKS GA1_REPS R29_PRICE
-cd <clone ที่ตรึง>; P=$B/probe_r29; Y="nice -n 19 $B/python/bin/python3.11 -B"; O=$P/ga1_gold
+. /home/dev-ai/trellis-test/probe_in4/env.sh; unset GA1_REPS R29_PRICE; export GA1_WALKS=4          # เดินพร้อมกัน 4 รอบเท่ากับที่ซ้อม
+cd <clone ที่ตรึง> || exit 1; P=$B/probe_r29; Y="nice -n 19 $B/python/bin/python3.11 -B"; O=$P/ga1_gold
 test "$OMP_NUM_THREADS$OPENBLAS_NUM_THREADS$IN2_THREADS" = 111 || exit 1
 set -- "$M1" $P/dataC $FX $B/probe_sv1/real/ag.npz $B/probe_ct1/data/cot_gold.csv
 $Y Scripts/ga1_open.py power "$@" $P/ga1_power.md                                   # ก่อนตรึง ให้วินเห็น
