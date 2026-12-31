@@ -1,6 +1,6 @@
 """row33_note.py: the note that stands next to the gold result of row 33 (plan 8.21, MA-202) · report only, decides nothing
 usage (inside r29/, env R29_PRICE as in the run):  row33_note.py <opened folder of one price> <5 data paths> [fake <seed> <effect>]
-Prints how many trades of row 33 follow the break and what following every break would have given on the same signals.
+Prints how many signals of row 33 follow the break and what following every break would have given on the same signals.
 Row 33 is calculated again here and must equal the line already written in table.csv, otherwise the program stops. It never opens a price that has no finished table."""
 import csv, math, os, sys
 sys.path.insert(0, os.getcwd())
