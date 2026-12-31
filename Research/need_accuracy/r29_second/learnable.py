@@ -9,6 +9,7 @@ sys.path.insert(0, os.getcwd())
 import learn as L
 DAY = L.DAY; WINDOWS, KS, NEED, WORLDS, FIRST, MAXCUT = (15, 60, 240, 1440), (.2, .4, .6), 16, 20, 100, 4
 KEYS = {"54": [("", "END")], "051": [("", "END")], "033": [("", 60)], "232": [("", 60), ("", 240)], "255": [("Kalman", 60), ("topology", 60)]}
+RUN = {**{n: L.RUN[n] for n in KEYS}, "255": lambda d: {**L.states255(d), **L.shape255(d)}}      # the third part of row 255 reads other markets and is not one of the seven channels
 
 
 def world(seed, window, k):
@@ -31,7 +32,7 @@ def measure(d, q, s, h):
 def one(seed, window, k, names=None):
     t, P, V = world(seed, window, k); d = L.Data(t, P, V, jobs=np.arange(15310, 16300, 30) * DAY + 930); p = d.p; r = p[window:] - p[:-window]; out = dict(seed=seed, window=window, k=k, span=float(np.ptp(p)), turns=int((np.diff(np.sign(r)) != 0).sum()), read={}, took={})
     for n in names or KEYS:
-        a = time.time(); R = L.RUN[n](d); out["took"][n] = round(time.time() - a)
+        a = time.time(); R = RUN[n](d); out["took"][n] = round(time.time() - a)
         for key in KEYS[n]:
             q, s = R[key]; i = np.searchsorted(t, q) - 1; run = np.where(i >= window, p[np.maximum(i, 0)] - p[np.maximum(i - window, 0)], 0.) / d.vol(q); best = np.where(s != 0, L.ranks(q, np.nan_to_num(run)), 0)
             out["read"][f"{n} {key[0]} {key[1]}"] = [measure(d, q, s, key[1]), measure(d, q, best, key[1])]
