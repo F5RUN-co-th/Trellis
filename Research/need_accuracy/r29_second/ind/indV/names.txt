@@ -1,0 +1,7 @@
+T13 FRAMA14 เหตุการณ์
+T19 Ribbon สถานะ
+T19 Ribbon พลิก
+T26 ATR trail สถานะ
+T26 ATR trail พลิก
+T28 Chandelier สถานะ
+T28 Chandelier พลิก

@@ -1,0 +1,111 @@
+T01 SMA10 พลิก
+T01 SMA10 สถานะ
+T01 SMA100 พลิก
+T01 SMA100 สถานะ
+T01 SMA20 พลิก
+T01 SMA20 สถานะ
+T01 SMA200 พลิก
+T01 SMA200 สถานะ
+T01 SMA30 พลิก
+T01 SMA30 สถานะ
+T01 SMA50 พลิก
+T01 SMA50 สถานะ
+T02 EMA10 พลิก
+T02 EMA10 สถานะ
+T02 EMA100 พลิก
+T02 EMA100 สถานะ
+T02 EMA20 พลิก
+T02 EMA20 สถานะ
+T02 EMA200 พลิก
+T02 EMA200 สถานะ
+T02 EMA30 พลิก
+T02 EMA30 สถานะ
+T02 EMA50 พลิก
+T02 EMA50 สถานะ
+T03 SMA50/200 พลิก
+T03 SMA50/200 สถานะ
+T04 WMA30 พลิก
+T04 WMA30 สถานะ
+T05 RMA30 พลิก
+T05 RMA30 สถานะ
+T06 TRIMA30 พลิก
+T06 TRIMA30 สถานะ
+T07 DEMA14 เหตุการณ์
+T08 TEMA14 เหตุการณ์
+T09 T3 พลิก
+T09 T3 สถานะ
+T10 HMA20 พลิก
+T10 HMA20 สถานะ
+T11 ZLEMA30 พลิก
+T11 ZLEMA30 สถานะ
+T12 KAMA10 พลิก
+T12 KAMA10 สถานะ
+T13 FRAMA14 เหตุการณ์
+T14 VIDYA พลิก
+T14 VIDYA สถานะ
+T15 MAMA/FAMA พลิก
+T15 MAMA/FAMA สถานะ
+T16 McGinley14 พลิก
+T16 McGinley14 สถานะ
+T17 ALMA9 พลิก
+T17 ALMA9 สถานะ
+T18 LSMA14 พลิก
+T18 LSMA14 สถานะ
+T19 Ribbon พลิก
+T19 Ribbon สถานะ
+T20 MACD/ศูนย์ พลิก
+T20 MACD/ศูนย์ สถานะ
+T20 MACD/สัญญาณ พลิก
+T20 MACD/สัญญาณ สถานะ
+T21 DI พลิก
+T21 DI สถานะ
+T21 DI+ADX>20 พลิก
+T21 DI+ADX>20 สถานะ
+T22 Aroon14 พลิก
+T22 Aroon14 สถานะ
+T23 Vortex14 พลิก
+T23 Vortex14 สถานะ
+T24 SAR พลิก
+T24 SAR สถานะ
+T25 SuperTrend พลิก
+T25 SuperTrend สถานะ
+T26 ATR trail พลิก
+T26 ATR trail สถานะ
+T28 Chandelier พลิก
+T28 Chandelier สถานะ
+T29 Kroll พลิก
+T29 Kroll สถานะ
+T30 Ichimoku C/K พลิก
+T30 Ichimoku C/K สถานะ
+T30 Ichimoku T/K พลิก
+T30 Ichimoku T/K สถานะ
+T30 Ichimoku ครบชุด พลิก
+T30 Ichimoku ครบชุด สถานะ
+T30 Ichimoku เมฆ พลิก
+T30 Ichimoku เมฆ สถานะ
+T31 Alligator พลิก
+T31 Alligator สถานะ
+T32 Heikin-Ashi พลิก
+T32 Heikin-Ashi สถานะ
+T33 TRIX14 พลิก
+T33 TRIX14 สถานะ
+T34 KST พลิก
+T34 KST สถานะ
+T35 Special K พลิก
+T35 Special K สถานะ
+T36 Coppock พลิก
+T36 Coppock สถานะ
+T37 PMO พลิก
+T37 PMO สถานะ
+T38 TSI พลิก
+T38 TSI สถานะ
+T39 Slope14 พลิก
+T39 Slope14 สถานะ
+T40 CTI20 พลิก
+T40 CTI20 สถานะ
+T44 Hilbert พลิก
+T44 Hilbert สถานะ
+T45 SSF10 พลิก
+T45 SSF10 สถานะ
+T49 MACD-V พลิก
+T49 MACD-V สถานะ

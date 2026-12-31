@@ -1,0 +1,94 @@
+O01 RSI 30/70 เหตุการณ์
+O01 RSI 50 พลิก
+O01 RSI 50 สถานะ
+O03 CMO ±50 เหตุการณ์
+O03 CMO/SMA10 พลิก
+O03 CMO/SMA10 สถานะ
+O04 Stoch 20/80 เหตุการณ์
+O04 Stoch K/D พลิก
+O04 Stoch K/D สถานะ
+O05 Williams เหตุการณ์
+O06 KDJ พลิก
+O06 KDJ สถานะ
+O07 StochRSI 20/80 เหตุการณ์
+O07 StochRSI 50 พลิก
+O07 StochRSI 50 สถานะ
+O08 CCI กลับ 100 เหตุการณ์
+O08 CCI เกิน 100 เหตุการณ์
+O09 Woodies พลิก
+O09 Woodies สถานะ
+O10 AO พลิก
+O10 AO สถานะ
+O11 AC เหตุการณ์
+O12 Momentum ศูนย์ พลิก
+O12 Momentum ศูนย์ สถานะ
+O12 Momentum เพิ่ม พลิก
+O12 Momentum เพิ่ม สถานะ
+O13 DeMarker เหตุการณ์
+O14 Vigor พลิก
+O14 Vigor สถานะ
+O15 Bulls+Bears พลิก
+O15 Bulls+Bears สถานะ
+O15 Bulls/Bears เหตุการณ์
+O16 Ultimate เหตุการณ์
+O17 Connors เหตุการณ์
+O18 SMI พลิก
+O18 SMI สถานะ
+O19 Fisher พลิก
+O19 Fisher สถานะ
+O20 STC เหตุการณ์
+O21 WaveTrend พลิก
+O21 WaveTrend สถานะ
+O22 Laguerre เหตุการณ์
+O23 Premier เหตุการณ์
+O25 BOP พลิก
+O25 BOP สถานะ
+O26 Qstick พลิก
+O26 Qstick สถานะ
+O28 Psych พลิก
+O28 Psych สถานะ
+O29 Derivative พลิก
+O29 Derivative สถานะ
+O30 Composite พลิก
+O30 Composite สถานะ
+O31 CG พลิก
+O31 CG สถานะ
+O32 Universal พลิก
+O32 Universal สถานะ
+O33 Forecast พลิก
+O33 Forecast สถานะ
+O34 DPO พลิก
+O34 DPO สถานะ
+Q01 OBV พลิก
+Q01 OBV สถานะ
+Q02 A/D พลิก
+Q02 A/D สถานะ
+Q03 Chaikin Osc พลิก
+Q03 Chaikin Osc สถานะ
+Q04 CMF พลิก
+Q04 CMF สถานะ
+Q05 MFI เหตุการณ์
+Q06 Force พลิก
+Q06 Force สถานะ
+Q07 EMV พลิก
+Q07 EMV สถานะ
+Q08 Klinger พลิก
+Q08 Klinger สถานะ
+Q10 NVI พลิก
+Q10 NVI สถานะ
+Q11 VWMA30 พลิก
+Q11 VWMA30 สถานะ
+Q12 VWAP วัน พลิก
+Q12 VWAP วัน สถานะ
+S01 Donchian20 เหตุการณ์
+S02 Pivot R1/S1 พลิก
+S02 Pivot R1/S1 สถานะ
+S02 Pivot พลิก
+S02 Pivot สถานะ
+S04 Fractals เหตุการณ์
+V01 Bollinger เหตุการณ์
+V02 Keltner เหตุการณ์
+V03 Envelopes เหตุการณ์
+V07 Squeeze เหตุการณ์
+V13 Rel Volatility พลิก
+V13 Rel Volatility สถานะ
