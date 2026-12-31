@@ -93,7 +93,7 @@ def whole():
     one, two, nxt = out[(2015,)], out[(2015, 2016)], out[(2016,)]
     for tag in ("จริง", "สุ่ม"):
         for k in "BC": a, b = [r[:7] for r in one["system"][tag, k, 0]], out["b"]["system"][tag, k]; eq(f"2015 alone, {ascii(tag)} {k} = blind.py", a == b and len(a) > 20, len(a))
-        for d in (0, 1, 2): a, b = one["system"][tag, "S", d], [r[:9] for r in out["s"]["system"][tag, "S", d]]; eq(f"2015 alone, {ascii(tag)} S{d} = blind_s.py", a == b and len(a) > 20, len(a))
+        for d in (0, 1, 2): a, b = one["system"][tag, "S", d], [tuple(r) for r in out["s"]["system"][tag, "S", d]]; eq(f"2015 alone, {ascii(tag)} S{d} = blind_s.py", a == b and len(a) > 20, len(a))
         for k in one["system"]:
             if k[0] != tag: continue
             a, b, c = one["system"][k], two["system"][k], nxt["system"][k]

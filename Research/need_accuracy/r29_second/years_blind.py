@@ -1,7 +1,7 @@
 """Systems B, C (delay 0) and S (delays 0 1 2) walked through several years without a break; blind.py and blind_s.py are used as they are.
 usage: years_blind.py <in.pkl> <out.pkl>     in.pkl as before, with years = [2015, 2016, ...] and rnd = {year: channels x 2}
 out: W = {year: (expected gain, average hold)}, system = {(set, system, delay): rows of (entry bar, exit bar, side, gross, net .39, net .28,
-     channel that opened it, furthest stop in $ at PRICE, [channels that opened or extended it])}; channels are positions in C, ids = their names
+     channel that opened it, furthest stop in $ at PRICE, [channels that opened or extended it], channel that closed it by a switch or None)}; channels are positions in C, ids = their names
 B and C are walked by the loop of S with extending and switching turned off (the tests show the same trades as blind.run_system)
 env ALT="name=value,..." takes the names of blind.OPT, blind_s.OPT and of OPT below"""
 import os, sys, copy, pickle, datetime as dt
@@ -84,7 +84,7 @@ def walk(M, C, fix, swing, yearly, system, delay=0, tell=""):
     finally:
         S.Voices, S.Trade, S.ymin = PlainVoices, PlainTrade, FIRST
         S.OPT.update(keep)
-    return [r[:9] for r in rows]
+    return [tuple(r) for r in rows]
 
 
 def main(src, dst):

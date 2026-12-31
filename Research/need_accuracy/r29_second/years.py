@@ -45,7 +45,7 @@ def cmp(a, b):
         for j, name in enumerate(("กำไรคาด", "เวลาถือ")): far = float(np.abs(np.nan_to_num(O["W"][y][j]) - np.nan_to_num(M["W"][y][j])).max()); wrong += not far <= 1e-6; print(y, name, "ต่างสุด", far)
     for p, q in zip(O["years"], O["years"][1:]): far = float(np.abs(O["W"][p][0] - O["W"][q][0]).max()); print("น้ำหนัก", p, "กับ", q, "ต่างสุด", far); thin += [] if far > 1e-3 else [f"น้ำหนัก {p} {q} ไม่ต่างกัน"]
     for k, x in O["system"].items():
-        y = M["system"][k]; same = [np.allclose(np.array(p[:8], float), np.array(q[:8], float), rtol=0, atol=1e-6) and list(map(int, p[8])) == list(map(int, q[8])) for p, q in zip(x, y)]; ok = len(x) == len(y) and all(same); wrong += not ok; n = per(x, O["t"], O["years"]); print(*k, "ไม้", len(x), len(y), "ตรงตามลำดับ", sum(same), "ต่อปี", n, "ตรงทั้งหมด" if ok else "ต่าง")
+        y = M["system"][k]; same = [np.allclose(np.array(p[:8], float), np.array(q[:8], float), rtol=0, atol=1e-6) and list(map(int, p[8])) == list(map(int, q[8])) + ([int(q[9])] if len(q) > 9 and q[9] is not None else []) for p, q in zip(x, y)]; ok = len(x) == len(y) and all(same); wrong += not ok; n = per(x, O["t"], O["years"]); print(*k, "ไม้", len(x), len(y), "ตรงตามลำดับ", sum(same), "ต่อปี", n, "ตรงทั้งหมด" if ok else "ต่าง")
         thin += [f"{k} {v} ไม้ในปี {z}" for v, z in zip(n, O["years"]) if v < LEAST]; i = next((i for i, r in enumerate(same) if not r), None)
         if i is not None: print("   แรกที่ต่าง", i, x[i], y[i])
     print("ยังไม่ได้ตรวจ", thin); print("COMPARE", f"DIFFERENT {wrong}" if wrong else "SAME" if not thin else "SAME BUT THIN"); sys.exit(1 if wrong else 2 if thin else 0)
