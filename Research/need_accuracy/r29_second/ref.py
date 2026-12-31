@@ -32,7 +32,7 @@ def make(seed, effect, a, b):
 
 
 def cmp(a, b):
-    O, M = pickle.load(open(a, "rb")), pickle.load(open(b, "rb")); n = same = 0; bad = []
+    O, M = pickle.load(open(a, "rb")), pickle.load(open(b, "rb")); n = same = 0; bad = []; wrong = 0
     assert set(O["trades"]) == set(M["trades"]) and set(O["late"]) == set(M["late"]), "ช่องไม่ครบ"
     for k, v in [*O["trades"].items(), *O["late"].items()]:
         x = np.array(v, float).T; y = np.array((M["late"] if len(k) == 3 else M["trades"])[k], float).reshape(-1, 7); n += len(x); r = np.zeros(0, bool)
@@ -49,9 +49,10 @@ def cmp(a, b):
             u, v = (np.nan if x == -np.inf else x for x in (u, v))                  # ไม่มีค่า = ไม่ผ่าน เหมือนกัน
             if not (np.isnan(u) and np.isnan(v) or u == v or abs(u - v) <= 1e-6 * max(1, abs(u))): D.setdefault(f, []).append((r["id"], r["way"], u, v))
     print("ตาราง", len(O["table"]), "แถว ต่าง", {k: (len(v), v[:3]) for k, v in D.items()})
-    for j, z in enumerate(("กำไรคาด", "เวลาถือ")): print(z, "ต่างสุด", float(np.abs(np.nan_to_num(O["W"][j]) - np.nan_to_num(M["W"][2015][j])).max()))
+    for j, z in enumerate(("กำไรคาด", "เวลาถือ")): far = float(np.abs(np.nan_to_num(O["W"][j]) - np.nan_to_num(M["W"][2015][j])).max()); wrong += not far <= 1e-6; print(z, "ต่างสุด", far)
     for k, x in O["system"].items():
-        y = M["system"][k]; e = sum(np.allclose(np.array(p, float), np.array(q, float), atol=1e-6) for p, q in zip(x, y)); f = next(((p, q) for p, q in zip(x, y) if not np.allclose(np.array(p, float), np.array(q, float), atol=1e-6)), None); print("ระบบ", k, len(x), len(y), "ตรงตามลำดับ", e, "จุดแรกที่ต่าง", f)
+        y = M["system"][k]; e = sum(np.allclose(np.array(p, float), np.array(q, float), atol=1e-6) for p, q in zip(x, y)); f = next(((p, q) for p, q in zip(x, y) if not np.allclose(np.array(p, float), np.array(q, float), atol=1e-6)), None); print("ระบบ", k, len(x), len(y), "ตรงตามลำดับ", e, "จุดแรกที่ต่าง", f); wrong += not len(x) == len(y) == e
+    wrong += len(bad) + len(D); print("COMPARE", "SAME" if not wrong else f"DIFFERENT {wrong}"); sys.exit(bool(wrong))
 
 
 if sys.argv[1] == "in": sys.path[:0] = [os.getcwd()]; make(int(sys.argv[2]), float(sys.argv[3]), *sys.argv[4:6])
