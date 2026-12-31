@@ -195,6 +195,33 @@ def tests(S):
     M = market(gone=range(1530, 1539)); M.L[1529] = P - 20
     a, n, _ = play(S, M, c, [.6, 3, 9], delay=2)
     eq("4.3/1 no price, old trade stopped meanwhile", ([q[:2] for q in a], n), ([[1502, 1529], [1539, 1592]], dict(no_price_switch=1)))
+    # ---- a failed switch or extension, whatever the reason: offers are heard from the minute after the decision
+    # the price comes at 1534, but the first offer leaves at 1534 itself: cannot be entered. the offer of 1532 is carried out at 1534
+    c, hole = [buy, ch(1530, 1534, -1), ch(1532, 1592, -1)], range(1530, 1534)
+    a, n, _ = play(S, market(gone=hole), c, [.6, 3, 9])
+    eq("4.3 offer cannot enter, switch: next minutes decide again", ([q[:2] for q in a], n), ([[1500, 1534], [1534, 1592]], dict(offer_cannot_enter=1, switch=1)))
+    a, n, _ = play(S, market(gone=hole), c, [.6, 3, 9], cannot=0)
+    eq("4.3 offer cannot enter, switch: other reading", ([q[:2] for q in a], n), ([[1500, 1560]], dict(offer_cannot_enter=1, waiting_for_price=1)))
+    # delay 2, no volatility known at bar 1532: the offer of 1530 cannot be entered, that of 1531 (bar 1533) can
+    for name, far, x2, new_ in (("switch", sell, ch(1531, 1591, -1), [[1502, 1533], [1533, 1591]]), ("extend", longer, ch(1531, 1700, 1), [[1502, 1700]])):
+        M = market(); M.vol[1532] = np.nan
+        a, n, _ = play(S, M, [buy, far, x2], [.6, 3, 9], delay=2)
+        eq(f"4.3 offer cannot enter, delay, {name}", ([q[:2] for q in a], n), (new_, {name: 1, "offer_cannot_enter": 1}))
+        a, n, _ = play(S, M, [buy, far, x2], [.6, 3, 9], delay=2, cannot=0)
+        eq(f"4.3 offer cannot enter, delay, {name}: other reading", ([q[:2] for q in a], n), ([[1502, 1560]], dict(offer_cannot_enter=1, waiting_for_price=1)))
+    # delay 2, stop in bar 1531, switch decided 1530 for bar 1532. 1531 is heard (its own switch also comes too late), 1532 enters by the rules of B
+    M = market(); M.L[1531] = P - 20
+    c = [buy, sell, ch(1531, 1591, -1), ch(1532, 1592, -1)]
+    for o, k in ((0, dict(old_left_before_switch=2)), (1, dict(old_left_before_switch=1, waiting_for_price=1))):
+        a, n, _ = play(S, M, c, [.6, 3, 9, 27], delay=2, leftwait=o)
+        eq(f"4.3 old trade left first, reading {o}", ([q[:2] for q in a], n), ([[1502, 1531], [1534, 1592]], k))
+    # held trade planned out at 1560, delay 2: extension decided 1558 comes too late, 1559 is heard and comes too late as well
+    a, n, _ = play(S, market(), [buy, ch(1558, 1650, 1), ch(1559, 1650, 1)], [.6, 3, 9], delay=2)
+    eq("4.3 old trade left first, extending", ([q[:2] for q in a], n), ([[1502, 1560]], dict(old_left_before_extend=2)))
+    # both decided for the same bar 1533, which opens beyond the stop: it has left for the switch of 1530, so the extension of 1531 cannot bring it back
+    M = market(gone=range(1530, 1533)); M.O[1530] = M.L[1530] = P - 20        # position 1530 = minute 1533
+    a, n, _ = play(S, M, [buy, sell, ch(1531, 1594, 1)], [.6, 3, 9])
+    eq("4.3 a trade that has left stays left", ([q[:4] for q in a], n), ([[1500, 1533, 1, -20]], dict(old_left_before_switch=1, old_left_before_extend=1)))
     # ---- bullet 4: switch at the open before the stop of that bar
     M = market(); M.L[1530] = P - 50
     a, n, _ = play(S, M, [buy, sell], [.6, 3])
@@ -345,7 +372,8 @@ def replica(M, C, W, hold, fuse, delay, V):
                     else:
                         z = pos["o"]; X = z["sg"] + z["H"]
                         if o["over"] > max(0, z["g"] * (X - T) / (X - pos["m"])): todo = ("switch", o, T)
-                if todo is not was and not comes(T): todo = None     # no price: as if nothing had been decided
+                if todo is not was and (not comes(T) or not B.simulate(M, C[o["c"]]["kind"], None, [o["d"]], [T + delay], [o["sg"]], [C[o["c"]]["out"][o["k"]]], [45])["ok"][0]):
+                    todo = None                              # no price, or an offer that cannot be entered: as if nothing had been decided
             elif o and pos is None:
                 begin(o, T, i)
             elif o:
@@ -472,6 +500,10 @@ MUT = {
     "deaf for 5 minutes after no price": ('if none and not OPT["nopwait"]:', "if False:"),
     "no price kills the held trade": ('note(m, "no_price_" + act)\n            continue\n        if none:', 'note(m, "no_price_" + act); pos.free = m + 1\n            continue\n        if none:'),
     "failed offer renews g t0 h": ('note(m, "no_price_" + act)\n            continue\n        if none:', 'note(m, "no_price_" + act); pos.remember(o, m)\n            continue\n        if none:'),
+    "deaf after an offer that cannot enter": ('pos.wait = -1 if OPT["cannot"] else until - 1', "pos.wait = until - 1"),
+    "deaf after the old trade left": ('pos.wait = 1 << 60 if OPT["leftwait"] else -1', "pos.wait = 1 << 60"),
+    "extension brings back a trade that has left": ("if gone or pos.over:", "if gone:"),
+    "offer that cannot enter closes the held trade": ('            pos.wait = -1 if OPT["cannot"] else until - 1\n', '            pos.wait = -1; pos.free = m + 1\n'),
     "15 dollar limit dropped": ("stop = max(ref - share * M.O[i], v * E -", "stop = max(ref - share * M.O[i], -1e9 + v * E -"),
 }
 for name, (a, b) in MUT.items():

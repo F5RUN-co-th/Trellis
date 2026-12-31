@@ -13,7 +13,8 @@ OPT = dict(extend=1, switch=1,   # 0 = turned off
            gapfirst=0,    # switch bar opens beyond the old stop or target: 0 = the old trade has left, nothing opens, 1 = switch
            pendopen=1,    # offer in the minute an extension takes effect: 1 = not heard, heard from the next minute (rule), 0 = heard
            nopwait=0,     # no price for 5 minutes after deciding: 0 = offers heard from the minute after the decision (rule), 1 = only after the 5 minutes
-           cannot=0,      # the price came but the offer itself cannot be entered: offers heard 0 = from the minute of that bar, 1 = from the minute after the decision
+           cannot=1,      # the price came but the offer itself cannot be entered: offers heard 1 = from the minute after the decision (rule), 0 = from the minute of that bar
+           leftwait=0,    # the held trade left before the switch or extension: offers heard 0 = from the minute after the decision (rule), 1 = only once it has left
            slipspan=0,    # slippage column after extending: hold = 0 from the bar the stop is moved to the exit, 1 = expected hold h of the offer
            slipu=0,       # slippage row after extending: 0 = minute of the true entry bar, 1 = minute of the bar the stop is moved
            cap15=0)       # 15 dollars from the entry: 0 = at PRICE (15/PRICE of the entry), 1 = market dollars
@@ -96,6 +97,7 @@ class Trade:
         s.E = float(M.O[s.e])                                # a waiting order: replaced by entry()
         s.chans, s.end, s.wait = [o["c"]], ("time", "stop", "target")[s.why], -1
         s.far, s.closer, s.moved, s.capped = 0., None, False, False
+        s.over = False                                       # an attempt has found that it leaves at or before the open of its bar
         s.remember(o, m)
 
     def remember(s, o, m):
@@ -257,8 +259,9 @@ def run_s(M, C, W, hold, fuse, swing, fix, delay=0, Y=2015, tell="", offer=None,
             gone = pos.gone(i) if not OPT["gapfirst"] else pos.x < i or pos.x == i and pos.why == 0
         else:
             gone = pos.x < i or pos.x == i and pos.why == 0 and not OPT["extgone"]
-        if gone:
-            pos.wait = 1 << 60                               # nothing else is heard until this trade has left
+        if gone or pos.over:                                 # a later extension cannot bring back a trade that has left
+            pos.over = True
+            pos.wait = 1 << 60 if OPT["leftwait"] else -1
             note(m, "old_left_before_" + act)
             continue
         if none:
