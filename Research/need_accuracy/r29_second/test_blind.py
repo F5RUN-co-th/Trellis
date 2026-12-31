@@ -231,6 +231,15 @@ def eqs(name, a, b):
     cnt += 1; bad += a != b; print("ok  " if a == b else "FAIL", name, "" if a == b else (a, b))
 eqs("one voice above cost", system([one(1, 1)], [.40]), [(1500, 1560, 1, 0)])
 eqs("one voice below cost", system([one(1, 1)], [.38]), [])
+# system C: cost 0 in the decision, the gains still pay .39 and .28. voice .01 enters, a voice of zero net does not; B needs .39
+def system_c(chs, w):
+    M = flat(4000); M.vol[:] = 1.5 / P / 2
+    C = [dict(id=i, row=r, pool="O", kind="plain", hold=60, dec=np.array(d) + START, s=np.array(s), out=np.array(o) + START) for i, (r, d, s, o) in enumerate(chs)]
+    W = np.zeros((len(C), 2)); W[:, 0] = w
+    return [B.run_system(M, C, W, np.full((len(C), 2), 60.), B.Fuse(np.eye(len(C))), lambda a, b: 1., {}, False, nocost=k) for k in (True, False)]
+r = system_c([one(1, 1)], [.01]); eq("system C enters below the cost", r[0][0][3:6], [0, -.39, -.28]); eqs("system B does not", r[1], [])
+eqs("system C, voices that cancel", system_c([one(1, 1), one(2, -1)], [.5, .5])[0], [])
+eqs("system C, what is left after the other side", [(q[2], q[6]) for q in system_c([one(1, 1), one(2, -1)], [.5, .6])[0]], [(-1, 1)])
 eqs("line A, .39 + .01956", system([one(1, 1)], [.40], True), [])
 eqs("line A passed", system([one(1, 1)], [.41], True), [(1500, 1560, 1, 0)])
 # own stop 3 dollars, swing 10, expected hold 60: ordinary stop 1.5*sqrt(60) = 11.62.

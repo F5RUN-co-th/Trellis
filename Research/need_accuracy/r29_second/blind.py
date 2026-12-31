@@ -13,7 +13,8 @@ SHARE = {"I": 0.02, "O": 0.016}                             # plan: rows 235/236
 COUNT_I = 5442 + 2867                                        # plan: channels of rows 235/236, now and opened before
 OWN_ROWS = ("283", "295", "301")                             # rules 2: rows with their own fixed target and stop
 CAPS = np.array([5, 15, 30, 60, 120, 300])
-OPT = dict(limitwait=0,   # waiting order whose first bar comes more than 5 minutes after the decision: 0 = still alive, until signal + 13 (rule), 1 = cancelled like the other kinds
+OPT = dict(sysc=0,        # 1 = also walk system C: the rules of B with a cost of zero in the decision; the gains still pay the real cost
+           limitwait=0,   # waiting order whose first bar comes more than 5 minutes after the decision: 0 = still alive, until signal + 13 (rule), 1 = cancelled like the other kinds
            latepick=0,    # late entry: 0 = one trade at a time chosen again, old decision minutes against the late trades' own free minutes; 1 = the trades of the on-time run, entered late
            sub=0,         # R made a correlation matrix: 0 = for the set being fused, 1 = again for every layer, 2 = once for all channels
            rawhold=0,     # 1 = sqrt(expected hold) in the swing uses the unrounded hold
@@ -504,7 +505,7 @@ def cut_by_stop(sd, d):
     return sd * math.sqrt(quad(lambda u: 2 * u * erf(d / (sd * u * math.sqrt(2))), 0, 1, epsabs=1e-13, epsrel=1e-12, limit=200)[0])
 
 
-def run_system(M, C, W, hold, fuse, swing, fix, risk, Y=2015, tell=""):
+def run_system(M, C, W, hold, fuse, swing, fix, risk, Y=2015, tell="", nocost=False):
     N = len(C)
     pick = np.where(W[:, 1] > W[:, 0], 1, 0)
     w = W[np.arange(N), pick]
@@ -556,7 +557,7 @@ def run_system(M, C, W, hold, fuse, swing, fix, risk, Y=2015, tell=""):
         if not box or last < 0:
             continue
         hr = (int(M.t[last]) if OPT["barhour"] else m) // 60 % 24
-        cost, top = max(.39, M.hours[hr]) * M.mult[last], None
+        cost, top = 0. if nocost else max(.39, M.hours[hr]) * M.mult[last], None
         for b in sorted({b for b, _ in box}):
             f = {d: fuse([(a[0], a[1]) for a in box.get((b, d), {}).values()]) for d in (1, -1)}
             net = f[1] - f[-1]
@@ -649,6 +650,8 @@ def main(src, dst):
         fuse = Fuse(R)
         for ab in "AB":
             system[name, ab] = run_system(M, C, w, H, fuse, swing, fix, ab == "A", tell=name + ab)
+        if OPT["sysc"]:
+            system[name, "C"] = run_system(M, C, w, H, fuse, swing, fix, False, tell=name + "C", nocost=True)
     with open(dst, "wb") as f:
         pickle.dump(dict(trades=trades, late=late, table=table, W={2015: (W, H)}, system=system), f)
     say("written", dst)
