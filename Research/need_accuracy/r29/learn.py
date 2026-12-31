@@ -362,10 +362,29 @@ def r54(d): q, X, e, y = base54(d); return {("", "END"): (q, walk(q, y, e, np.is
 def r51(d): q, X, e, y = base54(d); X = np.c_[X, q // 60 % 24].astype(np.float32); return {("", "END"): (q, walk(q, y, e, np.isfinite(X).all(1), lambda tr, te, Y: I.tree(X, y, tr, te)))}
 
 
+def asia(d, q, back=1):
+    """high low 00:00–08:00 ของวันที่แท่งปิดล่าสุดอยู่ · แท่ง 23:59 ตัดสินใจตอนเที่ยงคืน จึงต้องถอยหนึ่งนาทีก่อนหาวัน (back = 0 คือโค้ดผิดเดิม ใช้ทดสอบเท่านั้น)"""
+    m = (q - back) // DAY * DAY; a, b = np.searchsorted(d.t, m), np.searchsorted(d.t, m + 480); return np.array([d.P[1][i:j].max() for i, j in zip(a, b)]), np.array([d.P[2][i:j].min() for i, j in zip(a, b)])
+
+
+def asia_check():
+    """ราคาทำมือ: ทะลุกรอบที่แท่ง 23:59 ต้องได้กรอบของวันเดิม ทั้งวันที่มีวันถัดไปและวันที่ไม่มี · โค้ดผิดเดิมต้องไม่ผ่านทั้งสองแบบ"""
+    from types import SimpleNamespace as N
+    from sig_more import events
+    day = 15300 * DAY; one = lambda k, hi, lo: (day + k * DAY + np.arange(DAY), np.r_[np.full(480, hi), np.full(960, (hi + lo) / 2)], np.r_[np.full(480, lo), np.full(960, (hi + lo) / 2)])
+    def world(*days): t, h, l = (np.concatenate(x) for x in zip(*days)); c = (h + l) / 2; e = t == day + DAY - 1; h, c = np.where(e, 1506., h), np.where(e, 1505., c); return N(t=t, P=np.stack([c, h, l, c]))
+    q = np.array([day + DAY]); want = (np.array([1502.]), np.array([1498.])); end = []
+    for w in (world(one(0, 1502., 1498.), one(1, 1600., 1590.)), world(one(0, 1502., 1498.), one(1, 1700., 1400.)), world(one(0, 1502., 1498.))):
+        assert (int(q[0]), 1) in [e[:2] for e in events(w.t, w.P)["ทะลุ"]], "ราคาทำมือไม่มีเหตุทะลุตอนเที่ยงคืน"; assert np.array_equal(asia(w, q), want), "แถว 033 ใช้กรอบของวันอื่น"
+        try: end.append(np.array_equal(asia(w, q, 0), want))
+        except ValueError: end.append(False)
+    assert end == [False] * 3, "จับโค้ดผิดเดิมไม่ได้"; print("033 กรอบตอนเที่ยงคืน: ของวันเดิม · โค้ดผิดเดิมถูกจับ 3 แบบ", flush=True)
+
+
 def r33(d):
     """เส้นตรงบนการวิ่ง 5 15 60 240 นาที ระยะจากกรอบ ความกว้างกรอบ ผันผวน 60 นาที ชั่วโมง ณ แท่งปิดทะลุ · หันตามฝั่งที่ทะลุ"""
     from sig_more import events
-    x = np.array([e[:2] for e in events(d.t, d.P)["ทะลุ"]]); x = x[np.argsort(x[:, 0], kind="stable")]; q, s = x[:, 0], x[:, 1].astype(float); u = d.vol(q); k = np.searchsorted(d.t, q) - 1; a = np.searchsorted(d.t, q // DAY * DAY); b = np.searchsorted(d.t, q // DAY * DAY + 480); hi, lo = np.array([d.P[1][i:j].max() for i, j in zip(a, b)]), np.array([d.P[2][i:j].min() for i, j in zip(a, b)]); r = np.r_[0., np.diff(d.p)]
+    x = np.array([e[:2] for e in events(d.t, d.P)["ทะลุ"]]); x = x[np.argsort(x[:, 0], kind="stable")]; q, s = x[:, 0], x[:, 1].astype(float); u = d.vol(q); k = np.searchsorted(d.t, q) - 1; hi, lo = asia(d, q); r = np.r_[0., np.diff(d.p)]
     X = np.stack([(d.at(q) - d.at(q - n)) * s / (u * n ** .5) for n in (5, 15, 60, 240)] + [np.log(np.where(s > 0, d.P[3][k] / hi, lo / d.P[3][k])) / u, np.log(hi / lo) / u / 480 ** .5, np.array([r[max(i - 59, 0):i + 1].std() for i in k]) / u, q // 60 % 24], 1); y, z = d.label(q, 60, u); y = y * s; return {("", 60): (q, walk(q, y, z, np.isfinite(X).all(1), ridge1(X, y)) * s)}
 
 
@@ -416,7 +435,7 @@ def selftest(names):
     RL บนราคาสุ่มแทบไม่เปิดไม้เมื่อคิดต้นทุน จึงตรวจซ้ำแบบไม่คิดต้นทุนให้มีไม้จริง"""
     from sig_bars import fake
     from sig_more import events
-    bars0_check(); q = np.arange(1, 90 * DAY, 60); g = np.random.default_rng(2); same = ranks(q, np.full(len(q), .3)); two = ranks(q, np.where(np.arange(len(q)) % 20 == 7, .5, -.3)); mix = ranks(q, g.normal(0, 1, len(q))); late60 = q > 60 * DAY
+    asia_check(); bars0_check(); q = np.arange(1, 90 * DAY, 60); g = np.random.default_rng(2); same = ranks(q, np.full(len(q), .3)); two = ranks(q, np.where(np.arange(len(q)) % 20 == 7, .5, -.3)); mix = ranks(q, g.normal(0, 1, len(q))); late60 = q > 60 * DAY
     assert not pick(q, same, .1).any() and np.array_equal(pick(q, two, .05)[late60] != 0, (np.arange(len(q)) % 20 == 7)[late60]) and abs((pick(q, mix, .05)[late60] != 0).mean() - .05) < .02, "อันดับเมื่อคะแนนเท่ากัน"
     t, P, V, X = fake(first=15300, n=1000); jobs = (np.arange(15310, 16300, 30) * DAY + 930); full, bad = Data(t, P, V, X, jobs), []; g = np.random.default_rng(5); lo = t[0] + 740 * DAY; ev = np.array([e[0] for e in events(t, P)["ทะลุ"]]); hr = full.q[(full.q % 60 == 0) & (full.q % DAY >= 360) & (full.q % DAY <= 1260)]
     cuts = [int(g.choice(x[x > lo])) for x in (full.q, hr, ev)]; print("จุดตัด", cuts, flush=True); part = [(cut, Data(np.r_[t[k], cut], np.c_[P[:, k], np.full(4, P[3][k][-1])], np.r_[V[k], 1.], {n: tuple(x[a[0] <= cut] for x in a) for n, a in X.items()}, jobs)) for cut in cuts for k in [t < cut]]
@@ -442,14 +461,14 @@ def follow_world(b=.05, seed=8):
 
 
 def planted(names):
-    """ทุกวิธีต้องหารูปแบบที่ฝังไว้เจอ: ผลเฉลี่ยของไม้แรงสุด 5% (หน่วยความแกว่ง) เกิน 3 เท่าของความคลาด"""
+    """ทุกวิธีต้องหารูปแบบที่ฝังไว้เจอ: ผลเฉลี่ยของไม้แรงสุด 5% (ถึงสิ้นวัน 10% · แถว 033 ทุกไม้ ตามที่ใช้กับทอง) เกิน 3 เท่าของความคลาด หน่วยความแกว่ง"""
     d = Data(*follow_world(.15), jobs=np.arange(15310, 16300, 30) * DAY + 930); bad = []; r = np.nan_to_num((d.at(d.q) - d.at(d.q - 15)) / d.u); late_ = year(d.q - 1) > year(d.q[:1])[0]
     RUN["สูตรที่รู้คำตอบ"] = lambda d: {("", h): (d.q, ranks(d.q, np.where(late_, r, 0))) for h in (15, 60, 240, "END")}
     for n in ["สูตรที่รู้คำตอบ"] + (names or [x for x in RUN if x[0] != "ส"]):
         for (v, h), (q, s) in RUN[n](d).items():
             if h == "rule": z, y = s.astype(int), d.label(q, 15)[0]
             elif h == "END": e = d.cap.next(q); i, j = (np.minimum(np.searchsorted(d.t, x), len(d.t) - 1) for x in (q, e)); y = (d.P[0][j] / d.P[0][i] - 1) / (d.vol(q) * np.sqrt(e - q)); z = pick(q, s, .1)
-            else: z, y = pick(q, s, .05), d.label(q, h)[0]
+            else: z, y = pick(q, s, 1. if n == "033" else .05), d.label(q, h)[0]
             k = (z != 0) & np.isfinite(y); x = (z * y)[k]; day = q[k] // DAY; m = x.mean() if len(x) else 0.; c = np.unique(day, return_inverse=True)[1] if len(x) else []; se = np.sqrt((np.bincount(c, x - m) ** 2).sum()) / len(x) if len(x) else 9.; ok = m > 3 * se; bad += [] if ok else [(n, v, h)]; print(f"{n} {v} {h} · ไม้ {len(x)} · เฉลี่ย {m:.3f} · คลาด {se:.3f} · {'เจอ' if ok else 'ไม่เจอ'}", flush=True)
     print("PLANTED", "ไม่เจอ" if bad else "เจอครบ", bad)
 

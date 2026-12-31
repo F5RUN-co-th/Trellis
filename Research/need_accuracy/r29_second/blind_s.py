@@ -11,7 +11,9 @@ OPT = dict(extend=1, switch=1,   # 0 = turned off
            extwait=0,     # extending with no bar for 5 minutes: 0 = not extended, 1 = extended at the first bar, however late
            extgone=0,     # the planned exit falls on the very open where extending takes effect: 0 = the trade has left, 1 = it is extended
            gapfirst=0,    # switch bar opens beyond the old stop or target: 0 = the old trade has left, nothing opens, 1 = switch
-           pendopen=0,    # offer in the minute an extension takes effect: 0 = heard, 1 = still waiting, not heard
+           pendopen=1,    # offer in the minute an extension takes effect: 1 = not heard, heard from the next minute (rule), 0 = heard
+           nopwait=0,     # no price for 5 minutes after deciding: 0 = offers heard from the minute after the decision (rule), 1 = only after the 5 minutes
+           cannot=0,      # the price came but the offer itself cannot be entered: offers heard 0 = from the minute of that bar, 1 = from the minute after the decision
            slipspan=0,    # slippage column after extending: hold = 0 from the bar the stop is moved to the exit, 1 = expected hold h of the offer
            slipu=0,       # slippage row after extending: 0 = minute of the true entry bar, 1 = minute of the bar the stop is moved
            cap15=0)       # 15 dollars from the entry: 0 = at PRICE (15/PRICE of the entry), 1 = market dollars
@@ -246,6 +248,9 @@ def run_s(M, C, W, hold, fuse, swing, fix, delay=0, Y=2015, tell="", offer=None,
         i = int(np.searchsorted(M.t, now))
         none = i >= M.n or M.t[i] - now > WAIT and not (act == "extend" and OPT["extwait"])
         until = now + WAIT if none else int(M.t[i])
+        if none and not OPT["nopwait"]:                      # held on, and the next minute may decide again
+            note(m, "no_price_" + act)
+            continue
         if none:
             gone = M.t[pos.x] <= until
         elif act == "switch":
@@ -262,7 +267,7 @@ def run_s(M, C, W, hold, fuse, swing, fix, delay=0, Y=2015, tell="", offer=None,
             continue
         r = B.simulate(M, q["kind"], fix.get(o["c"]), [o["d"]], [int(M.t[i])], [o["sg"]], [q["out"][o["k"]]], [0])
         if not r["ok"][0]:
-            pos.wait = until - 1
+            pos.wait = -1 if OPT["cannot"] else until - 1
             note(m, "offer_cannot_enter")
             continue
         if act == "switch":
