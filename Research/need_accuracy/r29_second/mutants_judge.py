@@ -39,6 +39,10 @@ MUT = {
     "days of the other prices not looked at": ('        if r["days"] < 30:\n            choose', '        if p == "base" and r["days"] < 30:\n            choose'),
     "label same ignored": ("r[\"real\"] = SAME if same else REAL", "r[\"real\"] = REAL"),
     "late entry ignored": ('r["lo39"] > 0 and late is not None and late > 0', 'r["lo39"] > 0'),
+    "one trade without bounds": ('("gross", "net", "low")}, real=UNKNOWN)', '("gross", "net", "low", "lo39", "hi28", "find")}, real=UNKNOWN)'),
+    "one trade with a mean": ('("gross", "net", "low")}, real=UNKNOWN)', '()}, real=UNKNOWN)'),
+    "broke looked at only until the money ran out": ('(closed if OPT["brokefull"] else closed[:stop])', "closed[:stop]"),
+    "only the first reasons": ('why = choose | full if OPT["why"] else choose or full', "why = choose or full"),
     "income border of a month": ("income[0] > cost * 12", "income[0] > cost"),
 }
 missed = []

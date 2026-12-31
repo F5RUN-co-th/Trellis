@@ -92,6 +92,8 @@ def slow_money(f):
         for mo in range(1, 13):
             t0 = at(y, mo, 1)
             ev = sorted([(max(r[1], r[0] + 1), 0, r) for r in f if r[0] >= t0] + [(r[0], 1, r) for r in f if r[0] >= t0], key=lambda a: a[:2])
+            line = sorted((max(r[1], r[0] + 1), r[3]) for r in f if r[0] >= t0); whole = [100. + sum(v for m, v in line[:k + 1]) for k in range(len(line))] if len(line) < 60 else list(100 + np.cumsum([v for m, v in line]))
+            broke += bool(whole) and min(whole) <= 1e-9
             money, held, gone, i = 100., 0., None, 0
             while i < len(ev):
                 m = ev[i][0]
@@ -102,7 +104,6 @@ def slow_money(f):
                     i += 1
                 low1, low2 = min(low1, money), min(low2, money - held)
                 if money - held <= 1e-9: gone = m; break
-            broke += money <= 1e-9
             told = False
             for q, k in ((y1, 1), (y5, 5)):
                 if at(y + k, mo, 1) <= at(2021, 1, 1):
@@ -195,7 +196,7 @@ def tests(J):
     eq("no trade, numbers", [r["lo39"], r["hi28"], *r["income"], *r["y1"], *r["y5"], r["starts"], r["short"], r["low_closed"], r["low_stop"]], [0, 0, 0, 0, 0, 0, 61, 0, 13, 72, 0, 100, 100])
     r = go(run_of([(at(2015, 3, 3, 10), at(2015, 3, 3, 12), 6., 5.)]))
     eq("one trade: income and year", [r["income"][1], r["years"][2015]], [1, 6])
-    eq("one trade: answer", (r["real"], math.isnan(r["net"]), math.isnan(r["lo39"]), math.isnan(r["hi28"])), ("บอกไม่ได้", True, True, True))
+    eq("one trade: answer", (r["real"], [math.isnan(r[k]) for k in ("gross", "net", "low")], r["lo39"], r["hi28"], r["find"], r["income"][0], r["income"][2], r["pays"]), ("บอกไม่ได้", [True] * 3, -inf, inf, inf, -inf, inf, "ยังบอกไม่ได้ว่าคุ้ม"))
     # held: 5 + .39 + 4132.477/2000 = 7.4562385 below 100
     eq("one trade: lowest money", [r["low_closed"], r["low_stop"]], [100, 100 - 5.39 - PR / 2000])
     eq("one trade: states still counted", sum(q["n"] for q in r["group"].values()), 2)
@@ -226,9 +227,12 @@ def tests(J):
     eq("exactly zero = run out", (r["short"], r["y1"], r["y5"], r["other"], r["broke"], r["starts"]), (1, [1, 61], [1, 13], [], 0, 72))
     # closes with +50 in the minute the next one is entered with 140 at risk: 150 - 142.. > 0
     r = go(run_of([(a, b, 50., 5.), (b, c_, 1., 140.)])); eq("closing before entering", (r["short"], r["low_stop"]), (0, 150 - 140.39 - lev))
-    r = go(run_of([(a, b, -101., 5.)])); eq("real loss larger than the stop", (r["short"], r["broke"], r["low_closed"], r["low_stop"]), (1, 0, 100, 100 - 101 - lev))
+    r = go(run_of([(a, b, -101., 5.)])); eq("real loss larger than the stop", (r["short"], r["broke"], r["low_closed"], r["low_stop"]), (1, 1, 100, 100 - 101 - lev))
     # -60, then -60 with stop 5: held at worst 60 -> at the entry of the second 40-60-lev < 0: run out before it closes
-    r = go(run_of([(a, b, -60., 5.), (b, c_, -60., 5.)])); eq("money that is closed stays above zero", (r["short"], r["broke"], r["low_closed"]), (1, 0, 40))
+    r = go(run_of([(a, b, -60., 5.), (b, c_, -60., 5.)])); eq("closed money, after running out too", (r["short"], r["broke"], r["low_closed"]), (1, 1, 40))
+    J.OPT["brokefull"] = 0; r = go(run_of([(a, b, -60., 5.), (b, c_, -60., 5.)])); eq("same, other reading", (r["short"], r["broke"], r["low_closed"]), (1, 0, 40)); J.OPT["brokefull"] = 1
+    # -60, -60, +90: closed money 40, -20, 70: has been below zero once although it comes back
+    r = go(run_of([(a, b, -60., 5.), (b, c_, -60., 5.), (c_, c_ + 60, 90., 5.)])); eq("closed money that comes back", r["broke"], 1)
     f = [(a, b, 1, -60., 10., .39, 5., PR, .01), (b, c_, 1, -60., 10., .39, 5., PR, .01)]    # worst understated on purpose: closed money itself goes to -20
     r = go(dict(run_of([(a, b, -60., 5.), (b, c_, -60., 5.)]), file39=f)); eq("closed money below zero", (r["short"], r["broke"], r["low_closed"]), (1, 1, -20))
     # entered at the start of the month exactly: 1 Jun 2015 00:00 is a Monday bar
@@ -315,6 +319,10 @@ def tests(J):
             ("money ran out once", ok(short=1), None, (True, False, {("base", "money")})), ("money ran out at another price", ok(), two(short=1), (True, True, set())), ("half steady", ok(steady="ก้ำกึ่ง"), None, (True, False, {("base", "steady")})),
             ("a state not known", ok(group={**ok()["group"], "up": dict(said="ยังไม่รู้")}), None, (True, False, {("base", "up")})), ("untagged", ok(untagged=1), None, (True, False, {("base", "untagged")})), ("pays not proven", ok(income=[180., 300, 400]), None, (True, False, {("base", "pays")}))):
         eq(f"final: {name}", F(b, o), want)
+    F1 = lambda: J.final(ok(skip=sk("บอกไม่ได้"), short=2, steady="ก้ำกึ่ง"), [ok(skip=sk("ไม่ผ่าน"), real="บอกไม่ได้"), ok(days=29, n=40)])
+    every = {("base", "skip"), ("base", "money"), ("base", "steady"), ("-25", "skip"), ("-25", "real"), ("+25", "days")}
+    eq("final: every reason", F1(), (False, False, every))
+    J.OPT["why"] = 0; eq("final: reasons, other reading", F1(), (False, False, {("-25", "skip"), ("+25", "days")})); J.OPT["why"] = 1
     eq("final: real cost 10, 34", [F(ok(income=[150., 300, 400]), cost=10), F(ok(), cost=34)], [(True, True, set()), (False, False, {("base", "pays")})])
     def stops(b, o=None):
         try: F(b, o); return False

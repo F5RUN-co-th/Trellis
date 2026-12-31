@@ -127,7 +127,7 @@ def codes(lack):
         for k, v in V.SPOT.items():
             if x.startswith(f"ที่ราคา{v} "): p, x = {"ต่ำ25": "-25", "สูง25": "+25"}[k], x[len(f"ที่ราคา{v} "):]
         x = x.removeprefix("ยังไม่รู้ในสภาวะ "); c = next((c for a, c in (("มีไม้น้อยกว่า", "no_trades" if "(0 ไม้)" in x else "days"), ("กำไรเฉลี่ยเมื่อเข้าช้า", "late"), ("กำไรเฉลี่ย $", "net"), ("ยังพิสูจน์กำไรไม่ได้", "real"), (U.SAME, "same"), ("ไม่มีกำไร", "real"), ("ไม่มีระบบรวม", "no_trades"), ("ไม้ในโอกาส", "chance"), ("เข้าเมื่อเห็นโอกาส", "chance"), ("ข้ามโอกาสที่มีกำไรจริง", "skip"), ("ไม้ที่ข้าม", "skip"), ("ทุน $100", "money"), (V.UNSTEADY, "steady"), (V.MIDDLE, "steady"), (V.NOTPAY, "pays"), (V.MAYBE, "pays"), *NAMES.items(), ("ไม้ ", "untagged")) if x.startswith(a)), None); assert c, x; out.add((p, c))
-    return out
+    return {(p, c) for p, c in out if not (c == "real" and {(p, "same"), (p, "no_trades")} & out)}      # โค้ดหลักบอกเหตุเดียวกันสองข้อความ นับเป็นรหัสเดียว
 
 
 def final():

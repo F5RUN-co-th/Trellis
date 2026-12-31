@@ -1,19 +1,19 @@
 """Answers for a whole system from its list of trades. Written from judge_rules.md only (section 11 = main rules).
 usage: judge_s.py <in.pkl> <out.pkl>      out = {run name: answers}
-env ALT="name=value,..." switches a sentence that can be read in more than one way (see OPT); 0 = the reading used"""
+env ALT="name=value,..." switches a sentence that can be read in more than one way (see OPT); the value in OPT = the reading used"""
 import os, sys, math, pickle, time
 import datetime as dt
 import numpy as np
 from scipy import stats
 
-OPT = dict(short=0,       # bounds with fewer than 30 days: 0 = endless (one single trade: no value at all), 1 = no value
+OPT = dict(short=0,       # bounds with fewer than 30 days: 0 = endless (rule, also for one single trade), 1 = no value
            soloday=0,     # number of days of a single rule: 0 = days of the entry bar (section 4), 1 = days of the exit bar
            lowmargin=0,   # lowest money "with the stop allowed for": 0 = same sum as for running out (worst + price/2000), 1 = worst only
-           brokefull=0,   # broke: 0 = looked at until the money has run out, 1 = the whole list, as if trading went on
+           brokefull=1,   # broke: 1 = the whole list, also after the money has run out (rule), 0 = only until then
            entcount=0,    # opportunities entered: 0 = every opportunity that has a trade, 1 = different trades
            trysingle=0,   # with / against tries: 0 = every opportunity, 1 = one trade at a time
            fullall=0,     # money, states, steady and pays for "all goals": 0 = at the base price, 1 = at all three prices
-           why=0)         # reasons of final: 0 = only of the first answer that fails (cannot be chosen, else not all goals), 1 = all
+           why=1)         # reasons of final: 1 = all (rule), 0 = only of the first answer that fails (cannot be chosen, else not all goals)
 ALT = [kv.split("=") for kv in filter(None, os.environ.get("ALT", "").split(","))]
 for k, v in ALT:
     if k in OPT:
@@ -137,7 +137,7 @@ def part_real(D, tr, late, same, solo):
         r.update(lo39=0., hi28=0., real=NONE)
         return r
     if len(tr) == 1:
-        r.update({k: math.nan for k in ("gross", "net", "low", "lo39", "hi28", "find")}, real=UNKNOWN)
+        r.update({k: math.nan for k in ("gross", "net", "low")}, real=UNKNOWN)      # the bounds are endless as for any other list below 30 days
         return r
     if r["days"] < 30:
         r["real"] = UNKNOWN
@@ -412,7 +412,7 @@ def final(base, others, cost=None):
             choose.add((p, "skip"))
         if p != "base":
             choose |= {(p, k) for k in ("net", "late") if not r[k] > 0}
-        full |= {(p, k) for k, good in (("real", REAL), ("chance", PASS), ("skip", PASS)) if r[k] != good}
+        full |= {(p, k) for k, good in (("real", REAL), ("chance", PASS), ("skip", PASS)) if r[k] != good and not (k == "real" and {(p, "same"), (p, "no_trades")} & choose)}
     if cost is not None and worth_it(base["n"], base["income"], cost) == PAYSNOT:
         choose.add(("base", "pays"))
     for p, r in prices.items() if OPT["fullall"] else [("base", base)]:
