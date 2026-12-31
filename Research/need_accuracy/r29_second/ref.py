@@ -10,7 +10,7 @@ def make(seed, effect, a, b):
     class Spy(real):
         def __init__(s, *x, **k): got["a"] = x; super().__init__(*x, **k)
     T.Desk = Spy; w = U.fake_world(seed, effect=effect, span=1500); T.Desk = real; z = time.time()
-    names = set(sorted(N.NAMES)[11::60]); C = U.cells(w, names=names); f = U.Fill(w); B = {}
+    names = set(sorted(N.NAMES)[11::60]); C = [c for c in U.cells(w, names=names) if c["row"] != 285]; [c.update(id=k) for k, c in enumerate(C)]; f = U.Fill(w); B = {}                       # แถว 285 ใช้ราคาวินาทีแรก ซึ่งโปรแกรมที่สองไม่มี
     count = {p: sum(1 + c.get("learn", False) for c in C if c["pool"] == p and not c.get("report")) + U.PRIOR[p] for p in "IO"}
     g = np.random.default_rng(77); S = (len(C), 2); rnd = np.where(g.random(S) < .3, g.exponential(.35, S), 0) * (np.arange(2) == g.integers(0, 2, (len(C), 1)))
     keep = [{k: (np.asarray(c[k]) if k in ("dec", "s", "out") else c.get(k)) for k in ("id", "row", "pool", "kind", "dec", "s", "out", "hold", "first", "learn", "report")} for c in C]

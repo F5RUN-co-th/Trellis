@@ -26,10 +26,10 @@ def flat(n=2000, hours=None, gone=()):
     return B.Market(k + START, np.full((4, len(k)), P), np.ones(len(k)), np.zeros(24) if hours is None else hours, zero)
 
 
-def go(M, kind, side, dec, out, special=False, hold=0, vol3=1.5):
+def go(M, kind, side, dec, out, own=None, hold=0, vol3=1.5):
     M.vol[:] = vol3 / P / 2                                  # stop distance = vol3 dollars * sqrt(minutes)
     M.hm, M.tabs = M.h39 * M.O / P, {}
-    r = B.simulate(M, kind, special, [side], [dec + START], [dec + START], [out + START], [hold])
+    r = B.simulate(M, kind, own, [side], [dec + START], [dec + START], [out + START], [hold])
     return [float(r[k][0]) for k in ("ok", "e", "x", "why", "gross", "n39", "n28", "free")]
 
 
@@ -57,7 +57,31 @@ eq("target and stop in one bar", go(M, "target", 1, 1500, 1504)[2:5], [1502, 1, 
 M.O[1502] = P + 4; M.H[1502] = P + 4
 eq("open beyond target, stop in same bar", go(M, "target", 1, 1500, 1504)[2:5], [1502, 2, 4])
 M = flat(); M.L[1502] = P * .995 - .195 * 1.0001
-eq("row 276 short, target .5%", go(M, "target", -1, 1500, 1504, special=True)[2:5], [1502, 2, .005 * P + .195])
+eq("row 276 short, target .5%", go(M, "target", -1, 1500, 1504, own=(.01, .005))[2:5], [1502, 2, .005 * P + .195])
+# own fixed distances 4 (stop) and 6 (target) dollars: bid low P-4 = mid P-3.805; bid high P+6 = mid gain 6.195
+M = flat(); M.L[1501] = P - 3.80; M.L[1502] = P - 3.805
+eq("own stop", go(M, "target", 1, 1500, 1504, own=(4 / P, 6 / P))[2:5], [1502, 1, -3.805])
+M = flat(); M.H[1501] = P + 6.19; M.H[1502] = P + 6.195
+eq("own target", go(M, "target", 1, 1500, 1504, own=(4 / P, 6 / P))[2:5], [1502, 2, 6.195])
+eq("own distance not given: no trade", go(M, "target", 1, 1500, 1504, own=(np.nan, np.nan))[0], 0)
+# slippage column (holds 3,5,15,30,60,120,240,300,1000): table filled with the column number 1..9, in 1/10,000 of the entry.
+# volatility per minute = .75/P. own stop 7.5: (7.5/1.5)^2 = 25 minutes -> column 30 = 4, though the order is held 4 minutes (column 5 = 2)
+# own 1% stop: (41.32477/1.5)^2 = 759 minutes -> column 1000 = 9. own stop 100: 4444 minutes, past the table -> last = 9
+def slipped(kind, own, out, drop, **k):
+    M = flat(); M.slip = np.tile(np.arange(1., 10), (1001, 1)); M.L[1501] = P - drop
+    return (-go(M, kind, 1, 1500, out, own=own, **k)[4] - ((own[0] * P if own else 3) - .195)) / P * 1e4
+eq("slippage, ordinary stop, 4 minutes", slipped("plain", None, 1504, 50), 2, 1e-7)
+eq("slippage, own stop, 25 minutes", slipped("target", (7.5 / P, 9 / P), 1504, 50), 4, 1e-7)
+eq("slippage, own 1% stop, 759 minutes", slipped("target", (.01, .005), 1504, 50), 9, 1e-7)
+eq("slippage, own stop past the table", slipped("target", (100 / P, .005), 1504, 150), 9, 1e-7)
+# the 15 dollar cap plays no part: volatility 6/P, own stop 30 -> (30/12)^2 = 6.25 minutes -> column 15 = 3
+eq("slippage, own stop above 15 dollars", slipped("target", (30 / P, .005), 1504, 50, vol3=12), 3, 1e-7)
+# plan: 2% for rows 235/236, 1.6% for the rest
+eq("shares", [B.SHARE["I"], B.SHARE["O"], B.COUNT_I], [.02, .016, 8309])
+ch = lambda i, row, kind="target", **k: dict(id=i, row=row, kind=kind, **k)
+f = B.own_distances([ch(0, 259), ch(1, 276), ch(2, 283, stop=.002, goal=.003), ch(3, "295"), ch(4, 301, "plain"), ch(5, 1, "plain")])
+eq("which channels have their own distance", sorted(f), [1, 2, 3])
+eq("own distances", [f[1], f[2], f[3]], [(.01, .005), (.002, .003), (np.nan, np.nan)])
 # trailing: high +10 done at 1501 -> stop +7 from bar 1502
 M = flat(); M.H[1501] = P + 10; M.O[1502:] = P + 8; M.L[1502:] = P + 7.9; M.H[1502:] = P + 8; M.L[1503] = P + 7.1
 r = go(M, "trail", 1, 1500, 1504)
@@ -171,11 +195,11 @@ eq("learned side by year", learn_case([1] * 5, [1] * 5), [2, 3, 4, -20, -100, 7]
 eq("learned side, one side without results", learn_case([1] * 5, [1, 0, 1, 1, 1]), [3, 4, -100, 7])
 eq("learned side, nothing ever", learn_case([1, 0, 0, 0, 0], [1, 0, 0, 0, 0]), [])
 # whole decisions on a flat market; channel: 0 and 1 same family, 2 and 3 others
-def system(chs, w, risk=False, R=None, sw=lambda a, b: 1., n=4000):
+def system(chs, w, risk=False, R=None, sw=lambda a, b: 1., n=4000, kind="plain", fix=None):
     M = flat(n); M.vol[:] = 1.5 / P / 2
-    C = [dict(id=i, row=r, pool="O", kind="plain", dec=np.array(d) + START, s=np.array(s), out=np.array(o) + START) for i, (r, d, s, o) in enumerate(chs)]
+    C = [dict(id=i, row=r, pool="O", kind=kind if isinstance(kind, str) else kind[i], hold=60, dec=np.array(d) + START, s=np.array(s), out=np.array(o) + START) for i, (r, d, s, o) in enumerate(chs)]
     W = np.zeros((len(C), 2)); W[:, 0] = np.maximum(w, 0); W[:, 1] = np.maximum(np.negative(w), 0)
-    return [(a[0], a[1], a[2], a[6]) for a in B.run_system(M, C, W, np.full((len(C), 2), 60.), B.Fuse(np.eye(len(C)) if R is None else np.array(R)), sw, set(), risk)]
+    return [(a[0], a[1], a[2], a[6]) for a in B.run_system(M, C, W, np.full((len(C), 2), 60.), B.Fuse(np.eye(len(C)) if R is None else np.array(R)), sw, fix or {}, risk)]
 one = lambda row, s, d=1500, h=60: (row, [d], [s], [d + h])
 def eqs(name, a, b):
     global bad, cnt
@@ -184,6 +208,39 @@ eqs("one voice above cost", system([one(1, 1)], [.40]), [(1500, 1560, 1, 0)])
 eqs("one voice below cost", system([one(1, 1)], [.38]), [])
 eqs("line A, .39 + .01956", system([one(1, 1)], [.40], True), [])
 eqs("line A passed", system([one(1, 1)], [.41], True), [(1500, 1560, 1, 0)])
+# own stop 3 dollars, swing 10, expected hold 60: ordinary stop 1.5*sqrt(60) = 11.62.
+# line = .39 + .01956 * 10^2 * share of time alive; the share is the mean of erf(stop / (10*sqrt(2u))), summed plainly below
+def line(d):
+    u = (np.arange(200000) + .5) / 200000
+    return .39 + .01956 * 100 * np.mean([math.erf(d / 10 / math.sqrt(2 * a)) for a in u[::20]])
+a, b = line(1.5 * math.sqrt(60)), line(3.)
+own = lambda w, o: (B.OPT.update(ownroom=o), system([one(283, 1)], [w], True, sw=lambda a, b: 10., kind="target", fix={0: (3 / P, .01)}), B.OPT.update(ownroom=0))[1]
+print("     lines", a, b)
+eqs("row 283 line, reading 0", [len(own(a - .01, 0)), len(own(a + .01, 0))], [0, 1])
+eqs("row 283 line, reading 1", [len(own(b - .01, 1)), len(own(b + .01, 1))], [0, 1])
+# flip signal at 1500, first bar 1504; time to 16:50 = 2870-1500 = 1370 or 1366 minutes -> stop 1.5*sqrt(that)
+# (START is midnight, 1500 = 01:00 of the next day, 16:50 New York = 23:50 server = 1440+1430 = 2870); swing 100 makes the two lines differ
+def far(o, w):
+    M = flat(4000, gone=range(1500, 1504)); M.vol[:] = .15 / P / 2          # stop .15*sqrt(1370) = 5.5520 or .15*sqrt(1366) = 5.5439
+    C = [dict(id=0, row=1, pool="O", kind="flip", dec=np.array([1500]) + START, s=np.array([1]), out=np.array([2000]) + START)]
+    B.OPT["farbar"] = o
+    r = B.run_system(M, C, np.array([[w, 0.]]), np.full((1, 2), 60.), B.Fuse(np.eye(1)), lambda a, b: 100., {}, True)
+    B.OPT["farbar"] = 0
+    return len(r)
+from scipy.integrate import quad
+cut = lambda d: .39 + .01956 * 1e4 * quad(lambda a: math.erf(d / 100 / math.sqrt(2 * a)), 0, 1)[0]
+a, b = cut(.15 * math.sqrt(1370)), cut(.15 * math.sqrt(1366))
+print("     lines", a, b)
+eqs("flip line, time from the signal minute", [far(0, a - 1e-3), far(0, a + 1e-3)], [0, 1])
+eqs("flip line, time from the first bar", [far(1, b - 1e-3), far(1, b + 1e-3)], [0, 1])
+# waiting order never filled (flat price: ask low is always half a cost above the 60-bar low).
+# signal 1500, decided 1503 (.3*(1-3/60) + .2 = .485): it blocks until 1500 + 15, so the .5 voice of 1514 is refused and that of 1515 taken
+eqs("unfilled order blocks the system 15 minutes from the signal", system([(1, [1500], [1], [1560]), (2, [1503], [1], [1560]),
+    (3, [1514, 1515], [1, 1], [1574, 1575])], [.3, .2, .5], kind=("limit", "plain", "plain")), [(1515, 1575, 1, 2)])
+# one channel: order of 1500 ends at 1513 unfilled, order of 1505 is filled at 1516 and is taken
+M = flat(); M.vol[:] = 9 / P / 2; M.L[1516] = P - 1; k = np.array([1500, 1505]) + START
+r = B.simulate(M, "limit", None, [1, 1], k, k, k, [30, 30])
+eq("unfilled order does not block its own channel", np.r_[r["ok"], B.one_at_a_time(k, r["free"], r["ok"]), r["e"][1]], [0, 1, 1, 1516])
 eqs("against side", system([one(1, 1)], [-.5]), [(1500, 1560, -1, 0)])
 eqs("same family counts once", system([one(1, 1), one(1, 1)], [.3, .3]), [])
 eqs("two families add", system([one(1, 1), one(2, 1)], [.3, .3]), [(1500, 1560, 1, 0)])
@@ -204,7 +261,7 @@ eq("shrink, z = 8", B.shrink(np.array([4.]), np.array([.5])),
    [(1 - (1 - p) * math.exp(-z * z / 2) / like(p, k)) * 4 * k * k / (1 + k * k)])
 
 
-def slow(M, kind, special, s, dec, out, hold):
+def slow(M, kind, own, s, dec, out, hold):
     """the same trade, one bar at a time"""
     t, n = M.t, M.n
     e = next((i for i in range(n) if t[i] >= dec), None)
@@ -232,11 +289,12 @@ def slow(M, kind, special, s, dec, out, hold):
     vol = M.vol[e]
     if x is None or x <= e or vol != vol:
         return None
-    T = {"flip": ny - t[e], "limit": hold}.get(kind, t[x] - t[e])
-    d = .01 if special else min(2 * vol * math.sqrt(max(T, 0)), 15 / P)
-    g = .005 if special else d
+    T = {"flip": ny - t[e], "limit": hold}.get(kind, out - t[e])
+    d, g = own or [min(2 * vol * math.sqrt(max(T, 0)), 15 / P)] * 2
+    if own:
+        T = d * d / vol / vol / 4
     u = (int(t[e]) * 2654435761 % 2**32) / 2**32 * 1000
-    r, col = int(u), next((j for j, a in enumerate(slip[0]) if a >= (hold if kind == "limit" else t[x] - t[e])), 8)
+    r, col = int(u), next((j for j, a in enumerate(slip[0]) if a >= T), 8)
     more = ((1 - u + r) * slip[1][r, col] + (u - r) * slip[1][r + 1, col]) / 1e4 * P
     best, end = E, None
     for i in range(e, x):
@@ -270,7 +328,7 @@ for rep in range(6):
     k = np.exp(abs(rng.normal(0, .5, n)))
     M.h39, M.h28 = M.h39 * k, M.h28 * k
     M.hm, M.vol = M.h39 * O / P, M.vol * rng.uniform(.1, 1, n)
-    for kind, sp in (("plain", 0), ("flip", 0), ("trail", 0), ("target", 0), ("target", 1), ("limit", 0)):
+    for kind, sp in (("plain", None), ("flip", None), ("trail", None), ("target", None), ("target", (.01, .005)), ("target", (.002, .003)), ("limit", None)):
         N = 120
         dec = rng.integers(1300, 2990, N) + START
         out, s = dec + rng.integers(1, 300, N), rng.choice([-1, 1], N)
@@ -292,7 +350,7 @@ if "full" in sys.argv:
     base = dt.date(1970, 1, 1)
     days = np.arange((dt.date(2011, 6, 1) - base).days, (dt.date(2016, 2, 1) - base).days)
     days = days[(days + 3) % 7 < 5]
-    t = (days[:, None] * 1440 + np.arange(60, 1439)).ravel()
+    t = (days[:, None] * 1440 + np.arange(60, 1439, 5)).ravel()               # one bar in five: little memory
     n = len(t)
     C = 1300 * np.exp(np.cumsum(rng.normal(0, .0002, n)))
     O = np.r_[1300, C[:-1]]
@@ -304,6 +362,7 @@ if "full" in sys.argv:
         s = np.where(rng.random(6000) < .85, fwd, rng.choice([-1, 1], 6000))
         ch.append(dict(id=f"c{i}", row=300 + i // 2, pool="IO"[i % 2], kind=("plain", "flip", "trail", "target", "limit", "plain")[i % 6],
                        dec=dec, s=s, out=dec + (15, 40, 90)[i % 3], hold=30, first=2012, learn=i < 4, report=i == 5))
+    ch[3].update(row=283, stop=.002, goal=.003); ch[9].update(row=295)       # 295 without its distances
     ev = lambda h, k: days[5::k] * 1440 + h
     with open("t_in.pkl", "wb") as f:
         pickle.dump(dict(t=t, P=np.array([O, H, L, C]), sp=rng.uniform(.2, .4, n), hours=np.full(24, .3),
@@ -316,6 +375,8 @@ if "full" in sys.argv:
         for a, b in zip(v, v[1:]):
             assert b[0] >= a[1]
     print(Z["table"]["c0", "ตาม"])
+    eqs("row 283 traded, row 295 without distances not", [Z["table"]["c3", "ตาม"]["n"] > 0, Z["table"]["c9", "ตาม"]["n"]], [True, 0])
+    r = Z["table"]["c1", "ตาม"]; eq("limit of the other rows", r["crit"], B.stats.t.isf(.016 / 100 / 2, r["days"] - 1))
     print(np.round(np.c_[Z["W"][2015]], 2)[:8])
 print("checks", cnt, "failed", bad)
 sys.exit(bad > 0)

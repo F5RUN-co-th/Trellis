@@ -9,13 +9,17 @@ from scipy import stats
 
 PRICE, WAIT, DAY, EPS = 4132.477, 5, 1440, 1e-9
 VOLN = 1440
-SHARE = {"I": 0.02, "O": 0.02}
+SHARE = {"I": 0.02, "O": 0.016}                             # plan: rows 235/236 2%, every other row 1.6%
+COUNT_I = 5442 + 2867                                        # plan: channels of rows 235/236, now and opened before
+OWN_ROWS = ("283", "295", "301")                             # rules 2: rows with their own fixed target and stop
 CAPS = np.array([5, 15, 30, 60, 120, 300])
 OPT = dict(report=0,      # 1 = report-only channels also vote and shape the shrinkage
            sub=0,         # R made a correlation matrix: 0 = for the set being fused, 1 = again for every layer, 2 = once for all channels
            rawhold=0,     # 1 = sqrt(expected hold) in the swing uses the unrounded hold
            avggroup=0,    # 1 = time group of a voice from the average hold, not from the expected hold
-           barhour=0)     # 1 = cost at decision uses the hour of the last closed bar
+           barhour=0,     # 1 = cost at decision uses the hour of the last closed bar
+           ownroom=0,     # stop size in the swing after the stop, rows 283 295 301: 0 = from the expected hold ("other kinds"), 1 = their own fixed stop
+           farbar=0)      # flip and trail, same place: time to 16:50 New York counted from 0 = the signal minute, 1 = the first bar from it
 for kv in filter(None, os.environ.get("ALT", "").split(",")):
     k, v = kv.split("=")
     assert k in OPT, k
@@ -123,8 +127,28 @@ class Market:
         return p
 
 
-def simulate(M, kind, special, side, now, sig, out, hold):
-    """each order alone. side = true direction, now = decision minute, sig = signal minute"""
+def own_distances(C):
+    """{channel: (stop, target)} as shares of the entry price, for channels whose stop has its own fixed distance.
+    nan = the rules say it is fixed but the input does not give it: that channel gets no trades"""
+    fix, a276 = {}, [i for i, c in enumerate(C) if str(c["row"]) == "276" and c["kind"] == "target"]
+    if a276:
+        fix[a276[0]] = (0.01, 0.005)
+    say("row 276 target channels", [C[i]["id"] for i in a276], "1% stop:", [C[i]["id"] for i in a276[:1]])
+    for i, c in enumerate(C):
+        if i in fix:
+            continue
+        a, b = c.get("stop"), c.get("goal")
+        if a is None and b is None and not (str(c["row"]) in OWN_ROWS and c["kind"] == "target"):
+            continue
+        fix[i] = (np.nan if a is None or (b is None and c["kind"] == "target") else float(a), np.nan if b is None else float(b))
+        if not np.isfinite(fix[i][0]):
+            say("WARNING no 'stop'/'goal' in the input for", c["id"], "row", c["row"], "-> no trades computed for it")
+    return fix
+
+
+def simulate(M, kind, own, side, now, sig, out, hold):
+    """each order alone. side = true direction, now = decision minute, sig = signal minute,
+    own = None or (stop, target) fixed as shares of the entry price"""
     side, now, sig, out = (np.asarray(a, np.int64) for a in (side, now, sig, out))
     N, t, n = len(now), M.t, M.n
     e0 = np.searchsorted(t, now)
@@ -163,8 +187,12 @@ def simulate(M, kind, special, side, now, sig, out, hold):
     # minutes known at entry: the planned exit minute, never the bar that turned out to be the exit
     T = M.next_ny(sig) - t[e] if kind == "flip" else hold if kind == "limit" else close - t[e]
     d = np.minimum(2 * vol * np.sqrt(np.maximum(T, 0)), 15 / PRICE)
-    if special:
-        d = np.full(N, 0.01)
+    span = np.broadcast_to(np.asarray(T, float), (N,))       # column of the table: the same time as the stop distance
+    if own:
+        d = np.full(N, float(own[0]))
+        ok &= np.isfinite(d)
+        with np.errstate(all="ignore"):
+            span = (d / (2 * vol)) ** 2                      # the hold at which the ordinary stop has this distance
     res = dict(ok=ok, e=e, x=x.copy(), why=np.zeros(N, int), gross=np.zeros(N), n39=np.zeros(N),
                n28=np.zeros(N), free=np.zeros(N, np.int64))
     J = np.flatnonzero(ok)
@@ -173,7 +201,7 @@ def simulate(M, kind, special, side, now, sig, out, hold):
     s, ee, xx, EE = side[J], e[J], x[J], E[J]
     D = d[J] * EE
     gross, why, xo = s * (M.O[xx] - EE), np.zeros(len(J), int), xx.copy()
-    more = M.through(ee, np.broadcast_to(T, (N,))[J]) * EE
+    more = M.through(ee, span[J]) * EE
     if kind == "trail":
         best, act, i = s * EE, np.arange(len(J)), ee.copy()
         while True:
@@ -193,7 +221,7 @@ def simulate(M, kind, special, side, now, sig, out, hold):
             act = act[~done]
     else:
         ps, pt = np.full(len(J), n), np.full(len(J), n)
-        G = 0.005 * EE if special else D
+        G = own[1] * EE if own and kind == "target" else D
         for v in (1, -1):
             k = np.flatnonzero(s == v)
             ps[k] = M.first_le(("w", v), ee[k], v * EE[k] - D[k] + EPS, xx[k] - ee[k])
@@ -453,7 +481,7 @@ def cut_by_stop(sd, d):
     return sd * math.sqrt(quad(lambda u: 2 * u * erf(d / (sd * u * math.sqrt(2))), 0, 1, epsabs=1e-13, epsrel=1e-12, limit=200)[0])
 
 
-def run_system(M, C, W, hold, fuse, swing, special, risk, Y=2015, tell=""):
+def run_system(M, C, W, hold, fuse, swing, fix, risk, Y=2015, tell=""):
     N = len(C)
     pick = np.where(W[:, 1] > W[:, 0], 1, 0)
     w = W[np.arange(N), pick]
@@ -489,9 +517,10 @@ def run_system(M, C, W, hold, fuse, swing, special, risk, Y=2015, tell=""):
             val = w[c] * (1 - age / H)
             sw = swing(sg, H)
             if np.isfinite(sw):
-                far = M.next_ny(np.array([sg]))[0] - sg if q["kind"] in ("flip", "trail") else hold_of(q, k) if q["kind"] == "limit" else H
+                at = int(M.t[min(int(np.searchsorted(M.t, sg)), M.n - 1)]) if OPT["farbar"] else sg
+                far = M.next_ny(np.array([sg]))[0] - at if q["kind"] in ("flip", "trail") else hold_of(q, k) if q["kind"] == "limit" else H
                 vol = M.vol[min(int(np.searchsorted(M.t, sg)), M.n - 1)]
-                room = .01 * PRICE if c in special else min(2 * vol * math.sqrt(max(far, 1)) * PRICE, 15.) if np.isfinite(vol) else np.nan
+                room = fix[c][0] * PRICE if c in fix and (str(q["row"]) == "276" or OPT["ownroom"]) else min(2 * vol * math.sqrt(max(far, 1)) * PRICE, 15.) if np.isfinite(vol) else np.nan
                 sw = cut_by_stop(sw, room)
             if not val > 0 or not np.isfinite(sw):
                 continue
@@ -521,7 +550,7 @@ def run_system(M, C, W, hold, fuse, swing, special, risk, Y=2015, tell=""):
         q = C[c]
         lim = q["kind"] == "limit"
         h = np.broadcast_to(q["hold"], (len(q["dec"]),))[k] if lim else 0
-        r = simulate(M, q["kind"], c in special, [d], [m], [sg], [q["out"][k]], [h])
+        r = simulate(M, q["kind"], fix.get(c), [d], [m], [sg], [q["out"][k]], [h])
         if r["ok"][0]:
             free = int(r["free"][0])
             out.append((int(r["e"][0]), int(r["x"][0]), d, *(float(r[a][0]) for a in ("gross", "n39", "n28")), c))
@@ -563,15 +592,14 @@ def main(src, dst):
     assert len({c["id"] for c in C}) == N
     odd = {c["kind"] for c in C} - {"plain", "flip", "trail", "target", "limit"}
     assert not odd, odd
-    a276 = [i for i, c in enumerate(C) if str(c["row"]) == "276" and c["kind"] == "target"]
-    special = set(a276[:1])
-    say("row 276 target channels", [C[i]["id"] for i in a276], "1% stop:", [C[i]["id"] for i in special])
+    fix = own_distances(C)
+    say("channel counts", dict(Z["count"]), "| plan, rows 235/236:", COUNT_I, "" if Z["count"].get("I") == COUNT_I else "WARNING differs")
     trades, table, own, y1 = {}, {}, [], ymin(2021)
     for i, c in enumerate(C):
         dec, s, out = (np.asarray(c[k], np.int64) for k in ("dec", "s", "out"))
         share, al, mine = SHARE[c["pool"]] / Z["count"][c["pool"]], [], []
         for v in (1, -1):
-            r = simulate(M, c["kind"], i in special, s * v, dec, dec, out, c.get("hold", 0) if c["kind"] == "limit" else 0)
+            r = simulate(M, c["kind"], fix.get(i), s * v, dec, dec, out, c.get("hold", 0) if c["kind"] == "limit" else 0)
             r["te"], r["tx"] = M.t[r["e"]], M.t[r["x"]]
             al.append(r)
             k = one_at_a_time(dec, r["free"], r["ok"])
@@ -595,7 +623,7 @@ def main(src, dst):
         say(name, "overlap ready, lowest eigenvalue", float(np.linalg.eigvalsh(R)[0]))
         fuse = Fuse(R)
         for ab in "AB":
-            system[name, ab] = run_system(M, C, w, H, fuse, swing, special, ab == "A", tell=name + ab)
+            system[name, ab] = run_system(M, C, w, H, fuse, swing, fix, ab == "A", tell=name + ab)
     with open(dst, "wb") as f:
         pickle.dump(dict(trades=trades, table=table, W={2015: (W, H)}, system=system), f)
     say("written", dst)
