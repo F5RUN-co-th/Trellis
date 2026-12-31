@@ -5,7 +5,7 @@ import numpy as np
 from scipy import stats
 import blind as B
 
-QUIET = False
+QUIET, STOP = False, False       # STOP: end at the first check that fails (for the broken copies)
 PR = 4132.477
 D0 = dt.date(1970, 1, 1)
 at = lambda y, m, d, h=0, mi=0: (dt.date(y, m, d) - D0).days * 1440 + h * 60 + mi
@@ -175,6 +175,23 @@ def slow_tries(Z, M, un):
     return {v: [q for q in z if q] for v, z in out.items()}, len(out[1])
 
 
+class Failed(Exception):
+    pass
+
+
+NS, NP, SEEN = "ไม่มีสัญญาณ", "มีสัญญาณแต่ไม่มีหลักฐานกำไรจากปีก่อน", "ต้นทุนสูงกว่ากำไรคาด"
+
+
+def slow_not_seen(tr, opp, why, raw):
+    """every minute of every opportunity, one after the other"""
+    rows = []
+    for a, z in sorted((o[0], o[1]) for o in opp):
+        if any(r[0] <= a < r[1] for r in tr) or any(r[0] == m for m in range(a, z) for r in tr): continue
+        said = [why[m] for m in range(a, z) if m in why]
+        rows.append((a, z, said[0] if said else NP if any(m in raw for m in range(a, z)) else NS))
+    return [r[0] for r in rows if r[2] in (NS, NP)], rows
+
+
 def tests(J):
     bad, cnt = [], [0]
 
@@ -186,6 +203,7 @@ def tests(J):
         except (TypeError, ValueError):
             ok = a == b
         if not ok: bad.append(name)
+        if not ok and STOP: raise Failed(name)
         if not QUIET: print("ok  " if ok else "FAIL", name, "" if ok else (a, b))
 
     Z = bars(); D = J.Data(Z); go = lambda r: J.judge(D, r, own=False)
@@ -286,7 +304,39 @@ def tests(J):
     # ---- skipped trades. system holds 10:00-12:00
     s = lambda e: go(run_of([(a, b, 1., 5.)], shadow=[(e, e + 60, 1, 1., .5, .7)]))["skip"]["n"]
     eq("C entered while held / at the exit / before / with it", [s(a + 60), s(b), s(a - 60), s(a)], [0, 1, 1, 0])
-    eq("known limit: stopped in the entry bar counts as skipped", go(run_of([(a, a, -5., 5.)], shadow=[(a, a + 60, 1, 1., .5, .7)]))["skip"]["n"], 1)
+    s = lambda c, *rows: go(run_of([(*r, -5., 5.) for r in rows], shadow=[(c, c + 60, 1, 1., .5, .7)]))["skip"]["n"]
+    eq("entered in the bar of C and stopped in it: not skipped", s(a, (a, a)), 0)
+    eq("stopped in its entry bar, C one bar later: skipped", s(a + 60, (a, a)), 1)
+    eq("closed before / in the entry bar of C: skipped", [s(b + 60, (a, b)), s(b, (a, b))], [1, 1])
+    eq("closed and entered again in the bar of C: not skipped", [s(b, (a, b), (b, b + 60)), s(b, (a, b), (b, b))], [0, 0])
+    eq("entered again after the bar of C: skipped", s(b, (a, b), (b + 60, b + 120)), 1)
+    # ---- opportunities the system did not see: one of [100, 110) unless given
+    ns = lambda tr=(), why={}, raw=(), opp=((100, 110),): J.not_seen(tr, opp, why, raw)
+    one = lambda text, seen=False: ([] if seen else [100], [(100, 110, text)])
+    eq("not seen: no reason, no raw signal", ns(), one(NS)); eq("not seen: no reason, raw signal inside", ns(raw=[104]), one(NP))
+    eq("not seen: raw signal at a / before a / last minute / at z", [ns(raw=[m])[1][0][2] for m in (100, 99, 109, 110)], [NP, NS, NP, NS])
+    eq("not seen: other reason at a / before a / last minute / at z", [ns(why={m: SEEN}) for m in (100, 99, 109, 110)], [one(SEEN, True), one(NS), one(SEEN, True), one(NS)])
+    eq("not seen: reason 'no signal' / 'no proof' written", [ns(why={103: NS}, raw=[103]), ns(why={103: NP})], [one(NS), one(NP)])
+    eq("not seen: the first reason decides", [ns(why={107: NS, 103: SEEN}), ns(why={107: SEEN, 103: NP})], [one(SEEN, True), one(NP)])
+    eq("not seen: a reason before a is not the first", ns(why={99: SEEN, 105: NP, 106: SEEN}), one(NP))
+    eq("not seen: held over a / until the next minute", [ns([(90, 130)]), ns([(90, 101)])], [([], [])] * 2)
+    eq("not seen: closed at a / before a", [ns([(90, 100)]), ns([(90, 95)])], [one(NS)] * 2)
+    eq("not seen: entered at a / inside / last minute / stopped in its bar", [ns([(m, x)]) for m, x in ((100, 120), (105, 120), (109, 120), (100, 100), (105, 105))], [([], [])] * 5)
+    eq("not seen: entered at z / the minute before a and stopped in it", [ns([(110, 120)]), ns([(99, 99)])], [one(NS)] * 2)
+    eq("not seen: in order of time", ns(opp=[(300, 310, 1), (100, 110, 0), (200, 210, 0)], why={205: SEEN}), ([100, 300], [(100, 110, NS), (200, 210, SEEN), (300, 310, NS)]))
+    eq("not seen: no opportunity", ns(opp=[]), ([], [])); eq("not seen: raw not given", J.not_seen([], [(100, 110)], {}, None), one(NS))
+    J.OPT["rawnone"] = 1; eq("not seen: raw not given, other reading", J.not_seen([], [(100, 110)], {}, None), one(None)); J.OPT["rawnone"] = 0
+    def refuses(**k):
+        try: ns(**k); return False
+        except ValueError: return True
+    eq("not seen: empty reason and unsorted raw refused", [refuses(why={103: ""}), refuses(raw=[5, 3])], [True, True])
+    r_, wrong, kinds = np.random.default_rng(8), 0, set()
+    for _ in range(300):
+        p = np.sort(r_.choice(400, 24, replace=False)).tolist(); tr = [(i, j - int(r_.integers(0, 2)) * (j - i)) for i, j in zip(p[::2], p[1::2])][:int(r_.integers(0, 13))]
+        op = [(int(i), int(i + r_.integers(1, 25))) for i in r_.integers(0, 400, 12)]
+        y = {int(m): (NS, NP, SEEN)[r_.integers(3)] for m in r_.integers(0, 420, 15)}; ra = np.unique(r_.integers(0, 420, 15))
+        got = J.not_seen(tr, op, y, ra); wrong += got != slow_not_seen(tr, op, y, set(ra.tolist())); kinds |= {q_[2] for q_ in got[1]}
+    eq("not seen: 300 random cases against minute by minute", (wrong, len(kinds)), (0, 3))
     q = daily(40, [2., 0.], first=at(2016, 1, 5, 10)); g = lambda v: [(x[0], x[1], 1, x[2] + v + .39, x[2] + v, x[2] + v + .11) for x in q]
     for v, say in ((0, "ไม่ผ่าน"), (-1, "บอกไม่ได้"), (-3, "ผ่าน")): eq(f"skipped trades {v}", go(run_of([(a, b, 1., 5.)], shadow=g(v)))["skip"]["said"], say)
     eq("nothing skipped", go(run_of([(a, b, 1., 5.)]))["skip"]["said"], "ผ่าน")
@@ -346,7 +396,7 @@ def tests(J):
         off["states"] += any(r["group"][z]["n"] != len(g.get(z, [])) or g.get(z) and not np.allclose([r["group"][z][i] for i in ("days", "lo", "hi")], slow_bounds(g[z], .05), atol=1e-7) for z in J.GROUPS)
         for i, f in (("39", "file39"), ("28", "file28")):
             z, s_ = r["chance"][i], slow_chance(R[f], R["opp"]); off["chance"] += (z["entered"], z["unsaid"]) != s_[:2] or not np.allclose(z["week"], s_[2], atol=1e-7) or not np.allclose([z["lo"], z["hi"]], s_[3:], atol=1e-9)
-        sh = [x for x in R["shadow"] if (lambda p: p is None or p[1] <= x[0])(next((a for a in reversed(tr) if a[0] <= x[0]), None))]
+        sh = [x for x in R["shadow"] if (lambda p: p is None or p[0] < x[0] and p[1] <= x[0])(next((a for a in reversed(tr) if a[0] <= x[0]), None))]
         off["skip"] += r["skip"]["n"] != len(sh) or not np.allclose([r["skip"]["days"], r["skip"]["lo"], r["skip"]["hi"]], slow_bounds([(*x[3:6], x[1] // 1440) for x in sh], .01 / 6), atol=1e-7)
         s_, tried = slow_tries(Z, D.blind(), R["unseen"])
         off["tries"] += r["skip"]["tried"] != tried or any(r["skip"][i]["n"] != len(s_[v]) or not np.allclose([r["skip"][i][j] for j in ("days", "lo39", "hi28")], slow_bounds(s_[v], .01 / 6), atol=1e-6) for i, v in (("with_", 1), ("against", -1)))

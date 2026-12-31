@@ -69,12 +69,14 @@ def skipped():
     def fill(up): return NS(raw=lambda q, z, kind: (np.ones(len(q), bool), None, {v: tuple(np.full(len(q), x) for x in (v * up, v * up - .39, v * up - .28)) + (q.astype(int), None) for v in (1, -1)}, None, None))
     for name, shadow, op, want, text in (("ไม่มีไม้ที่ข้าม", [], [], Y, "ไม่มีไม้ที่ข้าม"), ("ข้าม 5 ไม้", [row(k, 1.) for k in range(5, 10)], [], U, "คิดขอบไม่ได้"), ("ข้ามไม้มีกำไร", [row(k, 1. + k % 2 * .1) for k in range(5, 105)], [], N, "มีกำไรจริง"), ("ข้ามไม้ขาดทุน", [row(k, -1. + k % 2 * .1) for k in range(5, 105)], [], Y, "ไม่มีกำไรจริง (100"), ("ข้ามไม้ก้ำกึ่ง", [row(k, .3 + k % 2 * 2 - 1) for k in range(5, 105)], [], U, "จึงจะจับได้ 80%"), ("ลองแท่ง 5 นาทีมีกำไร", [], [(k, k + 1, 1, "ไม่มีสัญญาณ") for k in range(100, 200)], N, "มีกำไรจริง"), ("ลองแท่ง 5 นาทีขาดทุน", [], [(k, k + 1, 1, "ไม่มีสัญญาณ") for k in range(100, 200)], Y, "ไม่มีไม้ที่ข้าม")):
         say, long, m = R.passed(w, fill(.1 if "ขาดทุน" in name else 1.), [row(0, 1.)], shadow, op); t = rec(say, m); bad += [] if say == want and text in t and "nan" not in t + long and m["n"] == len(shadow) else [("passed", name, want, say, m, t)]
+    for name, tr, want in (("ชน stop ในแท่งเข้าเดียวกับ C", [[20, 20]], 0), ("ออกก่อนแท่งเข้าของ C", [[10, 15]], 1), ("ออกในแท่งเข้าของ C", [[10, 20]], 1), ("ถืออยู่", [[10, 30]], 0), ("ยังไม่มีไม้", [], 1), ("ออกแล้วเข้าใหม่ในแท่งเดียวกับ C", [[10, 20], [20, 20]], 0)):
+        m = R.passed(w, fill(1.), [[a, b, 1, 1., .61, .72, 0] for a, b in tr], [row(20, 1.)], [])[2]; bad += [] if m["n"] == want else [("passed แท่งเดียวกัน", name, want, m)]
     return bad
 
 
 if __name__ == "__main__":
     src = open(V.__file__, encoding="utf-8").read().split("# ---------- ไม้ที่คิดเลขมือได้ ----------")[0]; n, bad = every(V, itertools.product((PROVEN, UNSURE, LOSS, SAME), (Y, N, U), (Y, N, U, NEVER))); print(f"ไล่ {n} แบบ ไม่ตรงตาราง {len(bad)}", *bad[:5], sep="\n", flush=True)
-    a, b = judge(), skipped(); print(f"judge → final 12 แบบ ไม่ตรง {a} · passed 7 กรณี ไม่ตรง {b}", flush=True); bad += a + b
+    a, b = judge(), skipped(); print(f"judge → final 12 แบบ ไม่ตรง {a} · passed 13 กรณี ไม่ตรง {b}", flush=True); bad += a + b
     for name, x, y in WRONG:
         assert src.count(x) == 1, (name, src.count(x)); D = {"__name__": "wrong", "__file__": V.__file__}; exec(compile(src.replace(x, y), name, "exec"), D); _, z = every(NS(**D), itertools.product((PROVEN, UNSURE), (Y, U, N), (Y, U, NEVER, N)), REST, True); print("โค้ดผิด", name, "จับได้" if z else "จับไม่ได้", flush=True); bad += [] if z else [name]
     print("PRICES", "FAIL" if bad else "PASS"); sys.exit(1 if bad else 0)

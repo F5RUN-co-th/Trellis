@@ -169,7 +169,7 @@ def main(a):
 
 
 # ---------- อ่านผล ----------
-OLD, NEW, LAST, KEPT = "28c03d6d581f147f", "a034b0e6ebd628b9", "b087fd8af07a114a", ("null_I", "plant_trail", "plant_flip")      # แผน 8.16: แก้เฉพาะแถว 225 และ 331 ซึ่งสามชุดนี้ไม่เรียก ผลของโค้ดเดิมจึงใช้ต่อได้ เฉพาะลายนิ้วมือสองค่านี้ และหลังพิสูจน์ว่าตัวเลขดิบเท่ากัน · แผน 8.19: LAST แก้เฉพาะวิธีเรียนแถว 033 ซึ่งด่านไม่เรียก ทุกชุดจึงใช้ผลของ NEW ต่อได้
+OLD, NEW, LAST, ROW33, KEPT = "28c03d6d581f147f", "a034b0e6ebd628b9", "b087fd8af07a114a", "0" * 16, ("null_I", "plant_trail", "plant_flip")      # แผน 8.16: แก้เฉพาะแถว 225 และ 331 ซึ่งสามชุดนี้ไม่เรียก ผลของโค้ดเดิมจึงใช้ต่อได้ เฉพาะลายนิ้วมือสองค่านี้ และหลังพิสูจน์ว่าตัวเลขดิบเท่ากัน · แผน 8.19: LAST แก้เฉพาะวิธีเรียนแถว 033 ซึ่งด่านไม่เรียก ทุกชุดจึงใช้ผลของ NEW ต่อได้
 
 
 def over(X):
@@ -191,7 +191,7 @@ def judge(folder):
     """คำตัดสินของด่าน ตามแผนหัวข้อ 4"""
     now = code(); used = {}
     def read(name):
-        fit = {now} | ({NEW} if now == LAST else set()) | ({OLD} if name in KEPT and now in (NEW, LAST) else set()); X = {}; key = next(k for k in WORLDS if name.startswith(k)); a, b = WORLDS[key]
+        fit = {now} | ({NEW} if now in (LAST, ROW33) else set()) | ({LAST} if now == ROW33 else set()) | ({OLD} if name in KEPT and now in (NEW, LAST, ROW33) else set()); X = {}; key = next(k for k in WORLDS if name.startswith(k)); a, b = WORLDS[key]
         for f in sorted(glob.glob(os.path.join(folder, name + "*.jsonl"))):
             for r in map(json.loads, open(f, encoding="utf-8")):
                 if r["seed"] in X or not a <= r["seed"] < b or r["code"] not in fit: raise SystemExit(f"STOP {f}: เลขสุ่ม {r['seed']} ซ้ำ นอกชุดที่ตรึง หรือมาจากโค้ดคนละรุ่น ({r['code']} ตอนนี้ {now})")
@@ -237,7 +237,7 @@ def judged():
              "ฝังเจอ 160": ({"plant_flip": plant(160)}, "PASS"), "ฝังเจอ 159 ถึงขนาด": ({"plant_flip": plant(159)}, "FAIL"), "ฝังเจอ 159 ไม่ถึงขนาด": ({"plant_flip": plant(159, low=.3)}, "ยังไม่ครบ"), "ฝังใหม่แล้วเจอ": ({"plant_flip": plant(159, low=.3), "plant2_flip": plant(170, start=600000)}, "PASS"), "ฝังใหม่ยังไม่ถึง": ({"plant_flip": plant(159, low=.3), "plant2_flip": plant(159, low=.3, start=600000)}, "FAIL"), "พลาดเกิน 40 ก่อนครบ": ({"plant_flip": plant(20, 80)}, "FAIL"), "ยังไม่ฝัง": ({"plant_trail": []}, "ยังไม่ครบ"), "ค่าวิกฤตสูงยังเจอ": ({"plant_flip": plant(180, k=.5)}, "FAIL"), "คำตอบขัดขอบล่าง": ({"plant_flip": [dict(r, lo39=-.1) for r in plant(180)]}, "FAIL"),
              "ฝังรอบสองโดยไม่มีสิทธิ์": ({"plant_flip": plant(159), "plant2_flip": plant(170, start=600000)}, "STOP"), "แจ้งผิดคนละโลก 7 และ 6": ({"null_O": nulls(400, 7), "null_I": nulls(400, 6, part="I", at=50)}, "FAIL"), "แจ้งผิดเจ็ดโลกเดียวกัน": ({"null_O": nulls(400, 7), "null_I": nulls(400, 7, part="I")}, "PASS"), "เข้าช้าไม่กำไรแต่ตอบว่ามี": ({"plant_flip": [dict(r, late=-.1) for r in plant(180)]}, "FAIL"), "ฝังรอบสองยังไม่ครบ": ({"plant_flip": plant(159, low=.3), "plant2_flip": plant(80, 100, start=600000)}, "ยังไม่ครบ"), "เลขสุ่มซ้ำสองไฟล์": ({"null_O_b": nulls(1)}, "STOP"), "ไม่ได้รันโลกกระโดด": ({"jump": nulls(59)}, "ยังไม่ครบ"),
              "เลขสุ่มนอกชุด": ({"jump": nulls(61)}, "STOP"), "โค้ดคนละรุ่น": ({"jump": [dict(r, code="x") for r in nulls(60)]}, "STOP"),
-             "I รุ่นเดิมปนรุ่นใหม่": ({"null_I": [dict(r, code=OLD) if r["seed"] < 300 else r for r in nulls(400, part="I")]}, "PASS" if me in (NEW, LAST) else "STOP"), "ฝัง trail รุ่นเดิม": ({"plant_trail": [dict(r, code=OLD) for r in plant(180)]}, "PASS" if me in (NEW, LAST) else "STOP"), "I รุ่นที่สาม": ({"null_I": [dict(r, code="x") for r in nulls(400, part="I")]}, "STOP"), "O รุ่นก่อนแก้ 033": ({"null_O": [dict(r, code=NEW) if r["seed"] < 300 else r for r in nulls(400)]}, "PASS" if me in (NEW, LAST) else "STOP"), "O รุ่นที่สาม": ({"null_O": [dict(r, code="x") for r in nulls(400)]}, "STOP"), "O รุ่นเดิม": ({"null_O": [dict(r, code=OLD) for r in nulls(400)]}, "STOP"), "ฝัง plain รุ่นเดิม": ({"plant_plain": [dict(r, code=OLD) for r in plant(180)]}, "STOP")}
+             "I รุ่นเดิมปนรุ่นใหม่": ({"null_I": [dict(r, code=OLD) if r["seed"] < 300 else r for r in nulls(400, part="I")]}, "PASS" if me in (NEW, LAST, ROW33) else "STOP"), "ฝัง trail รุ่นเดิม": ({"plant_trail": [dict(r, code=OLD) for r in plant(180)]}, "PASS" if me in (NEW, LAST, ROW33) else "STOP"), "I รุ่นที่สาม": ({"null_I": [dict(r, code="x") for r in nulls(400, part="I")]}, "STOP"), "O รุ่นก่อนแก้ 033": ({"null_O": [dict(r, code=NEW) if r["seed"] < 300 else r for r in nulls(400)]}, "PASS" if me in (NEW, LAST, ROW33) else "STOP"), "O รุ่นก่อนแก้ค่าเฉลี่ยของ 033": ({"null_O": [dict(r, code=LAST) if r["seed"] < 300 else r for r in nulls(400)]}, "PASS" if me in (LAST, ROW33) else "STOP"), "O รุ่นที่สาม": ({"null_O": [dict(r, code="x") for r in nulls(400)]}, "STOP"), "O รุ่นเดิม": ({"null_O": [dict(r, code=OLD) for r in nulls(400)]}, "STOP"), "ฝัง plain รุ่นเดิม": ({"plant_plain": [dict(r, code=OLD) for r in plant(180)]}, "STOP")}
     for name, (new, need) in cases.items():
         with tempfile.TemporaryDirectory() as d:
             json.dump(size, open(os.path.join(d, "size.json"), "w")); X = {**good, **new}

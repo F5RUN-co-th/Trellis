@@ -13,6 +13,7 @@ OPT = dict(short=0,       # bounds with fewer than 30 days: 0 = endless (rule, a
            entcount=0,    # opportunities entered: 0 = every opportunity that has a trade, 1 = different trades
            trysingle=0,   # with / against tries: 0 = every opportunity, 1 = one trade at a time
            fullall=0,     # money, states, steady and pays for "all goals": 0 = at the base price, 1 = at all three prices
+           rawnone=0,     # not_seen, no list of raw signals given and no reason written: 0 = as an empty list (no signal), 1 = the reason is unknown (None)
            why=1)         # reasons of final: 1 = all (rule), 0 = only of the first answer that fails (cannot be chosen, else not all goals)
 ALT = [kv.split("=") for kv in filter(None, os.environ.get("ALT", "").split(","))]
 for k, v in ALT:
@@ -27,6 +28,7 @@ PASS, FAIL, NOTRADE, UNCHECKED = "ผ่าน", "ไม่ผ่าน", "ไ�
 STEADY, UNSTEADY, HALF = "สม่ำเสมอ", "ไม่สม่ำเสมอ", "ก้ำกึ่ง"
 PAYS, PAYSNOT, PAYSUNKNOWN = "คุ้ม", "ไม่คุ้ม", "ยังบอกไม่ได้ว่าคุ้ม"
 NOTYET, LOSES, NEGATIVE, POSITIVE = "ยังไม่รู้", "ขาดทุนในสภาวะนี้", "เฉลี่ยติดลบ", "กำไรเฉลี่ยเป็นบวก"
+NOSIGNAL, NOPROOF = "ไม่มีสัญญาณ", "มีสัญญาณแต่ไม่มีหลักฐานกำไรจากปีก่อน"
 GROUPS = ("vol_low", "vol_mid", "vol_high", "down", "side", "up")
 
 
@@ -317,11 +319,36 @@ def part_chance(f39, f28, opp, first, end, own=True):
 
 # ---- trades that were passed over
 def passed_over(tr, sh):
-    """trades of C entered while the system held nothing"""
+    """trades of C entered while the system held nothing; a trade of the system entered in the same bar = not passed over, even when stopped in that bar"""
     if not len(tr) or not len(sh):
         return np.ones(len(sh), bool)
     k = np.searchsorted(tr[:, 0], sh[:, 0], side="right") - 1
-    return (k < 0) | (tr[np.maximum(k, 0), 1] <= sh[:, 0])
+    last = tr[np.maximum(k, 0)]
+    return (k < 0) | (last[:, 0] < sh[:, 0]) & (last[:, 1] <= sh[:, 0])
+
+
+def not_seen(tr, opp, why, raw=None):
+    """opportunities [a, z) neither entered nor held at a, in order of time
+    tr = trades (entry, exit, ...); why = {minute: reason written then}; raw = sorted minutes with a raw signal, or None
+    gives (minutes a of the ones the system did not see, [(a, z, reason) of every one not entered])"""
+    q = np.array(sorted((int(o[0]), int(o[1])) for o in opp), np.int64).reshape(-1, 2)
+    tr = np.array(sorted((int(r[0]), int(r[1])) for r in tr), np.int64).reshape(-1, 2)
+    empty = [m for m, s in why.items() if not isinstance(s, str) or not s]
+    if empty:
+        raise ValueError(f"reason without a text at {empty[:5]}")
+    said = np.array(sorted(why), np.int64)
+    sig = np.asarray([] if raw is None else raw, np.int64)
+    if (np.diff(sig) < 0).any():
+        raise ValueError("raw signals are not in order")
+    a, z = q[:, 0], q[:, 1]
+    inside = lambda m: np.searchsorted(m, z, side="left") > np.searchsorted(m, a, side="left")      # any of m in [a, z)
+    before = np.searchsorted(tr[:, 0], a, side="left")
+    latest = np.r_[np.iinfo(np.int64).min, np.maximum.accumulate(tr[:, 1])]                         # last exit of the trades entered before a
+    out = ~(inside(tr[:, 0]) | (latest[before] > a))
+    first, spoken, signal = np.searchsorted(said, a, side="left"), inside(said), inside(sig)
+    silent = None if raw is None and OPT["rawnone"] else NOSIGNAL
+    rows = [(int(a[i]), int(z[i]), why[int(said[first[i]])] if spoken[i] else NOPROOF if signal[i] else silent) for i in np.flatnonzero(out)]
+    return [r[0] for r in rows if r[2] in (NOSIGNAL, NOPROOF, None)], rows
 
 
 def tries(D, unseen):

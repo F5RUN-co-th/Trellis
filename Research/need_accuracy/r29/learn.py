@@ -381,11 +381,20 @@ def asia_check():
     assert end == [False] * 3, "จับโค้ดผิดเดิมไม่ได้"; print("033 กรอบตอนเที่ยงคืน: ของวันเดิม · โค้ดผิดเดิมถูกจับ 3 แบบ", flush=True)
 
 
-def r33(d):
-    """เส้นตรงบนการวิ่ง 5 15 60 240 นาที ระยะจากกรอบ ความกว้างกรอบ ผันผวน 60 นาที ชั่วโมง ณ แท่งปิดทะลุ · หันตามฝั่งที่ทะลุ"""
+def r33(d, keep=1):
+    """เส้นตรงบนการวิ่ง 5 15 60 240 นาที ระยะจากกรอบ ความกว้างกรอบ ผันผวน 60 นาที ชั่วโมง ณ แท่งปิดทะลุ · หันตามฝั่งที่ทะลุ · บวกค่าเฉลี่ยของผลตอนสอนคืน เพราะค่านี้คือคำตอบว่าทะลุแล้วไปต่อหรือกลับ (keep = 0 คือโค้ดผิดเดิม ใช้ทดสอบเท่านั้น)"""
     from sig_more import events
     x = np.array([e[:2] for e in events(d.t, d.P)["ทะลุ"]]); x = x[np.argsort(x[:, 0], kind="stable")]; q, s = x[:, 0], x[:, 1].astype(float); u = d.vol(q); k = np.searchsorted(d.t, q) - 1; hi, lo = asia(d, q); r = np.r_[0., np.diff(d.p)]
-    X = np.stack([(d.at(q) - d.at(q - n)) * s / (u * n ** .5) for n in (5, 15, 60, 240)] + [np.log(np.where(s > 0, d.P[3][k] / hi, lo / d.P[3][k])) / u, np.log(hi / lo) / u / 480 ** .5, np.array([r[max(i - 59, 0):i + 1].std() for i in k]) / u, q // 60 % 24], 1); y, z = d.label(q, 60, u); y = y * s; return {("", 60): (q, walk(q, y, z, np.isfinite(X).all(1), ridge1(X, y)) * s)}
+    X = np.stack([(d.at(q) - d.at(q - n)) * s / (u * n ** .5) for n in (5, 15, 60, 240)] + [np.log(np.where(s > 0, d.P[3][k] / hi, lo / d.P[3][k])) / u, np.log(hi / lo) / u / 480 ** .5, np.array([r[max(i - 59, 0):i + 1].std() for i in k]) / u, q // 60 % 24], 1); y, z = d.label(q, 60, u); y = y * s; f = ridge1(X, y); return {("", 60): (q, walk(q, y, z, np.isfinite(X).all(1), lambda tr, te, Y: f(tr, te, Y) + keep * y[tr].mean()) * s)}
+
+
+def break_check():
+    """ราคาจำลองที่วิ่งแล้วไปต่อ และที่วิ่งแล้วกลับ: แถว 033 ต้องเรียนได้ว่าทะลุแล้วตามหรือสวน อย่างน้อย 90% ของไม้ · โค้ดผิดเดิมต้องไม่ผ่าน"""
+    from sig_more import events
+    for b in (.15, -.15):
+        d = Data(*follow_world(b), jobs=np.arange(15310, 16300, 30) * DAY + 930); x = np.array([e[:2] for e in events(d.t, d.P)["ทะลุ"]]); side = x[np.argsort(x[:, 0], kind="stable")][:, 1]; got = []
+        for keep in (1, 0): q, s = r33(d, keep)["", 60]; k = s != 0; got.append(float((np.sign(s[k]) == side[k] * np.sign(b)).mean()))
+        print(f"033 แรง {b:+.2f} · เข้าฝั่งที่ถูก {got[0]:.0%} · โค้ดผิดเดิม {got[1]:.0%} · {int(k.sum())} ไม้", flush=True); assert got[0] >= .9 > got[1], "แถว 033 ไม่ได้เรียนว่าทะลุแล้วไปต่อหรือกลับ"
 
 
 def r304(d): return trees(d, d.X, (15, 60), shift=1)
@@ -435,7 +444,7 @@ def selftest(names):
     RL บนราคาสุ่มแทบไม่เปิดไม้เมื่อคิดต้นทุน จึงตรวจซ้ำแบบไม่คิดต้นทุนให้มีไม้จริง"""
     from sig_bars import fake
     from sig_more import events
-    asia_check(); bars0_check(); q = np.arange(1, 90 * DAY, 60); g = np.random.default_rng(2); same = ranks(q, np.full(len(q), .3)); two = ranks(q, np.where(np.arange(len(q)) % 20 == 7, .5, -.3)); mix = ranks(q, g.normal(0, 1, len(q))); late60 = q > 60 * DAY
+    asia_check(); bars0_check(); break_check() if not names or "033" in names else None; q = np.arange(1, 90 * DAY, 60); g = np.random.default_rng(2); same = ranks(q, np.full(len(q), .3)); two = ranks(q, np.where(np.arange(len(q)) % 20 == 7, .5, -.3)); mix = ranks(q, g.normal(0, 1, len(q))); late60 = q > 60 * DAY
     assert not pick(q, same, .1).any() and np.array_equal(pick(q, two, .05)[late60] != 0, (np.arange(len(q)) % 20 == 7)[late60]) and abs((pick(q, mix, .05)[late60] != 0).mean() - .05) < .02, "อันดับเมื่อคะแนนเท่ากัน"
     t, P, V, X = fake(first=15300, n=1000); jobs = (np.arange(15310, 16300, 30) * DAY + 930); full, bad = Data(t, P, V, X, jobs), []; g = np.random.default_rng(5); lo = t[0] + 740 * DAY; ev = np.array([e[0] for e in events(t, P)["ทะลุ"]]); hr = full.q[(full.q % 60 == 0) & (full.q % DAY >= 360) & (full.q % DAY <= 1260)]
     cuts = [int(g.choice(x[x > lo])) for x in (full.q, hr, ev)]; print("จุดตัด", cuts, flush=True); part = [(cut, Data(np.r_[t[k], cut], np.c_[P[:, k], np.full(4, P[3][k][-1])], np.r_[V[k], 1.], {n: tuple(x[a[0] <= cut] for x in a) for n, a in X.items()}, jobs)) for cut in cuts for k in [t < cut]]

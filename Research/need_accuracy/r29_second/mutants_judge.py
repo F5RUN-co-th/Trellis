@@ -2,7 +2,7 @@
 usage: mutants_judge.py"""
 import sys, types
 import test_judge_s as T
-T.QUIET = True
+T.QUIET = T.STOP = True      # a broken copy ends at the first check that fails
 src = open("judge_s.py", encoding="utf8").read()
 MUT = {
     "nothing broken": ("", ""),
@@ -30,7 +30,25 @@ MUT = {
     "trade counted once per opportunity": ("used = np.unique(k[k >= 0])\n        w = weekly", "used = k[k >= 0]\n        w = weekly"),
     "31 opportunities asked": ("entered >= 30 and", "entered >= 31 and"),
     "missing reason ignored": ("if unsaid or entered and hi <= 0:", "if entered and hi <= 0:"),
-    "trades of C while held counted": ("return (k < 0) | (tr[np.maximum(k, 0), 1] <= sh[:, 0])", "return np.ones(len(sh), bool)"),
+    "trades of C while held counted": ("return (k < 0) | (last[:, 0] < sh[:, 0]) & (last[:, 1] <= sh[:, 0])", "return np.ones(len(sh), bool)"),
+    "stopped in the bar of C still counted": ("(last[:, 0] < sh[:, 0]) & (last[:, 1] <= sh[:, 0])", "(last[:, 1] <= sh[:, 0])"),
+    "closed in the bar of C not counted": ("(last[:, 1] <= sh[:, 0])", "(last[:, 1] < sh[:, 0])"),
+    "not seen: reason at a left out": ("np.searchsorted(said, a, side=\"left\"), inside(said)", "np.searchsorted(said, a, side=\"right\"), np.searchsorted(said, z) > np.searchsorted(said, a, side=\"right\")"),
+    "not seen: reason at z used": ("inside(said), inside(sig)", "np.searchsorted(said, z, side=\"right\") > np.searchsorted(said, a), inside(sig)"),
+    "not seen: reason before a used": ("np.searchsorted(said, a, side=\"left\"), inside(said)", "np.maximum(np.searchsorted(said, a) - 1, 0), np.searchsorted(said, z) > 0"),
+    "not seen: last reason used": ("first, spoken, signal = np.searchsorted(said, a, side=\"left\")", "first, spoken, signal = np.searchsorted(said, z) - 1"),
+    "not seen: raw signal at a left out": ("inside(said), inside(sig)", "inside(said), np.searchsorted(sig, z) > np.searchsorted(sig, a, side=\"right\")"),
+    "not seen: raw signal at z used": ("inside(said), inside(sig)", "inside(said), np.searchsorted(sig, z, side=\"right\") > np.searchsorted(sig, a)"),
+    "not seen: raw signals ignored": ("NOPROOF if signal[i] else silent", "silent"),
+    "not seen: held trade ignored": ("inside(tr[:, 0]) | (latest[before] > a)", "inside(tr[:, 0])"),
+    "not seen: closed at a still held": ("(latest[before] > a)", "(latest[before] >= a)"),
+    "not seen: entry inside ignored": ("inside(tr[:, 0]) | (latest[before] > a)", "(latest[np.searchsorted(tr[:, 0], a, side=\"right\")] > a)"),
+    "not seen: entry at z counted": ("~(inside(tr[:, 0]) |", "~((np.searchsorted(tr[:, 0], z, side=\"right\") > np.searchsorted(tr[:, 0], a)) |"),
+    "not seen: entry at a stopped in its bar ignored": ("~(inside(tr[:, 0]) |", "~((np.searchsorted(tr[:, 0], z) > np.searchsorted(tr[:, 0], a, side=\"right\")) |"),
+    "not seen: no proof counted as seen": ("in (NOSIGNAL, NOPROOF, None)", "in (NOSIGNAL, None)"),
+    "not seen: no signal counted as seen": ("in (NOSIGNAL, NOPROOF, None)", "in (NOPROOF, None)"),
+    "not seen: other reasons counted as not seen": ("if r[2] in (NOSIGNAL, NOPROOF, None)", ""),
+    "not seen: order of the input kept": ("q = np.array(sorted((int(o[0]), int(o[1])) for o in opp)", "q = np.array([(int(o[0]), int(o[1])) for o in opp]"),
     "with and against swapped": ('(("with_", 1), ("against", -1))', '(("with_", -1), ("against", 1))'),
     "with and against not used in the answer": ('for q in (r, y["with_"], y["against"]))', "for q in (r,))"),
     "opportunities past the forced close tried": ("k = a + 60 <= M.next_ny(a)", "k = a + 60 <= M.next_ny(a) + 1e9"),
@@ -51,6 +69,7 @@ for name, (a, b) in MUT.items():
     m = types.ModuleType("m"); m.__file__ = "judge_s.py"
     exec(compile(src.replace(a, b) if a else src, "mutant", "exec"), m.__dict__)
     try: bad, _ = T.tests(m)
+    except T.Failed as e: bad = [str(e)]
     except Exception as e: bad = [f"stopped: {type(e).__name__}: {str(e)[:60]}"]
     print(f"{name}: {len(bad)} failed", bad[:3], flush=True)
     if bool(bad) != bool(a): missed.append(name)

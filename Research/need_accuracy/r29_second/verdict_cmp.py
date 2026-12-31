@@ -1,5 +1,6 @@
 """verdict_cmp.py runs <โฟลเดอร์ผลซ้อมของราคาหนึ่ง> <ระบบที่เลื่อนกำไร เช่น S,A0> <slip.csv> <5 data paths>   (รันใน r29/ · R29_PRICE = ราคาของโฟลเดอร์นั้น)
-verdict_cmp.py final      แผน 8.20: คำตัดสินของโค้ดหลัก (run29.judge, worth, goal_measure) เทียบโปรแกรมแยก judge_s.py บนไม้ชุดเดียวกัน
+verdict_cmp.py extra <slip.csv> <5 data paths>      กรณีที่เพิ่มหลัง MB-306–309 · ไม้สุ่ม ไม่ต้องมีผลซ้อม
+verdict_cmp.py final [ไฟล์เก็บผลดิบทุกแบบ]      แผน 8.20: คำตัดสินของโค้ดหลัก (run29.judge, worth, goal_measure) เทียบโปรแกรมแยก judge_s.py บนไม้ชุดเดียวกัน
 ไม้จากการซ้อม: หกระบบ + สูตรเดี่ยวใน keep/ · แล้วเลื่อนกำไรให้ทุกเส้นถูกข้าม · C จริงไม่ถูกเก็บ จึงใช้ไม้ของอีกระบบแทนในส่วนไม้ที่ข้าม · ตัวย่อการสุ่มโอกาสทุนหมดถูกลดรอบ เพราะไม่ได้เทียบ"""
 import collections, csv, glob, itertools, json, os, shutil, sys, tempfile, time
 import numpy as np
@@ -12,7 +13,7 @@ mins = lambda s: int(np.datetime64(s, "m").astype(int))
 
 
 def near(a, b, tol=TOL):
-    a, b = (np.nan if x is None else float(x) for x in (a, b)); return a == b or np.isnan(a) and np.isnan(b) or abs(a - b) <= tol * max(1, abs(a))
+    a, b = (np.nan if x is None else float(x) for x in (a, b)); return a == b or np.isnan(a) and np.isnan(b) or np.isfinite(a) and np.isfinite(b) and abs(a - b) <= tol * max(1, abs(a))
 
 
 def check(name, pairs, tol=TOL):
@@ -26,6 +27,9 @@ def table(p, price=None):
 
 
 def opps(p): return [(mins(x["start"]), mins(x["end"]), 1 if x["why"].strip() else 0) for x in csv.DictReader(open(p, encoding="utf-8"))]
+
+
+def whys(p): return [(mins(x["start"]), mins(x["end"]), x["why"]) for x in csv.DictReader(open(p, encoding="utf-8")) if x["why"].strip()]
 
 
 def money(w, r, first):
@@ -44,24 +48,21 @@ class Main:
         G.measure = lambda p, l, *a, **k: real(p, l, n=4, outer=2, inner=2)
         G.capture = lambda *a: self.caps.append(cap(*a)) or self.caps[-1]
         U.edge = lambda *a: self.edges.append(edge(*a)) or self.edges[-1]
-    def __call__(self, tr, late, same, shadow, unsaid=False):
+    def __call__(self, tr, late, same, shadow, unsaid=False, miss=None, asked=None, part=None):
         import in1_system as I
         w, d = self.w, tempfile.mkdtemp(); self.caps.clear(); self.edges.clear(); real = I.chances
         def blank(*a, **k): op = real(*a, **k); i = next(i for i, x in enumerate(op) if x[3]); return [(*x[:3], "") if j == i else x for j, x in enumerate(op)]
         if unsaid: I.chances = blank
-        try: s = dict(U.score(w, tr), late=[late]); r = U.judge(w, tr, {}, s, shadow=shadow, fill=self.fill, C=[dict(same=same)], folder=os.path.join(d, "k_"), tags=self.tags)
+        if part: I.chances = lambda *a, **k: part(real(*a, **k))
+        try: s = dict(U.score(w, tr), late=[late]); r = U.judge(w, tr, miss or {}, s, asked=asked, shadow=shadow, fill=self.fill, C=[dict(same=same)], folder=os.path.join(d, "k_"), tags=self.tags)
         finally: I.chances = real
-        f = [table(os.path.join(d, "k_" + n, "trades.csv")) if tr else np.zeros((0, 9)) for n in ("39", "28")]; op = opps(os.path.join(d, "k_39", "opps.csv")) if tr else []; shutil.rmtree(d); return s, r, f, op, list(self.caps), list(self.edges)
+        f = [table(os.path.join(d, "k_" + n, "trades.csv")) if tr else np.zeros((0, 9)) for n in ("39", "28")]; op = opps(os.path.join(d, "k_39", "opps.csv")) if tr else []; self.why = whys(os.path.join(d, "k_39", "opps.csv")) if tr else []; shutil.rmtree(d); return s, r, f, op, list(self.caps), list(self.edges)
 
 
-def unseen(f, op):
-    """นาทีเริ่มของโอกาสที่ไม่ได้เข้า คิดจากไฟล์ (โค้ดหลักให้เหตุ 'ไม่มีสัญญาณ' กับทุกตัวเพราะไม่ได้ส่งเหตุให้)"""
-    return [a for a, z, why in op if why]
-
-
-def one(M, D, name, tr, late, same, shadow, own=False, unsaid=False):
-    s, r, (f39, f28), op, caps, edges = M(tr, late, same, shadow, unsaid); w = r["worth"]; T = M.w.t; six = lambda q: np.array([(T[y[0]], T[y[1]], *y[2:6]) for y in q], float).reshape(-1, 6)
-    run = dict(name=name, tr=six(tr), file39=f39, file28=f28, opp=op, late=late, same=int(same), shadow=six(shadow), unseen=unseen(f39, op)); q = J.judge(D, run, own=own); k = [("real", word(r["real"]), q["real"]), ("n", w["n"], q["n"]), ("days", w["days"], q["days"])]
+def one(M, D, name, tr, late, same, shadow, own=False, unsaid=False, miss=None, asked=None, part=None):
+    s, r, (f39, f28), op, caps, edges = M(tr, late, same, shadow, unsaid, miss, asked, part); w = r["worth"]; T = M.w.t; six = lambda q: np.array([(T[y[0]], T[y[1]], *y[2:6]) for y in q], float).reshape(-1, 6)
+    run = dict(name=name, tr=six(tr), file39=f39, file28=f28, opp=op, late=late, same=int(same), shadow=six(shadow), unseen=None); run["unseen"], rows = J.not_seen(f39, [x[:2] for x in op], miss or {}, asked); q = J.judge(D, run, own=own); k = [("real", word(r["real"]), q["real"]), ("n", w["n"], q["n"]), ("days", w["days"], q["days"])]
+    if not unsaid: k += [("เหตุของทุกโอกาสที่ไม่เข้า", M.why, rows)]
     if len(tr) > 1: k += [(x, s[x], q[x]) for x in ("gross", "net", "low", "se")]
     if len(tr) > 1 and s["days"] >= 30: k += [(x, r[x], q[x]) for x in ("lo39", "hi28", "find")]
     k += money(w, q, 2015) + [("chance", word(w["chance"]), q["chance"]["said"]), ("skip", word(w["skip"]), q["skip"]["said"])]
@@ -71,7 +72,7 @@ def one(M, D, name, tr, late, same, shadow, own=False, unsaid=False):
             a, b = q["chance"][z]["own"]; far = .3 * (c["hi"] - c["lo"]) / 3.29; print(name, z, "สุ่มเอง", round(a - c["lo"], 4), round(b - c["hi"], 4), "ยอมได้", round(far, 4), flush=True); k += [(f"สุ่มเอง {z}", True, abs(a - c["lo"]) <= far and abs(b - c["hi"]) <= far)]
     m = w.get("miss") or {}; k += [("ไม้ที่ข้าม", m.get("n", 0), q["skip"]["n"] or 0)] + ([(f"ข้าม {x}", m[x], q["skip"][x]) for x in ("lo", "hi", "find") if np.isfinite(m[x])] if m.get("n") else [])
     if len(edges) == bool(m.get("n")) + 2:
-        for z, e in zip(("with_", "against"), edges[-2:]): k += [(f"ลอง {z} n", e[0], q["skip"][z]["n"])] + ([(f"ลอง {z} {x}", e[i], q["skip"][z][x]) for i, x in ((1, "lo39"), (2, "hi28"), (3, "find"))] if np.isfinite(e[1]) else []); SEEN["ลองตามและสวน"] += 1
+        for z, e in zip(("with_", "against"), edges[-2:]): k += [(f"ลอง {z} n", e[0], q["skip"][z]["n"])] + ([(f"ลอง {z} {x}", e[i], q["skip"][z][x]) for i, x in ((1, "lo39"), (2, "hi28"), (3, "find"))] if np.isfinite(e[1]) else []); SEEN["ลองตามและสวน"] += bool(np.isfinite(e[1])); SEEN[f"ลองแล้วขอบล่างเกินศูนย์ {z}"] += bool(e[1] > 0)
     else: k += [("ไม่ลอง", None, q["skip"]["with_"])]
     for a, b in (("กำไรจริง", word(r["real"])), ("โอกาส", word(w["chance"])), ("ข้าม", word(w["skip"]))): SEEN[f"{a}: {b}"] += 1
     check(name, k); return run, r
@@ -114,8 +115,35 @@ def runs(src, moved, slip, *data):
     say("สูตรเดี่ยว", n, "ชุด"); done()
 
 
-def done():
-    want = ["ลองตามและสวน", "ทุนเคยหมด", "ทุนไม่เคยหมด", *(f"กำไรจริง: {x}" for x in (J.REAL, J.LOSS, J.UNKNOWN, J.SAME, J.NONE)), *(f"{a}: {x}" for a in ("โอกาส", "ข้าม") for x in (J.PASS, J.FAIL, J.UNKNOWN)), V.STEADY, V.MIDDLE, V.UNSTEADY, V.PAYS, V.NOTPAY, V.MAYBE, *(f"สภาวะ {x}" for x in (V.PLUS, V.MINUS, V.LOSES, V.DARK))]
+def extra(slip, *data):
+    """ไม้สุ่มบนราคาจำลอง: เหตุหลายชนิดหลายนาที · การลองที่ชนะ · 29 และ 30 ของวัน โอกาส และโอกาสที่ไม่เห็น"""
+    import real, in1_system as I
+    os.environ["SLIP"] = os.path.abspath(slip); w = real.world(*data, fake=(3, .05)); M = Main(w, slip); D = J.Data(dict(t=w.t, P=w.P, price=U.PRICE, years=(2015, 2021), sp=w.sp, hours=w.hours)); g = np.random.default_rng(2027); T = w.t
+    def trades(step):
+        q = np.arange(U.year0(2015) + int(g.integers(1, step)), U.year0(2021), step); q = q[np.isin(q, T) & w.cap.open(q)]; q = q[q + 60 <= w.cap.next(q)]; M.fill.fixed = False; ok, i, R, _, d = M.fill.raw(q, q + 60, "plain"); v = g.choice([-1, 1], len(i)); a, b = R[1], R[-1]; m = lambda c: np.where(v > 0, a[c], b[c])
+        return [(int(p), int(x), int(y), float(u), float(n), float(l), 0, 0., 0., 0., float(h)) for p, x, y, u, n, l, h in zip(i, m(3), v, m(0), m(1), m(2), d)]
+    tr, sh = trades(187), trades(211); move = lambda tr, d: [(*y[:3], y[3] + d, y[4] + d, y[5] + d, *y[6:]) for y in tr]; TEXT = ["ไม่มีสัญญาณ", "มีสัญญาณแต่ไม่มีหลักฐานกำไรจากปีก่อน", "ถือไม้อยู่", "กำไรคาดไม่ถึงต้นทุน", "ไม่มีราคาหรือไม่ได้ไม้"]; SEE = TEXT[2]
+    one(M, D, "ไม่ส่งเหตุ", tr, .1, False, sh); gone = [x[:2] for x in M.why]
+    for seed in range(3):
+        h = np.random.default_rng(seed); miss = {}
+        for a, z in gone:
+            for t in h.choice([a - 1, a, a + 1, a + 20, z - 1, z, z + 1], h.integers(0, 4), replace=False): miss[int(t)] = TEXT[int(h.integers(5))]
+        one(M, D, f"เหตุสุ่ม {seed}", tr, .1, False, sh, miss=miss, asked=np.unique(h.integers(gone[0][0], gone[-1][1], len(gone) * 6)))
+    a = np.array([x[0] for x in gone]); a = a[a + 60 <= w.cap.next(a)]; b = np.searchsorted(T, a) - 1; c = np.searchsorted(T, T[b] - 4); way = np.where(w.P[3][b] >= w.P[0][c], 1, -1); M.fill.fixed = False; ok, _, R, _, _ = M.fill.raw(a, a + 60, "plain"); f = np.where(way[ok] > 0, R[1][1], R[-1][1]); n = np.where(way[ok] > 0, R[-1][1], R[1][1]); a = a[ok]
+    only = lambda keep: {int(x[0]): SEE for x in gone if x[0] not in keep}
+    for name, x in (("ตาม", f), ("สวน", n)): one(M, D, f"ลอง{name}แล้วชนะ", tr, .1, False, sh, miss=only(set(a[x > np.quantile(x, .5)].tolist())))
+    for m in (29, 30, 31): one(M, D, f"ไม่เห็น {m} โอกาส", tr, .1, False, sh, miss=only(set(a[:: len(a) // m][:m].tolist())))
+    def few(m):
+        def part(op): k = [i for i, x in enumerate(op) if not x[3]][:: 7][:m]; return [x for i, x in enumerate(op) if x[3] or i in set(k)]
+        return part
+    for m in (29, 30): one(M, D, f"เข้า {m} โอกาส", move(tr, 12), 12., False, sh, part=few(m))
+    day = np.array([T[y[1]] // 1440 for y in tr]); fresh = np.array([bool(w.fresh[y[0]]) for y in tr]); main = np.unique(day[~fresh]); alone = np.setdiff1d(day[fresh], main); print("วันที่มีเฉพาะไม้ชั่วโมงแรก", len(alone), flush=True); assert len(alone) >= 3
+    for m in (29, 30): keep = set(main[:: 11][:m].tolist()) | set(alone[:3].tolist()); one(M, D, f"ตัดชั่วโมงแรกเหลือ {m} วัน", move([y for y, v in zip(tr, day) if v in keep], 5), 5., False, sh)
+    done(["ลองตามและสวน", "ลองแล้วขอบล่างเกินศูนย์ with_", "ลองแล้วขอบล่างเกินศูนย์ against", "ข้าม: ไม่ผ่าน"])
+
+
+def done(want=None):
+    want = want or ["ลองตามและสวน", "ทุนเคยหมด", "ทุนไม่เคยหมด", *(f"กำไรจริง: {x}" for x in (J.REAL, J.LOSS, J.UNKNOWN, J.SAME, J.NONE)), *(f"{a}: {x}" for a in ("โอกาส", "ข้าม") for x in (J.PASS, J.FAIL, J.UNKNOWN)), V.STEADY, V.MIDDLE, V.UNSTEADY, V.PAYS, V.NOTPAY, V.MAYBE, *(f"สภาวะ {x}" for x in (V.PLUS, V.MINUS, V.LOSES, V.DARK))]
     print("คำตอบที่เกิด", dict(SEEN)); print("ยังไม่ได้ตรวจ", [x for x in want if not SEEN[x]]); print("COMPARE", f"DIFFERENT {len(BAD)}" if BAD else "SAME", "ชุด", SEEN["ชุด"], "ค่า", SEEN["ค่า"]); sys.exit(bool(BAD))
 
 
@@ -130,13 +158,14 @@ def codes(lack):
     return {(p, c) for p, c in out if not (c == "real" and {(p, "same"), (p, "no_trades")} & out)}      # โค้ดหลักบอกเหตุเดียวกันสองข้อความ นับเป็นรหัสเดียว
 
 
-def final():
-    n = 0; R = {J.REAL: V.REAL, J.SAME: U.SAME, J.LOSS: "ไม่มีกำไร", J.UNKNOWN: "บอกไม่ได้", J.NONE: "ไม่มีระบบรวม (ไม่มีไม้)"}; Q = {J.PASS: G.YES, J.FAIL: G.NO, J.UNKNOWN: G.UNK, J.UNCHECKED: V.UNSEEN}; I = dict(pay=[200., 300., 400.], no=[-100., 50., 150.], may=[100., 200., 300.], tie=[180., 200., 300.], tie2=[1., 2., 180.]); T = {b: a for a, b in NAMES.items()}
+def final(raw=None):
+    n = 0; raw = open(raw, "w", encoding="utf-8") if raw else None; R = {J.REAL: V.REAL, J.SAME: U.SAME, J.LOSS: "ไม่มีกำไร", J.UNKNOWN: "บอกไม่ได้", J.NONE: "ไม่มีระบบรวม (ไม่มีไม้)"}; Q = {J.PASS: G.YES, J.FAIL: G.NO, J.UNKNOWN: G.UNK, J.UNCHECKED: V.UNSEEN}; I = dict(pay=[200., 300., 400.], no=[-100., 50., 150.], may=[100., 200., 300.], tie=[180., 200., 300.], tie2=[1., 2., 180.]); T = {b: a for a, b in NAMES.items()}
     def make(real=J.REAL, chance=J.PASS, skip=J.PASS, short=0, steady=V.STEADY, untagged=0, income="pay", days=900, n=5000, each=.5, late=.4, group=None):
         g = {k: V.PLUS for k in J.GROUPS}; g.update(group or {}); same = dict(n=n, days=days, late=late, short=short, starts=72, steady=steady, untagged=untagged, income=I[income]); return dict(same, real=R[real], chance=Q[chance], skip=Q[skip], each=each, group={T[k]: dict(said=v) for k, v in g.items()}), dict(same, real=real, chance=dict(said=chance), skip=dict(said=skip), net=each, group={k: dict(said=v) for k, v in g.items()})
     def go(base, a, b, cost=None):
         nonlocal n; x, y = make(**base); u, v = make(**a), make(**b); m = V.final(x, {"ต่ำ25": u[0], "สูง25": v[0]}, cost); p, f, why = J.final(y, {"-25": u[1], "+25": v[1]}, cost); n += 1; SEEN[f"เลือกได้ {bool(m['pick'])} ครบ {bool(m['full'])}"] += 1
         k = [("เลือกได้", bool(m["pick"]), bool(p)), ("ครบ", bool(m["full"]), bool(f))] + ([("เหตุ", codes(m["lack"]), set(why))] if x["real"] == V.REAL else []); d = [z for z in k if z[1] != z[2]]
+        if raw: raw.write(json.dumps([base, a, b, cost, [[z[0], sorted(z[1]) if isinstance(z[1], set) else z[1], sorted(z[2]) if isinstance(z[2], set) else z[2]] for z in k]], ensure_ascii=False) + "\n")
         if d: BAD.append((base, a, b, cost)); print("ต่าง", base, a, b, cost, d) if len(BAD) <= 10 else None
     P = (J.PASS, J.FAIL, J.UNKNOWN)
     for real, chance, skip, short, steady, un, inc, cost in itertools.product(R, P, (*P, J.UNCHECKED), (0, 3), (V.STEADY, V.MIDDLE, V.UNSTEADY), (0, 2), I, (None, 5., 15., 1000.)): go(dict(real=real, chance=chance, skip=skip, short=short, steady=steady, untagged=un, income=inc), {}, {}, cost)
@@ -149,4 +178,4 @@ def final():
     print("แบบ", n, dict(SEEN)); print("COMPARE", f"DIFFERENT {len(BAD)}" if BAD else "SAME"); sys.exit(bool(BAD))
 
 
-if __name__ == "__main__": final() if sys.argv[1] == "final" else runs(sys.argv[2], sys.argv[3].split(","), *sys.argv[4:])
+if __name__ == "__main__": final(*sys.argv[2:3]) if sys.argv[1] == "final" else extra(*sys.argv[2:]) if sys.argv[1] == "extra" else runs(sys.argv[2], sys.argv[3].split(","), *sys.argv[4:])
