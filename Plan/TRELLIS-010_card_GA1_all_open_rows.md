@@ -27,6 +27,22 @@
 5. Engineer PASS และบันทึก review ครบ
 6. จดงบ ตรึง sha แจ้งวิน
 
+### คำสั่งเต็มของวันเปิด (.19 · ใช้ทุกคำสั่ง ห้ามพิมพ์จากความจำ)
+`env.sh` ตั้งจำนวน thread ทุกตัวเป็น 1 เหมือนการซ้อม · จำนวน thread อื่นทำให้หลักท้ายของวิธีเรียนต่าง แล้ว `redo` จะหยุดเองทั้งที่โค้ดและข้อมูลเดิม
+```
+. /home/dev-ai/trellis-test/probe_in4/env.sh; unset GA1_WALKS GA1_REPS R29_PRICE
+cd <clone ที่ตรึง>; P=$B/probe_r29; Y="nice -n 19 $B/python/bin/python3.11 -B"; O=$P/ga1_gold
+test "$OMP_NUM_THREADS$OPENBLAS_NUM_THREADS$IN2_THREADS" = 111 || exit 1
+set -- "$M1" $P/dataC $FX $B/probe_sv1/real/ag.npz $B/probe_ct1/data/cot_gold.csv
+$Y Scripts/ga1_open.py power "$@" $P/ga1_power.md                                   # ก่อนตรึง ให้วินเห็น
+$Y Scripts/ga1_open.py freeze "$@" Research/need_accuracy/r29/freeze.json           # ตรึง แล้ว commit
+$Y Scripts/ga1_open.py freeze "$@" /tmp/trlrev.ga1_now.json && cmp /tmp/trlrev.ga1_now.json Research/need_accuracy/r29/freeze.json && test ! -e $O || exit 1      # ก่อนเปิด: ต่างหรือมีโฟลเดอร์แล้ว = ห้ามเรียกบรรทัดถัดไป เพราะสิทธิ์ครั้งเดียวถูกจดก่อนตรวจ
+$Y Scripts/review_gate.py run Plan/reviews/GA-1.json Scripts/ga1_open.py test "$@" $O
+$Y Scripts/ga1_open.py redo "$@" $O <ราคา> <ตารางหลัก หรือ ข้อ,ข้อ>                  # เฉพาะสิ่งที่ขาด
+$Y Scripts/ga1_open.py thin "$@" $O <รอบ 1-5> $B/probe_de2/gate_aug03/m1_aug03.csv
+$Y Scripts/ga1_open.py chance $O
+```
+
 ## 4. หลังเปิดผล
 - ส่งตารางทุกแถวรวมที่ตก ทุกเลขมีช่องที่มา · แก้คำตอบในสมุดทุกแถว · ลง LEDGER
 - สูตรหรือระบบที่ผ่านยังไม่ใช่หลักฐานยืนยัน ต้องยืนยันกับข้อสอบหลักปี 2021–2026 ซึ่งวินเป็นผู้เปิด (`Research/need_accuracy/r31_exam_order.md`)
