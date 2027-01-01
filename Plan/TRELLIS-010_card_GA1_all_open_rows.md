@@ -20,20 +20,24 @@
 แถวสมุด 233, 236, 241, 253 (IN-1, IN-2, MA-1 · CLAIM-0047, 0048, 0049) วัดแรงของทิศโดยไม่มี stop และเทียบกับเส้นรอดของทุน $100 · ใบนี้วัดกำไรหลังต้นทุนพร้อม stop ตอบแยกว่ามีกำไรไหม เข้าเมื่อเห็นโอกาสไหม ทุน $100 และสภาวะตลาดเป็นอย่างไร สม่ำเสมอไหม และคุ้มค่าเครื่องไหม (`Research/need_accuracy/r29_worth_plan.md`) และรวมทุกสูตรเป็นระบบเดียว
 
 ## 3. ก่อนเปิดผล (ตารางเงื่อนไขที่เดียว · ขาดข้อเดียว = ไม่เปิด)
-| # | เงื่อนไข | ผู้ตัดสิน | สถานะ 1 ม.ค. 2027 |
-|---|---|---|---|
-| 1 | selftest ทุกไฟล์ผ่านบน code ที่จะตรึง · ข้อยกเว้นเดียว: `ga1_open.py --together` นับผ่านจาก 30 ข้อถึงและรวมข้อ "งานเทียบที่ยังใช้ทางลัด" ของแบบรวม และ 7 ข้อของ `--together fail` ที่รันแยก · แบบรวมขึ้น FAIL 3 จาก 37 ข้อ เพราะข้อที่ใส่โค้ดผิดโดยตั้งใจทิ้งฟังก์ชันค้าง ไม่เกี่ยวกับโค้ดที่เดินบนทอง (`audit_math_9.md` ฑ6.430–6.432) | exit และจำนวนที่เจอ | เหลือ 240, 286 บางช่อง, 308, 307, fill, nofuture (`.24`) |
-| 2 | ซ้อม `fake` และ `redo` ครบสามราคากับแท่งบางหนึ่งรอบ ผ่านเจ็ดข้อของ `r29_false_find_plan.md` §8.2.1 | ไฟล์ผล | กำลังรัน `.19 st165` |
-| 3 | ด่านแจ้งกำไรปลอมครบ 400 โลก และฝังกำไรห้าชนิดเจออย่างน้อย 160 จาก 200 | `false_find.py judge` ครั้งเดียว | ส่วนไม่ใช่อินดิเคเตอร์ผ่าน · อินดิเคเตอร์กำลังรัน |
-| 4 | วิธีเรียนและระบบรวมไม่เห็นอนาคต · S เก้าข้อ (`r30_stronger_plan.md` §5) | selftest | รวมอยู่ในข้อ 1 · ตรวจซ้ำตอนตรึง |
-| 5 | โปรแกรมที่สองได้ผลไม้ สัญญาณ และคำตัดสินตรงกันบนราคาจำลอง | script เทียบ | กำลังรัน `st167`, `st168` |
-| 6 | ทุกแถวค้างมีที่อยู่ จำนวนช่องตรง | `check_defs.py --freeze` | ตรวจซ้ำตอนตรึง |
-| 7 | เกณฑ์ทุกตัวบอกที่มา และกติกาอ่านผลรายแถวตรึงแล้ว (`r29_math.md` หัวข้อสุดท้าย) | Engineer | เขียนแล้ว รอ Engineer |
-| 8 | กติกาเลือกระบบ `r29_worth_plan.md` §12 และโปรแกรม `pick_note.py`, `versus_row.py` ผ่านการทดสอบ | Engineer | เขียนแผนแล้ว |
-| 9 | ตัวเทียบคำนวณซ้ำอ่านผลทองได้ (V7-01) | ทดสอบกับผลซ้อม | ยังไม่ทำ |
-| 10 | ตารางว่าข้อมูลนอกทองของแต่ละกลุ่มมีปี 2021–2026 และ EA อ่านสดได้ไหม | Claude | ทำแล้ว `r31_data_sources.md` · EURUSD USDJPY SPX ตรวจตอนเตรียมข้อสอบ |
-| 11 | รายงาน SE V1–V9 ตรวจและแก้ครบ | claude-verify | ตรวจครบ · กำลังแก้ |
-| 12 | วินเห็น `r29_before_open.md` และตาราง `power` บน code สุดท้าย | Claude ส่ง | ยังไม่ส่ง |
+| # | เงื่อนไข | ผู้ตัดสิน |
+|---|---|---|
+| 1 | selftest ทุกไฟล์ผ่านบน code ที่จะตรึง · ข้อยกเว้นเดียว: `ga1_open.py --together` นับผ่านจาก 30 ข้อถึงและรวมข้อ "งานเทียบที่ยังใช้ทางลัด" ของแบบรวม และ 7 ข้อของ `--together fail` ที่รันแยก · แบบรวมขึ้น FAIL 3 จาก 37 ข้อ เพราะข้อที่ใส่โค้ดผิดโดยตั้งใจทิ้งฟังก์ชันค้าง ไม่เกี่ยวกับโค้ดที่เดินบนทอง (`audit_math_9.md` ฑ6.430–6.432) | exit และจำนวนที่เจอ |
+| 2 | ซ้อม `fake` และ `redo` ครบสามราคากับแท่งบางหนึ่งรอบ ผ่านเจ็ดข้อของ `r29_false_find_plan.md` §8.2.1 | ไฟล์ผล |
+| 3 | ด่านแจ้งกำไรปลอมครบ 400 โลก และฝังกำไรห้าชนิดเจออย่างน้อย 160 จาก 200 | `false_find.py judge` ครั้งเดียว |
+| 4 | วิธีเรียนและระบบรวมไม่เห็นอนาคต · S เก้าข้อ (`r30_stronger_plan.md` §5) | selftest |
+| 5 | โปรแกรมที่สองได้ผลไม้ สัญญาณ และคำตัดสินตรงกันบนราคาจำลอง | script เทียบ |
+| 6 | ทุกแถวค้างมีที่อยู่ จำนวนช่องตรง | `check_defs.py --freeze` |
+| 7 | เกณฑ์ทุกตัวบอกที่มา และกติกาอ่านผลรายแถวตรึงแล้ว (`r29_math.md` หัวข้อสุดท้าย) | Engineer |
+| 8 | กติกาเลือกระบบ `r29_worth_plan.md` §12 และโปรแกรม `pick_note.py`, `versus_row.py` ผ่านการทดสอบ | Engineer |
+| 9 | ตัวเทียบคำนวณซ้ำอ่านผลทองได้ (V7-01) | ทดสอบกับผลซ้อม |
+| 10 | ตารางว่าข้อมูลนอกทองของแต่ละกลุ่มมีปี 2021–2026 และ EA อ่านสดได้ไหม | Claude |
+| 11 | รายงาน SE V1–V9 ตรวจและแก้ครบ | claude-verify |
+| 12 | วินเห็น `r29_before_open.md` และตาราง `power` บน code สุดท้าย | Claude ส่ง |
+
+สถานะของแต่ละข้ออยู่ที่ `Plan/TRELLIS-010_tracker/open_items.md` ไม่เขียนในไฟล์นี้ เพราะแก้ card หลัง Engineer ตรวจแล้วด่านจะไม่ผ่าน (MB-348) · เส้น RAM ต้องตั้งเสร็จก่อนรอบตรวจสุดท้าย
+
+**ไฟล์ที่ใช้ตัดสินหลังเปิด ต้องอยู่ใน `files` ของ `Plan/reviews/GA-1.json` ด้วย (MB-347):** `r29_worth_plan.md`, `r29_math.md`, `r29_before_open.md`, `r29_plan.md`, `r30_stronger_plan.md`, `r31_exam_order.md` และใน `r29_second/`: `pick_note.py`, `versus_row.py`, `verdict_cmp.py`, `judge_s.py`, `row33_note.py` · รัน `review_gate.py check` ซ้ำก่อนใช้โปรแกรมเหล่านี้กับผลทอง ต่าง = หยุด
 
 **ลำดับของวันตรึง (ห้ามสลับ · ด่าน `review_gate.py` ต้องเห็น `freeze.json` ในรายการที่ Engineer ตรวจ):** `power` ให้วินเห็น → จดงบ → `freeze` และ commit → Engineer ตรวจรอบสุดท้ายพร้อม sha ของทุกไฟล์รวม `freeze.json` → commit `Plan/reviews/GA-1.json` → `review_gate.py check` → `cmp` → ตรวจ RAM → แจ้งวิน → `run`
 
@@ -44,15 +48,18 @@
 cd <clone ที่ตรึง> || exit 1; P=$B/probe_r29; Y="nice -n 19 $B/python/bin/python3.11 -B"; O=$P/ga1_gold
 test "$OMP_NUM_THREADS$OPENBLAS_NUM_THREADS$IN2_THREADS" = 111 || exit 1
 set -- "$M1" $P/dataC $FX $B/probe_sv1/real/ag.npz $B/probe_ct1/data/cot_gold.csv
+# --- ก ก่อนตรึง (คนละวันหรือคนละไฟล์ .sh กับ ข) ---
 $Y Scripts/ga1_open.py power "$@" $P/ga1_power.md                                   # ก่อนตรึง ให้วินเห็น
 $Y Scripts/ga1_open.py freeze "$@" Research/need_accuracy/r29/freeze.json           # ตรึง แล้ว commit
+# --- ข เปิดผล ---
+$Y Scripts/review_gate.py check Plan/reviews/GA-1.json Scripts/ga1_open.py || exit 1
 $Y Scripts/ga1_open.py freeze "$@" /tmp/trlrev.ga1_now.json && cmp /tmp/trlrev.ga1_now.json Research/need_accuracy/r29/freeze.json && test ! -e $O || exit 1      # ก่อนเปิด: ต่างหรือมีโฟลเดอร์แล้ว = ห้ามเรียกบรรทัดถัดไป เพราะสิทธิ์ครั้งเดียวถูกจดก่อนตรวจ
 test "$(awk '/^MemAvailable/ {print int($2/1024)}' /proc/meminfo)" -ge 20000 || exit 1      # RAM ว่างไม่ถึง 20 GB = ไม่เปิด · งานอื่นของเราบน .19 จบและคิวหยุดครบแล้ว และไม่เริ่มงานอื่นจนทองจบ (MB-337)
-$Y Scripts/review_gate.py check Plan/reviews/GA-1.json Scripts/ga1_open.py || exit 1
 $Y Scripts/review_gate.py run Plan/reviews/GA-1.json Scripts/ga1_open.py test "$@" $O
-$Y Scripts/ga1_open.py redo "$@" $O <ราคา> <ตารางหลัก หรือ ข้อ,ข้อ>                  # เฉพาะสิ่งที่ขาด
+# --- ค หลังเปิด (ทีละบรรทัด · แทน N และ WHAT ก่อนรัน · คำนวณซ้ำด้วยโปรแกรมแยกให้ตรงก่อน thin) ---
+$Y Scripts/ga1_open.py redo "$@" $O N WHAT      # N = ราคา WHAT = ตารางหลัก หรือ ข้อ,ข้อ                  # เฉพาะสิ่งที่ขาด
 sha256sum $B/probe_de2/gate_aug03/m1_aug03.csv                                      # ต้องขึ้นต้น 5b055960 (V8-06)
-$Y Research/need_accuracy/r29_second/pick_note.py thin "$@" $O <รอบ 1-5> $B/probe_de2/gate_aug03/m1_aug03.csv
+$Y Research/need_accuracy/r29_second/pick_note.py thin "$@" $O K $B/probe_de2/gate_aug03/m1_aug03.csv      # K = รอบ 1 ถึง 5
 $Y Research/need_accuracy/r29_second/pick_note.py chance $O
 $Y Research/need_accuracy/r29_second/pick_note.py list $O                              # รายชื่อที่วินเลือกได้ ใช้แทนของ report.md
 ```
