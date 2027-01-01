@@ -3,7 +3,7 @@ usage: pick_note.py list <folder of the opening> <M1 folder> [dollars per month]
        pick_note.py thin <5 data paths> <folder of the opening> <round 1-5> <model bars 2003-2010>
        pick_note.py chance <folder of the opening> <M1 folder> [dollars per month]
        pick_note.py table                                                             every result the code can give and the work it leads to
-       pick_note.py --selftest [quick]
+       pick_note.py --selftest [1-4]: all parts, or one · --selftest wrong: this file unchanged (must pass), then with one change at a time (must fail)
 Changes no frozen file. Four functions of the frozen code are wrapped in memory: ga1_open.verdict (the only place that knows the name) writes the labels into the record,
 worth.final reads them, ga1_open.candidates sorts by one key, ga1_open.confirm counts the profit question alone.
 Groups: 1 no label, 2 only "trades inside opportunities not known yet", 3 the question was chosen after gold of 2012-2020 was seen, 4 trades inside opportunities have no profit.
@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(HERE, "..");
 import ga1_open as G, run29, worth
 YES, NO, UNK = G.G5.YES, G.G5.NO, G.G5.UNK; REAL, SAME, FEW = worth.REAL, run29.SAME, worth.FEW; BASE = "ฐาน"
 # section 13.3, cells of each row of the table. CHOSEN (ข) = chosen after the result of those years was seen, or seen and not counted · OPENED (ก) = seen and counted, not chosen by it
-CHOSEN = {30: 2, 33: 1, 35: 8, 36: 8, 45: 16, 48: 4, 50: 4, 51: 1, 54: 1, 63: 2, 66: 2, 70: 15, 72: 12, 74: 6, 75: 1, 81: 2, 180: 1, 197: 1, 216: 6, 279: 1, 299: 4, 84: 1, 309: 4, 316: 15}
+CHOSEN = {30: 2, 33: 1, 35: 8, 36: 8, 45: 16, 48: 4, 50: 4, 51: 1, 54: 1, 63: 2, 66: 2, 70: 15, 72: 12, 74: 6, 75: 1, 81: 2, 180: 1, 197: 1, 216: 6, 279: 1, 299: 4, 84: 1, 309: 4, 316: 18}
 OPENED = {61: 8, 62: 4, 64: 2, 65: 2, 82: 6, 83: 12, 235: 2721, 236: 2721}
 FREE = (59, 67, 76, 77, 85, 86, 175, 181, 196, 199, 202, 204, 208, 213, 220, 221, 223, 225, 227, 232, 237, 240, 246, 250, 251, 255, 259, 261, 268, 270, 271, 273, 281, 282, 285, 286, 290, 296, 300, 304, 305, 307, 308, 313, 314, 328, 329, 332)          # rows without a label, each with its reason in the second table of section 13.3
 SHUT = (67, 33, 35, 36); ASIA = re.compile(r"^61 · .* กรอบเอเชีย · ").search                                 # rows whose single formulas may not use the main exam, and the cells of row 61 that may not on the side of the break (ฝั่งสวน)
@@ -365,8 +365,9 @@ def selftest(parts=(1, 2, 3, 4), loud=True):
         with contextlib.suppress(ZeroDivisionError), rules(NS(of=None, why={})): 1 / 0
         ok("คืนฟังก์ชันเดิมเมื่อล้ม", (worth.final, G.verdict, G.candidates, G.confirm) == old)
         # 2. the table of section 13.3, its totals written from the plan
-        ok("ตาราง §13.3: ข 118 ช่อง ก 34 และ 5,442", (sum(CHOSEN.values()), sum(v for k, v in OPENED.items() if k < 235), OPENED[235] + OPENED[236]) == (118, 34, 5442) and not set(CHOSEN) & set(OPENED))
-        import defs; firsts = {d["rows"][0] for d in defs.A + defs.B} | {235, 236}; text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "r29_worth_plan.md"), encoding="utf-8").read().split("**แถวที่ไม่ติดป้าย และเหตุ")[1].split("\n### ")[0]; why_ = [int(x) for x in re.findall(r"^\| (\d+) \| [^|]+ \| [^|]+ \|", text, re.M)]
+        ok("ตาราง §13.3: ข 121 ช่อง ก 34 และ 5,442", (sum(CHOSEN.values()), sum(v for k, v in OPENED.items() if k < 235), OPENED[235] + OPENED[236]) == (121, 34, 5442) and not set(CHOSEN) & set(OPENED))
+        import defs; real_n = collections.Counter(); [real_n.update({d["rows"][0]: defs.cells(d)}) for d in defs.A + defs.B]; ok("จำนวนช่องในตารางตรง defs.py ทุกแถว", {k: real_n[k] for k in {**CHOSEN, **OPENED}} == {**CHOSEN, **OPENED}); ok("ทุกแถวแรกของ defs.py มีป้าย มีเหตุ หรือโค้ดติด same ครบ (241, 265)", set(real_n) - {*CHOSEN, *OPENED, *FREE} == {241, 265})
+        firsts = {d["rows"][0] for d in defs.A + defs.B} | {235, 236}; text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "r29_worth_plan.md"), encoding="utf-8").read().split("**แถวที่ไม่ติดป้าย และเหตุ")[1].split("\n### ")[0]; why_ = [int(x) for x in re.findall(r"^\| (\d+) \| [^|]+ \| [^|]+ \|", text, re.M)]
         ok("ทุกแถวที่ไม่ติดป้ายมีเหตุหนึ่งบรรทัดในแผน", sorted(why_) == sorted(FREE) and len(set(FREE)) == 48 and not set(FREE) & {*CHOSEN, *OPENED} and {*FREE, *CHOSEN, *OPENED} <= firsts); ok("ปีแรกของสูตรมาจากตาราง", (Marks.first(NS(row=lambda n: dict(years="9")), "").year, Marks.first(NS(row=lambda n: None), "").year) == (2012, 2015))
         names_ = list(dict.fromkeys(f"สูตรเดี่ยว {d['rows'][0]} · {d['sig'][:12]} {v} · x · hold 15 {w}" for d in defs.A for v in d["var"] for w in ("ตาม", "สวน"))); real_ = {n: dict(real=REAL, net="1") for n in names_}; got = follow(NS(S={k: dict(real="ไม่มีกำไร", n=600, days=300, net=-.1, se=.1, lo39=-.5, worth={}) for k in run29.SYSTEMS}, at={BASE: real_}, T={BASE: []}, why={n: {"far"} for n in names_}), [], [f"{n}: ยังเลือกไม่ได้: ที่ราคาทอง −25%: ตก" for n in names_]); ok(f"ชื่อจริงทุกชื่อจาก defs.py ({len(names_)}) อ่านได้", f"({len(names_)} ตัว" in " ".join(got) and sum(": " in n for n in names_) > 20)
         ok("สูตรเดี่ยวที่กันข้อสอบหลัก", [barred(*x) for x in ((35, "35 · ก", "ตาม"), (36, "36 · ก", "สวน"), (67, "", "ตาม"), (33, "", "ตาม"), (61, name61("เอเชีย"), "สวน"), (61, name61("เอเชีย"), "ตาม"), (61, name61("วันก่อน"), "สวน"), (60, "60 · กรอบเอเชีย · x", "สวน"), (85, "85 · ก", "ตาม"))] == [True] * 5 + [False] * 4)
@@ -453,9 +454,12 @@ def selftest(parts=(1, 2, 3, 4), loud=True):
             with open(p, "w", encoding="utf-8-sig", newline="") as f: w = csv.DictWriter(f, cols); w.writeheader(); w.writerows(R_)
         def gold(D): p = os.path.join(D, "start.json"); j = json.load(open(p, encoding="utf-8")); j["fake"] = None; json.dump(j, open(p, "w", encoding="utf-8"))
         ok("หยุด: ขอบล่างไม่ตรง · ช่องหายจากตาราง · แถวที่โค้ดติดป้ายครบแล้ว", "คิดขอบล่างซ้ำ" in spoil(lo_, {"S0": Tr(.4, 1)}) and "48" in spoil(drop, {"S0": Tr(.4)}) and "[54]" in spoil(same_, {"S0": Tr(.4)}))
-        if not os.path.exists(os.path.join(G.ROOT, "Plan", "reviews", "GA-1.json")): 
+        root_ = G.ROOT
+        with tempfile.TemporaryDirectory() as none_:                                # a project folder without the review record, whatever the real one holds
             def each(D, r): gold(D); return ["ไม่มี Plan" in stops(*f) for f in ((chance, D, "", None, clock), (thin, [""] * 5, D, 1, "", clock))]
-            ok("ทองจริงที่ยังไม่มีบันทึกตรวจต้องหยุด ทั้ง list chance thin", "STOP" in spoil(gold, {"S0": Tr(.4)}) and all(run({"S0": Tr(.4)}, then=each)))
+            G.ROOT = none_
+            try: ok("ทองจริงที่ยังไม่มีบันทึกตรวจต้องหยุด ทั้ง list chance thin", "ไม่มี Plan" in spoil(gold, {"S0": Tr(.4)}) and all(run({"S0": Tr(.4)}, then=each)))
+            finally: G.ROOT = root_
         import review_gate
         with tempfile.TemporaryDirectory() as D:
             F = {}; real_ = dict(fake=None); p = os.path.join(D, "Plan", "reviews", "GA-1.json"); os.makedirs(os.path.dirname(p))
@@ -481,19 +485,20 @@ WRONG = [("ตัวมีป้าย ข และโอกาสไม่ผ�
 
 def wrong(k):
     """the quick test on this file with one change → True when the test catches it"""
-    name, a, b = WRONG[k]; cut = (src := open(os.path.abspath(__file__), encoding="utf-8").read()).index("\nWRONG = ["); head = src[:cut]
-    if head.count(a) != 1: return f"{name}: ข้อความที่จะเปลี่ยนพบ {head.count(a)} ครั้ง"
+    name, a, b = WRONG[k] if k >= 0 else ("ไฟล์ที่ไม่ได้แก้ต้องผ่าน", "def wrong", "def wrong"); cut = (src := open(os.path.abspath(__file__), encoding="utf-8").read()).index("\nWRONG = ["); head = src[:cut]
+    if k >= 0 and head.count(a) != 1: return f"{name}: ข้อความที่จะเปลี่ยนพบ {head.count(a)} ครั้ง"
     n = dict(__name__="wrong", __file__=os.path.abspath(__file__)); exec(compile(head.replace(a, b), "wrong", "exec"), n)
+    why_ = "ตก"
     try:
         with contextlib.redirect_stdout(io.StringIO()): r = n["selftest"]((1, 4, 2, 3), False)
-    except (Exception, SystemExit): r = 1                                          # a stop is a catch as well
-    return "" if r else f"{name}: ไม่ถูกจับ"
+    except (Exception, SystemExit) as e: r, why_ = 1, repr(e)                                          # a stop is a catch as well
+    return (f"{name}: {why_}" if r else "") if k < 0 else "" if r else f"{name}: ไม่ถูกจับ"
 
 
 def main(a):
     if a[:1] == ["--selftest"]: mine = G.ours(); G.ours = lambda: mine                  # the code does not change during the test; read once
     if a[:1] == ["--selftest"] and a[1:] != ["wrong"]: return selftest(tuple(map(int, a[1:])) or (1, 2, 3, 4))
-    if a == ["--selftest", "wrong"]: import apart; w = [x for x in apart.Pool(6).map(wrong, range(len(WRONG))) if x]; print("\n".join(w), f"โค้ดผิดโดยตั้งใจ {len(WRONG)} แบบ ถูกจับ {len(WRONG) - len(w)}", "FAIL" if w else "PASS"); return 1 if w else 0
+    if a == ["--selftest", "wrong"]: import apart; w = [x for x in apart.Pool(int(os.environ.get("PROCS", 6))).map(wrong, range(-1, len(WRONG))) if x]; print("\n".join(w), f"โค้ดผิดโดยตั้งใจ {len(WRONG)} แบบ ถูกจับ {len(WRONG) - len([x for x in w if not x.startswith('ไฟล์ที่ไม่ได้แก้')])}", "FAIL" if w else "PASS"); return 1 if w else 0
     if a == ["table"]: return show()
     if a[:1] == ["list"] and len(a) in (3, 4): listing(a[1], a[2], float(a[3]) if a[3:] else None); return 0
     if a[:1] == ["thin"] and len(a) == 9: return thin(a[1:6], a[6], int(a[7]), a[8])
