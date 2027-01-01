@@ -405,7 +405,7 @@ def selftest(src):
     lost = [n for n in NOTE if NOTE[n] not in (answer(n, R0, pairs=V.assume(R0, .3)) if n in TABLE else texts(n, {p: [] for v in TEXT.values() for p in v}, R0, {}, {}) if n in HUMAN else "")]; print("แถวในตารางข้อความคู่ผล:", len(NOTE), "· ขาดในคำตอบ:", lost); bad += lost      # every sentence of table ช 11 reaches the answer
     import apart; global TRY
     TRY = lambda z: None if text.count(z[1]) != 1 else run(text.replace(z[1], z[2]), z[0].startswith(("รับ", "ไม่ดู")))      # read by the children, which are copies of this process
-    for (name, a, b), got in zip(WRONG, apart.Pool(5).map(tried, WRONG)):
+    for (name, a, b), got in zip(WRONG, apart.Pool(int(os.environ.get("PROCS", 5))).map(tried, WRONG)):
         if got is None: bad.append(f"โค้ดผิด {name}: พบ {text.count(a)} ที่"); continue
         print("จับได้" if got else "ไม่จับ", name, got[:3], flush=True); bad += [] if got else [name]
     print(f"SELFTEST {'FAIL' if bad else 'PASS'} · โค้ดผิดโดยตั้งใจ {len(WRONG)} แบบ", bad or ""); return bool(bad)
