@@ -138,6 +138,10 @@ def main(root):
             k = len(d.calls()); d.set(second={}); ok(t + "second again", d.go("after", "second") == 0, d); again = [c[2] for c in d.calls()[k:] if c[0] == "real_in.py" and c[1] == "PRICE"]; first = next(p for p in N if second.get(p, "same") != "same"); ok(t + f"only the prices not done {again}", again == list(N[N.index(first):]), d); both = True
         for x in ("versus", "row33", "rows", "chance", "list", "counts"): d.go("after", x)
         ok(t + "shown only when both agree", all(bool(x) == both for x in (called("pick_note.py", "list"), called("pick_note.py", "chance"), called("versus_row.py"), called("row33_note.py"), called("row_answers.py", "draft", d.T + "/probe_r29/ga1_gold"))) and [c[4] for c in called("real_in.py", "counts")] == (list(N) if both else []), d); ok(t + "still one run", len(d.runs()) == 1, d)
+    def rent():
+        d = Day(root); d.go("open"); d.go("after", "cmp"); d.go("after", "second")
+        for x in ("list", "chance"): d.go("after", x); d.go("after", x, "20")
+        ok("cost of the machine reaches list and chance only when it is given", [c[-1] == "20" for x in ("list", "chance") for c in d.calls() if c[:2] == ["pick_note.py", x]] == [False, True] * 2, d)
     def small():
         d = Day(root); d.go("open"); d.go("after", "cmp"); d.go("after", "second", env=dict(WALKS="99")); ok("number of processes of the second program is the one in the script", [c[2] for c in d.calls() if c[:2] == ["real_in.py", "WALKS"]] == ["4"] * 3, d)
         d = Day(root, lambda x: x.replace("ROOM=1\n", "ROOM=999999999\n")); d.go("open"); d.go("after", "cmp"); ok("second refused without disk", d.go("after", "second") == 1 and "disk" in d.out and not [c for c in d.calls() if c[0] == "real_in.py"], d)
@@ -153,7 +157,7 @@ def main(root):
         if k == "aftercheck": d.set(check=1)
         if k == "model": d.w("probe_de2/gate_aug03/m1_aug03.csv", "y")
         d.go("after", *x); ok(f"guard {k} taken out is noticed", any(c[0] == "pick_note.py" for c in d.calls()), d)
-    TAB = "ตารางหลัก"; J = [(clean,), (twice,), (before,), (small,), *((fault, k, i) for k in FAULT for i in range(len(FAULT[k]))), *((fault, a, 0, b) for a, b in itertools.combinations(FAULT, 2) if {a, b} != {"toldopen", "freeze"}), *((mutant, k) for k in FAULT), *((ends, r, m) for r in (0, 1, 3, 9, -9, "none") for m in ("full", "part", "nothing", "empty")),
+    TAB = "ตารางหลัก"; J = [(clean,), (twice,), (before,), (small,), (rent,), *((fault, k, i) for k in FAULT for i in range(len(FAULT[k]))), *((fault, a, 0, b) for a, b in itertools.combinations(FAULT, 2) if {a, b} != {"toldopen", "freeze"}), *((mutant, k) for k in FAULT), *((ends, r, m) for r in (0, 1, 3, 9, -9, "none") for m in ("full", "part", "nothing", "empty")),
          *((after, l, {}, {}) for l in ([], [[N[0], TAB], [N[0], "exit"], [N[1], TAB], [N[1], "exit"]], [[N[1], TAB], [N[0], "first"]], [[N[2], "exit"], [N[2], "scale"]], [[N[0], "exit"], [N[0], "force"], [N[1], "scale"], [N[2], TAB], [N[2], "exit"]], "broken")), *((after, [], {p: w}, {}) for p in N for w in ("differs", "fails", "quiet")), *((after, [], {}, {p: w}) for p in N for w in ("differs", "quiet")), *((mutant2, k, x) for k, x in (("cmp", ("thin", "1")), ("second", ("list",)), ("list", ("list",)), ("model", ("thin", "1")), ("aftercheck", ("list",))))]
     with cf.ThreadPoolExecutor(int(os.environ.get("JOBS", 3))) as ex:
         for f, j in [(ex.submit(*j), j) for j in J]:

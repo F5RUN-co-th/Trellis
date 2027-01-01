@@ -3,7 +3,7 @@
 #   open_day.sh power            smallest profit each row can show, for Win to see          then write ga1_told_power.txt
 #   open_day.sh freeze           writes freeze.json                                         then commit, engineer, GA-1.json, and ga1_told_open.txt
 #   open_day.sh open             every condition, then the gold result, once
-#   open_day.sh after [step]     no step = what is there and what comes next · steps: redo [<price> <part>] cmp second versus row33 counts rows thin <1-5> chance list
+#   open_day.sh after [step]     no step = what is there and what comes next · steps: redo [<price> <part>] cmp second versus row33 counts rows thin <1-5> chance list (chance and list take the true cost of the machine, dollars per month, once Win has given it)
 # Long steps are started with:  setsid -f sh open_day.sh <command> < /dev/null > <a new log file> 2>&1
 # It never repeats a step by itself and never ends a program. ga1_told_*.txt: first line "sha <sha256 of ga1_power.md or freeze.json>", then the time and the text sent to Win.
 T=/home/dev-ai/trellis-test; FLOOR=20000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960; ROOM=20000
@@ -134,10 +134,10 @@ after)
     watched $Y $S/pick_note.py thin "$@" "$O" "$ROUND" "$B8"; r=$?; note "exit $r"; [ $r != 1 ] || say "exit 1 = no formula or system to choose from (an answer), or STOP above"; exit $r;;
   chance)
     need cmp; need second
-    $Y $S/pick_note.py chance "$O" "$M1" > "$W"; r=$?; cat "$W"; note "exit $r"; exit $r;;
+    $Y $S/pick_note.py chance "$O" "$M1" ${ROUND:+"$ROUND"} > "$W"; r=$?; cat "$W"; note "exit $r"; exit $r;;
   list)
     need cmp; need second                                                                                                                      #g:list
-    $Y $S/pick_note.py list "$O" "$M1" > "$W"; r=$?; cat "$W"; say "this list comes from pick_note.py, not from report.md"; note "exit $r"; exit $r;;
+    $Y $S/pick_note.py list "$O" "$M1" ${ROUND:+"$ROUND"} > "$W"; r=$?; cat "$W"; say "this list comes from pick_note.py, not from report.md"; note "exit $r"; exit $r;;
   *) stop "unknown step";;
   esac;;
 *) stop "unknown command";;
