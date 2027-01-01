@@ -120,7 +120,7 @@ def line(B, M, c, own, way, al, share, also):
     dec = np.asarray(c["dec"], np.int64); first = 2013 if way == LEARNT else int(c["first"]); cut = lambda r: r["ok"] & (M.t[r["e"]] >= B.ymin(first)) & (M.t[r["e"]] < B.ymin(2021)); learnt = way == LEARNT
     if learnt: [r.update(te=M.t[r["e"]], tx=M.t[r["x"]]) for r in al]; r, k = B.learned(al, dec)
     else: r = al[way == AGAINST]; k = B.one_at_a_time(dec, r["free"], cut(r))
-    s = B.summary(M, *(r[a][k] for a in ("e", "gross", "n39", "n28")), share); s.update(row=c["row"], share=share, find=(s["crit"] + .84) * s["se"], late1=np.nan, same=bool(c.get("same")), report=bool(c.get("report")))
+    s = B.summary(M, *(r[a][k] for a in ("e", "gross", "n39", "n28")), share); s.update(row=c["row"], share=share, find=(s["crit"] + .84) * s["se"], late1=np.nan, same=bool(c.get("same")), report=bool(c.get("report")), years=2021 - first, week=s["n"] / max((int(M.t[-1]) - B.ymin(first)) / 10080, 1))
     if s["n"] and (s["days"] >= 30 and not s["report"] and s["lo39"] > 0 or (c["name"], way) in also):                       # entered one minute later
         slow = [B.alone(M, c, own, v, late=1) for v in (1, -1)]
         if learnt: year = sides(B, al, [x["te"] for x in al], [x["tx"] for x in al]); use = [x["ok"] & np.isin(M.t[x["e"]].astype("M8[m]").astype("M8[Y]").astype(int) + 1970, [y for y, j in year.items() if j == i]) for i, x in enumerate(slow)]; q = np.concatenate([dec[u] for u in use]); free, net = (np.concatenate([x[a][u] for x, u in zip(slow, use)]) for a in ("free", "n39"))
@@ -245,7 +245,8 @@ def walk(T, slip=None, years=YEARS, many=None, keep=False):
 
 
 # ---------- comparison ----------
-UNSEEN = "signals none years week half ruin stops nostop waited waited_max chance vol apart late2 sec5 goal worth"
+UNSEEN = "id pool signals none half ruin stops nostop waited waited_max chance vol apart late2 sec5 goal worth"
+NEAR = 1e-8                                                                       # dollars a trade, or the unit of the column · the two programs differ by 1e-11 on made-up prices
 num = lambda x: float(x) if x not in ("", "nan", "None", None) else np.nan
 
 
@@ -255,11 +256,11 @@ def table_lines(Z, R, ok):
     far, bad = {}, {}
     for k in A.keys() & L.keys():
         r, s = A[k][0], L[k]; wrong = []; few = s["days"] < 30
-        for a, b in dict(row=s["row"], n=s["n"], days=s["days"]).items(): wrong += [a] if int(r[a]) != int(b) else []
+        for a, b in dict(row=s["row"], n=s["n"], days=s["days"], years=s["years"]).items(): wrong += [a] if int(r[a]) != int(b) else []
         for a in ("same", "report"): wrong += [a] if (r[a] == "True") != s[a] else []
-        for a in ("gross", "net", "low", "sd", "se", "crit", "lo39", "hi28", "find"):
-            x, y = num(r[a]), s[a]; x = np.nan if few and a == "lo39" and x == -np.inf else x; gap = 0. if x == y or np.isnan(x) and np.isnan(y) else abs(x - y); gap = np.inf if np.isnan(gap) else gap; far[a] = max(far.get(a, 0.), gap); wrong += [a] if gap > 2e-5 else []
-        x, y = num(r["late1"]), s["late1"]; gap = 0. if np.isnan(x) and np.isnan(y) else abs(x - y); gap = np.inf if np.isnan(gap) else gap; far["late1"] = max(far.get("late1", 0.), gap); wrong += ["late1"] if gap > 2e-5 else []
+        for a in ("gross", "net", "low", "sd", "se", "crit", "lo39", "hi28", "find", "week"):
+            x, y = num(r[a]), s[a]; x = np.nan if few and a == "lo39" and x == -np.inf else x; gap = 0. if x == y or np.isnan(x) and np.isnan(y) else abs(x - y); gap = np.inf if np.isnan(gap) else gap; far[a] = max(far.get(a, 0.), gap); wrong += [a] if gap > NEAR else []
+        x, y = num(r["late1"]), s["late1"]; gap = 0. if np.isnan(x) and np.isnan(y) else abs(x - y); gap = np.inf if np.isnan(gap) else gap; far["late1"] = max(far.get("late1", 0.), gap); wrong += ["late1"] if gap > NEAR else []
         head = SHORT if r["real"].startswith("บอกไม่ได้ (ไม้น้อยกว่า") else next((h for h in (ONLY, SAMEWIN, WINS, NOWIN) if r["real"].startswith(h)), OPEN if r["real"] == OPEN else "?"); wrong += ["real"] if head != s["real"] else []
         for a in wrong: bad.setdefault(a, []).append(k)
     ok(f"table: numbers and answers of {len(A.keys() & L.keys())} lines", bool(L) and not bad, {a: (len(x), x[0]) for a, x in bad.items()} or "furthest " + " ".join(f"{a} {x:.1e}" for a, x in far.items())); count = collections.Counter(s["real"] for s in L.values()); print("  answers", dict(count), "| late entry", sum(np.isfinite(s["late1"]) for s in L.values()), "| not compared: lines", sorted(tick), "columns", UNSEEN, "| learning cells", "left out (quick run)" if Z["quick"] else "compared")
@@ -304,7 +305,7 @@ def special(w, i0):
     """cells made to reach every kind of answer: they see the next minutes, so their profit is known · not used by any system"""
     t, O = np.asarray(w.t), np.asarray(w.P)[0]; out = []; g = np.random.default_rng(3); n = len(t) - 20; whole = t[15:][:n] - t[:n] == 15; i = np.flatnonzero(whole & ~w.fresh[:n]); i = i[i > 1500]; day = t[i] // 1440; one = i[np.r_[True, day[1:] != day[:-1]]]; move = lambda k, h: np.sign(O[k + h] - O[k]).astype(int) + (O[k + h] == O[k])
     def add(name, k, s, h, **q): out.append({**dict(id=i0 + len(out), row=900, name="x · " + name, pool="O", dec=t[k].astype(np.int32), s=np.asarray(s, np.int8), out=(t[k] + h).astype(np.int32), kind="plain", first=2012, learn=False, same=False, report=False, system=False, hold=h), **q})
-    early = np.flatnonzero(w.fresh[:n] & whole); week = t[early] // 10080; early = early[np.r_[True, week[1:] != week[:-1]]][4:]; jump = i[np.abs(O[i + 1] - O[i]) * 4132.477 / O[i] > 1.5]; jump = jump[np.r_[True, np.diff(t[jump]) > 60]]; half = t[one] >= np.int64(np.datetime64("2014-07-01", "m").astype(int)); turn = np.where(half, 1, -1)
+    early = np.flatnonzero(w.fresh[:n] & whole); week = t[early] // 10080; early = early[np.r_[True, week[1:] != week[:-1]]][4:]; jump = i[np.abs(O[i + 1] - O[i]) * 4132.477 / O[i] > 1.5]; jump = jump[np.r_[True, np.diff(t[jump]) > 60]]; half = t[one] >= np.int64(np.datetime64("2013-03-01", "m").astype(int)); turn = np.where(half, 1, -1)
     add("เห็นอนาคต", one, move(one, 15), 15); add("เห็นอนาคต ติดป้าย", one, move(one, 15), 15, same=True); add("เห็นอนาคต รายงาน", one, move(one, 15), 15, report=True); add("เห็นอนาคต เริ่ม 2015", one, move(one, 15), 15, first=2015); add("เรียนทิศ มีกำไร", one, move(one, 15), 15, learn=True); add("เรียนทิศ เปลี่ยนฝั่ง", one, move(one, 15) * turn, 15, learn=True)
     add("นาทีเดียว", jump, move(jump, 1), 2); add("29 วัน", one[:29], move(one[:29], 15), 15); add("30 วัน", one[:30], move(one[:30], 15), 15); add("ชั่วโมงแรกอย่างเดียว", early, move(early, 15), 15); add("ไม่มีแรง", one, g.choice([-1, 1], len(one)), 15); add("ไม่มีไม้", one[:0], one[:0], 15); return out
 
@@ -321,7 +322,7 @@ def main_side(T):
     """the small world and what the main code makes of it, written like ga1_open.one does · its own process, so that both programs need not be in memory together"""
     import run29 as U, sig_in1, market, ga1_open as G, in1_system as I, quick
     price = market.PRICE; Ys = [2015, 2016]; w = U.fake_world(4, effect=.15, span=1828); C = U.cells(w, names=set(sorted(sig_in1.NAMES)[11::60])); C = [c for i, c in enumerate(C) if i % 3 == 0 or c["row"] in (57, 66, 189, 299)];          # the rows whose differences are judged are all there
-    [c.update(id=i) for i, c in enumerate(C)]; [c.update(same=True) for c in C[::7]]; C += special(w, len(C)); also = [(c["name"], WITH) for c in C if c["name"] == "x · ไม่มีแรง"]; fld = "ราคาจำลอง ทดสอบ"; store(w, C, os.path.join(T, "w"), price, fld, also, True); say("world", len(C))
+    [c.update(id=i) for i, c in enumerate(C)]; [c.update(same=True) for c in C[::7]]; C += special(w, len(C)); also = [("x · ไม่มีแรง", WITH), ("x · เรียนทิศ เปลี่ยนฝั่ง", LEARNT)]; fld = "ราคาจำลอง ทดสอบ"; store(w, C, os.path.join(T, "w"), price, fld, also, True); say("world", len(C))
     rows, g, N, H = U.table(w, C); f = U.Fill(w); lates(U, w, C, rows, f, also); usw, ov = U.Swing(w), U.Overlap(w, C, f); d = os.path.join(T, "out", "ฐาน"); os.makedirs(d); sy, walks = {}, ""
     say("main table"); Q = quick.Quick(T, C); Q.on(True)                   # the shortcut of the opening itself (ga1_open.together)
     for name, clean in SETS.items():
@@ -358,7 +359,7 @@ def selftest(slip):
             jobs += [(f"plain{k}{name}", one(D, yearly, k)) for k in "SBC"]
         for k, r in forked(jobs, int(os.environ.get("WALKS", 2)), T).items(): k = k[5:]; ok(f"trades of {k} as years_blind ({len(r)})", len(r) == len(out["system"][k]) > 90 and all(x[:3] == y[:3] and x[6] == y[6] and np.allclose(x[3:6] + x[7:], y[3:6] + y[7:], rtol=0, atol=1e-9) for x, y in zip(r, out["system"][k])))
         R = list(csv.DictReader(open(os.path.join(d, "table.csv"), encoding="utf-8-sig"))); at = {(r["name"], r["way"]): r for r in R}; L = out["lines"]; got = lambda name, way=WITH: L["x · " + name, way]; seen = collections.Counter(x["real"] for x in L.values()); print("  answers", dict(seen))
-        ok("every kind of answer is met", set(seen) == {WINS, SAMEWIN, NOWIN, OPEN, ONLY, SHORT}); ok("profit, its label, and a report with a lower bound above zero", (got("เห็นอนาคต")["real"], got("เห็นอนาคต ติดป้าย")["real"], got("เห็นอนาคต รายงาน")["real"]) == (WINS, SAMEWIN, ONLY) and got("เห็นอนาคต รายงาน")["lo39"] > 0); ok("learnt side with profit and late entry", got("เรียนทิศ มีกำไร", LEARNT)["real"] == WINS and np.isfinite(got("เรียนทิศ เปลี่ยนฝั่ง", LEARNT)["late1"] if got("เรียนทิศ เปลี่ยนฝั่ง", LEARNT)["lo39"] > 0 else 0.))
+        ok("every kind of answer is met", set(seen) == {WINS, SAMEWIN, NOWIN, OPEN, ONLY, SHORT}); ok("profit, its label, and a report with a lower bound above zero", (got("เห็นอนาคต")["real"], got("เห็นอนาคต ติดป้าย")["real"], got("เห็นอนาคต รายงาน")["real"]) == (WINS, SAMEWIN, ONLY) and got("เห็นอนาคต รายงาน")["lo39"] > 0); ok("learnt side with profit and late entry", got("เรียนทิศ มีกำไร", LEARNT)["real"] == WINS and np.isfinite(got("เรียนทิศ เปลี่ยนฝั่ง", LEARNT)["late1"])); c_ = next(c for c in Z["C"] if c["name"] == "x · เรียนทิศ เปลี่ยนฝั่ง"); al_ = [B.alone(M, c_, None, v) for v in (1, -1)]; turns = sides(B, al_, [M.t[x["e"]] for x in al_], [M.t[x["x"]] for x in al_]); ok(f"the learnt side changes between years {turns}", {turns.get(y) for y in range(2013, 2017)} == {0, 1})
         ok("profit that is gone one minute later", got("นาทีเดียว")["lo39"] > 0 > got("นาทีเดียว")["late1"] and got("นาทีเดียว")["real"] == OPEN); ok("29 and 30 days, no trade, first hour only, starts in 2015", (got("29 วัน")["real"], got("30 วัน")["days"], got("ไม่มีไม้")["n"], got("ชั่วโมงแรกอย่างเดียว")["lo39"]) == (SHORT, 30, 0, -np.inf) and got("ชั่วโมงแรกอย่างเดียว")["days"] >= 30 and 0 < got("เห็นอนาคต เริ่ม 2015")["n"] < got("เห็นอนาคต")["n"]); ok("late entry asked for without a profit", got("ไม่มีแรง")["real"] != WINS and np.isfinite(got("ไม่มีแรง")["late1"]))
         import versus_row as V; P = {r["key"]: r for r in csv.DictReader(open(os.path.join(W, "pairs.csv"), encoding="utf-8-sig"))}; E = V.every(); said = {k: V.compare(V.find(R, *E[k][0]), V.find(R, *E[k][1]), P[k]) for k in P}; print("  differences", {k: v[0] for k, v in said.items()}); ok("the differences of rows 57 56 66 189 299 fit the table of the main code", len(P) == 15 and sum(v[0] != V.DARK for v in said.values()) >= 10)
         ok("number of tests", abs(got("เห็นอนาคต")["share"] - .016 / (sum(1 + b for p, b, c in out["tests"] if p == "O" and not c) + 1610)) < 1e-15)
@@ -366,8 +367,8 @@ def selftest(slip):
             X = [dict(r) for r in R]; X = f(X) or X; bad = []; import contextlib, io
             with contextlib.redirect_stdout(io.StringIO()): table_lines(out, X, lambda t, c, more="": None if c else bad.append(t))
             return bad
-        ok("lines of the table agree", not spoilt(lambda X: None)); real = next(i for i, r in enumerate(R) if r["name"] == "x · เห็นอนาคต"); miss = [a for a in ("n", "days", "gross", "net", "low", "sd", "se", "crit", "lo39", "hi28", "find", "late1") if not spoilt(lambda X: X[real].update({a: str(float(X[real][a]) + 1) if a not in ("n", "days") else str(int(X[real][a]) + 1)}))]; ok(f"each column changed in one line {miss}", not miss)
-        ok("small change, answer, label, late entry gone, number gone", all(map(spoilt, (lambda X: X[real].update(net=str(float(X[real]["net"]) + 3e-5)), lambda X: X[real].update(real=OPEN), lambda X: X[real].update(same="True"), lambda X: X[real].update(late1=""), lambda X: X[real].update(lo39=""), lambda X: X[real].update(row="1"))))); ok("a line gone, twice or new", all(map(spoilt, (lambda X: X[1:], lambda X: X + X[:1], lambda X: X + [dict(X[0], name="ใหม่")]))))
+        ok("lines of the table agree", not spoilt(lambda X: None)); real = next(i for i, r in enumerate(R) if r["name"] == "x · เห็นอนาคต"); miss = [a for a in ("n", "days", "years", "week", "gross", "net", "low", "sd", "se", "crit", "lo39", "hi28", "find", "late1") if not spoilt(lambda X: X[real].update({a: str(float(X[real][a]) + 1) if a not in ("n", "days", "years") else str(int(X[real][a]) + 1)}))]; ok(f"each column changed in one line {miss}", not miss)
+        ok("small change, answer, label, late entry gone, number gone", all(map(spoilt, (lambda X: X[real].update(net=str(float(X[real]["net"]) + 3e-8)), lambda X: X[real].update(real=OPEN), lambda X: X[real].update(same="True"), lambda X: X[real].update(late1=""), lambda X: X[real].update(lo39=""), lambda X: X[real].update(row="1"))))); ok("a line gone, twice or new", all(map(spoilt, (lambda X: X[1:], lambda X: X + X[:1], lambda X: X + [dict(X[0], name="ใหม่")]))))
         ok("files of the main code agree", not compare(W, top, "ฐาน")); js = json.load(open(os.path.join(d, "systems.json"), encoding="utf-8")); put = lambda x: json.dump(x, open(os.path.join(d, "systems.json"), "w", encoding="utf-8"))
         def spoil(f, a):
             p = os.path.join(d, f); was = open(p, "rb").read(); x = a(was.decode("utf-8-sig")); assert x != was.decode("utf-8-sig"), f; open(p, "wb").write(b"\xef\xbb\xbf" * was.startswith(b"\xef\xbb\xbf") + x.encode()); r = compare(W, top, "ฐาน"); open(p, "wb").write(was); return r

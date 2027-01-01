@@ -56,6 +56,8 @@ sys.exit(say != "same")
 '''
 NOTE = STUB + 'call()\nif sys.argv[1:2] == ["thin"]: sys.exit(conf()["thin"])\nprint("text")\n'
 
+DATA = STUB + 'call()\nsys.exit(conf().get("data", "same") != "same" or not os.path.exists(sys.argv[2]) or open(sys.argv[3]).read() != "frozen")\n'
+
 
 class Day:
     def __init__(s, root, change=None, **conf):
@@ -64,10 +66,10 @@ class Day:
         os.symlink(sys.executable, T + "/python/bin/python3.11"); R = "clone/Research/need_accuracy/"
         w("probe_in4/env.sh", f'B={T}; cd $B/probe_in4\nexport FAKE={T} PYTHONUTF8=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 IN2_THREADS=1\nM1=$B/m1; FX=$B/fx.npz\n')
         for p in ("fx.npz", "probe_sv1/real/ag.npz", "probe_ct1/data/cot_gold.csv", "probe_de2/gate_aug03/m1_aug03.csv"): w(p, "x")
-        w("mem", "MemAvailable: 20480000 kB\n"); w("clone/Scripts/ga1_open.py", GA); w("clone/Scripts/review_gate.py", GATE); w("clone/Plan/reviews/GA-1.json", "{}"); w(R + "r29/freeze.json", "frozen")
-        for f, x in dict(verdict_cmp=SECOND, real_in=SECOND, pick_note=NOTE, versus_row=NOTE, row33_note=NOTE, row_answers=NOTE).items(): w(R + f"r29_second/{f}.py", x)
-        code = open(os.path.join(HERE, "open_day.sh"), encoding="utf-8").read(); old = "T=/home/dev-ai/trellis-test; FLOOR=20000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960; ROOM=20000"; assert code.count(old) == 1
-        code = code.replace(old, f"T={T}; FLOOR=20000; TICK=60; NAP=0.1; MEM=$T/mem; MODEL={hashlib.sha256(b'x').hexdigest()[:8]}; ROOM=1"); code = change(code) if change else code; w(R + "r29_second/open_day.sh", code)
+        w("mem", "MemAvailable: 22528000 kB\nSwapFree: 2048000 kB\n"); w("probe_r29/st159/full/start.json", "{}"); w("clone/Scripts/ga1_open.py", GA); w("clone/Scripts/review_gate.py", GATE); w("clone/Plan/reviews/GA-1.json", "{}"); w(R + "r29/freeze.json", "frozen")
+        for f, x in dict(verdict_cmp=SECOND, real_in=SECOND, pick_note=NOTE, versus_row=NOTE, row33_note=NOTE, row_answers=NOTE, rehearsal_check=DATA).items(): w(R + f"r29_second/{f}.py", x)
+        code = open(os.path.join(HERE, "open_day.sh"), encoding="utf-8").read(); old = "T=/home/dev-ai/trellis-test; FLOOR=22000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960; ROOM=20000"; assert code.count(old) == 1
+        code = code.replace(old, f"T={T}; FLOOR=22000; TICK=60; NAP=0.1; MEM=$T/mem; MODEL={hashlib.sha256(b'x').hexdigest()[:8]}; ROOM=1"); code = change(code) if change else code; w(R + "r29_second/open_day.sh", code)
         w("probe_r29/ga1_power.md", "power"); s.tell("power", "probe_r29/ga1_power.md"); s.tell("open", R + "r29/freeze.json"); s.conf = {**GOOD, **conf}; w("fake.json", json.dumps(s.conf)); s.out = ""
     def tell(s, n, p): s.w(f"probe_r29/ga1_told_{n}.txt", f"sha {hashlib.sha256(open(os.path.join(s.T, p), 'rb').read()).hexdigest()}\n17:00 text\n")
     def go(s, *a, env=None, wait=True):
@@ -87,12 +89,13 @@ FAULT = {                                                                  # nam
     "stopfile": [lambda d: d.w("clone/stop", ""), lambda d: d.w("clone/Research/need_accuracy/r29/stop", "")],
     "disk": [lambda d: os.mkdir(d.T + "/probe_r29/ga1_disk.tmp")],
     "others": [busy],
-    "ram": [lambda d: d.w("mem", "MemAvailable: 20479999 kB\n"), lambda d: d.w("mem", ""), lambda d: os.remove(d.T + "/mem")],
+    "ram": [lambda d: d.w("mem", "MemAvailable: 22527999 kB\n"), lambda d: d.w("mem", ""), lambda d: os.remove(d.T + "/mem")],
     "toldopen": [lambda d: rm(d.T + "/probe_r29/ga1_told_open.txt"), lambda d: d.tell("open", "probe_r29/ga1_power.md"), lambda d: d.w("probe_r29/ga1_told_open.txt", "")],
     "folder": [lambda d: os.mkdir(d.T + "/probe_r29/ga1_gold")],
     "once": [lambda d: os.rmdir(d.T + "/test_once")],
     "used": [lambda d: d.w("test_once/trellis-010_card_ga1_all_open_rows.log", "start\n"), lambda d: d.w("test_once/trellis-010_card_ga1_all_open_rows.out", "")],
     "check": [lambda d: d.set(check=1)],
+    "rehearsed": [lambda d: d.set(data="other"), lambda d: os.remove(d.T + "/probe_r29/st159/full/start.json")],
     "freeze": [lambda d: d.set(frozen="other"), lambda d: d.set(frozen="fail")],
 }
 def drop(name): return lambda code: "\n".join(x for x in code.split("\n") if not x.rstrip().endswith("#g:" + name))
@@ -149,8 +152,9 @@ def main(root):
         d = Day(root, thin=1); d.go("open"); d.go("after", "cmp"); r = d.go("after", "thin", "2"); ok("thin 1 passed on and explained", r == 1 and "an answer" in d.out, d); k = len(d.calls()); ok("round 6 refused", d.go("after", "thin", "6") == 1 and d.go("after", "thin") == 1, d)
         d.w("probe_de2/gate_aug03/m1_aug03.csv", "y"); ok("other model bars refused", d.go("after", "thin", "1") == 1 and not [c for c in d.calls()[k:] if c[0] == "pick_note.py"], d); d.set(check=1); ok("changed file after opening refused", d.go("after", "second") == 1, d)
         d = Day(root, lost=[["ฐาน", "exit"], ["ฐาน", "scale"], ["สูง25", "ตารางหลัก"], ["สูง25", "exit"]]); d.go("open"); did = lambda: [c[8:] for c in d.calls() if c[:2] == ["ga1_open.py", "redo"]]
-        for a in (("ฐาน", "first"), ("ฐาน", "ตารางหลัก"), ("ต่ำ25", "exit"), ("ฐาน",), ("ฐาน", "parts"), ("สูง25", "exit")): ok(f"named part refused {a}", d.go("after", "redo", *a) == 1 and not did(), d)
+        for a in (("ฐาน", "first"), ("ฐาน", "ตารางหลัก"), ("ต่ำ25", "exit"), ("ฐาน",), ("ฐาน", "parts"), ("สูง25", "exit"), ("ฐาน", "scale,first"), ("ฐาน", "scale,scale"), ("ฐาน", ","), ("ฐาน", "*"), ("สูง25", "ตารางหลัก,exit"), ("สูง25", "exit,ตารางหลัก")): ok(f"named part refused {a}", d.go("after", "redo", *a) == 1 and not did(), d)
         d.go("after", "redo", "ฐาน", "scale"); ok("named part done alone", did() == [["ฐาน", "scale"]], d); d.go("after", "redo", "สูง25", "ตารางหลัก"); ok("named table", did()[1:] == [["สูง25", "ตารางหลัก"]], d)
+        e = Day(root, lost=[["ฐาน", x] for x in ("exit", "scale", "hidden")]); e.go("open"); ok("the state says what can go on", e.go("after") == 3 and "cmp and second may run now" in e.out, e); e.go("after", "redo", "ฐาน", "scale,hidden"); ok("two named parts in one run", [c[8:] for c in e.calls() if c[:2] == ["ga1_open.py", "redo"]] == [["ฐาน", "scale,hidden"]], e)
         ok("same part again refused", d.go("after", "redo", "ฐาน", "scale") == 1 and len(did()) == 2, d)
         d = Day(root, lost=[["ฐาน", "exit"]], redo="fails"); d.go("open"); d.go("after", "redo"); ok("failed redo is not repeated by itself", len([c for c in d.calls() if c[1] == "redo"]) == 1 and "missing" in d.out, d); d.w("mem", "MemAvailable: 9000000 kB\n"); d.go("after", "redo"); ok("redo waits for memory", len([c for c in d.calls() if c[1] == "redo"]) == 1, d)
     def mutant2(k, x):

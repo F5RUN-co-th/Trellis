@@ -3,15 +3,15 @@
 #   open_day.sh power            smallest profit each row can show, for Win to see          then write ga1_told_power.txt
 #   open_day.sh freeze           writes freeze.json                                         then commit, engineer, GA-1.json, and ga1_told_open.txt
 #   open_day.sh open             every condition, then the gold result, once
-#   open_day.sh after [step]     no step = what is there and what comes next · steps: redo [<price> <part>] cmp second versus row33 counts rows thin <1-5> chance list (chance and list take the true cost of the machine, dollars per month, once Win has given it)
+#   open_day.sh after [step]     no step = what is there and what comes next · steps: redo [<price> <part,part>] cmp second versus row33 counts rows thin <1-5> chance list (chance and list take the true cost of the machine, dollars per month, once Win has given it)
 # Long steps are started with:  setsid -f sh open_day.sh <command> < /dev/null > <a new log file> 2>&1
 # It never repeats a step by itself and never ends a program. ga1_told_*.txt: first line "sha <sha256 of ga1_power.md or freeze.json>", then the time and the text sent to Win.
-T=/home/dev-ai/trellis-test; FLOOR=20000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960; ROOM=20000
+T=/home/dev-ai/trellis-test; FLOOR=22000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960; ROOM=20000
 [ "$OPEN_DAY" = 1 ] || exec env -i OPEN_DAY=1 HOME="$HOME" PATH="$PATH" sh "$0" "$@"          # nothing set by hand in the shell reaches the programs
 C=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 . "$T/probe_in4/env.sh" || exit 1
 export GA1_WALKS=4 WALKS=4; cd "$C" || exit 1
-P=$T/probe_r29; O=$P/ga1_gold; A=$P/ga1_after; S=Research/need_accuracy/r29_second; F=Research/need_accuracy/r29/freeze.json; Y="nice -n 19 $T/python/bin/python3.11 -B"; ONCE=$T/test_once/trellis-010_card_ga1_all_open_rows
+P=$T/probe_r29; O=$P/ga1_gold; A=$P/ga1_after; S=Research/need_accuracy/r29_second; F=Research/need_accuracy/r29/freeze.json; Y="nice -n 19 $T/python/bin/python3.11 -B"; REH=$P/st159/full/start.json; ONCE=$T/test_once/trellis-010_card_ga1_all_open_rows
 CMD=$1; STEP=$2; ROUND=$3; PART=$4; DONE=$P/ga1_ram.$$.done
 set -- "$M1" "$P/dataC" "$FX" "$T/probe_sv1/real/ag.npz" "$T/probe_ct1/data/cot_gold.csv"
 say() { echo "$(date '+%F %T') $*"; }
@@ -20,6 +20,7 @@ note() { say "$*"; echo "$(date '+%F %T') $CMD $STEP $ROUND $*" >> "$P/ga1_steps
 sum() { sha256sum "$1" | cut -d' ' -f1; }
 told() { [ -s "$1" ] && [ -s "$2" ] && [ "$(head -1 "$1" | tr -d '\r')" = "sha $(sum "$2")" ]; }
 ram() { awk '/^MemAvailable/ {print int($2/1024)}' "$MEM" 2>/dev/null; }
+swap() { awk '/^SwapFree/ {print int($2/1024)}' "$MEM" 2>/dev/null; }
 others() {                                                                      # our own programs besides this one and its parents · called without $( ), whose own process would be listed
   mine=" "; p=$$; while [ "${p:-0}" -gt 1 ]; do mine="$mine$p "; p=$(awk '/^PPid/ {print $2}' "/proc/$p/status"); done
   for d in /proc/[0-9]*; do
@@ -36,7 +37,7 @@ ready() {
   m=$(ram); [ "${m:-0}" -ge "$FLOOR" ] || stop "free memory ${m:-unknown} MB, needs $FLOOR"                                                     #g:ram
 }
 watched() {                                                                     # runs a program and writes free memory every minute beside it
-  ( n=$TICK; while [ ! -e "$DONE" ] && [ -d "/proc/$$" ]; do [ "$n" -lt "$TICK" ] || { echo "$(date '+%F %T') $CMD $STEP $(ram)" >> "$P/ga1_ram.txt"; n=0; }; sleep "$NAP"; n=$((n + 1)); done ) & w=$!
+  ( n=$TICK; while [ ! -e "$DONE" ] && [ -d "/proc/$$" ]; do [ "$n" -lt "$TICK" ] || { echo "$(date '+%F %T') $CMD $STEP $(ram) swap $(swap)" >> "$P/ga1_ram.txt"; n=0; }; sleep "$NAP"; n=$((n + 1)); done ) & w=$!
   "$@"; r=$?; : > "$DONE"; wait "$w"; rm -f "$DONE"; return $r                  # the writer has ended, so the next step does not take it for other work
 }
 ask() { $Y -c "import sys; sys.path.insert(0, 'Scripts'); import ga1_open as G; $1" "$O"; }
@@ -45,7 +46,7 @@ state() {
   [ -d "$O" ] || { [ -e "$ONCE.log" ] && { say "the single permission was used but there is no result folder: find the cause in $ONCE.out, do not start again"; return 2; }; say "not opened yet"; return 2; }
   [ -s "$O/start.json" ] || { say "the result folder has no start.json: it ended before any price was read, find the cause in $ONCE.out"; return 2; }
   L=$(lost) || { say "what is missing cannot be read: nothing may go on"; return 2; }
-  [ -n "$L" ] && { say "missing:"; echo "$L"; say "next: open_day.sh after redo (the same part failing again = that part has no answer yet)"; return 3; }
+  [ -n "$L" ] && { say "missing:"; echo "$L"; say "next: open_day.sh after redo (the same part failing again = that part has no answer yet; the others can be named: after redo <price> <part,part>)"; echo "$L" | grep -q "ตารางหลัก" || say "every main table is there, so cmp and second may run now"; return 3; }
   if [ -z "$(ls "$O"/report.md "$O"/redo_*/report.md 2>/dev/null)" ]; then say "every result is there but no report.md: write it from the files with ga1_open.report(<folder>, to=<new file>)"; fi
   for s in cmp second; do [ -e "$A/$s.ok" ] || { say "next: open_day.sh after $s"; return 0; }; done
   say "both independent calculations agree: versus row33 counts rows thin chance list may run"
@@ -70,6 +71,7 @@ open)
   $Y Scripts/review_gate.py check Plan/reviews/GA-1.json Scripts/ga1_open.py || stop "review_gate check"                                       #g:check
   N=$P/ga1_now.$$.json
   $Y Scripts/ga1_open.py freeze "$@" "$N" && cmp "$N" "$F" || stop "code, data or libraries differ from freeze.json"                            #g:freeze
+  $Y $S/rehearsal_check.py data "$REH" "$F" || stop "the data are not the files of the rehearsal"                                                #g:rehearsed
   ready "$@"
   note "opening gold, free memory $(ram) MB"
   watched $Y Scripts/review_gate.py run Plan/reviews/GA-1.json Scripts/ga1_open.py test "$@" "$O"; note "exit $?"
@@ -84,9 +86,14 @@ after)
   redo)
     L=$(lost) || stop "what is missing cannot be read"; [ -n "$L" ] || stop "nothing is missing"
     missed() { echo "$L" | awk -v n="$1" -v k="$2" '$1 == n && (k == "parts" ? $2 != "ตารางหลัก" : $2 == k) {print $2}'; }
-    if [ -n "$ROUND$PART" ]; then                                                # one named part, only when it is missing and its main table is there
-      n=$ROUND; X=$(missed "$n" "$PART"); [ -n "$X" ] && [ "$PART" != parts ] || stop "not a missing part: $ROUND $PART"
-      [ "$X" = ตารางหลัก ] || [ -z "$(missed "$n" ตารางหลัก)" ] || stop "the main table of $n comes first"
+    if [ -n "$ROUND$PART" ]; then                                                # named parts, each only when it is missing and the main table is there
+      n=$ROUND; X=; set -f
+      for k in $(echo "$PART" | tr , ' '); do
+        [ "$k" != parts ] && [ -n "$(missed "$n" "$k")" ] || stop "not a missing part: $n $k"
+        [ "$k" = "$PART" ] || [ "$k" != ตารางหลัก ] || stop "the main table of $n is done alone"
+        [ "$k" = ตารางหลัก ] || [ -z "$(missed "$n" ตารางหลัก)" ] || stop "the main table of $n comes first"
+        case ",$X," in *",$k,"*) stop "$k is named twice";; esac; X=$X${X:+,}$k
+      done; set +f; [ -n "$X" ] || stop "no part was named for $n"
     else                                                                         # every main table before any part, because the other steps wait for the tables · base price first
       for k in ตารางหลัก parts; do for n in ฐาน ต่ำ25 สูง25; do X=$(missed "$n" "$k"); [ -z "$X" ] || break 2; done; done
       [ -n "$X" ] || stop "what is missing has an unknown price: $L"; X=$(echo "$X" | paste -sd, -)

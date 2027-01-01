@@ -545,7 +545,7 @@ MUT = {
     "filled waiting order never switched": ('act = "switch" if o["over"] > pos.left(m) else', 'act = "switch" if o["over"] > pos.left(m) and pos.kind != "limit" else'),
     "15 dollar limit dropped": ("stop = max(ref - share * M.O[i], v * E -", "stop = max(ref - share * M.O[i], -1e9 + v * E -"),
 }
-missed = []
+missed, fell = [], []
 for name, (a, b) in MUT.items():
     assert not a or src.count(a) == 1, name
     m = types.ModuleType("m"); m.__file__ = "blind_s.py"
@@ -557,7 +557,9 @@ for name, (a, b) in MUT.items():
         bad, cnt = tests(m)
     except Exception as e:
         bad, cnt = [f"stopped: {type(e).__name__}"], 0
+    fell += [name] if bad and bad[0].startswith("stopped: ") else []
     print(f"{name}: {len(bad)} failed", bad[:4], flush=True)
     missed += [name] if bool(bad) != bool(a) else []                                # the unchanged code must pass, every changed one must fail
+print("noticed only because the program stopped:", len(fell), fell)
 print("MUTANTS", "FAIL" if missed else "PASS", missed or "")
 sys.exit(len(missed) > 0)

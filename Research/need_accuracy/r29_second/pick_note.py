@@ -50,6 +50,9 @@ def bound(tr, t):
     w = NS(desk=NS(day=a[:, 1].astype(int) // 1440), fresh=a[:, 0] - open_ < 60); L = [(j, j, *x[2:]) for j, x in zip(k, a)]; s = run29.score(w, L); return run29.low39(w, L, s) if s["days"] >= FEW else -np.inf
 
 
+DAYS = "เคยเห็นกำไรของการตามการทะลุแยกตามวันมาก่อน (พุธติดลบ จันทร์และพฤหัสแข็ง) วันนี้จึงไม่ใช่คำถามที่อิสระเต็มที่"      # r29_worth_plan.md section 13.3, row 76
+
+
 class Marks:
     """what the labels need, read once from the saved tables"""
     def __init__(self, out, m1, times=minutes):
@@ -105,6 +108,7 @@ class Marks:
         """labels that change neither the answer nor the group"""
         r, k = self.row(name), name.split(" ")[1]; out = []
         if r and int(r["row"]) in OPENED: out.append(f"{SEEN} (ทั้งสูตร)")
+        if r and int(r["row"]) == 76 and any(f" {d} · " in r["name"] for d in ("จันทร์", "พุธ", "พฤหัส")): out.append(DAYS)
         if not r and self.opened[k]: out.append(f"{SEEN} (ไม้จากช่องเหล่านี้ {part(self.opened[k], self.S[k]['n'])})")
         if not r and self.open21[k]: out.append(f"ไม้จากแถว 35, 36 และแถว 61 กรอบเอเชียทั้งสองฝั่ง {part(self.open21[k], self.S[k]['n'])}: ข้อสอบหลักปิดแถว 35, 36 และแถว 61 เฉพาะฝั่งที่เข้าไปทางทะลุ (ไฟล์ไม่บอกฝั่ง จำนวนที่ถูกปิดจริงจึงไม่เกินเลขนี้) แต่ตัวเดินซ้ำของใบนี้ไม่ได้ปิด")
         return out + ([ONE] if (solo(r["row"], r["name"]) if r else k[0] == "A") else [])
@@ -366,6 +370,7 @@ def selftest(parts=(1, 2, 3, 4), loud=True):
         ok("คืนฟังก์ชันเดิมเมื่อล้ม", (worth.final, G.verdict, G.candidates, G.confirm) == old)
         # 2. the table of section 13.3, its totals written from the plan
         ok("ตาราง §13.3: ข 121 ช่อง ก 34 และ 5,442", (sum(CHOSEN.values()), sum(v for k, v in OPENED.items() if k < 235), OPENED[235] + OPENED[236]) == (121, 34, 5442) and not set(CHOSEN) & set(OPENED))
+        seen76 = [DAYS in Marks.more(NS(row=lambda n: dict(row="76", name=f"76 · แยก 5 วันและ {d} · 18:05 · clock 16:50"), opened={}, open21={}), "สูตรเดี่ยว 76 · x ตาม") for d in ("จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เดือน 1")]; ok("แถว 76: บอกว่าเคยเห็นผลของวันจันทร์ พุธ พฤหัส", seen76 == [True, False, True, True, False, False])
         import defs; real_n = collections.Counter(); [real_n.update({d["rows"][0]: defs.cells(d)}) for d in defs.A + defs.B]; ok("จำนวนช่องในตารางตรง defs.py ทุกแถว", {k: real_n[k] for k in {**CHOSEN, **OPENED}} == {**CHOSEN, **OPENED}); ok("ทุกแถวแรกของ defs.py มีป้าย มีเหตุ หรือโค้ดติด same ครบ (241, 265)", set(real_n) - {*CHOSEN, *OPENED, *FREE} == {241, 265})
         firsts = {d["rows"][0] for d in defs.A + defs.B} | {235, 236}; text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "r29_worth_plan.md"), encoding="utf-8").read().split("**แถวที่ไม่ติดป้าย และเหตุ")[1].split("\n### ")[0]; why_ = [int(x) for x in re.findall(r"^\| (\d+) \| [^|]+ \| [^|]+ \|", text, re.M)]
         ok("ทุกแถวที่ไม่ติดป้ายมีเหตุหนึ่งบรรทัดในแผน", sorted(why_) == sorted(FREE) and len(set(FREE)) == 48 and not set(FREE) & {*CHOSEN, *OPENED} and {*FREE, *CHOSEN, *OPENED} <= firsts); ok("ปีแรกของสูตรมาจากตาราง", (Marks.first(NS(row=lambda n: dict(years="9")), "").year, Marks.first(NS(row=lambda n: None), "").year) == (2012, 2015))
