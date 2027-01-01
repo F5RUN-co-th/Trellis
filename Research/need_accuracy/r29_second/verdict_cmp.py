@@ -13,6 +13,7 @@ mins = lambda s: int(np.datetime64(s, "m").astype(int))
 
 
 def near(a, b, tol=TOL):
+    if isinstance(a, (dict, list, tuple, str)) or isinstance(b, (dict, list, tuple, str)): return False      # ฝั่งหนึ่งมีคำตอบ อีกฝั่งไม่มี = ต่าง ไม่ใช่ล้ม
     a, b = (np.nan if x is None else float(x) for x in (a, b)); return a == b or np.isnan(a) and np.isnan(b) or np.isfinite(a) and np.isfinite(b) and abs(a - b) <= tol * max(1, abs(a))
 
 
@@ -61,7 +62,7 @@ class Main:
 
 def one(M, D, name, tr, late, same, shadow, own=False, unsaid=False, miss=None, asked=None, part=None):
     s, r, (f39, f28), op, caps, edges = M(tr, late, same, shadow, unsaid, miss, asked, part); w = r["worth"]; T = M.w.t; six = lambda q: np.array([(T[y[0]], T[y[1]], *y[2:6]) for y in q], float).reshape(-1, 6)
-    run = dict(name=name, tr=six(tr), file39=f39, file28=f28, opp=op, late=late, same=int(same), shadow=six(shadow), unseen=None); run["unseen"], rows = J.not_seen(f39, [x[:2] for x in op], miss or {}, asked); q = J.judge(D, run, own=own); k = [("real", word(r["real"]), q["real"]), ("n", w["n"], q["n"]), ("days", w["days"], q["days"])]
+    run = dict(name=name, tr=six(tr), file39=f39, file28=f28, opp=op, late=late, same=int(same), shadow=six(shadow), unseen=None); run["unseen"], rows = J.not_seen(f39, [x[:2] for x in op], miss or {}, asked); run["unseen"] = [m for m in run["unseen"] if m in {x[0] for x in M.why}] if unsaid else run["unseen"]; q = J.judge(D, run, own=own); k = [("real", word(r["real"]), q["real"]), ("n", w["n"], q["n"]), ("days", w["days"], q["days"])]
     if not unsaid: k += [("เหตุของทุกโอกาสที่ไม่เข้า", M.why, rows)]
     if len(tr) > 1: k += [(x, s[x], q[x]) for x in ("gross", "net", "low", "se")]
     if len(tr) > 1 and s["days"] >= 30: k += [(x, r[x], q[x]) for x in ("lo39", "hi28", "find")]
