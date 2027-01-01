@@ -10,7 +10,7 @@ T=/home/dev-ai/trellis-test; FLOOR=20000; TICK=60; NAP=1; MEM=/proc/meminfo; MOD
 [ "$OPEN_DAY" = 1 ] || exec env -i OPEN_DAY=1 HOME="$HOME" PATH="$PATH" sh "$0" "$@"          # nothing set by hand in the shell reaches the programs
 C=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 . "$T/probe_in4/env.sh" || exit 1
-export GA1_WALKS=4; cd "$C" || exit 1
+export GA1_WALKS=4 WALKS=4; cd "$C" || exit 1
 P=$T/probe_r29; O=$P/ga1_gold; A=$P/ga1_after; S=Research/need_accuracy/r29_second; F=Research/need_accuracy/r29/freeze.json; Y="nice -n 19 $T/python/bin/python3.11 -B"; ONCE=$T/test_once/trellis-010_card_ga1_all_open_rows
 CMD=$1; STEP=$2; ROUND=$3; DONE=$P/ga1_ram.$$.done
 set -- "$M1" "$P/dataC" "$FX" "$T/probe_sv1/real/ag.npz" "$T/probe_ct1/data/cot_gold.csv"

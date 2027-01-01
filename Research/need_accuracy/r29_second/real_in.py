@@ -123,8 +123,8 @@ def offers(B, S, M, C, fix, swing, W, same, Fuse, a, b):
 
 
 def cap(many):
-    """own memory one child may use, in MB: what is free, less 3 GB, shared evenly · a child that wants more ends with MemoryError instead of taking the memory of other work (files opened for reading are not counted)"""
-    free = next(int(x.split()[1]) // 1024 for x in open("/proc/meminfo") if x.startswith("MemAvailable")); return max(700, (free - 3000) // many)
+    """own memory one child may use, in MB: what is free, less 3 GB (environment SPARE, in MB), shared evenly · a child that wants more ends with MemoryError instead of taking the memory of other work (files opened for reading are not counted)"""
+    free = next(int(x.split()[1]) // 1024 for x in open("/proc/meminfo") if x.startswith("MemAvailable")); each = (free - int(os.environ.get("SPARE", 3000))) // many; assert each >= 700, f"{free} MB free is too little for {many} processes: set WALKS lower"; return each
 
 
 def forked(jobs, many, T):
@@ -137,7 +137,7 @@ def forked(jobs, many, T):
                 try:
                     resource.setrlimit(resource.RLIMIT_DATA, (top << 20, top << 20))
                     with open(os.path.join(T, f"{k}.part"), "wb") as h: pickle.dump(f(), h, protocol=4)
-                    os.replace(os.path.join(T, f"{k}.part"), os.path.join(T, f"{k}.pkl")); say("part", k, "largest", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss >> 10, "MB of", top); sys.stdout.flush(); os._exit(0)
+                    os.replace(os.path.join(T, f"{k}.part"), os.path.join(T, f"{k}.pkl")); say("part", k, "own memory at its end, MB", next(int(x.split()[1]) // 1024 for x in open("/proc/self/status") if x.startswith("VmData")), "of", top, "| largest with shared files", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss >> 10); sys.stdout.flush(); os._exit(0)
                 except BaseException: import traceback; traceback.print_exc(); sys.stderr.flush(); os._exit(1)
             live[p] = k
         p, r = os.wait(); k = live.pop(p); done[k] = r

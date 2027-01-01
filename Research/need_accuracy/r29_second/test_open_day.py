@@ -46,7 +46,7 @@ if a[0] == "run":
 SECOND = STUB + r'''
 call(); c, a = conf(), sys.argv[1:]
 if a[0] == "counts": sys.exit(not os.path.isdir(a[1]))
-if a[0] == "all": os.makedirs(a[8])
+if a[0] == "all": os.makedirs(a[8]); call(["WALKS", os.environ.get("WALKS")])
 n = a[2] if NAME == "verdict_cmp.py" else a[7]; say = c["cmp" if NAME == "verdict_cmp.py" else "second"].get(n, "same"); call(["PRICE", n, os.environ["R29_PRICE"], os.path.basename(os.getcwd())])
 word = "COMPARE" if NAME == "verdict_cmp.py" else "SECOND"
 if say == "same": print(word, "SAME")
@@ -140,6 +140,8 @@ def main(root):
         for x in ("versus", "row33", "chance", "list", "counts"): d.go("after", x)
         ok(t + "shown only when both agree", all(bool(x) == both for x in (called("pick_note.py", "list"), called("pick_note.py", "chance"), called("versus_row.py"), called("row33_note.py"))) and [c[4] for c in called("real_in.py", "counts")] == (list(N) if both else []), d); ok(t + "still one run", len(d.runs()) == 1, d)
     def small():
+        d = Day(root); d.go("open"); d.go("after", "cmp"); d.go("after", "second", env=dict(WALKS="99")); ok("number of processes of the second program is the one in the script", [c[2] for c in d.calls() if c[:2] == ["real_in.py", "WALKS"]] == ["4"] * 3, d)
+        d = Day(root, lambda x: x.replace("ROOM=1\n", "ROOM=999999999\n")); d.go("open"); d.go("after", "cmp"); ok("second refused without disk", d.go("after", "second") == 1 and "disk" in d.out and not [c for c in d.calls() if c[0] == "real_in.py"], d)
         d = Day(root, thin=1); d.go("open"); d.go("after", "cmp"); r = d.go("after", "thin", "2"); ok("thin 1 passed on and explained", r == 1 and "an answer" in d.out, d); k = len(d.calls()); ok("round 6 refused", d.go("after", "thin", "6") == 1 and d.go("after", "thin") == 1, d)
         d.w("probe_de2/gate_aug03/m1_aug03.csv", "y"); ok("other model bars refused", d.go("after", "thin", "1") == 1 and not [c for c in d.calls()[k:] if c[0] == "pick_note.py"], d); d.set(check=1); ok("changed file after opening refused", d.go("after", "second") == 1, d)
         d = Day(root, lost=[["ฐาน", "exit"]], redo="fails"); d.go("open"); d.go("after", "redo"); ok("failed redo is not repeated by itself", len([c for c in d.calls() if c[1] == "redo"]) == 1 and "missing" in d.out, d); d.w("mem", "MemAvailable: 9000000 kB\n"); d.go("after", "redo"); ok("redo waits for memory", len([c for c in d.calls() if c[1] == "redo"]) == 1, d)
