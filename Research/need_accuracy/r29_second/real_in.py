@@ -306,7 +306,7 @@ def special(w, i0):
     def add(name, k, s, h, **q): out.append({**dict(id=i0 + len(out), row=900, name="x · " + name, pool="O", dec=t[k].astype(np.int32), s=np.asarray(s, np.int8), out=(t[k] + h).astype(np.int32), kind="plain", first=2012, learn=False, same=False, report=False, system=False, hold=h), **q})
     early = np.flatnonzero(w.fresh[:n] & whole); week = t[early] // 10080; early = early[np.r_[True, week[1:] != week[:-1]]][4:]; jump = i[np.abs(O[i + 1] - O[i]) * 4132.477 / O[i] > 1.5]; jump = jump[np.r_[True, np.diff(t[jump]) > 60]]; half = t[one] >= np.int64(np.datetime64("2014-07-01", "m").astype(int)); turn = np.where(half, 1, -1)
     add("เห็นอนาคต", one, move(one, 15), 15); add("เห็นอนาคต ติดป้าย", one, move(one, 15), 15, same=True); add("เห็นอนาคต รายงาน", one, move(one, 15), 15, report=True); add("เห็นอนาคต เริ่ม 2015", one, move(one, 15), 15, first=2015); add("เรียนทิศ มีกำไร", one, move(one, 15), 15, learn=True); add("เรียนทิศ เปลี่ยนฝั่ง", one, move(one, 15) * turn, 15, learn=True)
-    add("นาทีเดียว", jump, move(jump, 1), 1); add("29 วัน", one[:29], move(one[:29], 15), 15); add("30 วัน", one[:30], move(one[:30], 15), 15); add("ชั่วโมงแรกอย่างเดียว", early, move(early, 15), 15); add("ไม่มีแรง", one, g.choice([-1, 1], len(one)), 15); add("ไม่มีไม้", one[:0], one[:0], 15); return out
+    add("นาทีเดียว", jump, move(jump, 1), 2); add("29 วัน", one[:29], move(one[:29], 15), 15); add("30 วัน", one[:30], move(one[:30], 15), 15); add("ชั่วโมงแรกอย่างเดียว", early, move(early, 15), 15); add("ไม่มีแรง", one, g.choice([-1, 1], len(one)), 15); add("ไม่มีไม้", one[:0], one[:0], 15); return out
 
 
 def lates(U, w, C, rows, f, also):
