@@ -293,7 +293,7 @@ def every(size=3, first=None):
 def answer(z):
     """after() for one result of every()"""
     kinds, S, pick, short, rich, cost, dim, why, rest = z; picks = [dict(n=900, income=[5000.] * 3 if rich else [10.] * 3, short=short)] * pick
-    with rent(cost): return after({k: dict(x) for k, x in zip(run29.SYSTEMS, S * 2)}, picks, {f"ตัว {i}": why for i in range(rest)}, dim)
+    with rent(cost): return after({k: dict(x) for k, x in zip(run29.SYSTEMS, itertools.cycle(S))}, picks, {f"ตัว {i}": why for i in range(rest)}, dim)
 
 
 def expected(z):
@@ -320,7 +320,7 @@ def sweep(z):
     """every result that starts with one kind of system → (how many, the wrong ones, the rows reached)"""
     n, wrong, hit = 0, [], set()
     for z in every(*z):
-        a = answer(z); n += 1; rows = [r for r, _, _ in a]; head = [r for r, m, _ in a if m]; want = expected(z); text = " ".join(x for _, _, x in a); lost = [k for k, s in zip(run29.SYSTEMS, z[1] * 2) if not s["real"].startswith("มีกำไร") and not re.search(rf"ระบบ (\w+( \([^)]*\))*, )*{k}\b", text)]; hit |= {(r, m) for r, m, _ in a}
+        a = answer(z); n += 1; rows = [r for r, _, _ in a]; head = [r for r, m, _ in a if m]; want = expected(z); text = " ".join(x for _, _, x in a); lost = [k for k, s in zip(run29.SYSTEMS, itertools.cycle(z[1])) if not s["real"].startswith("มีกำไร") and not re.search(rf"ระบบ (\w+( \([^)]*\))*, )*{k}\b", text)]; hit |= {(r, m) for r, m, _ in a}
         if head != [want[0]] or rows != sorted(want[1]) or lost: wrong.append((z[0], z[2:], rows, head, want, lost))
     return n, wrong[:2], hit
 
