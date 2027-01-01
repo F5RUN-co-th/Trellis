@@ -37,6 +37,7 @@ set -- "$M1" $P/dataC $FX $B/probe_sv1/real/ag.npz $B/probe_ct1/data/cot_gold.cs
 $Y Scripts/ga1_open.py power "$@" $P/ga1_power.md                                   # ก่อนตรึง ให้วินเห็น
 $Y Scripts/ga1_open.py freeze "$@" Research/need_accuracy/r29/freeze.json           # ตรึง แล้ว commit
 $Y Scripts/ga1_open.py freeze "$@" /tmp/trlrev.ga1_now.json && cmp /tmp/trlrev.ga1_now.json Research/need_accuracy/r29/freeze.json && test ! -e $O || exit 1      # ก่อนเปิด: ต่างหรือมีโฟลเดอร์แล้ว = ห้ามเรียกบรรทัดถัดไป เพราะสิทธิ์ครั้งเดียวถูกจดก่อนตรวจ
+test "$(awk '/^MemAvailable/ {print int($2/1024)}' /proc/meminfo)" -ge 20000 || exit 1      # RAM ว่างไม่ถึง 20 GB = ไม่เปิด · งานอื่นของเราบน .19 จบและคิวหยุดครบแล้ว และไม่เริ่มงานอื่นจนทองจบ (MB-337)
 $Y Scripts/review_gate.py run Plan/reviews/GA-1.json Scripts/ga1_open.py test "$@" $O
 $Y Scripts/ga1_open.py redo "$@" $O <ราคา> <ตารางหลัก หรือ ข้อ,ข้อ>                  # เฉพาะสิ่งที่ขาด
 $Y Scripts/ga1_open.py thin "$@" $O <รอบ 1-5> $B/probe_de2/gate_aug03/m1_aug03.csv
