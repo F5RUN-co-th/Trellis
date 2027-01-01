@@ -3,7 +3,7 @@
 #   open_day.sh power            smallest profit each row can show, for Win to see          then write ga1_told_power.txt
 #   open_day.sh freeze           writes freeze.json                                         then commit, engineer, GA-1.json, and ga1_told_open.txt
 #   open_day.sh open             every condition, then the gold result, once
-#   open_day.sh after [step]     no step = what is there and what comes next · steps: redo cmp second versus row33 counts thin <1-5> chance list
+#   open_day.sh after [step]     no step = what is there and what comes next · steps: redo cmp second versus row33 counts rows thin <1-5> chance list
 # Long steps are started with:  setsid -f sh open_day.sh <command> < /dev/null > <a new log file> 2>&1
 # It never repeats a step by itself and never ends a program. ga1_told_*.txt: first line "sha <sha256 of ga1_power.md or freeze.json>", then the time and the text sent to Win.
 T=/home/dev-ai/trellis-test; FLOOR=20000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960; ROOM=20000
@@ -48,7 +48,7 @@ state() {
   [ -n "$L" ] && { say "missing:"; echo "$L"; say "next: open_day.sh after redo (the same part failing again = that part has no answer yet)"; return 3; }
   if [ -z "$(ls "$O"/report.md "$O"/redo_*/report.md 2>/dev/null)" ]; then say "every result is there but no report.md: write it from the files with ga1_open.report(<folder>, to=<new file>)"; fi
   for s in cmp second; do [ -e "$A/$s.ok" ] || { say "next: open_day.sh after $s"; return 0; }; done
-  say "both independent calculations agree: versus row33 counts thin chance list may run"
+  say "both independent calculations agree: versus row33 counts rows thin chance list may run"
 }
 tables() { L=$(lost) || stop "what is missing cannot be read"; ! echo "$L" | grep -q "ตารางหลัก" || stop "a main table is missing: after redo first"; }
 need() { [ -e "$A/$1.ok" ] || stop "$1 has not agreed yet"; }
@@ -116,6 +116,9 @@ after)
   counts)
     need cmp; need second
     for n in ฐาน ต่ำ25 สูง25; do D=$(ls -d "$A"/second_*."$n".d | tail -1); $Y $S/real_in.py counts "$D" "$O" "$n" >> "$W" || stop "counts at $n, see $W"; done; cat "$W"; note "counted";;
+  rows)
+    need cmp; need second
+    $Y $S/row_answers.py draft "$O" "$W.md" > "$W" 2>&1; r=$?; cat "$W"; note "exit $r, the draft of every register row is $W.md"; exit $r;;
   thin)
     case "$ROUND" in [1-5]) ;; *) stop "thin needs a round 1 to 5";; esac
     need cmp

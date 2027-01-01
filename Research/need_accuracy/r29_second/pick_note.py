@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(HERE, "..");
 import ga1_open as G, run29, worth
 YES, NO, UNK = G.G5.YES, G.G5.NO, G.G5.UNK; REAL, SAME, FEW = worth.REAL, run29.SAME, worth.FEW
 FORTY = {45: 16, 48: 4, 50: 4, 51: 1, 54: 1, 61: 8, 63: 2, 81: 2, 197: 1, 279: 1}                              # cells that should carry the label "same" and do not (section 12.2)
-DOCS = ["r29_worth_plan.md", "r29_math.md", "r29_before_open.md", "r29_plan.md", "r30_stronger_plan.md", "r31_exam_order.md", *("r29_second/" + x for x in ("pick_note.py", "versus_row.py", "verdict_cmp.py", "judge_s.py", "row33_note.py", "open_day.sh", "blind.py", "real_in.py", "blind_s.py", "years_blind.py"))]
+DOCS = ["r29_worth_plan.md", "r29_math.md", "r29_before_open.md", "r29_plan.md", "r30_stronger_plan.md", "r31_exam_order.md", *("r29_second/" + x for x in ("pick_note.py", "versus_row.py", "row_answers.py", "verdict_cmp.py", "judge_s.py", "row33_note.py", "open_day.sh", "blind.py", "real_in.py", "blind_s.py", "years_blind.py"))]
 ASKED, DIM, NEVER = "คำถามมาจากทองปี 2012–2020 ผลนี้ไม่ใช่หลักฐานอิสระ", "ยังไม่รู้ว่าไม้ในโอกาสมีกำไรไหม", "ไม่มีไม้ในโอกาสเลย"
 GROUP = "กลุ่ม 1 = กำไรไม่ได้พึ่งสูตรที่คำถามมาจากปีเดียวกัน · กลุ่ม 2 = เหมือนกลุ่ม 1 แต่ยังไม่รู้เรื่องไม้ในโอกาส · กลุ่ม 3 = คำถามมาจากปีเดียวกัน"
 part = lambda a, b: f"{a:,} จาก {b:,}" + (f" = {a / b:.2%}" if b else "")

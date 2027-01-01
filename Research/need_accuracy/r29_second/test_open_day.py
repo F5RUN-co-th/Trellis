@@ -65,7 +65,7 @@ class Day:
         w("probe_in4/env.sh", f'B={T}; cd $B/probe_in4\nexport FAKE={T} PYTHONUTF8=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 IN2_THREADS=1\nM1=$B/m1; FX=$B/fx.npz\n')
         for p in ("fx.npz", "probe_sv1/real/ag.npz", "probe_ct1/data/cot_gold.csv", "probe_de2/gate_aug03/m1_aug03.csv"): w(p, "x")
         w("mem", "MemAvailable: 20480000 kB\n"); w("clone/Scripts/ga1_open.py", GA); w("clone/Scripts/review_gate.py", GATE); w("clone/Plan/reviews/GA-1.json", "{}"); w(R + "r29/freeze.json", "frozen")
-        for f, x in dict(verdict_cmp=SECOND, real_in=SECOND, pick_note=NOTE, versus_row=NOTE, row33_note=NOTE).items(): w(R + f"r29_second/{f}.py", x)
+        for f, x in dict(verdict_cmp=SECOND, real_in=SECOND, pick_note=NOTE, versus_row=NOTE, row33_note=NOTE, row_answers=NOTE).items(): w(R + f"r29_second/{f}.py", x)
         code = open(os.path.join(HERE, "open_day.sh"), encoding="utf-8").read(); old = "T=/home/dev-ai/trellis-test; FLOOR=20000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960; ROOM=20000"; assert code.count(old) == 1
         code = code.replace(old, f"T={T}; FLOOR=20000; TICK=60; NAP=0.1; MEM=$T/mem; MODEL={hashlib.sha256(b'x').hexdigest()[:8]}; ROOM=1"); code = change(code) if change else code; w(R + "r29_second/open_day.sh", code)
         w("probe_r29/ga1_power.md", "power"); s.tell("power", "probe_r29/ga1_power.md"); s.tell("open", R + "r29/freeze.json"); s.conf = {**GOOD, **conf}; w("fake.json", json.dumps(s.conf)); s.out = ""
@@ -120,8 +120,8 @@ def main(root):
         rm(P + "ga1_power.md"); ok("power runs", d.go("power") == 0, d); ok("power never opens", not d.runs(), d); ok("unknown command", d.go("opne") == 1, d); ok("after before open", d.go("after", "list") == 1 and d.go("after") == 2, d)
     def after(lost, cmp, second):
         d = Day(root, lost=lost, cmp=cmp, second=second); d.go("open"); t = f"{lost} {cmp} {second}: "; called = lambda f, *a: [c for c in d.calls() if c[0] == f and c[1:1 + len(a)] == list(a)]
-        for x in ("list", "chance", "versus", "row33", "thin"): d.go("after", x, "1")
-        ok(t + "nothing shown before both agree", not called("pick_note.py") and not called("versus_row.py") and not called("row33_note.py"), d)
+        for x in ("list", "chance", "versus", "row33", "rows", "thin"): d.go("after", x, "1")
+        ok(t + "nothing shown before both agree", not called("pick_note.py") and not called("versus_row.py") and not called("row33_note.py") and not called("row_answers.py"), d)
         if lost == "broken": ok(t + "unreadable: state and cmp stop", d.go("after") == 2 and d.go("after", "cmp") == 1 and not called("verdict_cmp.py"), d); return
         seen = []
         for _ in range(6):
@@ -137,8 +137,8 @@ def main(root):
         r = d.go("after", "second"); both = good and all(v == "same" for v in second.values()); ok(t + "second", (r == 0) == both, d)
         if good and not both:                                                 # a price that agreed is not done again
             k = len(d.calls()); d.set(second={}); ok(t + "second again", d.go("after", "second") == 0, d); again = [c[2] for c in d.calls()[k:] if c[0] == "real_in.py" and c[1] == "PRICE"]; first = next(p for p in N if second.get(p, "same") != "same"); ok(t + f"only the prices not done {again}", again == list(N[N.index(first):]), d); both = True
-        for x in ("versus", "row33", "chance", "list", "counts"): d.go("after", x)
-        ok(t + "shown only when both agree", all(bool(x) == both for x in (called("pick_note.py", "list"), called("pick_note.py", "chance"), called("versus_row.py"), called("row33_note.py"))) and [c[4] for c in called("real_in.py", "counts")] == (list(N) if both else []), d); ok(t + "still one run", len(d.runs()) == 1, d)
+        for x in ("versus", "row33", "rows", "chance", "list", "counts"): d.go("after", x)
+        ok(t + "shown only when both agree", all(bool(x) == both for x in (called("pick_note.py", "list"), called("pick_note.py", "chance"), called("versus_row.py"), called("row33_note.py"), called("row_answers.py", "draft", d.T + "/probe_r29/ga1_gold"))) and [c[4] for c in called("real_in.py", "counts")] == (list(N) if both else []), d); ok(t + "still one run", len(d.runs()) == 1, d)
     def small():
         d = Day(root); d.go("open"); d.go("after", "cmp"); d.go("after", "second", env=dict(WALKS="99")); ok("number of processes of the second program is the one in the script", [c[2] for c in d.calls() if c[:2] == ["real_in.py", "WALKS"]] == ["4"] * 3, d)
         d = Day(root, lambda x: x.replace("ROOM=1\n", "ROOM=999999999\n")); d.go("open"); d.go("after", "cmp"); ok("second refused without disk", d.go("after", "second") == 1 and "disk" in d.out and not [c for c in d.calls() if c[0] == "real_in.py"], d)
