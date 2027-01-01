@@ -3,10 +3,10 @@
 #   open_day.sh power            smallest profit each row can show, for Win to see          then write ga1_told_power.txt
 #   open_day.sh freeze           writes freeze.json                                         then commit, engineer, GA-1.json, and ga1_told_open.txt
 #   open_day.sh open             every condition, then the gold result, once
-#   open_day.sh after [step]     no step = what is there and what comes next · steps: redo cmp second versus row33 thin <1-5> chance list
+#   open_day.sh after [step]     no step = what is there and what comes next · steps: redo cmp second versus row33 counts thin <1-5> chance list
 # Long steps are started with:  setsid -f sh open_day.sh <command> < /dev/null > <a new log file> 2>&1
 # It never repeats a step by itself and never ends a program. ga1_told_*.txt: first line "sha <sha256 of ga1_power.md or freeze.json>", then the time and the text sent to Win.
-T=/home/dev-ai/trellis-test; FLOOR=20000; TICK=60; MEM=/proc/meminfo; MODEL=5b055960
+T=/home/dev-ai/trellis-test; FLOOR=20000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960
 [ "$OPEN_DAY" = 1 ] || exec env -i OPEN_DAY=1 HOME="$HOME" PATH="$PATH" sh "$0" "$@"          # nothing set by hand in the shell reaches the programs
 C=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 . "$T/probe_in4/env.sh" || exit 1
@@ -36,18 +36,19 @@ ready() {
   m=$(ram); [ "${m:-0}" -ge "$FLOOR" ] || stop "free memory ${m:-unknown} MB, needs $FLOOR"                                                     #g:ram
 }
 watched() {                                                                     # runs a program and writes free memory every minute beside it
-  ( while [ ! -e "$DONE" ] && [ -d "/proc/$$" ]; do echo "$(date '+%F %T') $(ram)" >> "$P/ga1_ram.txt"; sleep "$TICK"; done; rm -f "$DONE" ) &
-  "$@"; r=$?; : > "$DONE"; return $r
+  ( n=$TICK; while [ ! -e "$DONE" ] && [ -d "/proc/$$" ]; do [ "$n" -lt "$TICK" ] || { echo "$(date '+%F %T') $CMD $STEP $(ram)" >> "$P/ga1_ram.txt"; n=0; }; sleep "$NAP"; n=$((n + 1)); done ) & w=$!
+  "$@"; r=$?; : > "$DONE"; wait "$w"; rm -f "$DONE"; return $r                  # the writer has ended, so the next step does not take it for other work
 }
 ask() { $Y -c "import sys; sys.path.insert(0, 'Scripts'); import ga1_open as G; $1" "$O"; }
 lost() { ask "[print(n, x) for n, x in G.missing(sys.argv[1])]"; }
 state() {
   [ -d "$O" ] || { [ -e "$ONCE.log" ] && { say "the single permission was used but there is no result folder: find the cause in $ONCE.out, do not start again"; return 2; }; say "not opened yet"; return 2; }
+  [ -s "$O/start.json" ] || { say "the result folder has no start.json: it ended before any price was read, find the cause in $ONCE.out"; return 2; }
   L=$(lost) || { say "what is missing cannot be read: nothing may go on"; return 2; }
   [ -n "$L" ] && { say "missing:"; echo "$L"; say "next: open_day.sh after redo (the same part failing again = that part has no answer yet)"; return 3; }
   if [ -z "$(ls "$O"/report.md "$O"/redo_*/report.md 2>/dev/null)" ]; then say "every result is there but no report.md: write it from the files with ga1_open.report(<folder>, to=<new file>)"; fi
   for s in cmp second; do [ -e "$A/$s.ok" ] || { say "next: open_day.sh after $s"; return 0; }; done
-  say "both independent calculations agree: versus row33 thin chance list may run"
+  say "both independent calculations agree: versus row33 counts thin chance list may run"
 }
 tables() { L=$(lost) || stop "what is missing cannot be read"; ! echo "$L" | grep -q "ตารางหลัก" || stop "a main table is missing: after redo first"; }
 need() { [ -e "$A/$1.ok" ] || stop "$1 has not agreed yet"; }
@@ -90,7 +91,7 @@ after)
     [ ! -e "$A/cmp.ok" ] || stop "has agreed already"
     tables; ready "$@"
     for n in ฐาน:4132.477 ต่ำ25:3099.35775 สูง25:5165.59625; do
-      (cd Research/need_accuracy/r29 && R29_PRICE=${n#*:} $Y ../r29_second/verdict_cmp.py runs "$O" "${n%%:*}" "" slip.csv "$@") > "$W.${n%%:*}" 2>&1; r=$?
+      (cd Research/need_accuracy/r29 && export R29_PRICE=${n#*:} && watched $Y ../r29_second/verdict_cmp.py runs "$O" "${n%%:*}" "" slip.csv "$@") > "$W.${n%%:*}" 2>&1; r=$?
       [ $r = 0 ] && grep -q "^COMPARE SAME" "$W.${n%%:*}" || stop "verdicts differ at ${n%%:*}, exit $r, see $W.${n%%:*}"                       #g:cmp
     done
     ls "$W".* > "$A/cmp.ok"; note "three prices agree";;
@@ -98,7 +99,7 @@ after)
     [ ! -e "$A/second.ok" ] || stop "has agreed already"
     need cmp; ready "$@"
     for n in ฐาน:4132.477 ต่ำ25:3099.35775 สูง25:5165.59625; do
-      (cd Research/need_accuracy/r29 && R29_PRICE=${n#*:} $Y ../r29_second/real_in.py all "$@" "$O" "${n%%:*}" "$W.${n%%:*}.d") > "$W.${n%%:*}" 2>&1; r=$?
+      (cd Research/need_accuracy/r29 && export R29_PRICE=${n#*:} && watched $Y ../r29_second/real_in.py all "$@" "$O" "${n%%:*}" "$W.${n%%:*}.d") > "$W.${n%%:*}" 2>&1; r=$?
       [ $r = 0 ] && grep -q "^SECOND SAME" "$W.${n%%:*}" || stop "trades differ at ${n%%:*}, exit $r, see $W.${n%%:*}"                         #g:second
     done
     ls "$W".* > "$A/second.ok"; note "three prices agree";;
@@ -110,6 +111,9 @@ after)
     need cmp; need second
     H=$(ask "print(G.home(sys.argv[1], 'ฐาน'))") || stop "the folder of the base price cannot be found"
     (cd Research/need_accuracy/r29 && R29_PRICE=4132.477 $Y ../r29_second/row33_note.py "$H" "$@") > "$W"; r=$?; cat "$W"; note "exit $r"; exit $r;;
+  counts)
+    need cmp; need second
+    for n in ฐาน ต่ำ25 สูง25; do D=$(ls -d "$A"/second_*."$n".d | tail -1); $Y $S/real_in.py counts "$D" "$O" "$n" >> "$W" || stop "counts at $n, see $W"; done; cat "$W"; note "counted";;
   thin)
     case "$ROUND" in [1-5]) ;; *) stop "thin needs a round 1 to 5";; esac
     need cmp
