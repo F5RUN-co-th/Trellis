@@ -39,13 +39,13 @@
 
 **ไฟล์ที่ใช้ตัดสินหลังเปิด ต้องอยู่ใน `files` ของ `Plan/reviews/GA-1.json` ด้วย (MB-347):** `r29_worth_plan.md`, `r29_math.md`, `r29_before_open.md`, `r29_plan.md`, `r30_stronger_plan.md`, `r31_exam_order.md` และใน `r29_second/`: `pick_note.py`, `versus_row.py`, `verdict_cmp.py`, `judge_s.py`, `row33_note.py`, `open_day.sh`, `blind.py`, `blind_s.py`, `years_blind.py`, `real_in.py` (รายการจริงมาจาก `review_draft.py list`) · รัน `review_gate.py check` ซ้ำก่อนใช้โปรแกรมเหล่านี้กับผลทอง ต่าง = หยุด
 
-**ลำดับของวันตรึง (ห้ามสลับ · ด่าน `review_gate.py` ต้องเห็น `freeze.json` ในรายการที่ Engineer ตรวจ):** `power` ให้วินเห็น → จดงบ → `freeze` และ commit → Engineer ตรวจรอบสุดท้ายพร้อม sha ของทุกไฟล์รวม `freeze.json` → commit `Plan/reviews/GA-1.json` → `review_gate.py check` → `cmp` → ตรวจ RAM → แจ้งวิน → `run`
+**ลำดับของวันตรึง (ห้ามสลับ · ด่าน `review_gate.py` ต้องเห็น `freeze.json` ในรายการที่ Engineer ตรวจ):** `power` ให้วินเห็น → จดงบ → `freeze` และ commit → Engineer ตรวจรอบสุดท้ายพร้อม sha ของทุกไฟล์รวม `freeze.json` → commit `Plan/reviews/GA-1.json` → แจ้งวิน → `open_day.sh open` ซึ่งทำ `review_gate.py check`, `cmp`, ตรวจ RAM และ `run` ตามลำดับเอง
 
 ### คำสั่งของวันเปิด
 ที่เดียวของคำสั่ง ค่า และด่านก่อนเปิด = `Research/need_accuracy/r29_second/open_day.sh` (ทดสอบด้วย `test_open_day.py`) · ห้ามเรียก `review_gate.py run` หรือ `ga1_open.py test` ตรง และห้ามพิมพ์คำสั่งจากความจำ · เริ่มด้วย `setsid -f` จาก clone ที่ตรึงบน .19
 - `open_day.sh power` → วินเห็น → `open_day.sh freeze` → commit → Engineer → `GA-1.json` → แจ้งวิน → `open_day.sh open`
 - `open_day.sh after` บอกว่ามีอะไรแล้ว ขาดอะไร ขั้นถัดไปคืออะไร · ทำทีละขั้น: `redo`, `cmp`, `second`, `versus`, `row33`, `counts`, `thin 1` ถึง `thin 5`, `chance`, `list`
-- ก่อน `second` ตรงครบสามราคา ห้ามเปิดไฟล์ `pick_*.json` ที่ `thin` เขียน เพราะมีชื่อสูตร
+- ก่อน `second` ตรงครบสามราคา ห้ามเปิด `report.md`, `table.csv`, `trades.csv`, `systems.json`, `maths.txt`, log ของการเปิด และ `pick_*.json` เพราะมีชื่อสูตรหรือกำไรที่ยังไม่ได้ตรวจซ้ำ · ดูได้เฉพาะ exit และคำว่าตรงหรือไม่ตรง
 
 - เส้น RAM 20 GB (`FLOOR` ใน `open_day.sh`) ใช้กับทุกขั้นที่คำนวณหนัก ตั้งใหม่จาก RAM ที่ลดลงจริงเมื่อ `st165` จบ (V8-04)
 - เครื่องดับหลังราคาสุดท้ายจบแต่ก่อนเขียน `report.md`: เรียก `ga1_open.report(<ผล>, to=<ไฟล์ใหม่>)` จาก clone ที่ตรึง อ่านไฟล์อย่างเดียว · ใช้ `report.md` ตัวล่าสุด (V8-05)
