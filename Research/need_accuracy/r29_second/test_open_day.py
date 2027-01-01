@@ -128,8 +128,7 @@ def main(root):
             if d.go("after") != 3: break
             d.go("after", "redo")
         seen = [c[8:] for c in called("ga1_open.py", "redo")]; want = []
-        for p in N:
-            q = [x for m, x in lost if m == p]; want += [[p, "ตารางหลัก"]] * ("ตารางหลัก" in q) + ([[p, ",".join(x for x in q if x != "ตารางหลัก")]] if set(q) - {"ตารางหลัก"} else [])
+        want = [[p, "ตารางหลัก"] for p in N if [p, "ตารางหลัก"] in lost] + [[p, ",".join(q)] for p in N for q in [[x for m, x in lost if m == p and x != "ตารางหลัก"]] if q]
         ok(t + f"redo in the right order {seen}", seen == want, d); ok(t + "redo refused when nothing is missing", d.go("after", "redo") == 1, d)
         r = d.go("after", "cmp"); good = all(v == "same" for v in cmp.values()); ok(t + "cmp", (r == 0) == good and os.path.exists(d.T + "/probe_r29/ga1_after/cmp.ok") == good, d)
         pr = [c[2:] for c in d.calls() if c[0] == "verdict_cmp.py" and c[1] == "PRICE"]; ok(t + "price of each folder", pr == [["ฐาน", "4132.477", "r29"], ["ต่ำ25", "3099.35775", "r29"], ["สูง25", "5165.59625", "r29"]][:len(pr)] and (len(pr) == 3 or not good), d)
@@ -144,6 +143,10 @@ def main(root):
         d = Day(root, lambda x: x.replace("ROOM=1\n", "ROOM=999999999\n")); d.go("open"); d.go("after", "cmp"); ok("second refused without disk", d.go("after", "second") == 1 and "disk" in d.out and not [c for c in d.calls() if c[0] == "real_in.py"], d)
         d = Day(root, thin=1); d.go("open"); d.go("after", "cmp"); r = d.go("after", "thin", "2"); ok("thin 1 passed on and explained", r == 1 and "an answer" in d.out, d); k = len(d.calls()); ok("round 6 refused", d.go("after", "thin", "6") == 1 and d.go("after", "thin") == 1, d)
         d.w("probe_de2/gate_aug03/m1_aug03.csv", "y"); ok("other model bars refused", d.go("after", "thin", "1") == 1 and not [c for c in d.calls()[k:] if c[0] == "pick_note.py"], d); d.set(check=1); ok("changed file after opening refused", d.go("after", "second") == 1, d)
+        d = Day(root, lost=[["ฐาน", "exit"], ["ฐาน", "scale"], ["สูง25", "ตารางหลัก"], ["สูง25", "exit"]]); d.go("open"); did = lambda: [c[8:] for c in d.calls() if c[:2] == ["ga1_open.py", "redo"]]
+        for a in (("ฐาน", "first"), ("ฐาน", "ตารางหลัก"), ("ต่ำ25", "exit"), ("ฐาน",), ("ฐาน", "parts"), ("สูง25", "exit")): ok(f"named part refused {a}", d.go("after", "redo", *a) == 1 and not did(), d)
+        d.go("after", "redo", "ฐาน", "scale"); ok("named part done alone", did() == [["ฐาน", "scale"]], d); d.go("after", "redo", "สูง25", "ตารางหลัก"); ok("named table", did()[1:] == [["สูง25", "ตารางหลัก"]], d)
+        ok("same part again refused", d.go("after", "redo", "ฐาน", "scale") == 1 and len(did()) == 2, d)
         d = Day(root, lost=[["ฐาน", "exit"]], redo="fails"); d.go("open"); d.go("after", "redo"); ok("failed redo is not repeated by itself", len([c for c in d.calls() if c[1] == "redo"]) == 1 and "missing" in d.out, d); d.w("mem", "MemAvailable: 9000000 kB\n"); d.go("after", "redo"); ok("redo waits for memory", len([c for c in d.calls() if c[1] == "redo"]) == 1, d)
     def mutant2(k, x):
         d = Day(root, drop(k), **({"cmp": {"ต่ำ25": "differs"}} if k == "cmp" else {"second": {"ฐาน": "differs"}} if k == "second" else {})); d.go("open"); d.go("after", "cmp"); k != "list" and d.go("after", "second")
@@ -151,7 +154,7 @@ def main(root):
         if k == "model": d.w("probe_de2/gate_aug03/m1_aug03.csv", "y")
         d.go("after", *x); ok(f"guard {k} taken out is noticed", any(c[0] == "pick_note.py" for c in d.calls()), d)
     TAB = "ตารางหลัก"; J = [(clean,), (twice,), (before,), (small,), *((fault, k, i) for k in FAULT for i in range(len(FAULT[k]))), *((fault, a, 0, b) for a, b in itertools.combinations(FAULT, 2) if {a, b} != {"toldopen", "freeze"}), *((mutant, k) for k in FAULT), *((ends, r, m) for r in (0, 1, 3, 9, -9, "none") for m in ("full", "part", "nothing", "empty")),
-         *((after, l, {}, {}) for l in ([], [[N[0], TAB], [N[0], "exit"], [N[1], TAB], [N[1], "exit"]], [[N[1], TAB], [N[0], "first"]], [[N[2], "exit"], [N[2], "scale"]], "broken")), *((after, [], {p: w}, {}) for p in N for w in ("differs", "fails", "quiet")), *((after, [], {}, {p: w}) for p in N for w in ("differs", "quiet")), *((mutant2, k, x) for k, x in (("cmp", ("thin", "1")), ("second", ("list",)), ("list", ("list",)), ("model", ("thin", "1")), ("aftercheck", ("list",))))]
+         *((after, l, {}, {}) for l in ([], [[N[0], TAB], [N[0], "exit"], [N[1], TAB], [N[1], "exit"]], [[N[1], TAB], [N[0], "first"]], [[N[2], "exit"], [N[2], "scale"]], [[N[0], "exit"], [N[0], "force"], [N[1], "scale"], [N[2], TAB], [N[2], "exit"]], "broken")), *((after, [], {p: w}, {}) for p in N for w in ("differs", "fails", "quiet")), *((after, [], {}, {p: w}) for p in N for w in ("differs", "quiet")), *((mutant2, k, x) for k, x in (("cmp", ("thin", "1")), ("second", ("list",)), ("list", ("list",)), ("model", ("thin", "1")), ("aftercheck", ("list",))))]
     with cf.ThreadPoolExecutor(int(os.environ.get("JOBS", 3))) as ex:
         for f, j in [(ex.submit(*j), j) for j in J]:
             try: f.result()

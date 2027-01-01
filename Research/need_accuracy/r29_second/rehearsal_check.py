@@ -1,6 +1,7 @@
 """rehearsal_check.py: the seven conditions of r29_false_find_plan.md 8.2.1, read from the files of the rehearsal. Used once, before freeze; not used after gold is opened.
 usage, from the top of the clone that ran the rehearsal:
   python <this file> <rehearsal folder> <log folder of the last queue> <log folder of the first run> <clone that will be frozen>
+  python <this file> data <start.json of the rehearsal> <freeze.json>      after freeze, before the opening: exit 0 only when every data file is the same one
   python <this file> --selftest
 One line per condition with its numbers. A file that cannot be read = that condition is not met. Exit 0 only when all seven are met."""
 import csv, glob, json, os, re, subprocess, sys
@@ -24,6 +25,12 @@ RULES = (one, two, three, four, five, six, seven)
 
 
 def differ(was, now): return sorted(f"{k}: {n}" for k in now for n in ({n for n in {*was[k], *now[k]} if was[k].get(n) != now[k].get(n) and not (k == "code" and n in KNOWN and now[k].get(n) == KNOWN[n])} if isinstance(now[k], dict) else {"value"} if was[k] != now[k] else ()))
+
+
+def same_data(start, freeze):
+    was, now = start["state"]["data"], freeze["data"]
+    if not was or not now: return ["no list of data files"]
+    return sorted(k for k in {*was, *now} if was.get(k) != now.get(k))
 
 
 def verdicts(x):
@@ -81,6 +88,8 @@ def selftest():
     if differ(dict(code=dict(a=1, b=2), price=1, data={}), dict(code=dict(a=1, b=3, c=1), price=2)) != ["code: b", "code: c", "price: value"]: bad.append("differ")
     f = next(iter(KNOWN))
     if differ(dict(code={f: "old"}), dict(code={f: KNOWN[f]})) or not differ(dict(code={f: "old"}), dict(code={f: "other"})): bad.append("known difference")
+    D = dict(a="1", b="2"); got = [same_data(dict(state=dict(data=D)), dict(data=x)) for x in (dict(D), dict(a="1", b="3"), dict(a="1"), dict(D, c="4"), {})]
+    if got != [[], ["b"], ["b"], ["c"], ["no list of data files"]]: bad.append(("data files", got))
     class Stops(dict):
         def __missing__(s, k): raise SystemExit("STOP")
     ok("โปรแกรมหลักสั่งหยุด", Stops({k: v for k, v in good.items() if k != "choices"}), [4]); print("SELFTEST", "FAIL" if bad else "PASS", *bad); return bool(bad)
@@ -88,5 +97,7 @@ def selftest():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--selftest"]: sys.exit(selftest())
+    if len(sys.argv) == 4 and sys.argv[1] == "data":
+        bad = same_data(*(json.load(open(p, encoding="utf-8")) for p in sys.argv[2:])); print("DATA", f"DIFFERENT {bad}" if bad else "SAME"); sys.exit(bool(bad))
     if len(sys.argv) != 5: print(__doc__); sys.exit(2)
     V = verdicts(Files(*map(os.path.abspath, sys.argv[1:]))); print("\n".join(t for _, t in V)); print("REHEARSAL", "PASS 7/7" if all(g for g, _ in V) else f"NOT PASSED {sum(g for g, _ in V)}/7"); sys.exit(not all(g for g, _ in V))

@@ -3,7 +3,7 @@
 #   open_day.sh power            smallest profit each row can show, for Win to see          then write ga1_told_power.txt
 #   open_day.sh freeze           writes freeze.json                                         then commit, engineer, GA-1.json, and ga1_told_open.txt
 #   open_day.sh open             every condition, then the gold result, once
-#   open_day.sh after [step]     no step = what is there and what comes next · steps: redo cmp second versus row33 counts rows thin <1-5> chance list
+#   open_day.sh after [step]     no step = what is there and what comes next · steps: redo [<price> <part>] cmp second versus row33 counts rows thin <1-5> chance list
 # Long steps are started with:  setsid -f sh open_day.sh <command> < /dev/null > <a new log file> 2>&1
 # It never repeats a step by itself and never ends a program. ga1_told_*.txt: first line "sha <sha256 of ga1_power.md or freeze.json>", then the time and the text sent to Win.
 T=/home/dev-ai/trellis-test; FLOOR=20000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960; ROOM=20000
@@ -12,7 +12,7 @@ C=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 . "$T/probe_in4/env.sh" || exit 1
 export GA1_WALKS=4 WALKS=4; cd "$C" || exit 1
 P=$T/probe_r29; O=$P/ga1_gold; A=$P/ga1_after; S=Research/need_accuracy/r29_second; F=Research/need_accuracy/r29/freeze.json; Y="nice -n 19 $T/python/bin/python3.11 -B"; ONCE=$T/test_once/trellis-010_card_ga1_all_open_rows
-CMD=$1; STEP=$2; ROUND=$3; DONE=$P/ga1_ram.$$.done
+CMD=$1; STEP=$2; ROUND=$3; PART=$4; DONE=$P/ga1_ram.$$.done
 set -- "$M1" "$P/dataC" "$FX" "$T/probe_sv1/real/ag.npz" "$T/probe_ct1/data/cot_gold.csv"
 say() { echo "$(date '+%F %T') $*"; }
 stop() { say "STOP $*"; [ -d "$P" ] && echo "$(date '+%F %T') $CMD $STEP $ROUND STOP $*" >> "$P/ga1_steps.log"; exit 1; }
@@ -83,8 +83,14 @@ after)
   case "$STEP" in
   redo)
     L=$(lost) || stop "what is missing cannot be read"; [ -n "$L" ] || stop "nothing is missing"
-    for n in ฐาน ต่ำ25 สูง25; do X=$(echo "$L" | awk -v n="$n" '$1 == n {print $2}'); [ -n "$X" ] && break; done          # base price first
-    case "$X" in *ตารางหลัก*) X=ตารางหลัก;; *) X=$(echo "$X" | paste -sd, -);; esac
+    missed() { echo "$L" | awk -v n="$1" -v k="$2" '$1 == n && (k == "parts" ? $2 != "ตารางหลัก" : $2 == k) {print $2}'; }
+    if [ -n "$ROUND$PART" ]; then                                                # one named part, only when it is missing and its main table is there
+      n=$ROUND; X=$(missed "$n" "$PART"); [ -n "$X" ] && [ "$PART" != parts ] || stop "not a missing part: $ROUND $PART"
+      [ "$X" = ตารางหลัก ] || [ -z "$(missed "$n" ตารางหลัก)" ] || stop "the main table of $n comes first"
+    else                                                                         # every main table before any part, because the other steps wait for the tables · base price first
+      for k in ตารางหลัก parts; do for n in ฐาน ต่ำ25 สูง25; do X=$(missed "$n" "$k"); [ -z "$X" ] || break 2; done; done
+      [ -n "$X" ] || stop "what is missing has an unknown price: $L"; X=$(echo "$X" | paste -sd, -)
+    fi
     ready "$@"; note "redo $n $X"
     watched $Y Scripts/ga1_open.py redo "$@" "$O" "$n" "$X"; note "exit $?"; state; exit $?;;
   cmp)
@@ -97,9 +103,10 @@ after)
     ls "$W".* > "$A/cmp.ok"; note "three prices agree";;
   second)
     [ ! -e "$A/second.ok" ] || stop "has agreed already"
-    need cmp; ready "$@"; [ "$(df -Pm "$P" | awk 'NR==2 {print $4}')" -ge "$ROOM" ] || stop "this step writes large files and needs $ROOM MB of disk"
+    need cmp; ready "$@"
     for n in ฐาน:4132.477 ต่ำ25:3099.35775 สูง25:5165.59625; do
       [ ! -e "$A/second.${n%%:*}.done" ] || continue                             # this price has agreed before; a stop at a later price does not repeat it
+      [ "$(df -Pm "$P" | awk 'NR==2 {print $4}')" -ge "$ROOM" ] || stop "this step writes large files and needs $ROOM MB of disk before ${n%%:*}"
       (cd Research/need_accuracy/r29 && export R29_PRICE=${n#*:} && watched $Y ../r29_second/real_in.py all "$@" "$O" "${n%%:*}" "$W.${n%%:*}.d") > "$W.${n%%:*}" 2>&1; r=$?
       [ $r = 0 ] && grep -q "^SECOND SAME" "$W.${n%%:*}" || stop "trades differ at ${n%%:*}, exit $r, see $W.${n%%:*}"                         #g:second
       echo "$W.${n%%:*}" > "$A/second.${n%%:*}.done"
