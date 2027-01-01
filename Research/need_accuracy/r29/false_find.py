@@ -169,7 +169,7 @@ def main(a):
 
 
 # ---------- อ่านผล ----------
-OLD, NEW, LAST, ROW33, KEPT = "28c03d6d581f147f", "a034b0e6ebd628b9", "b087fd8af07a114a", "6f773734e658d8fe", ("null_I", "plant_trail", "plant_flip")      # แผน 8.16: แก้เฉพาะแถว 225 และ 331 ซึ่งสามชุดนี้ไม่เรียก ผลของโค้ดเดิมจึงใช้ต่อได้ เฉพาะลายนิ้วมือสองค่านี้ และหลังพิสูจน์ว่าตัวเลขดิบเท่ากัน · แผน 8.19: LAST แก้เฉพาะวิธีเรียนแถว 033 ซึ่งด่านไม่เรียก ทุกชุดจึงใช้ผลของ NEW ต่อได้ · แผน 8.21: ROW33 แก้เฉพาะ r33 และ passed ซึ่งด่านไม่เรียก
+OLD, NEW, LAST, ROW33, KEPT = "28c03d6d581f147f", "a034b0e6ebd628b9", "b087fd8af07a114a", "357dcdc4838c1f30", ("null_I", "plant_trail", "plant_flip")      # แผน 8.16: แก้เฉพาะแถว 225 และ 331 ซึ่งสามชุดนี้ไม่เรียก ผลของโค้ดเดิมจึงใช้ต่อได้ เฉพาะลายนิ้วมือสองค่านี้ และหลังพิสูจน์ว่าตัวเลขดิบเท่ากัน · แผน 8.19: LAST แก้เฉพาะวิธีเรียนแถว 033 ซึ่งด่านไม่เรียก ทุกชุดจึงใช้ผลของ NEW ต่อได้ · แผน 8.21: ROW33 แก้เฉพาะ r33 และ passed ซึ่งด่านไม่เรียก
 
 
 def over(X):
@@ -251,7 +251,7 @@ def judged():
 
 
 def selftest():
-    g = np.random.default_rng(3); n = FULL["O"] + R.PRIOR["O"]; assert FULL["I"] == 5442, FULL
+    g = np.random.default_rng(3); n = FULL["O"] + R.PRIOR["O"]; assert FULL["I"] == 5442, FULL; assert START in (OLD, NEW, LAST, ROW33), f"โค้ด {START} ไม่ใช่รุ่นที่แผนรับ judge จะหยุดกับผลของรุ่นก่อน"
     def fake(scale, m=400, k=600): return [dict(report=False, days=200, se=1., gross=float(z), net=0., lo39=-9., pool="O", id=0, name="c", way="ตาม", crit=R.crit("O", FULL["O"], 199)) for z in stats.t.rvs(199, size=k, random_state=g) * scale]
     good = [count(fake(1.), {0: "plain"}) for _ in range(200)]; T = over(good); assert not [x for x in T if x[4] is not None and x[4] > 1.5] and abs(T[0][3] / T[0][2] - 1) < .1, T
     bad = [count(fake(1.4), {0: "plain"}) for _ in range(60)]; assert [x for x in over(bad) if x[4] is not None and x[4] > 1.5]; assert over(good[:1])[2][4] is None                                                # กลุ่มที่ควรได้ไม่ถึง 10 ครั้ง = ตัดสินไม่ได้
