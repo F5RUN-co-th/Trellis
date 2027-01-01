@@ -18,11 +18,21 @@ PICK = {46: ("ออก 16:50 นิวยอร์ก", CLOSE, 4), 47: ("ถื
 TEXT = {20: ("habit",), 105: ("habit",), 283: ("force", "exit"), 295: ("force", "exit"), 301: ("force", "exit"), 310: ("guard40",), 311: ("guard1",), 315: ("hidden",), 333: ("scale",), 294: ("first",), 321: ("slope",)}      # parts of maths.txt
 KIND = {**{n: "ต่างกัน" for n in (56, 57, 66, 189)}, **{n: "แรงขึ้นไหม" for n in (251, 290, 299, 300, 304)}, **{n: "แรงเท่าไร" for n in (45, 90, 298, 309, 316, 328)}, **{n: "ดีขึ้น แต่ไม่มีช่องเทียบ" for n in (237, 313)}, **{n: "วิธีใช้สัญญาณ" for n in (340, 341)}}
 MODE = {340: "สลับ", 341: "ถือต่อ"}
-NOTE = {33: "อ่านคู่กับผลของ row33_note.py", 285: "ครึ่งแรกของคำถาม (คึกคักไหม) ใช้คำตอบเดิม", 303: "ยังไม่ทดสอบว่าดีกว่าทุก 5 นาทีไหม", 307: "ข้อมูลราว 14 เดือน", 299: "ถือนานไม่เท่ากันระหว่างสองแบบ", **{n: "วิธีเรียนจับแนวโน้มที่ฝังในราคาจำลองได้บางขนาดเท่านั้น (สมุดแถว 344)" for n in (232, 255, 277, 298)}}
-NOTE[33] += " · " + NOTE[232]; NOTE[255] += " · ช่อง causal = สัมพันธ์บางส่วนกับเครื่องหมายคงที่ ไม่ใช่ PCMCI เต็ม"
-NOTE.update({275: "เกณฑ์นี้ให้คำว่ามีกำไรจริงไม่ได้ เพราะทุกไม้อยู่ในชั่วโมงแรกของสัปดาห์ซึ่งเกณฑ์ไม่นับ", 45: "ไม่ได้วัดว่าความสัมพันธ์กลับข้างอยู่นานเท่าไร วัดผลของกติกาที่ใช้เครื่องหมายช่วงล่าสุด", 90: "ไม่ได้วัดว่ากลับทิศตามยุคไหม วัดผลของกติกาที่ใช้เครื่องหมาย 250 วันล่าสุด", 310: "ห้ามใช้คำว่าพิสูจน์แล้วของข้อนี้เป็นคำตอบ", 333: "ห้ามใช้ขอบสุทธิของไม้เดิมเป็นคำตอบ", **{n: "ห้ามใช้ขอบสุทธิของไม้เดิมเป็นคำตอบ" for n in (283, 295, 301)}})
+NOTES = 18                                                                       # lines of table ช 11 of the rules
 asked = lambda r: r["same"] == "True" or int(r["row"]) in FORTY                     # the question came from gold of the same years (label of defs.py, and the 40 cells of r29_worth_plan.md section 12.2)
 num, size = V.num, lambda r: V.num(r, "gross") / V.num(r, "sd"); stop = lambda t: (_ for _ in ()).throw(SystemExit("STOP " + t)); sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest(); cash = lambda x: f"${x:+.2f}" if x < 0 or abs(x) >= .005 else "$0.00"
+
+
+def notes(text=None):
+    """table ช 11 of the rules: {row: sentences that go with its answer whatever the result}"""
+    s = (text or open(RULES, encoding="utf-8").read()).split("11. **ตารางข้อความคู่ผล**")[1]; T = re.findall(r"^\| ([\d, ]+) \| (.+?) \| (.+?) \|\s*$", s, re.M); out = {}
+    if len(T) != NOTES: stop(f"ตารางข้อความคู่ผลมี {len(T)} บรรทัด ต้องเป็น {NOTES}")
+    for a, t, _ in T: [out.setdefault(int(n), []).append(t) for n in a.split(",")]
+    return {n: " · ".join(v) for n, v in out.items()}
+
+
+NOTE = notes(); SEEN = "ขั้นถัดไป: ใช้เป็นสูตรเดี่ยวในข้อสอบปี 2021–2026 ไม่ได้ เพราะคำถามเคยเห็นทองปี 2021 ขึ้นไป"; BLIND = "อัตราที่โปรแกรมบอกว่ามีกำไรทั้งที่ไม่มี ของวิธีเรียนไม่ได้วัดตรง"
+learned = lambda n: any(n in d["rows"] for d in F.B) or any(n in d["rows"] and d.get("side") == "learn" for d in F.A)
 
 
 def untested(text=None):
@@ -79,10 +89,12 @@ def profit(L, other=None):
     if top is not None and not math.isfinite(top): stop(f"ขอบบนว่าง: {M[0]['name']}")
     if not win and top is not None: T.append(f"ถ้ามีกำไร ไม่เกิน ${math.ceil(top * 100 - 1e-9) / 100:.2f} ต่อไม้ (ขอบบนสูงสุดที่ต้นทุน $0.28)" if top > 0 else "กติกาที่รันไม่มีกำไรที่ต้นทุน $0.28 แต่วิธีนี้ไม่ไวพอ จึงไม่ปิดคำถาม" if get(INS) else "ไม่มีกำไรที่ต้นทุน $0.28")
     if get(FEW): d = [int(r["days"]) for r in get(FEW)]; T.append(f"วัดไม่ได้ {len(d)} บรรทัดเพราะมีไม้ {min(d)}–{max(d)} วัน")
-    if get(REAL): steps.append("ขั้นถัดไป: กติกาเลือกระบบ r29_worth_plan.md §12 แล้วข้อสอบปี 2021–2026 ที่วินเป็นผู้สั่ง")
+    if win and int(M[0]["row"]) in F.SEEN21: steps.append(SEEN)
+    elif get(REAL): steps.append("ขั้นถัดไป: กติกาเลือกระบบ r29_worth_plan.md §12 แล้วข้อสอบปี 2021–2026 ที่วินเป็นผู้สั่ง")
     if get(SAME): steps.append("ขั้นถัดไป: ต้องวัดกับปีที่คำถามไม่ได้มาจาก")
     slow = [r for r in get(UNK) if num(r, "lo39") > 0]; dim = [r for r in get(UNK) if not num(r, "lo39") > 0]
-    if slow: T.append(f"มีกำไรเมื่อเข้าตรงเวลา แต่หายเมื่อเข้าช้า 1 นาที {len(slow)} บรรทัด: " + " / ".join(f"{r['name']} {r['way']} ตรงเวลา {cash(num(r, 'net'))} ช้า {cash(num(r, 'late1'))}" for r in sorted(slow, key=lambda r: -num(r, "lo39"))[:5])); steps.append("ขั้นถัดไป: วัดความช้าจริงของการส่งคำสั่งของ EA กับ Exness")
+    if slow:
+        sec = M[0]["row"] == "285"; T.append(f"มีกำไรเมื่อเข้าตรงเวลา แต่หายเมื่อเข้าช้า{' (วินาทีที่ 8 แทนวินาทีที่ 3)' if sec else ' 1 นาที'} {len(slow)} บรรทัด: " + " / ".join(f"{r['name']} {r['way']} ตรงเวลา {cash(num(r, 'net'))} ช้า {cash(num(r, 'late1'))}" + (f" (วินาทีที่ 5 {cash(num(r, 'sec5'))} · ช้า 1 นาที {cash(num(r, 'late2'))})" if sec else "") for r in sorted(slow, key=lambda r: -num(r, "lo39"))[:5])); steps.append("ขั้นถัดไป: วัดความช้าจริงของการส่งคำสั่งของ EA กับ Exness")
     if M[0]["row"] == "275" and dim: steps.append("ขั้นถัดไป: ต้องใช้เกณฑ์ที่นับชั่วโมงแรกของสัปดาห์ พร้อม spread จริงตอนเปิดสัปดาห์"); dim = []
     if dim:
         need = lambda r: RENT / (num(r, "week") * 365.25 / 7); big = max(dim, key=lambda r: int(r["n"])); steps.append(f"ขั้นถัดไป: บรรทัดที่มีไม้มากสุด {big['name']} {big['way']} เห็นกำไรได้เล็กสุด ${num(big, 'find'):.2f} ต่อไม้ · ต้องได้ ${need(big):.2f} ต่อไม้จึงพอค่าเครื่อง $180 ต่อปี · บรรทัดที่เห็นได้ละเอียดพอ {sum(num(r, 'find') <= need(r) for r in dim)} จาก {len(dim)}")
@@ -146,6 +158,9 @@ def answer(n, R, S=None, other=None, more=None, far=()):
     elif n == 298 or K.startswith("ดีขึ้น"): text = ("" if n == 298 else "ยังไม่ทดสอบความต่างจากตัวเทียบ · ") + f"เรื่องกำไร: {head}{tag} {text}"; head, tag = OPEN, ""
     if n == 285: text = f"ใช้เป็นสัญญาณได้ไหม: {head}{tag} {text}"; head, tag = FOUND, ""
     also = ["กติกาที่ทดสอบ: " + " / ".join(dict.fromkeys(str(d.get("sig") or d.get("how")).replace("|", "/") for d in F.A + F.B if n in d["rows"]))] + [f"ใช้ช่องร่วมกับแถว {', '.join(map(str, x))}" for x in [family(n)[1]] if x] + ([f"ช่องที่ไม่ได้ใช้ตอบแถวนี้ {len(rest)} บรรทัดผล"] if rest else []) + ([NOTE[n]] if n in NOTE else []) + ([f"ยังไม่ทดสอบ: {more[n]}"] if more and n in more else [])
+    if any(word(r) in (REAL, SAME) for r in L) and learned(n): also.append(BLIND)
+    import run29
+    if n in run29.APART: also.append("เฉพาะปีหลังงานต้นทาง ไม่มีขอบความคลาด: " + " / ".join(f"{r['name']} {r['way']} " + ("ไม่มีไม้" if r["apart"] in ("", "nan") else cash(num(r, "apart"))) for r in L))
     return " · ".join([head + tag, text, *also, *steps])
 
 
@@ -178,7 +193,7 @@ def build(out, before):
 
 def draft(out, to, before=BOOK):
     J = build(out, before); J["out"] = os.path.abspath(out); B, _ = book(before)
-    with open(to, "x", encoding="utf-8") as f: f.write("\n".join([f"# ร่างคำตอบ GA-1 · {J['field']}" + ("" if J["gold"] else " · ห้ามใช้กับสมุด"), "", *(f"## แถว {n}: {B[int(n)][0]}\n{z['answer']} · เดิม: {z['old']}\n" for n, z in J["rows"].items()), "# แถวที่คนเขียนคำเองและให้ SE ตรวจ", *(f"## แถว {n}: {B[int(n)][0]}\n{z['text']}\n" for n, z in J["human"].items())]))
+    with open(to, "x", encoding="utf-8") as f: f.write("\n".join([f"# ร่างคำตอบ GA-1 · {J['field']}" + ("" if J["gold"] else " · ห้ามใช้กับสมุด"), "", "ทุกแถว: ต้นทุนของไม้ที่เข้า 18:05 นิวยอร์กอาจต่ำกว่าจริง ตัวที่จะสอบต้องวัดกับ Exness ก่อน", "", *(f"## แถว {n}: {B[int(n)][0]}\n{z['answer']} · เดิม: {z['old']}\n" for n, z in J["rows"].items()), "# แถวที่คนเขียนคำเองและให้ SE ตรวจ", *(f"## แถว {n}: {B[int(n)][0]}\n{z['text']}\n" for n, z in J["human"].items())]))
     json.dump(J, open(to + ".json", "x", encoding="utf-8"), ensure_ascii=False, indent=1); print(f"ร่าง {len(J['rows'])} แถว · คนเขียนเอง {len(J['human'])} แถว · {J['field']}"); return 0
 
 
@@ -222,7 +237,7 @@ def table(out, to, before=BOOK):
 # ---- selftest ----
 def cases(M, R0, full):
     """names of the cases that fail on module M · R0 = lines of a rehearsal, only their names and ways are used"""
-    bad = []; flat = dict(real="ไม่มีกำไรทิศนี้", hi28=-.1, lo39=-1., net=-.5, gross=-.1, se=.02, sd=1., days=900, n=5000, week=10., find=.1, same="", late1="")
+    bad = []; flat = dict(real="ไม่มีกำไรทิศนี้", hi28=-.1, lo39=-1., net=-.5, gross=-.1, se=.02, sd=1., days=900, n=5000, week=10., find=.1, same="", late1="", late2="", sec5="", apart="nan")
     import run29; from scipy import stats; line = {p: str(stats.t.ppf(1 - run29.SHARE[p] / (run29.PRIOR[p] + k) / 2, 899)) for p, k in (("I", 5442), ("O", 557))}
     def mk(rows, *sets):
         L = [{**r, **{k: str(v) for k, v in flat.items()}, "crit": line[r["pool"]]} for r in R0 if int(r["row"]) in rows]
@@ -258,6 +273,9 @@ def cases(M, R0, full):
     same = dict(same="True"); ok("57 พบแต่คำถามมาจากปีเดียวกัน", lambda: st(57, mk([57], ([""], None, same), (lo, "ตาม", strong)), FOUND, M.ASKED)); ok("66 ไม่ติดป้าย", lambda: M.ASKED not in A(66, mk([66], (["สหรัฐ"], "ตาม", strong), (["เอเชีย"], "ตาม", strong)))); ok("48 กำไรจริงแต่เป็นช่องที่ควรติดป้าย", lambda: st(48, mk([48], (["60 นาที"], "ตาม", win)), FOUND, M.ASKED))
     ok("275 เกณฑ์นี้ตอบไม่ได้", lambda: st(275, mk([275], ([""], None, dark)), OPEN, "ชั่วโมงแรกของสัปดาห์ซึ่งเกณฑ์ไม่นับ", "ต้องใช้เกณฑ์ที่นับ", no=("เห็นกำไรได้เล็กสุด",))); ok("causal ไม่ใช่ PCMCI เต็ม", lambda: "ไม่ใช่ PCMCI เต็ม" in A(255, mk([255]))); ok("เป้ากำไรเฉียดเส้น", lambda: st(276, mk([276], (["stop 1%"], "ตาม", dict(win, lo39=.01))), FOUND, "เฉียดเส้น: สูตรมีเป้ากำไร")); ok("ไม่เฉียดไม่ติดป้าย", lambda: st(276, mk([276], (["stop 1%"], "ตาม", win)), FOUND, no=("เฉียดเส้น",)))
     ok("หายเมื่อเข้าช้า", lambda: st(73, mk([73], ([""], "ตาม", dict(dark, lo39=.05, net=.2, late1=-.1, n=9999)), ([""], "สวน", dark)), OPEN, "แต่หายเมื่อเข้าช้า 1 นาที 1 บรรทัด", "ตรงเวลา $+0.20 ช้า $-0.10", "ความช้าจริง", "สวน เห็นกำไรได้เล็กสุด", no=("ตาม เห็นกำไรได้เล็กสุด",))); ok("328 ตอบด้วยแรง", lambda: st(328, mk([328], ([""], None, win)), OPEN, "แรงก่อนต้นทุน:", "เรื่องกำไร: พบ")); ok("45 ตอบด้วยแรง", lambda: st(45, mk([45]), OPEN, "ไม่ได้วัดว่า", "เรื่องกำไร: ไม่พบ"))
+    ok("285 ช้าเป็นวินาที", lambda: st(285, mk([285], (["hold 5$"], "ตาม", dict(dark, lo39=.05, net=.2, late1=-.1, late2=-.2, sec5=.1))), FOUND, "วินาทีที่ 8 แทนวินาทีที่ 3", "วินาทีที่ 5 $+0.10 · ช้า 1 นาที $-0.20", no=("หายเมื่อเข้าช้า 1 นาที",))); ok("67 33 ใช้ข้อสอบไม่ได้", lambda: all(st(n, mk([n], ([""], "ตาม", win)), FOUND, "เคยเห็นทองปี 2021", no=("กติกาเลือกระบบ",)) for n in (67, 33)) and M.SEEN not in A(67, mk([67])))
+    ok("51 ไม่รู้ว่าเรียนเป็น", lambda: all("น้อยเกินจะตัดสิน" in A(n, mk([51, 54], ([""], None, dark))) for n in (51, 52, 53, 54, 55))); ok("วิธีเรียนที่พบ", lambda: M.BLIND in A(54, mk([54], ([""], "ตาม", win))) and M.BLIND not in A(54, mk([54])) and M.BLIND not in A(73, mk([73], ([""], "ตาม", win)))); ok("276 ปีหลังงานต้นทาง", lambda: "เฉพาะปีหลังงานต้นทาง" in A(276, mk([276])) and "$+0.30" in A(276, mk([276], ([""], None, dict(apart=.3)))))
+    T_ = open(M.RULES, encoding="utf-8").read(); ok("225 มีข้อความคู่ผล", lambda: "วันหยุดธนาคารอังกฤษ" in A(225, mk([225]))); ok("ตารางขาดบรรทัด", lambda: halt(lambda: M.notes(re.sub(r"\n\| 307 \|[^\n]*", "", T_))))
     ok("300 304 297 ส่วนที่ยังไม่ทดสอบ", lambda: (lambda u: "ปริมาณ" in u[300] and "สอนซ้ำ" in u[304] and "ช่องว่างใหญ่" in u[297])(M.untested())); ok("341 ขึ้นกับราคาทอง", lambda: st(341, [], FOUND, "ขึ้นกับราคาทอง", S=V_("ช่วยจริง", .2, .3), far=[V_("ช่วยจริง", .2, .3), V_("ไม่ช่วย", .2, .3)]) and st(341, [], FOUND, no=("ขึ้นกับราคาทอง",), S=V_("ช่วยจริง", .2, .3), far=[V_("ช่วยจริง", .2, .3)])); ok("ชื่อกติกาเต็ม", lambda: "กติกาที่ทดสอบ: เปิดสัปดาห์" in A(275, mk([275])))
     return bad
 
@@ -300,12 +318,12 @@ def whole_path(M, R0, src, tmp):
 WRONG = [("มีป้ายมาก่อนกำไรจริง", "win = get(REAL) or get(SAME)", "win = get(SAME) or get(REAL)"), ("ป้ายแทนคำตัดสิน", "    return INS if k == NONE and", "    k = SAME if r.get('same') == 'True' else k\n    return INS if k == NONE and"), ("นับรายงานแรง", "if word(r) != REPORT]; steps", "if True]; steps"), ("ขอบบนของช่องดีสุด", "top = max((num(r, \"hi28\") for r in M if word(r) != FEW), default=None)", "top = num(max((r for r in M if word(r) != FEW), key=lambda r: num(r, 'net')), 'hi28')"), ("ขอบบนนับช่องไม้น้อย", "for r in M if word(r) != FEW), default", "for r in M), default"),
          ("ลืมแถวร่วม", 'n in d["rows"]]; first', 'n == d["rows"][0]]; first'), ("ลืมต้นไม้ 51", "in (51, 54) or", "in (54,) or"), ("ลืมถือ 240", "== 232 and held(240)", "== 232 and held(241)"), ("คำไม่รู้จักผ่าน", 'or stop(f"คำตัดสินที่ไม่รู้จัก', 'or UNK or stop(f"คำตัดสินที่ไม่รู้จัก'), ("68 ใช้ทุกตลาด", 'has(" ทอง "), 6)', 'has("แนวโน้ม"), 30)'), ("47 ใช้ทุกการออก", '47: ("ถือ 60", held(60), 4)', '47: ("ถือ 60", has("47"), 8)'), ("290 ตอบด้วยกำไร", "for n in (251, 290, 299, 300, 304)}", "for n in (251, 299, 300, 304)}"), ("57 ตอบด้วยกำไร", "for n in (56, 57, 66, 189)}", "for n in (56, 66, 189)}"),
          ("57 กลับทิศ", "want = -1 if n == 57 else 1", "want = 1"), ("66 คนละฝั่ง", 'one(66, V.FADE, "ช่วงสหรัฐ")', 'one(66, V.FOLLOW, "ช่วงสหรัฐ")'), ("ตัวคูณของ 12 ประโยค", "def apart(a, b, q=SPLIT)", "def apart(a, b, q=V.Q)"), ("341 ไม่ดูค่าเฉลี่ยของวิธี", "and mean is not None and mean > 0", ""), ("340 ไม่ช่วย = ไม่พบ", "return FOUND if good else OPEN, f\"ระบบ S", "return FOUND if good else NOT if v['say'] == 'ไม่ช่วย' else OPEN, f\"ระบบ S"), ("ใช้บรรทัดไม้น้อยสุด", 'big = max(dim', 'big = min(dim'), ("หยุดที่เหตุแรก", "    if get(INS): steps", "    if get(INS) and not steps: steps"), ("ไม่ตรวจจำนวนบรรทัด", "if want != have: stop", "if False: stop"),
-         ("สมุด: ไม่ดูช่องอื่น", "for k in range(2, len(p)) if", "for k in range(0) if"), ("สมุด: ไม่ดูคำตอบเดิม", 'if q[1] == f"{J[\'rows\'][n][\'answer\']} · เดิม: {p[1]}"', 'if q[1].startswith(J["rows"][n]["answer"])'), ("สมุด: ไม่ดูแถวนอกร่าง", "if x != y else []; continue", "if False else []; continue"), ("รับราคาจำลอง", 'bad = [] if J["gold"] else', 'bad = [] if True else'), ("รับ JSON แก้มือ", '== J else ["JSON', '!= 0 else ["JSON'), ("ไม่บอกว่าไม่อิสระในผลต่าง", "if now == FOUND and any(map(asked, L))", "if False"), ("ลืม 40 ช่อง", ' or int(r["row"]) in FORTY  ', "  "), ("ลืมโน้ต 275", 'if M[0]["row"] == "275" and dim', "if False"), ("ลืมเฉียดเส้น", "for x in edge(r)", "for x in ()"), ("เข้าช้าเหมือนข้อมูลน้อย", "    if slow:", "    if False:"), ("45 90 328 ตอบด้วยกำไร", "for n in (45, 90, 298, 309, 316, 328)}", "for n in (298, 309, 316)}"), ("S − B ไม่ดูราคาอื่น", "!= v['say'] for x in far", "!= v['say'] for x in ()"), ("รับคำตอบที่ขาดไม่ได้", "G.marked(out, p) for p in {", "(G.sections(out, 'ฐาน').get(p) or stop(p)) for p in {"), ("ไม่ดูสมุดก่อนแก้", "register=sha(before)", 'register=""')]
+         ("สมุด: ไม่ดูช่องอื่น", "for k in range(2, len(p)) if", "for k in range(0) if"), ("สมุด: ไม่ดูคำตอบเดิม", 'if q[1] == f"{J[\'rows\'][n][\'answer\']} · เดิม: {p[1]}"', 'if q[1].startswith(J["rows"][n]["answer"])'), ("สมุด: ไม่ดูแถวนอกร่าง", "if x != y else []; continue", "if False else []; continue"), ("รับราคาจำลอง", 'bad = [] if J["gold"] else', 'bad = [] if True else'), ("รับ JSON แก้มือ", '== J else ["JSON', '!= 0 else ["JSON'), ("ไม่บอกว่าไม่อิสระในผลต่าง", "if now == FOUND and any(map(asked, L))", "if False"), ("ลืม 40 ช่อง", ' or int(r["row"]) in FORTY  ', "  "), ("ลืมโน้ต 275", 'if M[0]["row"] == "275" and dim', "if False"), ("ลืมเฉียดเส้น", "for x in edge(r)", "for x in ()"), ("เข้าช้าเหมือนข้อมูลน้อย", "    if slow:", "    if False:"), ("45 90 328 ตอบด้วยกำไร", "for n in (45, 90, 298, 309, 316, 328)}", "for n in (298, 309, 316)}"), ("S − B ไม่ดูราคาอื่น", "!= v['say'] for x in far", "!= v['say'] for x in ()"), ("รับคำตอบที่ขาดไม่ได้", "G.marked(out, p) for p in {", "(G.sections(out, 'ฐาน').get(p) or stop(p)) for p in {"), ("ตารางขาดแล้วเดินต่อ", "if len(T) != NOTES", "if False"), ("ไม่พิมพ์ข้อความคู่ผล", "([NOTE[n]] if n in NOTE else []) + ([f\"ยัง", "([NOTE[n]] if n in NOTE and n != 225 else []) + ([f\"ยัง"), ("285 เป็นนาที", 'sec = M[0]["row"] == "285"', "sec = False"), ("67 ไปข้อสอบ", "in F.SEEN21", "in ()"), ("ไม่เตือนวิธีเรียน", "and learned(n)", "and False"), ("ไม่ดูสมุดก่อนแก้", "register=sha(before)", 'register=""')]
 
 
 def selftest(src):
     import contextlib, io, tempfile
-    R0 = load(home(src, "ฐาน")); src = home(src, "ต่ำ25"); text = open(__file__, encoding="utf-8").read().split("\n# ---- selftest ----")[0]; keep = {45, 275, 276, 328, 73, 48, 285, 58, 51, 232, 70, 47, 289, 290, 251, 57, 66, 189, 309, 237, 255}; few = [r for r in R0 if int(r["row"]) in keep]
+    R0 = load(home(src, "ฐาน")); src = home(src, "ต่ำ25"); text = open(__file__, encoding="utf-8").read().split("\n# ---- selftest ----")[0]; keep = {int(r["row"]) for r in R0 if r["pool"] == "O"}; few = [r for r in R0 if int(r["row"]) in keep]
     def run(code, far=True):
         M = types.ModuleType("m"); M.__file__ = os.path.abspath(__file__); exec(compile(code, "row_answers", "exec"), M.__dict__)
         with tempfile.TemporaryDirectory() as t, contextlib.redirect_stdout(io.StringIO()):
@@ -314,6 +332,7 @@ def selftest(src):
             except (SystemExit, Exception) as e: return bad + [f"ทั้งสายหยุด: {e!r}"]
     bad = run(text); print("เคสที่ตก:", bad); same = {int(n) for n in re.findall(r"\d+", " ".join(re.findall(r"^\| ([\d, ]+) \| [^|]+ \| [^|]+ \|\s*$", open(RULES, encoding="utf-8").read().split("4. **นับเฉพาะช่อง")[1].split("5. **ข้อยกเว้น")[0], re.M)))}
     if same != set(PICK): bad.append(f"ตาราง ช 4 กับโค้ดไม่ตรง {same ^ set(PICK)}")
+    lost = [n for n in NOTE if NOTE[n] not in (answer(n, R0) if n in TABLE else texts(n, {p: [] for v in TEXT.values() for p in v}, R0, {}, {}) if n in HUMAN else "")]; print("แถวในตารางข้อความคู่ผล:", len(NOTE), "· ขาดในคำตอบ:", lost); bad += lost      # every sentence of table ช 11 reaches the answer
     for name, a, b in WRONG:
         if text.count(a) != 1: bad.append(f"โค้ดผิด {name}: พบ {text.count(a)} ที่"); continue
         got = run(text.replace(a, b), name.startswith(("รับ", "ไม่ดู"))); print("จับได้" if got else "ไม่จับ", name, got[:3], flush=True); bad += [] if got else [name]
