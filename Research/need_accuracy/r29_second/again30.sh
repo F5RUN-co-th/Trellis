@@ -1,4 +1,4 @@
-# repeats on .19 chosen worlds of the gate sets made on the other two machines with code a034b0e6ebd628b9 (plan 8.24 T8, MA-266); seeds follow the pattern set for again24/26 before these files were read
+# repeats on .19 chosen worlds of the gate sets made on the other two machines with code a034b0e6ebd628b9 (plan 8.24 T8, MA-266); seeds follow the pattern of again24/26, chosen after the results of these sets had been read, before any repeat existed
 # starts after the rehearsal st165 has ended well; needs 10 GB free before each world; a file named stop in again30/ = no new world
 . /home/dev-ai/trellis-test/probe_in4/env.sh
 P=$B/probe_r29; O=$P/again30; mkdir $O || exit 1; cd $P/git120/Research/need_accuracy/r29 || exit 1

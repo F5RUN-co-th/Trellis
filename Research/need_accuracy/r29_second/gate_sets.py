@@ -9,7 +9,7 @@ OLD, NEW = "28c03d6d581f147f", "a034b0e6ebd628b9"; P = 500000; three = {P + 17, 
 SETS = {"null_O": (0, 400, NEW, {"m24_queue3": ".24"}, set(range(15, 400, 20))), "early": (0, 40, NEW, {"m25_queue3": ".25"}, {5, 25}), "jump": (0, 60, NEW, {"m25_queue3": ".25"}, {5, 25, 45}),
         "plant_plain": (P, P + 200, NEW, {"m25_queue3": ".25"}, three), "plant_target": (P, P + 200, NEW, {"m25_queue3": ".25"}, three), "plant_limit": (P, P + 200, NEW, {"m25_queue3": ".25"}, three),
         "plant_trail": (P, P + 200, OLD, {"m19_gate": ".24 .25"}, three), "plant_flip": (P, P + 200, OLD, {"m19_gate": ".24"}, three),
-        "null_I": (0, 400, OLD, {"m19_gate": ".19", "m19_st151": ".19", "m24_after4": ".24", "m25_after3": ".25"}, {237, 377})}
+        "null_I": (0, 400, OLD, {"m19_gate": ".19", "m19_st151": ".19", "m24_after4": ".24", "m25_after3": ".25", "m24_after5": ".24", "m25_after5": ".25"}, {237, 377})}
 OWNER = {237: "m24_after4", 377: "m25_after3"}; SIZE, KINDS = "m25_queue3", ("plain", "target", "limit", "trail", "flip")      # a repeat on .19 says something only about a world made on another machine · judge also reads size.json
 rows = lambda p: [json.loads(x) for x in open(p, encoding="utf-8") if x.strip()]; sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest(); bare = lambda r: {k: v for k, v in r.items() if k not in ("seconds", "code")}
 owner = lambda f: next((k for k in SETS if f == k or f.startswith(k + "_") or f.startswith(k + ".")), None)
@@ -37,8 +37,8 @@ def check(folder, again, seen):
     print("| set | worlds | machine that calculated | folder | code | missing | twice | repeated on .19 |\n|---|---|---|---|---|---|---|---|")
     for k, (a, b, code, src, want) in SETS.items():
         d = D[k]; lost = sorted(set(range(a, b)) - set(d)); out = sorted(set(d) - set(range(a, b))); two = sorted(s for s, v in d.items() if len(v) > 1); ver = {r.get("code") for v in d.values() for _, r in v}
-        diff = [s for s in two if any(bare(r) != bare(d[s][0][1]) for _, r in d[s])]; miss = sorted(want - set(A[k])); wrong = sorted(s for s, v in A[k].items() if s not in d or any(bare(x) != bare(d[s][0][1]) or x.get("code") != code for x in v)); own = [s for s in want if k == "null_I" and s in d and d[s][0][0] != OWNER[s]]
-        for t, v in (("missing worlds", lost), ("worlds outside the set", out), ("same world twice", two), ("same world twice and different: stop, rule of plan 8.13", diff), ("other code version", sorted(ver - {code}, key=str)), ("no repeat on .19", miss), ("repeat on .19 differs: the whole machine is thrown away, plan 8.13", wrong), ("repeated world was not made on the machine it stands for", own)):
+        diff = [s for s in two if any(bare(r) != bare(d[s][0][1]) for _, r in d[s])]; miss = sorted(want - set(A[k])); wrong = sorted(s for s, v in A[k].items() if s not in d or any(bare(x) != bare(d[s][0][1]) or x.get("code") != code for x in v)); old = sorted(s for s, v in A[k].items() if any(x.get("code") != code for x in v)); own = [s for s in want if k == "null_I" and s in d and d[s][0][0] != OWNER[s]]
+        for t, v in (("missing worlds", lost), ("worlds outside the set", out), ("same world twice", two), ("same world twice and different: stop, rule of plan 8.13", diff), ("other code version", sorted(ver - {code}, key=str)), ("no repeat on .19", miss), ("repeat on .19 differs: the whole machine is thrown away, plan 8.13", [x for x in wrong if x not in old]), ("repeat made by other code: not a repeat of this set", old), ("repeated world was not made on the machine it stands for", own)):
             if v: bad.append(f"{k}: {t} {v[:8]} ({len(v)})")
         print(f"| {k} | {len(d)} | {' '.join(sorted(set(src.values())))} | {' '.join(src)} | {' '.join(map(str, ver))} | {len(lost)} | {len(two)} | {len(want) - len(miss) - len(set(wrong) & want)} of {len(want)} |")
     H = {}
@@ -63,7 +63,7 @@ def selftest():
             d = tempfile.mkdtemp(dir=T); S, R = {}, {}; put = lambda p, L: (os.makedirs(os.path.dirname(p), exist_ok=True), open(p, "w", encoding="utf-8").writelines(json.dumps(x) + "\n" for x in L))
             for k, (a, b, code, src, want) in SETS.items():
                 m = list(src); L = [dict(seed=s, code=code, v=s * 2, seconds=1) for s in range(a, b)]
-                for i, s in enumerate(m): S[s, k + "_0"] = [x for x in L if (x["seed"] // 80 if k == "null_I" else 0) in ({"m19_gate": (0,), "m19_st151": (1,), "m24_after4": (2, 3), "m25_after3": (4,)}[s] if k == "null_I" else (0,))]
+                for i, s in enumerate(m): S[s, k + "_0"] = [x for x in L if (x["seed"] // 80 if k == "null_I" else 0) in ({"m19_gate": (0,), "m19_st151": (1,), "m24_after4": (2,), "m25_after3": (4,), "m24_after5": (3,), "m25_after5": ()}[s] if k == "null_I" else (0,))]
                 R[k] = [dict(L[s - a], seconds=9) for s in sorted(want)]
             Z = {q: 1. for q in KINDS}; late = change(S, R, Z) if change else None
             for (s, f), L in S.items(): put(os.path.join(d, "src", s, f + ".jsonl"), L)
