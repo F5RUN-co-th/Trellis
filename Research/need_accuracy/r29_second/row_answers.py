@@ -18,7 +18,7 @@ PICK = {46: ("ออก 16:50 นิวยอร์ก", CLOSE, 4), 47: ("ถื
 TEXT = {20: ("habit",), 105: ("habit",), 283: ("force", "exit"), 295: ("force", "exit"), 301: ("force", "exit"), 310: ("guard40",), 311: ("guard1",), 315: ("hidden",), 333: ("scale",), 294: ("first",), 321: ("slope",)}      # parts of maths.txt
 KIND = {**{n: "ต่างกัน" for n in (56, 57, 66, 189)}, **{n: "แรงขึ้นไหม" for n in (251, 290, 299, 300, 304)}, **{n: "แรงเท่าไร" for n in (45, 90, 298, 309, 316, 328)}, **{n: "ดีขึ้น แต่ไม่มีช่องเทียบ" for n in (237, 313)}, **{n: "วิธีใช้สัญญาณ" for n in (340, 341)}}
 MODE = {340: "สลับ", 341: "ถือต่อ"}
-NOTES = 18                                                                       # lines of table ช 11 of the rules
+NOTES = 19                                                                       # lines of table ช 11 of the rules
 asked = lambda r: r["same"] == "True" or int(r["row"]) in FORTY                     # the question came from gold of the same years (label of defs.py, and the 40 cells of r29_worth_plan.md section 12.2)
 num, size = V.num, lambda r: V.num(r, "gross") / V.num(r, "sd"); stop = lambda t: (_ for _ in ()).throw(SystemExit("STOP " + t)); sha = lambda p: hashlib.sha256(open(p, "rb").read()).hexdigest(); cash = lambda x: f"${x:+.2f}" if x < 0 or abs(x) >= .005 else "$0.00"
 
