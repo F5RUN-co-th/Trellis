@@ -1,5 +1,6 @@
 """verdict_cmp.py runs <โฟลเดอร์รวมที่มี start.json> <ฐาน|ต่ำ25|สูง25> <ระบบที่เลื่อนกำไร เช่น S,A0> <slip.csv> <5 data paths>   (รันใน r29/ · R29_PRICE = ราคาของโฟลเดอร์นั้น · ทองจริงหรือราคาจำลองอ่านจาก start.json)
 verdict_cmp.py extra <slip.csv> <5 data paths>      กรณีที่เพิ่มหลัง MB-306–309 · ไม้สุ่ม ไม่ต้องมีผลซ้อม
+verdict_cmp.py stored <slip.csv>      runs บนโฟลเดอร์ที่ทำเอง: ระบบที่มี 0 ไม้, 1 ไม้, ไม่ถึง 30 วัน และไม้มาก (MB-385) · แก้ไฟล์ผลให้ผิดแล้วต้องถูกจับ
 verdict_cmp.py final [ไฟล์เก็บผลดิบทุกแบบ]      แผน 8.20: คำตัดสินของโค้ดหลัก (run29.judge, worth, goal_measure) เทียบโปรแกรมแยก judge_s.py บนไม้ชุดเดียวกัน
 ไม้จากการซ้อม: หกระบบ + สูตรเดี่ยวใน keep/ · แล้วเลื่อนกำไรให้ทุกเส้นถูกข้าม · C จริงไม่ถูกเก็บ จึงใช้ไม้ของอีกระบบแทนในส่วนไม้ที่ข้าม · ตัวย่อการสุ่มโอกาสทุนหมดถูกลดรอบ เพราะไม่ได้เทียบ"""
 import collections, csv, glob, itertools, json, os, shutil, sys, tempfile, time
@@ -79,23 +80,30 @@ def one(M, D, name, tr, late, same, shadow, own=False, unsaid=False, miss=None, 
     check(name, k); return run, r
 
 
-def runs(out, price, moved, slip, *data):
+def kept(src, k, n, many):
+    """ไม้ที่เก็บใน keep/ · โค้ดหลักไม่เขียนโฟลเดอร์ให้ระบบที่ไม่มีไม้ แต่ระบบที่มีไม้ต้องมีไฟล์"""
+    p = os.path.join(src, "keep", f"{k}_{n}", "trades.csv")
+    if not many and not os.path.exists(p): return np.zeros((0, 9))
+    return table(p)
+
+
+def runs(out, price, moved, slip, *data, w=None):
     import real
     start = json.load(open(os.path.join(out, "start.json"), encoding="utf-8")); src = next((d for d in (os.path.join(out, price), *sorted(glob.glob(os.path.join(glob.escape(out), f"redo_*_{price}")))) if os.path.exists(os.path.join(d, "systems.json"))), None)
     if src is None: raise SystemExit(f"STOP ไม่มีตารางหลักของราคา {price}")
     print("ที่มา:", start["field"], "·", os.path.basename(src), flush=True)
-    os.environ["SLIP"] = os.path.abspath(slip); z = time.time(); say = lambda *a: print(*a, round(time.time() - z), "วินาที", flush=True); w = real.world(*data, fake=start["fake"]); M = Main(w, slip); got = json.load(open(os.path.join(src, "systems.json"), encoding="utf-8")); assert got["field"] == start["field"] and abs(got["price"] - U.PRICE) < 1e-9, "ราคาหรือที่มาไม่ตรงโฟลเดอร์"
+    os.environ["SLIP"] = os.path.abspath(slip); z = time.time(); say = lambda *a: print(*a, round(time.time() - z), "วินาที", flush=True); w = w or real.world(*data, fake=start["fake"]); M = Main(w, slip); got = json.load(open(os.path.join(src, "systems.json"), encoding="utf-8")); assert got["field"] == start["field"] and abs(got["price"] - U.PRICE) < 1e-9, "ราคาหรือที่มาไม่ตรงโฟลเดอร์"
     D = J.Data(dict(t=w.t, P=w.P, price=U.PRICE, years=(2015, 2021), sp=w.sp, hours=w.hours)); say("โลกพร้อม", len(w.t), "แท่ง ราคา", U.PRICE); S = {k: [] for k in U.SYSTEMS}
     for r in csv.reader(open(os.path.join(src, "trades.csv"), encoding="utf-8-sig")):
         if r[1] in S: S[r[1]].append((int(r[2]), int(r[3]), int(r[4]), float(r[5]), float(r[6]), float(r[7])))
     for k, v in S.items():
-        a = np.array(v, float); i, x = (np.searchsorted(w.t, a[:, c].astype(np.int64)) for c in (0, 1)); assert (w.t[i] == a[:, 0]).all() and (w.t[x] == a[:, 1]).all(); stop = table(os.path.join(src, "keep", k + "_39", "trades.csv"))[:, 6]; assert len(stop) == len(a)
+        a = np.array(v, float).reshape(-1, 6); i, x = (np.searchsorted(w.t, a[:, c].astype(np.int64)) for c in (0, 1)); assert (w.t[i] == a[:, 0]).all() and (w.t[x] == a[:, 1]).all(); stop = kept(src, k, "39", len(a))[:, 6]; assert len(stop) == len(a), f"จำนวนไม้ของระบบ {k} ใน keep ไม่เท่า trades.csv"; assert got["systems"][k]["n"] == len(a), f"จำนวนไม้ของระบบ {k} ใน systems.json ไม่เท่า trades.csv"
         S[k] = [(int(p), int(q), int(b[2]), *b[3:], 0, 0., 0., 0., float(h)) for p, q, b, h in zip(i, x, v, stop)]
     move = lambda tr, d: [(*y[:3], y[3] + d, y[4] + d, y[5] + d, *y[6:]) for y in tr]
     for k, tr in S.items():
         old = got["systems"][k]; late, sh = old["late"][0], S[PAIR[k]]; run, r = one(M, D, k, tr, late, False, sh, own=True); a, b = old["worth"], r["worth"]                            # ค่าที่คิดใหม่ต้องเท่ากับที่การซ้อมเก็บไว้
-        check(k + " เทียบผลซ้อมที่เก็บไว้", [(x, old[x], r[x]) for x in ("n", "days", "net", "lo39", "hi28", "find") if x in r] + [("กำไรจริง (ถือ same เท่ากับกำไรจริง)", word(V.REAL if old["real"] == U.SAME else old["real"]), word(r["real"])), ("lo39", old["lo39"], r["lo39"]), ("chance", a["chance"], b["chance"])] + [(x, str(a[x]), str(json.loads(json.dumps(b[x])))) for x in ("y1", "y5", "short", "broke", "other", "steady", "full")] + [(x, a[x], b[x]) for x in ("low_closed", "low_stop", "each")] + [(g, a["group"][g]["lo"], b["group"][g]["lo"]) for g in a["group"]])
-        for n, q in (("39", run["file39"]), ("28", run["file28"])): old_ = table(os.path.join(src, "keep", f"{k}_{n}", "trades.csv")); far = np.abs(q - old_).max(0) if q.shape == old_.shape else np.full(9, np.inf); print(k, "ไฟล์", n, "ต่างสุดต่อช่อง", far.tolist(), flush=True); check(f"{k} ไฟล์ {n}", [("ไม้", True, bool((far <= 2e-6).all()))])                    # stop ที่เก็บไว้มีหกตำแหน่ง แย่สุดจึงปัดต่างได้หลักสุดท้าย
+        check(k + " เทียบผลซ้อมที่เก็บไว้", [(x, old[x], r[x]) for x in ("n", "days", "net", "lo39", "hi28", "find") if x in old and x in r] + [("มีขอบล่าง", "lo39" in old, "lo39" in r)] + [("กำไรจริง (ถือ same เท่ากับกำไรจริง)", word(V.REAL if old["real"] == U.SAME else old["real"]), word(r["real"])), ("lo39", old.get("lo39"), r.get("lo39")), ("chance", a["chance"], b["chance"])] + [(x, str(a[x]), str(json.loads(json.dumps(b[x])))) for x in ("y1", "y5", "short", "broke", "other", "steady", "full")] + [(x, a[x], b[x]) for x in ("low_closed", "low_stop", "each")] + [(g, a["group"][g]["lo"], b["group"][g]["lo"]) for g in a["group"]])
+        for n, q in (("39", run["file39"]), ("28", run["file28"])): old_ = kept(src, k, n, len(tr)); far = np.abs(q - old_).max(0, initial=0.) if q.shape == old_.shape else np.full(9, np.inf); print(k, "ไฟล์", n, "ต่างสุดต่อช่อง", far.tolist(), flush=True); check(f"{k} ไฟล์ {n}", [("ไม้", True, bool((far <= 2e-6).all()))])                    # stop ที่เก็บไว้มีหกตำแหน่ง แย่สุดจึงปัดต่างได้หลักสุดท้าย
         say("ระบบ", k, r["real"])
         if k not in moved: continue
         E = J.edges(D, run); say("เส้น", len(E)); up = max(-r["lo39"], 0) + 1
@@ -147,6 +155,37 @@ def extra(slip, *data):
     done(["ลองตามและสวน", "ลองแล้วขอบล่างเกินศูนย์ with_", "ลองแล้วขอบล่างเกินศูนย์ against", "ข้าม: ไม่ผ่าน", "โอกาส: ผ่าน", "ไม่ลอง"], True)
 
 
+def stored(slip):
+    """โฟลเดอร์ผลที่เขียนแบบเดียวกับ ga1_open.one จากไม้สุ่มบนราคาจำลอง แล้วเรียก runs ตัวจริง"""
+    fake = [3, .05]; w = U.fake_world(385, span=1900); g = np.random.default_rng(385); T = w.t; fill = U.Fill(w); tags = V.Tags(w)
+    def trades(step):
+        q = np.arange(U.year0(2015) + int(g.integers(1, step)), U.year0(2021), step); q = q[np.isin(q, T) & w.cap.open(q)]; q = q[q + 60 <= w.cap.next(q)]; fill.fixed = False; ok, i, R, _, d = fill.raw(q, q + 60, "plain"); v = g.choice([-1, 1], len(i)); a, b = R[1], R[-1]; m = lambda c: np.where(v > 0, a[c], b[c])
+        return [(int(p), int(x), int(y), float(u), float(n), float(l), 0, 0., 0., 0., float(h)) for p, x, y, u, n, l, h in zip(i, m(3), v, m(0), m(1), m(2), d)]
+    many, other = trades(1871), trades(2111); first = []
+    for y in many:
+        if len({int(T[z[1]]) // 1440 for z in (*first, y)}) > 20: break
+        first.append(y)
+    tr = dict(S=many, B=[], A=many[:1], S0=first, B0=[], A0=other); print("ไม้", {k: len(v) for k, v in tr.items()}, flush=True)
+    with tempfile.TemporaryDirectory() as top:
+        out = os.path.join(top, "out"); src = os.path.join(out, "ฐาน"); os.makedirs(src); field = "ราคาจำลอง ทำเอง"; json.dump(dict(field=field, fake=fake), open(os.path.join(out, "start.json"), "w", encoding="utf-8")); keep = {}
+        for k, x in tr.items(): z = U.score(w, x); z.update(late=[.1 if x else float("nan")] * 2); z.update(U.judge(w, x, {}, z, shadow=tr[PAIR[k]], fill=fill, C=[dict(same=False)], folder=os.path.join(src, "keep", k + "_"), tags=tags)); keep[k] = {a: b for a, b in z.items() if a != "text"}
+        open(os.path.join(src, "table.csv"), "w", encoding="utf-8-sig").write("worth\n"); sheet = lambda d: csv.writer(open(d, "w", encoding="utf-8-sig", newline="")).writerows([("ที่มา", "ระบบ", "นาทีเข้า", "นาทีออก", "ฝั่ง", "ก่อนต้นทุน", "สุทธิ 0.39", "สุทธิ 0.28", "ช่อง"), *((field, k, int(T[y[0]]), int(T[y[1]]), *y[2:6], "ช่อง") for k, x in tr.items() for y in x)]); sheet(os.path.join(src, "trades.csv"))
+        put = lambda q: json.dump(dict(field=field, price=U.PRICE, systems=q), open(os.path.join(src, "systems.json"), "w", encoding="utf-8"), ensure_ascii=False, default=lambda x: x.item() if hasattr(x, "item") else str(x))
+        def go(change=None):
+            q = json.loads(json.dumps(keep, default=lambda x: x.item() if hasattr(x, "item") else str(x))); change and change(q); put(q); BAD.clear(); SEEN.clear(); real_ = (G.measure, G.capture, U.edge)
+            try: runs(out, "ฐาน", [""], slip, w=w)
+            except SystemExit as e: return e.code
+            except AssertionError as e: print("หยุด", e, flush=True); return "หยุด"
+            finally: G.measure, G.capture, U.edge = real_
+        def false(k, n): return lambda q: q[k].update(n)
+        R = {"ผลถูกต้อง": (go(), 0), "ระบบ 0 ไม้ถูกเขียนว่าไม่มีกำไร": (go(false("B", dict(real="ไม่มีกำไร"))), 1), "ระบบ 0 ไม้ถูกเขียนว่ามี 5 ไม้": (go(false("B0", dict(n=5))), "หยุด"), "ระบบ 1 ไม้ถูกเขียนว่ามีกำไรจริง": (go(false("A", dict(real=V.REAL))), 1), "ระบบไม่ถึง 30 วันมีขอบล่าง": (go(false("S0", dict(lo39=.1))), 1)}
+        shutil.move(os.path.join(src, "keep", "A_39"), os.path.join(top, "gone"))
+        try: R["ไฟล์ไม้ของระบบที่มีไม้หาย"] = (go(), "หยุด")
+        except FileNotFoundError: R["ไฟล์ไม้ของระบบที่มีไม้หาย"] = ("หยุด", "หยุด")
+    for k, (a, b) in R.items(): print("  OK " if a == b and type(a) is not type(None) else "  BAD", k, a, b)
+    good = all(a == b for a, b in R.values()); print("STORED", "PASS" if good else "FAIL", sum(a == b for a, b in R.values()), "จาก", len(R)); sys.exit(not good)
+
+
 def done(want=None, need=False):
     want = want or ["ลองตามและสวน", "ทุนเคยหมด", "ทุนไม่เคยหมด", *(f"กำไรจริง: {x}" for x in (J.REAL, J.LOSS, J.UNKNOWN, J.SAME, J.NONE)), *(f"{a}: {x}" for a in ("โอกาส", "ข้าม") for x in (J.PASS, J.FAIL, J.UNKNOWN)), V.STEADY, V.MIDDLE, V.UNSTEADY, V.PAYS, V.NOTPAY, V.MAYBE, *(f"สภาวะ {x}" for x in (V.PLUS, V.MINUS, V.LOSES, V.DARK))]
     print("คำตอบที่เกิด", dict(SEEN)); print("ยังไม่ได้ตรวจ", [x for x in want if not SEEN[x]]); print("COMPARE", f"DIFFERENT {len(BAD)}" if BAD else "SAME", "ชุด", SEEN["ชุด"], "ค่า", SEEN["ค่า"]); sys.exit(bool(BAD or need and [x for x in want if not SEEN[x]]))
@@ -183,4 +222,4 @@ def final(raw=None):
     print("แบบ", n, dict(SEEN)); print("COMPARE", f"DIFFERENT {len(BAD)}" if BAD else "SAME"); sys.exit(bool(BAD))
 
 
-if __name__ == "__main__": final(*sys.argv[2:3]) if sys.argv[1] == "final" else extra(*sys.argv[2:]) if sys.argv[1] == "extra" else runs(sys.argv[2], sys.argv[3], sys.argv[4].split(","), *sys.argv[5:])
+if __name__ == "__main__": final(*sys.argv[2:3]) if sys.argv[1] == "final" else extra(*sys.argv[2:]) if sys.argv[1] == "extra" else stored(*sys.argv[2:]) if sys.argv[1] == "stored" else runs(sys.argv[2], sys.argv[3], sys.argv[4].split(","), *sys.argv[5:])
