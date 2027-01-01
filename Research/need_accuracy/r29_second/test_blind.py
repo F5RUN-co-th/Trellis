@@ -112,6 +112,9 @@ M = flat(); M.H[1501] = P + 10; M.O[1502:] = P + 8; M.L[1502:] = P + 7.9; M.H[15
 r = go(M, "trail", 1, 1500, 1504)
 eq("trailing stop bar", r[1:4], [1500, 1503, 1])
 eq("trailing gain", r[4], 7 + .195 * (P + 8) / P)
+M = flat(); M.h39[1500] = 5                               # half the spread 5, stop 3: bid of the entry bar is under the stop, out at stop + 5
+eq("trailing, half spread wider than the stop", go(M, "trail", 1, 1500, 1504)[1:5], [1500, 1500, 1, 2])
+eq("ordinary stop, half spread wider than the stop", go(M, "plain", 1, 1500, 1504)[1:5], [1500, 1500, 1, 0])
 # waiting order: 60-bar low P-1, ask low must reach it -> mid low P-1.195
 M = flat(); M.L[1450] = P - 1; M.L[1503] = P - 1.195; M.O[1533] = P + 1; M.H[1533] = P + 1
 eq("waiting order", go(M, "limit", 1, 1500, 0, hold=30)[:5], [1, 1503, 1533, 0, 2.195 / (P - 1.195) * P])
@@ -432,7 +435,7 @@ def slow(M, kind, own, s, dec, out, hold, late=0):
             end = (i, 2, s * (M.O[i] / E - 1) * P)
         elif s * (worst - S) <= 1e-9:
             end = (i, 1, s * (M.O[i] / E - 1) * P) if i > e and s * (op - S) <= 1e-9 else \
-                  (i, 1, s * (best - E) / E * P * (kind == "trail") - max(0, d * P - h / E * P) - more)
+                  (i, 1, s * (best - E) / E * P - (d * P - h / E * P) - more if kind == "trail" else -max(0, d * P - h / E * P) - more)
         elif kind == "target" and s * (good - tg) >= -1e-9 * E:
             end = (i, 2, (g + h / E) * P)
         if end:

@@ -66,8 +66,8 @@ class Day:
         for p in ("fx.npz", "probe_sv1/real/ag.npz", "probe_ct1/data/cot_gold.csv", "probe_de2/gate_aug03/m1_aug03.csv"): w(p, "x")
         w("mem", "MemAvailable: 20480000 kB\n"); w("clone/Scripts/ga1_open.py", GA); w("clone/Scripts/review_gate.py", GATE); w("clone/Plan/reviews/GA-1.json", "{}"); w(R + "r29/freeze.json", "frozen")
         for f, x in dict(verdict_cmp=SECOND, real_in=SECOND, pick_note=NOTE, versus_row=NOTE, row33_note=NOTE).items(): w(R + f"r29_second/{f}.py", x)
-        code = open(os.path.join(HERE, "open_day.sh"), encoding="utf-8").read(); old = "T=/home/dev-ai/trellis-test; FLOOR=20000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960"; assert code.count(old) == 1
-        code = code.replace(old, f"T={T}; FLOOR=20000; TICK=60; NAP=0.1; MEM=$T/mem; MODEL={hashlib.sha256(b'x').hexdigest()[:8]}"); code = change(code) if change else code; w(R + "r29_second/open_day.sh", code)
+        code = open(os.path.join(HERE, "open_day.sh"), encoding="utf-8").read(); old = "T=/home/dev-ai/trellis-test; FLOOR=20000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960; ROOM=20000"; assert code.count(old) == 1
+        code = code.replace(old, f"T={T}; FLOOR=20000; TICK=60; NAP=0.1; MEM=$T/mem; MODEL={hashlib.sha256(b'x').hexdigest()[:8]}; ROOM=1"); code = change(code) if change else code; w(R + "r29_second/open_day.sh", code)
         w("probe_r29/ga1_power.md", "power"); s.tell("power", "probe_r29/ga1_power.md"); s.tell("open", R + "r29/freeze.json"); s.conf = {**GOOD, **conf}; w("fake.json", json.dumps(s.conf)); s.out = ""
     def tell(s, n, p): s.w(f"probe_r29/ga1_told_{n}.txt", f"sha {hashlib.sha256(open(os.path.join(s.T, p), 'rb').read()).hexdigest()}\n17:00 text\n")
     def go(s, *a, env=None, wait=True):
@@ -135,6 +135,8 @@ def main(root):
         pr = [c[2:] for c in d.calls() if c[0] == "verdict_cmp.py" and c[1] == "PRICE"]; ok(t + "price of each folder", pr == [["ฐาน", "4132.477", "r29"], ["ต่ำ25", "3099.35775", "r29"], ["สูง25", "5165.59625", "r29"]][:len(pr)] and (len(pr) == 3 or not good), d)
         d.go("after", "thin", "1"); ok(t + "thin only after cmp", bool(called("pick_note.py", "thin")) == good, d); d.go("after", "list"); ok(t + "list waits for the second program", not called("pick_note.py", "list"), d)
         r = d.go("after", "second"); both = good and all(v == "same" for v in second.values()); ok(t + "second", (r == 0) == both, d)
+        if good and not both:                                                 # a price that agreed is not done again
+            k = len(d.calls()); d.set(second={}); ok(t + "second again", d.go("after", "second") == 0, d); again = [c[2] for c in d.calls()[k:] if c[0] == "real_in.py" and c[1] == "PRICE"]; first = next(p for p in N if second.get(p, "same") != "same"); ok(t + f"only the prices not done {again}", again == list(N[N.index(first):]), d); both = True
         for x in ("versus", "row33", "chance", "list", "counts"): d.go("after", x)
         ok(t + "shown only when both agree", all(bool(x) == both for x in (called("pick_note.py", "list"), called("pick_note.py", "chance"), called("versus_row.py"), called("row33_note.py"))) and [c[4] for c in called("real_in.py", "counts")] == (list(N) if both else []), d); ok(t + "still one run", len(d.runs()) == 1, d)
     def small():

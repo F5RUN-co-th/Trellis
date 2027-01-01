@@ -133,7 +133,7 @@ class Trade:
                 g = v * (M.O[b] - E)
             else:
                 slip = float(M.through(np.array([i if OPT["slipu"] else s.e]), np.array([o["H"] if OPT["slipspan"] else span]))[0])
-                g = ref - v * E - max(ref - stop - M.hm[b], 0) - slip * E
+                g = stop + M.hm[b] - v * E - slip * E                 # no floor at zero here: r29_rules.md, moving stop
             s.x, s.why, s.free = b, 1, int(M.t[b]) + 1
         else:
             g = v * (M.O[x] - E)

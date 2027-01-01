@@ -6,7 +6,7 @@
 #   open_day.sh after [step]     no step = what is there and what comes next · steps: redo cmp second versus row33 counts thin <1-5> chance list
 # Long steps are started with:  setsid -f sh open_day.sh <command> < /dev/null > <a new log file> 2>&1
 # It never repeats a step by itself and never ends a program. ga1_told_*.txt: first line "sha <sha256 of ga1_power.md or freeze.json>", then the time and the text sent to Win.
-T=/home/dev-ai/trellis-test; FLOOR=20000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960
+T=/home/dev-ai/trellis-test; FLOOR=20000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960; ROOM=20000
 [ "$OPEN_DAY" = 1 ] || exec env -i OPEN_DAY=1 HOME="$HOME" PATH="$PATH" sh "$0" "$@"          # nothing set by hand in the shell reaches the programs
 C=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 . "$T/probe_in4/env.sh" || exit 1
@@ -97,12 +97,14 @@ after)
     ls "$W".* > "$A/cmp.ok"; note "three prices agree";;
   second)
     [ ! -e "$A/second.ok" ] || stop "has agreed already"
-    need cmp; ready "$@"
+    need cmp; ready "$@"; [ "$(df -Pm "$P" | awk 'NR==2 {print $4}')" -ge "$ROOM" ] || stop "this step writes large files and needs $ROOM MB of disk"
     for n in ฐาน:4132.477 ต่ำ25:3099.35775 สูง25:5165.59625; do
+      [ ! -e "$A/second.${n%%:*}.done" ] || continue                             # this price has agreed before; a stop at a later price does not repeat it
       (cd Research/need_accuracy/r29 && export R29_PRICE=${n#*:} && watched $Y ../r29_second/real_in.py all "$@" "$O" "${n%%:*}" "$W.${n%%:*}.d") > "$W.${n%%:*}" 2>&1; r=$?
       [ $r = 0 ] && grep -q "^SECOND SAME" "$W.${n%%:*}" || stop "trades differ at ${n%%:*}, exit $r, see $W.${n%%:*}"                         #g:second
+      echo "$W.${n%%:*}" > "$A/second.${n%%:*}.done"
     done
-    ls "$W".* > "$A/second.ok"; note "three prices agree";;
+    cat "$A"/second.*.done > "$A/second.ok"; note "three prices agree";;
   versus)
     need cmp; need second
     H=$(ask "print(G.home(sys.argv[1], 'ฐาน'))") && M=$(ask "import os; print(next((d for d in G.folders(sys.argv[1], 'ฐาน') if os.path.exists(os.path.join(d, 'maths.txt')) and 'ช่องที่ปีเดียวจับกำไร' in open(os.path.join(d, 'maths.txt'), encoding='utf-8').read()), ''))") || stop "the folder of the base price cannot be found"

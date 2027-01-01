@@ -122,16 +122,22 @@ def offers(B, S, M, C, fix, swing, W, same, Fuse, a, b):
     return np.array(rows, float).reshape(-1, 2 + len(WHAT))
 
 
+def cap(many):
+    """own memory one child may use, in MB: what is free, less 3 GB, shared evenly · a child that wants more ends with MemoryError instead of taking the memory of other work (files opened for reading are not counted)"""
+    free = next(int(x.split()[1]) // 1024 for x in open("/proc/meminfo") if x.startswith("MemAvailable")); return max(700, (free - 3000) // many)
+
+
 def forked(jobs, many, T):
     """runs the functions in up to `many` children that share the memory of this process; each writes its answer to a file. No child is ever ended from here"""
-    todo, live, done = list(jobs), {}, {}
+    todo, live, done = list(jobs), {}, {}; own = next(int(x.split()[1]) // 1024 for x in open("/proc/self/status") if x.startswith("VmData")); top = own + cap(many); import resource
     while todo or live:
         while todo and len(live) < many:
             k, f = todo.pop(0); sys.stdout.flush(); p = os.fork()
             if not p:
                 try:
+                    resource.setrlimit(resource.RLIMIT_DATA, (top << 20, top << 20))
                     with open(os.path.join(T, f"{k}.part"), "wb") as h: pickle.dump(f(), h, protocol=4)
-                    os.replace(os.path.join(T, f"{k}.part"), os.path.join(T, f"{k}.pkl")); sys.stdout.flush(); os._exit(0)
+                    os.replace(os.path.join(T, f"{k}.part"), os.path.join(T, f"{k}.pkl")); say("part", k, "largest", resource.getrusage(resource.RUSAGE_SELF).ru_maxrss >> 10, "MB of", top); sys.stdout.flush(); os._exit(0)
                 except BaseException: import traceback; traceback.print_exc(); sys.stderr.flush(); os._exit(1)
             live[p] = k
         p, r = os.wait(); k = live.pop(p); done[k] = r
@@ -191,10 +197,10 @@ def compare(T, top, n, years=YEARS):
 def counts(T, top, n):
     """system A is not in the second program: its exits come from trades.csv and how they ended is not known there, so its second number is "at most" """
     Z = pickle.load(open(os.path.join(T, "second.pkl"), "rb")); assert not compare(T, top, n), "the two programs must agree first"; d = next(x for x in [os.path.join(top, n), *sorted(glob.glob(os.path.join(glob.escape(top), f"redo_*_{n}")))] if os.path.exists(os.path.join(x, "systems.json"))); gap, L = Z["gap"], collections.defaultdict(list); [L[r["ระบบ"]].append(int(r["นาทีออก"])) for r in csv.DictReader(open(os.path.join(d, "trades.csv"), encoding="utf-8-sig"))]
-    print(f"[{Z['field']}] {n} · ปี {Z['years'][0]}–{Z['years'][-1]} · นับเป็นไม้\n| ระบบ | ไม้ | ออกที่แท่งแรกหลังไม่มีราคา (ไม่เกินจำนวนนี้ที่ออกช้า) | ไม่มีราคานานสุด นาที | ชน stop ในนาทีที่ C เข้า (MB-315) | stop เลื่อนที่ครึ่ง spread ตอนเข้าไม่แคบกว่าระยะ stop |\n|---|---|---|---|---|---|"); R = {}
+    print(f"[{Z['field']}] {n} · ปี {Z['years'][0]}–{Z['years'][-1]} · นับเป็นไม้\n| ระบบ | ไม้ | ออกตามเวลาช้าเกิน 5 นาที (ไม่เกินจำนวนนี้) | ช้าได้นานสุด นาที | ชน stop ในนาทีที่ C เข้า (MB-315) | ถึงเป้าในนาทีที่ C เข้า | stop เลื่อนที่ครึ่ง spread ตอนเข้าไม่แคบกว่าระยะ stop |\n|---|---|---|---|---|---|---|"); R = {}
     for k in ("S", "B", "A", "S0", "B0", "A0"):
-        C = {x[0] for x in Z["system"]["C" + k[1:]]}; x = L[k]; late = [gap[m] for m in x if m in gap]; M = Z["more"].get(k); hit = sum(m in C and (M is None or M[i][0] == "stop") for i, m in enumerate(x)); thin = None if M is None else sum(b == "trail" and h >= q[7] for (a, b, h), q in zip(M, Z["system"][k])); R[k] = len(x), len(late), max(late, default=0), hit, thin; print(f"| {k} | {len(x)} | {len(late)} | {max(late, default=0)} | {'ไม่เกิน ' if M is None else ''}{hit} | {'ไม่ได้นับ' if thin is None else thin} |")
-    return R
+        C = {x[0] for x in Z["system"]["C" + k[1:]]}; x = L[k]; M = Z["more"].get(k); late = [gap[m] - 1 for i, m in enumerate(x) if gap.get(m, 0) > 6 and (M is None or M[i][0] == "time")]; hit = sum(m in C and (M is None or M[i][0] == "stop") for i, m in enumerate(x)); goal = None if M is None else sum(m in C and M[i][0] == "target" for i, m in enumerate(x)); thin = None if M is None else sum(b == "trail" and h >= q[7] for (a, b, h), q in zip(M, Z["system"][k])); R[k] = len(x), len(late), max(late, default=0), hit, thin, goal; print(f"| {k} | {len(x)} | {len(late)} | {max(late, default=0)} | {'ไม่เกิน ' if M is None else ''}{hit} | {'รวมในช่องก่อน' if goal is None else goal} | {'ไม่ได้นับ' if thin is None else thin} |")
+    print("เวลาเข้าของ C เทียบกับโปรแกรมหลักได้แค่จำนวนไม้ ไม่ได้เทียบทีละไม้"); return R
 
 
 def whole(data, top, n, T):
@@ -241,7 +247,7 @@ def selftest(slip):
         def cell(x, i, name, f): g = list(csv.reader(x.splitlines())); j = g[0].index(name); g[i][j] = f(g[i][j]); import io; o = io.StringIO(); csv.writer(o, lineterminator="\n").writerows(g); return o.getvalue()
         drop = lambda i: lambda x: "\n".join(x.split("\n")[:i] + x.split("\n")[i + 1:])
         ok("one cent in one trade", spoil("trades.csv", lambda x: cell(x, 50, "ก่อนต้นทุน", lambda v: str(float(v) + .01)))); ok("one minute in one exit", spoil("trades.csv", lambda x: cell(x, 50, "นาทีออก", lambda v: str(int(v) + 1)))); ok("one trade missing", spoil("trades.csv", drop(50))); ok("one weight", spoil("weights.csv", lambda x: cell(x, 5, "กำไรคาดต่อไม้", lambda v: str(float(v) + 1e-4)))); ok("one weight missing", spoil("weights.csv", drop(5)))
-        ok("one stop", spoil("keep/S_39/trades.csv", lambda x: cell(x, 9, "stop", lambda v: str(float(v) + .01)))); ok("number of C", spoil("walks.txt", lambda x: x.replace("C0 ช้า 0  · ", "C0 ช้า 0  · 1"))); put(dict(js, price=1.)); ok("other price", compare(W, top, "ฐาน")); put(dict(js, cells=5)); ok("other number of channels", compare(W, top, "ฐาน")); put(js); ok("again the same", not compare(W, top, "ฐาน")); R = counts(W, top, "ฐาน"); L = out["system"]; C = {x[0] for x in L["C"]}; by = lambda k: (len(L[k]), sum(x[1] in out["gap"] for x in L[k]), sum(x[1] in C and e[0] == "stop" for x, e in zip(L[k], out["more"][k]))); ok("three numbers by another way", all((R[k][0], R[k][1], R[k][3]) == by(k) for k in "SB") and sum(e[0] == "stop" for e in out["more"]["B"]) > 0 and R["A"][0] == 0)
+        ok("one stop", spoil("keep/S_39/trades.csv", lambda x: cell(x, 9, "stop", lambda v: str(float(v) + .01)))); ok("number of C", spoil("walks.txt", lambda x: x.replace("C0 ช้า 0  · ", "C0 ช้า 0  · 1"))); put(dict(js, price=1.)); ok("other price", compare(W, top, "ฐาน")); put(dict(js, cells=5)); ok("other number of channels", compare(W, top, "ฐาน")); put(js); ok("again the same", not compare(W, top, "ฐาน")); R = counts(W, top, "ฐาน"); L = out["system"]; C = {x[0] for x in L["C"]}; by = lambda k: (len(L[k]), sum(x[1] in out["gap"] and out["gap"][x[1]] - 1 > 5 and e[0] == "time" for x, e in zip(L[k], out["more"][k])), sum(x[1] in C and e[0] == "stop" for x, e in zip(L[k], out["more"][k]))); ok("three numbers by another way", all((R[k][0], R[k][1], R[k][3]) == by(k) for k in "SB") and sum(e[0] == "stop" for e in out["more"]["B"]) > 0 and R["A"][0] == 0)
     print("SELFTEST", "PASS" if all(n) else "FAIL", sum(n), "of", len(n)); return not all(n)
 
 

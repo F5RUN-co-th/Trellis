@@ -216,7 +216,7 @@ def simulate(M, kind, own, side, now, sig, out, hold):
             gap = (b > ee[act]) & (sa * M.O[b] - M.hm[b] <= S + EPS)
             done = gap | (np.where(sa > 0, M.L[b], -M.H[b]) - M.hm[b] <= S + EPS)
             g = np.where(gap, sa * (M.O[b] - EE[act]),
-                         best[act] - sa * EE[act] - np.maximum(D[act] - M.hm[b], 0) - more[act])
+                         best[act] - sa * EE[act] - (D[act] - M.hm[b]) - more[act])      # no floor at zero here: r29_rules.md, moving stop
             k = act[done]
             gross[k], why[k], xo[k] = g[done], 1, b[done]
             best[act] = np.maximum(best[act], np.where(sa > 0, M.H[b], -M.L[b]))

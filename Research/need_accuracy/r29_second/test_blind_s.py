@@ -135,6 +135,10 @@ def tests(S):
         eq(f"4.1 expected exit from the signal minute, offer {x}", play(S, M, [ch(1500, 1560, 1), ch(1503, 1563, 1), ch(1530, 1590, -1)], [.49, .1, .5 + x])[1].get("switch", 0),
            int(x > (.49 * .95 + .1) * 30 / 57))
 
+    # held on from 1530 (stop 15 under the open); bar 1540 opens 5 up with half a spread of 16: bid opens above the stop, then reaches it -> out at -15 + 16
+    M = market(); M.h39[1540] = 16; M.O[1540] = M.H[1540] = P + 5; M.L[1540] = P - 2
+    eq("moved stop, half spread wider than the stop", [q[:4] for q in play(S, M, [buy, longer], [.6, 3])[0]], [[1500, 1540, 1, -15 + 16 * (P + 5) / P]])
+
     # ---- 4.3 bullet 1: open of the first bar, at most 5 minutes
     a, n, _ = play(S, two(market(gone=range(1530, 1535))), [buy, sell], [.6, 3])
     eq("4.3/1 bar 5 minutes later", [q[:2] for q in a], [[1500, 1535], [1535, 1590]])
@@ -425,7 +429,7 @@ def replica(M, C, W, hold, fuse, delay, V):
             if pos["kind"] == "plain":
                 worst = (M.L[i] if s > 0 else M.H[i]) - s * M.hm[i]
                 if s * (worst - pos["stop"]) <= 1e-9:
-                    finish(i, s * (pos["ref"] - pos["E"]) - max(0, s * (pos["ref"] - pos["stop"]) - M.hm[i]) - pos["slip"] * pos["E"], 1); quiet = T
+                    a = s * (pos["ref"] - pos["stop"]) - M.hm[i]; finish(i, s * (pos["ref"] - pos["E"]) - (a if pos.get("moved") else max(0, a)) - pos["slip"] * pos["E"], 1); quiet = T
             elif pos["plan"][0] == i:
                 finish(i, pos["plan"][1] / P * pos["E"], 1); quiet = T
         if pos is None and todo and todo[2] <= T: todo = None
