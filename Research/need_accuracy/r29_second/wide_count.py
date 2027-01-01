@@ -1,4 +1,4 @@
-"""How often could a moving stop (row 235) be narrower than half the spread? Every possible decision minute of 2012-2020, both programs' case of reviewer item MB-414. Uses spread and volatility only; prints counts, no price, no profit.
+"""How often could a moving stop (row 235) be narrower than half the spread? Every possible decision minute of 2011-2020, both programs' case of reviewer item MB-414. Uses spread and volatility only; prints counts, no price, no profit.
 usage (in r29, R29_PRICE set): python ../r29_second/wide_count.py <folder or file of the M1 bars>   1 Jan 2027: 0 of 695,622 at all three prices, widest 0.553 of the stop at entry and 0.576 in any minute held (the first version divided by the gold price of the minute and not by PRICE: 6, 3, 22)"""
 import os, sys
 import numpy as np
