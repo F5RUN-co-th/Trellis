@@ -1,4 +1,4 @@
-"""rehearsal_check.py: the seven conditions of r29_false_find_plan.md 8.2.1, read from the files of the rehearsal. Used once, before freeze; not used after gold is opened.
+"""rehearsal_check.py: the seven conditions of r29_false_find_plan.md 8.2.1, read from the files of the rehearsal. The seven conditions are used once, before freeze; the word data is used by open_day.sh before the opening.
 usage, from the top of the clone that ran the rehearsal:
   python <this file> <rehearsal folder> <log folder of the last queue> <log folder of the first run> <clone that will be frozen>
   python <this file> data <start.json of the rehearsal> <freeze.json>      after freeze, before the opening: exit 0 only when every data file is the same one
