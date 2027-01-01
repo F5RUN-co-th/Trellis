@@ -1,4 +1,4 @@
-"""verdict_cmp.py runs <โฟลเดอร์ผลซ้อมของราคาหนึ่ง> <ระบบที่เลื่อนกำไร เช่น S,A0> <slip.csv> <5 data paths>   (รันใน r29/ · R29_PRICE = ราคาของโฟลเดอร์นั้น)
+"""verdict_cmp.py runs <โฟลเดอร์รวมที่มี start.json> <ฐาน|ต่ำ25|สูง25> <ระบบที่เลื่อนกำไร เช่น S,A0> <slip.csv> <5 data paths>   (รันใน r29/ · R29_PRICE = ราคาของโฟลเดอร์นั้น · ทองจริงหรือราคาจำลองอ่านจาก start.json)
 verdict_cmp.py extra <slip.csv> <5 data paths>      กรณีที่เพิ่มหลัง MB-306–309 · ไม้สุ่ม ไม่ต้องมีผลซ้อม
 verdict_cmp.py final [ไฟล์เก็บผลดิบทุกแบบ]      แผน 8.20: คำตัดสินของโค้ดหลัก (run29.judge, worth, goal_measure) เทียบโปรแกรมแยก judge_s.py บนไม้ชุดเดียวกัน
 ไม้จากการซ้อม: หกระบบ + สูตรเดี่ยวใน keep/ · แล้วเลื่อนกำไรให้ทุกเส้นถูกข้าม · C จริงไม่ถูกเก็บ จึงใช้ไม้ของอีกระบบแทนในส่วนไม้ที่ข้าม · ตัวย่อการสุ่มโอกาสทุนหมดถูกลดรอบ เพราะไม่ได้เทียบ"""
@@ -79,9 +79,12 @@ def one(M, D, name, tr, late, same, shadow, own=False, unsaid=False, miss=None, 
     check(name, k); return run, r
 
 
-def runs(src, moved, slip, *data):
+def runs(out, price, moved, slip, *data):
     import real
-    os.environ["SLIP"] = os.path.abspath(slip); z = time.time(); say = lambda *a: print(*a, round(time.time() - z), "วินาที", flush=True); w = real.world(*data, fake=(3, .05)); M = Main(w, slip); got = json.load(open(os.path.join(src, "systems.json"), encoding="utf-8")); assert abs(got["price"] - U.PRICE) < 1e-9, "ราคาไม่ตรงโฟลเดอร์"
+    start = json.load(open(os.path.join(out, "start.json"), encoding="utf-8")); src = next((d for d in (os.path.join(out, price), *sorted(glob.glob(os.path.join(glob.escape(out), f"redo_*_{price}")))) if os.path.exists(os.path.join(d, "systems.json"))), None)
+    if src is None: raise SystemExit(f"STOP ไม่มีตารางหลักของราคา {price}")
+    print("ที่มา:", start["field"], "·", os.path.basename(src), flush=True)
+    os.environ["SLIP"] = os.path.abspath(slip); z = time.time(); say = lambda *a: print(*a, round(time.time() - z), "วินาที", flush=True); w = real.world(*data, fake=start["fake"]); M = Main(w, slip); got = json.load(open(os.path.join(src, "systems.json"), encoding="utf-8")); assert got["field"] == start["field"] and abs(got["price"] - U.PRICE) < 1e-9, "ราคาหรือที่มาไม่ตรงโฟลเดอร์"
     D = J.Data(dict(t=w.t, P=w.P, price=U.PRICE, years=(2015, 2021), sp=w.sp, hours=w.hours)); say("โลกพร้อม", len(w.t), "แท่ง ราคา", U.PRICE); S = {k: [] for k in U.SYSTEMS}
     for r in csv.reader(open(os.path.join(src, "trades.csv"), encoding="utf-8-sig")):
         if r[1] in S: S[r[1]].append((int(r[2]), int(r[3]), int(r[4]), float(r[5]), float(r[6]), float(r[7])))
@@ -113,7 +116,7 @@ def runs(src, moved, slip, *data):
         a = json.loads(r["worth"]); d = os.path.join(src, "keep", f"{r['id']}_{r['way']}_"); f39, f28 = (table(d + x + "/trades.csv") for x in ("39", "28")); first = 2021 - int(float(r["years"])); g = f39[:, 3] + f39[:, 5]; bar = np.searchsorted(w.t, f39[:, 1]); t = np.c_[f39[:, :3], g, f39[:, 3], f28[:, 3]]
         q = J.judge(D, dict(name=r["name"], tr=t, file39=f39, file28=f28, opp=opps(d + "39/opps.csv"), late=a["late"], same=0, shadow=None, unseen=None, solo=dict(first=first, lo39=float(r["lo39"]), hi28=float(r["hi28"]), real=word(r["real"]))), own=False); n += 1
         check(f"สูตรเดี่ยว {r['name']} {r['way']}", [("n", a["n"], q["n"]), ("skip", word(a["skip"]), q["skip"]["said"]), ("chance", word(a["chance"]), q["chance"]["said"]), *money(a, q, first)], 2e-6)                # ไฟล์ไม้เก็บหกตำแหน่ง
-    say("สูตรเดี่ยว", n, "ชุด"); done()
+    say("สูตรเดี่ยว", n, "ชุด"); print("ไม่ได้เทียบ: ไม้ที่ข้ามของทุกระบบ เพราะผลไม่ได้เก็บไม้ของตัวเทียบ C จึงใช้ไม้ของระบบอื่นทดสอบการคำนวณเท่านั้น · จำนวนไม้ที่ข้ามในผล", {k: (x["worth"].get("miss") or {}).get("n", 0) for k, x in got["systems"].items()}); done()
 
 
 def extra(slip, *data):
@@ -180,4 +183,4 @@ def final(raw=None):
     print("แบบ", n, dict(SEEN)); print("COMPARE", f"DIFFERENT {len(BAD)}" if BAD else "SAME"); sys.exit(bool(BAD))
 
 
-if __name__ == "__main__": final(*sys.argv[2:3]) if sys.argv[1] == "final" else extra(*sys.argv[2:]) if sys.argv[1] == "extra" else runs(sys.argv[2], sys.argv[3].split(","), *sys.argv[4:])
+if __name__ == "__main__": final(*sys.argv[2:3]) if sys.argv[1] == "final" else extra(*sys.argv[2:]) if sys.argv[1] == "extra" else runs(sys.argv[2], sys.argv[3], sys.argv[4].split(","), *sys.argv[5:])
