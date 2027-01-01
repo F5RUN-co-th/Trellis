@@ -1,7 +1,7 @@
 """Runs a copy of open_day.sh against made-up programs and folders, with every fault of plan 8.24 T1, and checks what was started.
 usage (Linux): python test_open_day.py <new empty folder>      about one minute · no price is read, no real program is called
 The copy differs from the real script only in the constants of its second code line (folder, nap of the memory writer, memory file, hash of the model bars)."""
-import concurrent.futures as cf, hashlib, itertools, json, os, subprocess, sys, time
+import concurrent.futures as cf, hashlib, itertools, json, os, re, subprocess, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__)); N = ("ฐาน", "ต่ำ25", "สูง25"); LATER = ("redo", "cmp", "second", "versus", "row33", "thin", "chance", "list")
 GOOD = dict(check=0, frozen="same", run=0, makes="full", lost=[], cmp={}, second={}, thin=0, redo="fill")
 STUB = r'''
@@ -46,7 +46,7 @@ if a[0] == "run":
 SECOND = STUB + r'''
 call(); c, a = conf(), sys.argv[1:]
 if a[0] == "counts": sys.exit(not os.path.isdir(a[1]))
-if a[0] == "all": os.makedirs(a[8]); call(["WALKS", os.environ.get("WALKS")])
+if a[0] == "all": os.makedirs(a[8]); open(os.path.join(a[8], "pairs.csv"), "w").close() if not conf().get("nopairs") else None; call(["WALKS", os.environ.get("WALKS")])
 n = a[2] if NAME == "verdict_cmp.py" else a[7]; say = c["cmp" if NAME == "verdict_cmp.py" else "second"].get(n, "same"); call(["PRICE", n, os.environ["R29_PRICE"], os.path.basename(os.getcwd())])
 word = "COMPARE" if NAME == "verdict_cmp.py" else "SECOND"
 if say == "same": print(word, "SAME")
@@ -137,12 +137,13 @@ def main(root):
         if good and not both:                                                 # a price that agreed is not done again
             k = len(d.calls()); d.set(second={}); ok(t + "second again", d.go("after", "second") == 0, d); again = [c[2] for c in d.calls()[k:] if c[0] == "real_in.py" and c[1] == "PRICE"]; first = next(p for p in N if second.get(p, "same") != "same"); ok(t + f"only the prices not done {again}", again == list(N[N.index(first):]), d); both = True
         for x in ("versus", "row33", "rows", "chance", "list", "counts"): d.go("after", x)
-        ok(t + "shown only when both agree", all(bool(x) == both for x in (called("pick_note.py", "list"), called("pick_note.py", "chance"), called("versus_row.py"), called("row33_note.py"), called("row_answers.py", "draft", d.T + "/probe_r29/ga1_gold"))) and [c[4] for c in called("real_in.py", "counts")] == (list(N) if both else []), d); ok(t + "still one run", len(d.runs()) == 1, d)
+        ok(t + "shown only when both agree", all(bool(x) == both for x in (called("pick_note.py", "list"), called("pick_note.py", "chance"), [c for c in called("versus_row.py") if len(c) > 2 and re.search(r"/second_[^/]*\.ฐาน\.d/pairs\.csv$", c[2])], called("row33_note.py"), [c for c in called("row_answers.py", "draft", d.T + "/probe_r29/ga1_gold") if re.search(r"/second_[^/]*\.ฐาน\.d/pairs\.csv$", c[3])])) and [c[4] for c in called("real_in.py", "counts")] == (list(N) if both else []), d); ok(t + "still one run", len(d.runs()) == 1, d)
     def rent():
         d = Day(root); d.go("open"); d.go("after", "cmp"); d.go("after", "second")
         for x in ("list", "chance"): d.go("after", x); d.go("after", x, "20")
         ok("cost of the machine reaches list and chance only when it is given", [c[-1] == "20" for x in ("list", "chance") for c in d.calls() if c[:2] == ["pick_note.py", x]] == [False, True] * 2, d)
     def small():
+        d = Day(root, nopairs=1); d.go("open"); d.go("after", "cmp"); d.go("after", "second"); ok("no pairs file, no comparison and no draft", [(d.go("after", x), "pairs.csv" in d.out) for x in ("versus", "rows")] == [(1, True)] * 2 and not [c for c in d.calls() if c[0] in ("versus_row.py", "row_answers.py")], d)
         d = Day(root); d.go("open"); d.go("after", "cmp"); d.go("after", "second", env=dict(WALKS="99")); ok("number of processes of the second program is the one in the script", [c[2] for c in d.calls() if c[:2] == ["real_in.py", "WALKS"]] == ["4"] * 3, d)
         d = Day(root, lambda x: x.replace("ROOM=1\n", "ROOM=999999999\n")); d.go("open"); d.go("after", "cmp"); ok("second refused without disk", d.go("after", "second") == 1 and "disk" in d.out and not [c for c in d.calls() if c[0] == "real_in.py"], d)
         d = Day(root, thin=1); d.go("open"); d.go("after", "cmp"); r = d.go("after", "thin", "2"); ok("thin 1 passed on and explained", r == 1 and "an answer" in d.out, d); k = len(d.calls()); ok("round 6 refused", d.go("after", "thin", "6") == 1 and d.go("after", "thin") == 1, d)

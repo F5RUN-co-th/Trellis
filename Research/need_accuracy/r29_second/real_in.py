@@ -1,27 +1,29 @@
-"""The trades of systems B, S, B0, S0 worked out again by the second program (blind.py, blind_s.py, years_blind.py) at full size, and compared with the files of the opening (plan 8.24 T5).
+"""Every line of table.csv except the tick cells, and the trades of systems B, S, B0, S0, worked out again by the second program (blind.py, blind_s.py, years_blind.py) at full size, and compared with the files of the opening (plan 8.24 T5).
 usage (inside r29/, env R29_PRICE = gold price of that folder):
-  real_in.py all  <5 data paths> <folder of the opening> <ฐาน|ต่ำ25|สูง25> <new work folder>      send, walk, compare · last line SECOND SAME or SECOND DIFFERENT
-  real_in.py send <5 data paths> <folder of the opening> <new folder>      bars and signals, from the frozen code · reads start.json only, never a result
+  real_in.py all  <5 data paths> <folder of the opening> <ฐาน|ต่ำ25|สูง25> <new work folder>      send, walk, compare · writes pairs.csv in the work folder (error of the 24 differences of versus_row.py) · last line SECOND SAME or SECOND DIFFERENT
+  real_in.py send <5 data paths> <folder of the opening> <new folder>      bars and signals, from the frozen code · reads start.json, and at −25% and +25% the names of the formulas proven at the base price (their late entry is asked for there), never a number
   real_in.py walk <folder made by send>                                 the second program: weights and trades, nothing of the opening is read · env WALKS = processes (by free memory when not set)
   real_in.py cmp  <work folder> <folder of the opening> <price>
   real_in.py counts <work folder> <folder of the opening> <price>      three numbers shown beside the result: exits after a gap, stops in the minute C enters (MB-315), moving stops narrower than the spread
   real_in.py --selftest <slip.csv>                                      small made-up world: same trades as years_blind.main, same as the main code, wrong files noticed
-Shared by both sides, so not checked here: signals, mid price, spread, news minutes, cost by hour, slip table. Not covered: system A, late entry, weights of 2015-2020 (only through the trades).
+Shared by both sides, so not checked here: signals, mid price, spread, news minutes, cost by hour, slip table. Not covered: system A, late entry of the systems, weights of 2015-2020 (only through the trades), the 8 lines of the tick cells of row 285, and the columns printed by cmp.
 How full size fits (430 million trades of single channels): signals and single-channel trades lie in files that every process reads, sameness is counted in pieces of 8,192 bars, offers are made month by month in separate processes and used by B, C and S alike."""
 import collections, csv, glob, json, os, pickle, sys, tempfile, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); YEARS = list(range(2015, 2021)); SETS = {"": False, "0": True}; MANY, PIECE = 400000, 8192
 T0 = time.time(); say = lambda *a: print(f"[{time.time() - T0:7.0f}s {mem()} MB]", *a, flush=True)
 KEYS = dict(dec="i4", s="i1", out="i4"); MADE = dict(e="i4", x="i4", side="i1", why="i1", gross="f8")
+WITH, AGAINST, LEARNT = "ตาม", "สวน", "ทิศเรียนปีก่อนหน้า"; TESTS = {"I": (.02, 2867), "O": (.016, 1610)}          # share of the error and tests made before this card (r29_plan.md)
+WINS, SAMEWIN, NOWIN, OPEN, ONLY, SHORT = "มีกำไรจริง", "มีกำไร แต่ใช้ยืนยันไม่ได้", "ไม่มีกำไรทิศนี้", "บอกไม่ได้", "รายงานแรงอย่างเดียว", "บอกไม่ได้ (ไม้น้อยกว่า 30 วัน)"
 TAKE = ("row", "pool", "kind", "hold", "first", "learn", "report", "system", "same", "name")
 
 
 def mem(): return next((int(x.split()[1]) // 1024 for x in open("/proc/self/status") if x.startswith("VmHWM")), 0) if os.path.exists("/proc/self/status") else 0
 
 
-def store(w, C, T, price, field):
+def store(w, C, T, price, field, also=(), quick=False):
     """what the second program is given, as files · the tick cells of row 285 are not in the systems and have no bar price; their form "enter at the next minute" stays"""
-    out = [c for c in C if c["kind"] == "tick"]; assert all(c["row"] == 285 for c in out); C = [c for c in C if c["kind"] != "tick"]; names = [c["name"] for c in C]; assert len(set(names)) == len(names), "two channels with one name"
+    tests = [(c["pool"], bool(c.get("learn")), bool(c.get("report"))) for c in C]; out = [c for c in C if c["kind"] == "tick"]; assert all(c["row"] == 285 for c in out); C = [c for c in C if c["kind"] != "tick"]; names = [c["name"] for c in C]; assert len(set(names)) == len(names), "two channels with one name"
     os.makedirs(T, exist_ok=True); files = {k: open(os.path.join(T, f"sig_{k}.bin"), "xb") for k in KEYS}; at, n, meta = {}, 0, []
     for i, c in enumerate(C):
         a = tuple(np.asarray(c[k]) for k in KEYS); key = tuple(id(c[k]) for k in KEYS); assert len({len(x) for x in a}) == 1 and (np.diff(a[0]) >= 0).all() and all(np.array_equal(x, x.astype(KEYS[k])) for k, x in zip(KEYS, a)), c["name"]
@@ -29,7 +31,7 @@ def store(w, C, T, price, field):
             at[key] = n, len(a[0]); n += len(a[0])
             for k, x in zip(KEYS, a): files[k].write(x.astype(KEYS[k]).tobytes())
         meta.append({**{k: c.get(k) for k in TAKE}, "id": i, "at": at[key]})
-    [f.close() for f in files.values()]; Z = dict(t=np.asarray(w.t), P=np.asarray(w.P), sp=np.asarray(w.sp), hours=np.asarray(w.hours), news=w.news, C=meta, left=[c["name"] for c in out], price=price, field=field)
+    [f.close() for f in files.values()]; Z = dict(t=np.asarray(w.t), P=np.asarray(w.P), sp=np.asarray(w.sp), hours=np.asarray(w.hours), news=w.news, C=meta, left=[c["name"] for c in out], price=price, field=field, tests=tests, also=[list(x) for x in also], quick=quick)
     with open(os.path.join(T, "in.pkl"), "xb") as f: pickle.dump(Z, f, protocol=4)
     say("channels", len(meta), "signals", n, "left out", len(out), Z["left"])
 
@@ -42,9 +44,21 @@ def given(T):
     a = {k: view(os.path.join(T, f"sig_{k}.bin"), KEYS[k]) for k in KEYS}; Z["C"] = [{**c, **{k: a[k][c["at"][0]:sum(c["at"])] for k in KEYS}} for c in Z["C"]]; return Z
 
 
+BASE = 4132.477
+
+
+def home(top, n): return next((x for x in [os.path.join(top, n), *sorted(glob.glob(os.path.join(glob.escape(top), f"redo_*_{n}")))] if os.path.exists(os.path.join(x, "systems.json"))), None)
+
+
+def proven(top):
+    """names of the formulas with a real profit at the base price"""
+    d = home(top, "ฐาน"); assert d, "the base price has no finished table"
+    with open(os.path.join(d, "table.csv"), encoding="utf-8-sig") as f: return [(r["name"], r["way"]) for r in csv.DictReader(f) if r["real"] == WINS]
+
+
 def send(data, top, T):
     import run29 as U, learn as L, market, real
-    j = json.load(open(os.path.join(top, "start.json"), encoding="utf-8")); w = real.world(*data, fake=j["fake"]); say("bars", len(w.t), j["field"], "price", market.PRICE); store(w, U.cells(w, () if j["quick"] else tuple(L.RUN)), T, market.PRICE, j["field"])
+    j = json.load(open(os.path.join(top, "start.json"), encoding="utf-8")); w = real.world(*data, fake=j["fake"]); say("bars", len(w.t), j["field"], "price", market.PRICE); also = proven(top) if market.PRICE != BASE else []; store(w, U.cells(w, () if j["quick"] else tuple(L.RUN)), T, market.PRICE, j["field"], also, j["quick"])
 
 
 # ---------- second program ----------
@@ -87,15 +101,64 @@ def parts(B):
     return Fuse, Swing
 
 
-def trades(B, M, C, fix, which, p):
-    """every channel alone on both sides → files p.<field> and the number of trades of each channel and side"""
-    n = []; files = {k: open(f"{p}.{k}", "xb") for k in MADE}
+def shares(tests):
+    """chance of error of one line: a cell whose side is learnt is tested three ways and counts twice, a cell that only reports its strength does not count"""
+    return {p: a / (sum(1 + learn for q, learn, report in tests if q == p and not report) + old) for p, (a, old) in TESTS.items()}
+
+
+def sides(B, r, te, tx):
+    """{year: 0 with, 1 against}: the side that was better before that year · same choice as blind.learned"""
+    out = {}
+    for Y in range(2013, 2021):
+        past = [x["gross"][x["ok"] & (a >= B.ymin(2012)) & (b < B.ymin(Y))] for x, a, b in zip(r, te, tx)]
+        if len(past[0]) and len(past[1]): out[Y] = int(past[1].mean() > past[0].mean())
+    return out
+
+
+def line(B, M, c, own, way, al, share, also):
+    """one line of the table → (numbers, day and gross profit of each trade)"""
+    dec = np.asarray(c["dec"], np.int64); first = 2013 if way == LEARNT else int(c["first"]); cut = lambda r: r["ok"] & (M.t[r["e"]] >= B.ymin(first)) & (M.t[r["e"]] < B.ymin(2021)); learnt = way == LEARNT
+    if learnt: [r.update(te=M.t[r["e"]], tx=M.t[r["x"]]) for r in al]; r, k = B.learned(al, dec)
+    else: r = al[way == AGAINST]; k = B.one_at_a_time(dec, r["free"], cut(r))
+    s = B.summary(M, *(r[a][k] for a in ("e", "gross", "n39", "n28")), share); s.update(row=c["row"], share=share, find=(s["crit"] + .84) * s["se"], late1=np.nan, same=bool(c.get("same")), report=bool(c.get("report")))
+    if s["n"] and (s["days"] >= 30 and not s["report"] and s["lo39"] > 0 or (c["name"], way) in also):                       # entered one minute later
+        slow = [B.alone(M, c, own, v, late=1) for v in (1, -1)]
+        if learnt: year = sides(B, al, [x["te"] for x in al], [x["tx"] for x in al]); use = [x["ok"] & np.isin(M.t[x["e"]].astype("M8[m]").astype("M8[Y]").astype(int) + 1970, [y for y, j in year.items() if j == i]) for i, x in enumerate(slow)]; q = np.concatenate([dec[u] for u in use]); free, net = (np.concatenate([x[a][u] for x, u in zip(slow, use)]) for a in ("free", "n39"))
+        else: x = slow[way == AGAINST]; u = cut(x); q, free, net = dec[u], x["free"][u], x["n39"][u]
+        j = B.one_at_a_time(q, free, np.ones(len(q), bool)); s["late1"] = float(net[j].mean()) if len(j) else np.nan
+    s["real"] = SHORT if s["days"] < 30 else ONLY if s["report"] else (SAMEWIN if s["same"] else WINS) if s["lo39"] > 0 and s["late1"] > 0 else NOWIN if s["hi28"] <= 0 else OPEN
+    return s, M.t[r["e"][k]] // B.DAY, r["gross"][k]
+
+
+def trades(B, M, C, fix, which, p, share=None, also=(), want=()):
+    """every channel alone on both sides → files p.<field>, and {n: trades of each channel and side, lines: {(name, way): numbers}, kept: {(name, way): days and profits} of the lines in want}"""
+    n, lines, kept = [], {}, {}; files = {k: open(f"{p}.{k}", "xb") for k in MADE}
     for i in which:
-        c = C[i]; s, dec = np.asarray(c["s"], np.int64), np.asarray(c["dec"], np.int64)
+        c = C[i]; s, dec = np.asarray(c["s"], np.int64), np.asarray(c["dec"], np.int64); al = []
         for v in (1, -1):
-            r = B.alone(M, c, fix.get(i), v); k = B.one_at_a_time(dec, r["free"], r["ok"]); r = dict(r, side=s * v); n.append(len(k))
-            for a, f in files.items(): f.write(r[a][k].astype(MADE[a]).tobytes())
-    [f.close() for f in files.values()]; return n
+            r = B.alone(M, c, fix.get(i), v); k = B.one_at_a_time(dec, r["free"], r["ok"]); al.append(r); q = dict(r, side=s * v); n.append(len(k))
+            for a, f in files.items(): f.write(q[a][k].astype(MADE[a]).tobytes())
+        for way in (WITH, AGAINST, *([LEARNT] if c.get("learn") else [])) if share else ():
+            x = (c["name"], way); lines[x], *y = line(B, M, c, fix.get(i), way, al, share[c["pool"]], also)
+            if x in want: kept[x] = y
+    [f.close() for f in files.values()]; return dict(n=n, lines=lines, kept=kept)
+
+
+def together_error(a, b):
+    """strength (mean over swing) of trades a minus that of trades b, its error from the daily sums of both at once, and the number of days · a, b = (day, profit) of every trade"""
+    days = [len(np.unique(d)) for d, _ in (a, b)]; v, D, Y = [], [], []
+    if min(days) < 30 or min(x.std() for _, x in (a, b)) == 0: return np.nan, np.nan, len(np.union1d(a[0], b[0])), *days
+    for sign, (d, x) in zip((1, -1), (a, b)): z = (x - x.mean()) / x.std(); v.append(x.mean() / x.std()); D.append(d); Y.append(sign * (z - v[-1] / 2 * (z * z - 1)) / len(x))
+    u, at = np.unique(np.concatenate(D), return_inverse=True); s = np.bincount(at.ravel(), np.concatenate(Y)); n = len(u); return v[0] - v[1], float(np.sqrt((s * s).sum() * n / (n - 1))), n, *days
+
+
+def couples(names, quick):
+    """{key: (asked line, other line)} of the differences versus_row.py judges, as (name, way) · a quick run has no learning cells: what it lacks is left out and said"""
+    import versus_row as V; R = [dict(row=row, name=name, way=way) for row, name in names for way in (WITH, AGAINST)]; out, lost = {}, []
+    for k, z in V.every().items():
+        try: out[k] = tuple((V.find(R, *x)["name"], x[2]) for x in z)
+        except SystemExit: lost.append(k)
+    assert quick or not lost, f"cells of the differences not found: {lost}"; say("differences", len(out), "left out", lost or "-"); return out
 
 
 def made(p, n):
@@ -148,11 +211,17 @@ def forked(jobs, many, T):
 def room(): free = next(int(x.split()[1]) // 1024 for x in open("/proc/meminfo") if x.startswith("MemAvailable")); return max(1, min(os.cpu_count() - 2, (free - 3000) // 1000))
 
 
+def write_pairs(T, P, kept):
+    L = []
+    for k, (a, b) in P.items(): d, se, n, da, db = together_error(kept[a], kept[b]); L.append(dict(key=k, asked=a[0], side=a[1], other=b[0], side2=b[1], n=len(kept[a][0]), n2=len(kept[b][0]), days=n, days1=da, days2=db, diff=d, se=se))
+    with open(os.path.join(T, "pairs.csv"), "x", encoding="utf-8-sig", newline="") as f: w = csv.DictWriter(f, ("key", "asked", "side", "other", "side2", "n", "n2", "days", "days1", "days2", "diff", "se")); w.writeheader(); w.writerows(L)
+
+
 def walk(T, slip=None, years=YEARS, many=None, keep=False):
     Z = given(T); B, S, Y = second(Z["price"]); assert not any(Y.OPT.values()) and not any(B.OPT[k] for k in ("barhour",)) and not os.environ.get("ALT"); Fuse, Swing = parts(B); B.cut_by_stop = lambda sd, d: sd if np.isfinite(d) or not (np.isfinite(sd) and sd > 0) else np.nan          # B, C and S only ask whether the channel can be used
     M = B.Market(Z["t"], Z["P"], Z["sp"], Z["hours"], B.load_slip(slip or os.environ.get("SLIP", "slip.csv"))); C = Z["C"]; N = len(C); fix = B.own_distances(C); assert all(np.isfinite(x[0]) for x in fix.values()), "a fixed stop is not in the input"; many = many or int(os.environ.get("WALKS", 0)) or room(); [M.first_le((k, v), np.array([0]), np.array([-np.inf]), np.array([2047])) for k in "wb" for v in (1, -1)]          # the tables every child would build for itself
-    size = np.cumsum([c["at"][1] for c in C]); cut = np.unique(np.r_[0, np.searchsorted(size, np.linspace(0, size[-1], 4 * many + 1)[1:-1]), N]); parts_ = list(zip(cut.tolist(), cut[1:].tolist())); say("processes", many); got = forked([(f"alone{a}", lambda a=a, b=b: trades(B, M, C, fix, range(a, b), os.path.join(T, f"alone{a}.bin"))) for a, b in parts_], many, T); own = [x for a, _ in parts_ for x in made(os.path.join(T, f"alone{a}.bin"), got[f"alone{a}"])]; count = np.array([[len(x["e"]) for x in c] for c in own]); say("trades of single channels", int(count.sum()))
-    D = {name: [dict(c, system=False) if clean and c.get("same") else c for c in C] for name, clean in SETS.items()}; W = forked([(f"weights{name}_{y}", lambda name=name, y=y: B.weights(M, D[name], own, y)) for name in SETS for y in (years[-1] + 1, *years[::-1])], min(many, 6), T); say("weights"); out = dict(names=[c["name"] for c in C], left=Z["left"], price=Z["price"], field=Z["field"], years=years, W={name: W[f"weights{name}_{years[-1] + 1}"][0] for name in SETS}, count=count, system={}, more={})
+    size = np.cumsum([c["at"][1] for c in C]); cut = np.unique(np.r_[0, np.searchsorted(size, np.linspace(0, size[-1], 4 * many + 1)[1:-1]), N]); parts_ = list(zip(cut.tolist(), cut[1:].tolist())); say("processes", many); share, also = shares(Z["tests"]), {tuple(x) for x in Z["also"]}; P = couples([(c["row"], c["name"]) for c in C], Z["quick"]); want = {x for z in P.values() for x in z}; assert also <= {(c["name"], w) for c in C for w in (WITH, AGAINST, LEARNT)} | {(x, w) for x in Z["left"] for w in (WITH, AGAINST)}, "a formula proven at the base price is not here"; got = forked([(f"alone{a}", lambda a=a, b=b: trades(B, M, C, fix, range(a, b), os.path.join(T, f"alone{a}.bin"), share, also, want)) for a, b in parts_], many, T); own = [x for a, _ in parts_ for x in made(os.path.join(T, f"alone{a}.bin"), got[f"alone{a}"]["n"])]; lines, kept = ({k: v for a, _ in parts_ for k, v in got[f"alone{a}"][q].items()} for q in ("lines", "kept")); write_pairs(T, P, kept); say("lines", len(lines)); count = np.array([[len(x["e"]) for x in c] for c in own]); say("trades of single channels", int(count.sum()))
+    D = {name: [dict(c, system=False) if clean and c.get("same") else c for c in C] for name, clean in SETS.items()}; W = forked([(f"weights{name}_{y}", lambda name=name, y=y: B.weights(M, D[name], own, y)) for name in SETS for y in (years[-1] + 1, *years[::-1])], min(many, 6), T); say("weights"); out = dict(names=[c["name"] for c in C], left=Z["left"], price=Z["price"], field=Z["field"], years=years, W={name: W[f"weights{name}_{years[-1] + 1}"][0] for name in SETS}, count=count, lines=lines, tests=Z["tests"], quick=Z["quick"], system={}, more={})
     def count_same(name, y): w = W[f"weights{name}_{y}"][0]; use = np.flatnonzero((w.max(1) > 0) & np.array([B.in_system(c) for c in D[name]])); np.save(os.path.join(T, f"same{name}_{y}.npy"), together(M, own, np.where(w[:, 1] > w[:, 0], 1, 0), use, B.ymin(y))); return use
     use = forked([(f"use{name}_{y}", lambda name=name, y=y: count_same(name, y)) for name in SETS for y in years[::-1]], many, T); say("sameness", [len(use[f"use{name}_{y}"]) for name in SETS for y in years]); same = {(name, y): Same(np.load(os.path.join(T, f"same{name}_{y}.npy"), mmap_mode="r"), use[f"use{name}_{y}"], N) for name in SETS for y in years}
     def month(name, y, k): a = time.time(); r = offers(B, S, M, D[name], fix, Swing(M, Z["news"]), W[f"weights{name}_{y}"], same[name, y], Fuse, *months(B, y)[k]); say("offers", name or "-", y, k + 1, len(r), f"{time.time() - a:.0f} s"); return r
@@ -176,10 +245,30 @@ def walk(T, slip=None, years=YEARS, many=None, keep=False):
 
 
 # ---------- comparison ----------
+UNSEEN = "signals none years week half ruin stops nostop waited waited_max chance vol apart late2 sec5 goal worth"
+num = lambda x: float(x) if x not in ("", "nan", "None", None) else np.nan
+
+
+def table_lines(Z, R, ok):
+    """every line of table.csv against the lines of the second program · a line that is not there on either side is a difference, except the tick cells named in left"""
+    L, A = Z["lines"], {}; [A.setdefault((r["name"], r["way"]), []).append(r) for r in R]; tick = {(x, w) for x in Z["left"] for w in (WITH, AGAINST)}; ok("table: no line twice", all(len(x) == 1 for x in A.values())); ok("table: the same lines", set(A) == set(L) | tick, (len(A), len(L), len(tick), sorted(set(A) ^ (set(L) | tick))[:3]))
+    far, bad = {}, {}
+    for k in A.keys() & L.keys():
+        r, s = A[k][0], L[k]; wrong = []; few = s["days"] < 30
+        for a, b in dict(row=s["row"], n=s["n"], days=s["days"]).items(): wrong += [a] if int(r[a]) != int(b) else []
+        for a in ("same", "report"): wrong += [a] if (r[a] == "True") != s[a] else []
+        for a in ("gross", "net", "low", "sd", "se", "crit", "lo39", "hi28", "find"):
+            x, y = num(r[a]), s[a]; x = np.nan if few and a == "lo39" and x == -np.inf else x; gap = 0. if x == y or np.isnan(x) and np.isnan(y) else abs(x - y); gap = np.inf if np.isnan(gap) else gap; far[a] = max(far.get(a, 0.), gap); wrong += [a] if gap > 2e-5 else []
+        x, y = num(r["late1"]), s["late1"]; gap = 0. if np.isnan(x) and np.isnan(y) else abs(x - y); gap = np.inf if np.isnan(gap) else gap; far["late1"] = max(far.get("late1", 0.), gap); wrong += ["late1"] if gap > 2e-5 else []
+        head = SHORT if r["real"].startswith("บอกไม่ได้ (ไม้น้อยกว่า") else next((h for h in (ONLY, SAMEWIN, WINS, NOWIN) if r["real"].startswith(h)), OPEN if r["real"] == OPEN else "?"); wrong += ["real"] if head != s["real"] else []
+        for a in wrong: bad.setdefault(a, []).append(k)
+    ok(f"table: numbers and answers of {len(A.keys() & L.keys())} lines", bool(L) and not bad, {a: (len(x), x[0]) for a, x in bad.items()} or "furthest " + " ".join(f"{a} {x:.1e}" for a, x in far.items())); count = collections.Counter(s["real"] for s in L.values()); print("  answers", dict(count), "| late entry", sum(np.isfinite(s["late1"]) for s in L.values()), "| not compared: lines", sorted(tick), "columns", UNSEEN, "| learning cells", "left out (quick run)" if Z["quick"] else "compared")
+
+
 def compare(T, top, n, years=YEARS):
-    bad, dark = [], []; Z = pickle.load(open(os.path.join(T, "second.pkl"), "rb")); d = next((x for x in [os.path.join(top, n), *sorted(glob.glob(os.path.join(glob.escape(top), f"redo_*_{n}")))] if os.path.exists(os.path.join(x, "systems.json"))), None); assert d, "no finished table at this price"; J = json.load(open(os.path.join(d, "systems.json"), encoding="utf-8")); read = lambda f: list(csv.DictReader(open(os.path.join(d, f), encoding="utf-8-sig"))); ok = lambda t, c, more="": (print("  same" if c else "  DIFFERENT", t, more, flush=True), None if c else bad.append(t))
+    bad, dark = [], []; Z = pickle.load(open(os.path.join(T, "second.pkl"), "rb")); d = home(top, n); assert d, "no finished table at this price"; J = json.load(open(os.path.join(d, "systems.json"), encoding="utf-8")); read = lambda f: list(csv.DictReader(open(os.path.join(d, f), encoding="utf-8-sig"))); ok = lambda t, c, more="": (print("  same" if c else "  DIFFERENT", t, more, flush=True), None if c else bad.append(t))
     ok("same source and price", J["field"] == Z["field"] and J["price"] == Z["price"], (Z["field"], Z["price"])); ok("number of channels", J["cells"] == len(Z["names"]) + len(Z["left"]), (J["cells"], len(Z["names"]), len(Z["left"])))
-    R = read("weights.csv"); at = {x: i for i, x in enumerate(Z["names"])}; ok("names in weights.csv", {r["ช่อง"] for r in R} <= set(at))
+    ok("tick cells", len(Z["left"]) == 4 or J["cells"] < 5984, len(Z["left"])); table_lines(Z, read("table.csv"), ok); R = read("weights.csv"); at = {x: i for i, x in enumerate(Z["names"])}; ok("names in weights.csv", {r["ช่อง"] for r in R} <= set(at))
     for name, tag in (("", "S B A"), ("0", "S0 B0 A0")):
         w = np.zeros((len(at), 2)); c = np.zeros((len(at), 2), int); q = [r for r in R if r["ชุด"] == tag and r["ช่อง"] in at]
         for r in q: k = at[r["ช่อง"]], ("ตาม", "สวน").index(r["ทิศ"]); w[k] = float(r["กำไรคาดต่อไม้"]); c[k] = int(r["ครั้ง"])
@@ -196,7 +285,7 @@ def compare(T, top, n, years=YEARS):
 
 def counts(T, top, n):
     """system A is not in the second program: its exits come from trades.csv and how they ended is not known there, so its second number is "at most" """
-    Z = pickle.load(open(os.path.join(T, "second.pkl"), "rb")); assert not compare(T, top, n), "the two programs must agree first"; d = next(x for x in [os.path.join(top, n), *sorted(glob.glob(os.path.join(glob.escape(top), f"redo_*_{n}")))] if os.path.exists(os.path.join(x, "systems.json"))); gap, L = Z["gap"], collections.defaultdict(list); [L[r["ระบบ"]].append(int(r["นาทีออก"])) for r in csv.DictReader(open(os.path.join(d, "trades.csv"), encoding="utf-8-sig"))]
+    Z = pickle.load(open(os.path.join(T, "second.pkl"), "rb")); assert not compare(T, top, n), "the two programs must agree first"; d = home(top, n); gap, L = Z["gap"], collections.defaultdict(list); [L[r["ระบบ"]].append(int(r["นาทีออก"])) for r in csv.DictReader(open(os.path.join(d, "trades.csv"), encoding="utf-8-sig"))]
     print(f"[{Z['field']}] {n} · ปี {Z['years'][0]}–{Z['years'][-1]} · นับเป็นไม้\n| ระบบ | ไม้ | ออกตามเวลาช้าเกิน 5 นาที (ไม่เกินจำนวนนี้) | ช้าได้นานสุด นาที | ชน stop ในนาทีที่ C เข้า (MB-315) | ถึงเป้าในนาทีที่ C เข้า | stop เลื่อนที่ครึ่ง spread ตอนเข้าไม่แคบกว่าระยะ stop |\n|---|---|---|---|---|---|---|"); R = {}
     for k in ("S", "B", "A", "S0", "B0", "A0"):
         C = {x[0] for x in Z["system"]["C" + k[1:]]}; x = L[k]; M = Z["more"].get(k); late = [gap[m] - 1 for i, m in enumerate(x) if gap.get(m, 0) > 6 and (M is None or M[i][0] == "time")]; hit = sum(m in C and (M is None or M[i][0] == "stop") for i, m in enumerate(x)); goal = None if M is None else sum(m in C and M[i][0] == "target" for i, m in enumerate(x)); thin = None if M is None else sum(b == "trail" and h >= q[7] for (a, b, h), q in zip(M, Z["system"][k])); R[k] = len(x), len(late), max(late, default=0), hit, thin, goal; print(f"| {k} | {len(x)} | {len(late)} | {max(late, default=0)} | {'ไม่เกิน ' if M is None else ''}{hit} | {'รวมในช่องก่อน' if goal is None else goal} | {'ไม่ได้นับ' if thin is None else thin} |")
@@ -211,11 +300,29 @@ def whole(data, top, n, T):
     return 0
 
 
+def special(w, i0):
+    """cells made to reach every kind of answer: they see the next minutes, so their profit is known · not used by any system"""
+    t, O = np.asarray(w.t), np.asarray(w.P)[0]; out = []; g = np.random.default_rng(3); n = len(t) - 20; whole = t[15:][:n] - t[:n] == 15; i = np.flatnonzero(whole & ~w.fresh[:n]); i = i[i > 1500]; day = t[i] // 1440; one = i[np.r_[True, day[1:] != day[:-1]]]; move = lambda k, h: np.sign(O[k + h] - O[k]).astype(int) + (O[k + h] == O[k])
+    def add(name, k, s, h, **q): out.append({**dict(id=i0 + len(out), row=900, name="x · " + name, pool="O", dec=t[k].astype(np.int32), s=np.asarray(s, np.int8), out=(t[k] + h).astype(np.int32), kind="plain", first=2012, learn=False, same=False, report=False, system=False, hold=h), **q})
+    early = np.flatnonzero(w.fresh[:n] & whole); week = t[early] // 10080; early = early[np.r_[True, week[1:] != week[:-1]]][4:]; jump = i[np.abs(O[i + 1] - O[i]) * 4132.477 / O[i] > 1.5]; jump = jump[np.r_[True, np.diff(t[jump]) > 60]]; half = t[one] >= np.int64(np.datetime64("2014-07-01", "m").astype(int)); turn = np.where(half, 1, -1)
+    add("เห็นอนาคต", one, move(one, 15), 15); add("เห็นอนาคต ติดป้าย", one, move(one, 15), 15, same=True); add("เห็นอนาคต รายงาน", one, move(one, 15), 15, report=True); add("เห็นอนาคต เริ่ม 2015", one, move(one, 15), 15, first=2015); add("เรียนทิศ มีกำไร", one, move(one, 15), 15, learn=True); add("เรียนทิศ เปลี่ยนฝั่ง", one, move(one, 15) * turn, 15, learn=True)
+    add("นาทีเดียว", jump, move(jump, 1), 1); add("29 วัน", one[:29], move(one[:29], 15), 15); add("30 วัน", one[:30], move(one[:30], 15), 15); add("ชั่วโมงแรกอย่างเดียว", early, move(early, 15), 15); add("ไม่มีแรง", one, g.choice([-1, 1], len(one)), 15); add("ไม่มีไม้", one[:0], one[:0], 15); return out
+
+
+def lates(U, w, C, rows, f, also):
+    """answers and late entry as run29.whole gives them"""
+    for r in rows:
+        r["real"], r["late"] = U.verdict(r, 1.), None; v = 1 if r["way"] == WITH else -1; hit = r["real"] in (WINS, U.SAME)
+        if hit or (r["name"], r["way"]) in also and r["n"]: r["late"] = U.late(w, C[r["id"]], v, f, r["by"])
+        if hit: r["real"] = U.verdict(r, r["late"][0])
+
+
 def main_side(T):
     """the small world and what the main code makes of it, written like ga1_open.one does · its own process, so that both programs need not be in memory together"""
     import run29 as U, sig_in1, market, ga1_open as G, in1_system as I, quick
-    price = market.PRICE; Ys = [2015, 2016]; w = U.fake_world(4, effect=.15, span=1828); C = U.cells(w, names=set(sorted(sig_in1.NAMES)[11::60]))[::3]; [c.update(id=i) for i, c in enumerate(C)]; [c.update(same=True) for c in C[::7]]; fld = "ราคาจำลอง ทดสอบ"; store(w, C, os.path.join(T, "w"), price, fld); say("world", len(C))
-    rows, g, N, H = U.table(w, C); f = U.Fill(w); usw, ov = U.Swing(w), U.Overlap(w, C, f); d = os.path.join(T, "out", "ฐาน"); os.makedirs(d); sy, walks = {}, ""
+    price = market.PRICE; Ys = [2015, 2016]; w = U.fake_world(4, effect=.15, span=1828); C = U.cells(w, names=set(sorted(sig_in1.NAMES)[11::60])); C = [c for i, c in enumerate(C) if i % 3 == 0 or c["row"] in (57, 66, 189, 299)];          # the rows whose differences are judged are all there
+    [c.update(id=i) for i, c in enumerate(C)]; [c.update(same=True) for c in C[::7]]; C += special(w, len(C)); also = [(c["name"], WITH) for c in C if c["name"] == "x · ไม่มีแรง"]; fld = "ราคาจำลอง ทดสอบ"; store(w, C, os.path.join(T, "w"), price, fld, also, True); say("world", len(C))
+    rows, g, N, H = U.table(w, C); f = U.Fill(w); lates(U, w, C, rows, f, also); usw, ov = U.Swing(w), U.Overlap(w, C, f); d = os.path.join(T, "out", "ฐาน"); os.makedirs(d); sy, walks = {}, ""
     say("main table"); Q = quick.Quick(T, C); Q.on(True)                   # the shortcut of the opening itself (ga1_open.together)
     for name, clean in SETS.items():
         x = U.weights(g, N, H, w.desk.days, C, clean, years=Ys)
@@ -223,24 +330,44 @@ def main_side(T):
             tr, _ = U.system(w, Q.C, x, k, f, usw, ov, 0, []); sy[k + name] = tr; say("main system", k + name, len(tr)); walks += f"00:00:00 {k}{name} ช้า 0  · {len(tr)} ไม้ · 1 วินาที · ใช้เอง 1 MB\n"
             if k != "C": I.write(os.path.join(d, "keep", f"{k}{name}_39"), [(int(w.t[y[0]]), int(w.t[y[1]]), y[2], y[4], max(y[10] + y[3] - y[4], -y[4]), y[3] - y[4], y[10], price) for y in tr], [])
     Q.close(); keep = U.weights; U.weights = lambda *a, years, **k: {2021: keep(*a, years=(2017,), **k)[2017]}; lines = G.sources(w, C, g, N, H); U.weights = keep
+    open(os.path.join(d, "table.csv"), "wb").write(G.sheet([("ที่มา", *G.COLS, "late1", "late2", "sec5", "goal", "worth"), *((fld, *(r.get(k) for k in G.COLS), *((r["late"] or [None, None])[:2]), None, "", "") for r in rows)]))
     open(os.path.join(d, "weights.csv"), "wb").write(G.sheet(lines)); open(os.path.join(d, "trades.csv"), "wb").write(G.sheet([("ที่มา", "ระบบ", "นาทีเข้า", "นาทีออก", "ฝั่ง", "ก่อนต้นทุน", "สุทธิ 0.39", "สุทธิ 0.28", "ช่อง"), *((fld, k, int(w.t[y[0]]), int(w.t[y[1]]), *y[2:6], C[y[6]]["name"]) for k, tr in sy.items() if k[0] != "C" for y in tr)])); open(os.path.join(d, "walks.txt"), "w", encoding="utf-8").write(walks)
     json.dump(dict(field=fld, price=price, cells=len(C), systems={k: dict(n=len(x)) for k, x in sy.items() if k[0] != "C"}), open(os.path.join(d, "systems.json"), "w", encoding="utf-8")); say("main code")
+
+
+def units(ok):
+    """the error of a difference, on trades whose answer is known"""
+    g = np.random.default_rng(1); d = np.repeat(np.arange(400), 3); x, y = g.normal(.2, 1, (2, 1200)); alone = lambda x: together_error((d, x), (d + 10 ** 6, x))[1] / 2 ** .5; f = lambda a, b: together_error(a, b); import exits; w = np.arange(len(x)) * 0
+    ok("difference of a cell with itself", max(map(abs, f((d, x), (d, x))[:2])) < 1e-12); ok("opposite cells: errors add", abs(f((d, x), (d, -x))[1] - 2 * alone(x)) < 1e-3); ok("days that do not meet", f((d, x), (d + 400, y))[2:] == (800, 400, 400)); ok("independent cells: 0.71 of the sum", abs(f((d, x), (d, y))[1] / (alone(x) + alone(y)) - .707) < .05); ok("29 days", np.isnan(f((d[:87], x[:87]), (d, y))[1]))
+    a = exits.strength([(x, w, d), (y[:900], w[:900], d[:900] + 50)]); b = f((d, x), (d[:900] + 50, y[:900])); ok("same as exits.strength", abs(a["mean"] - b[0]) < 1e-12 and abs(a["se"] - b[1]) < 1e-12 and a["days"] == b[2])
 
 
 def selftest(slip):
     """two years of systems with 1/60 of the indicator channels and every third of all channels: the main code in one process, then the second program here"""
     import importlib.util, subprocess
     n = []; ok = lambda t, c: (n.append(bool(c)), print("  OK " if c else "  BAD", t, flush=True)); Ys = [2015, 2016]
+    units(ok)
     with tempfile.TemporaryDirectory() as T:
         subprocess.run([sys.executable, "-B", "-X", "utf8", "-W", "ignore", os.path.abspath(__file__), "--main", T], check=True); W, top = os.path.join(T, "w"), os.path.join(T, "out"); d = os.path.join(top, "ฐาน")
         subprocess.run([sys.executable, "-B", "-X", "utf8", "-W", "ignore", "-c", f"import sys; sys.path.insert(0, {HERE!r}); import real_in; real_in.walk({W!r}, {slip!r}, {Ys!r}, keep=True)"], check=True); out = pickle.load(open(os.path.join(W, "second.pkl"), "rb")); Z = given(W)
-        B, S, Y = second(Z["price"]); M = B.Market(Z["t"], Z["P"], Z["sp"], Z["hours"], B.load_slip(slip)); fix = B.own_distances(Z["C"]); n_ = trades(B, M, Z["C"], fix, range(len(Z["C"])), os.path.join(T, "own")); own = made(os.path.join(T, "own"), n_); sw = B.Swing(M, Z["news"])
+        B, S, Y = second(Z["price"]); M = B.Market(Z["t"], Z["P"], Z["sp"], Z["hours"], B.load_slip(slip)); fix = B.own_distances(Z["C"]); n_ = trades(B, M, Z["C"], fix, range(len(Z["C"])), os.path.join(T, "own"))["n"]; own = made(os.path.join(T, "own"), n_); sw = B.Swing(M, Z["news"])
         jobs, one = [], lambda D, yearly, k: lambda: [(int(M.t[q[0]]), int(M.t[q[1]]), *q[2:6], D[q[6]]["name"], q[7]) for q in Y.walk(M, D, fix, sw, yearly, k)]
         for name, clean in SETS.items():
             D = [dict(c, system=False) if clean and c.get("same") else c for c in Z["C"]]; yearly = {}
             for y in Ys: a, h = B.weights(M, D, own, y); pick = np.where(a[:, 1] > a[:, 0], 1, 0); R = B.overlap(M, own, pick, y); q = np.arange(len(D)); P = Same(together(M, own, pick, q, B.ymin(y), 4999), q, len(q))[np.ix_(q, q)]; ok(f"sameness of all pairs, {name or 'all'} {y}", (P == R).all() and (R[~np.eye(len(q), dtype=bool)] > 0).any()); yearly[y] = a, h, B.Fuse(R)
             jobs += [(f"plain{k}{name}", one(D, yearly, k)) for k in "SBC"]
         for k, r in forked(jobs, int(os.environ.get("WALKS", 2)), T).items(): k = k[5:]; ok(f"trades of {k} as years_blind ({len(r)})", len(r) == len(out["system"][k]) > 90 and all(x[:3] == y[:3] and x[6] == y[6] and np.allclose(x[3:6] + x[7:], y[3:6] + y[7:], rtol=0, atol=1e-9) for x, y in zip(r, out["system"][k])))
+        R = list(csv.DictReader(open(os.path.join(d, "table.csv"), encoding="utf-8-sig"))); at = {(r["name"], r["way"]): r for r in R}; L = out["lines"]; got = lambda name, way=WITH: L["x · " + name, way]; seen = collections.Counter(x["real"] for x in L.values()); print("  answers", dict(seen))
+        ok("every kind of answer is met", set(seen) == {WINS, SAMEWIN, NOWIN, OPEN, ONLY, SHORT}); ok("profit, its label, and a report with a lower bound above zero", (got("เห็นอนาคต")["real"], got("เห็นอนาคต ติดป้าย")["real"], got("เห็นอนาคต รายงาน")["real"]) == (WINS, SAMEWIN, ONLY) and got("เห็นอนาคต รายงาน")["lo39"] > 0); ok("learnt side with profit and late entry", got("เรียนทิศ มีกำไร", LEARNT)["real"] == WINS and np.isfinite(got("เรียนทิศ เปลี่ยนฝั่ง", LEARNT)["late1"] if got("เรียนทิศ เปลี่ยนฝั่ง", LEARNT)["lo39"] > 0 else 0.))
+        ok("profit that is gone one minute later", got("นาทีเดียว")["lo39"] > 0 > got("นาทีเดียว")["late1"] and got("นาทีเดียว")["real"] == OPEN); ok("29 and 30 days, no trade, first hour only, starts in 2015", (got("29 วัน")["real"], got("30 วัน")["days"], got("ไม่มีไม้")["n"], got("ชั่วโมงแรกอย่างเดียว")["lo39"]) == (SHORT, 30, 0, -np.inf) and got("ชั่วโมงแรกอย่างเดียว")["days"] >= 30 and 0 < got("เห็นอนาคต เริ่ม 2015")["n"] < got("เห็นอนาคต")["n"]); ok("late entry asked for without a profit", got("ไม่มีแรง")["real"] != WINS and np.isfinite(got("ไม่มีแรง")["late1"]))
+        import versus_row as V; P = {r["key"]: r for r in csv.DictReader(open(os.path.join(W, "pairs.csv"), encoding="utf-8-sig"))}; E = V.every(); said = {k: V.compare(V.find(R, *E[k][0]), V.find(R, *E[k][1]), P[k]) for k in P}; print("  differences", {k: v[0] for k, v in said.items()}); ok("the differences of rows 57 56 66 189 299 fit the table of the main code", len(P) == 15 and sum(v[0] != V.DARK for v in said.values()) >= 10)
+        ok("number of tests", abs(got("เห็นอนาคต")["share"] - .016 / (sum(1 + b for p, b, c in out["tests"] if p == "O" and not c) + 1610)) < 1e-15)
+        def spoilt(f):
+            X = [dict(r) for r in R]; X = f(X) or X; bad = []; import contextlib, io
+            with contextlib.redirect_stdout(io.StringIO()): table_lines(out, X, lambda t, c, more="": None if c else bad.append(t))
+            return bad
+        ok("lines of the table agree", not spoilt(lambda X: None)); real = next(i for i, r in enumerate(R) if r["name"] == "x · เห็นอนาคต"); miss = [a for a in ("n", "days", "gross", "net", "low", "sd", "se", "crit", "lo39", "hi28", "find", "late1") if not spoilt(lambda X: X[real].update({a: str(float(X[real][a]) + 1) if a not in ("n", "days") else str(int(X[real][a]) + 1)}))]; ok(f"each column changed in one line {miss}", not miss)
+        ok("small change, answer, label, late entry gone, number gone", all(map(spoilt, (lambda X: X[real].update(net=str(float(X[real]["net"]) + 3e-5)), lambda X: X[real].update(real=OPEN), lambda X: X[real].update(same="True"), lambda X: X[real].update(late1=""), lambda X: X[real].update(lo39=""), lambda X: X[real].update(row="1"))))); ok("a line gone, twice or new", all(map(spoilt, (lambda X: X[1:], lambda X: X + X[:1], lambda X: X + [dict(X[0], name="ใหม่")]))))
         ok("files of the main code agree", not compare(W, top, "ฐาน")); js = json.load(open(os.path.join(d, "systems.json"), encoding="utf-8")); put = lambda x: json.dump(x, open(os.path.join(d, "systems.json"), "w", encoding="utf-8"))
         def spoil(f, a):
             p = os.path.join(d, f); was = open(p, "rb").read(); x = a(was.decode("utf-8-sig")); assert x != was.decode("utf-8-sig"), f; open(p, "wb").write(b"\xef\xbb\xbf" * was.startswith(b"\xef\xbb\xbf") + x.encode()); r = compare(W, top, "ฐาน"); open(p, "wb").write(was); return r

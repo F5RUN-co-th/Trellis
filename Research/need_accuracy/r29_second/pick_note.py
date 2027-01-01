@@ -15,15 +15,16 @@ HERE = os.path.dirname(os.path.abspath(__file__)); R = os.path.join(HERE, "..");
 import ga1_open as G, run29, worth
 YES, NO, UNK = G.G5.YES, G.G5.NO, G.G5.UNK; REAL, SAME, FEW = worth.REAL, run29.SAME, worth.FEW; BASE = "ฐาน"
 # section 13.3, cells of each row of the table. CHOSEN (ข) = chosen after the result of those years was seen, or seen and not counted · OPENED (ก) = seen and counted, not chosen by it
-CHOSEN = {30: 2, 33: 1, 35: 8, 36: 8, 45: 16, 48: 4, 50: 4, 51: 1, 54: 1, 63: 2, 66: 2, 70: 15, 72: 12, 74: 6, 75: 1, 81: 2, 180: 1, 197: 1, 216: 6, 279: 1, 299: 4}
+CHOSEN = {30: 2, 33: 1, 35: 8, 36: 8, 45: 16, 48: 4, 50: 4, 51: 1, 54: 1, 63: 2, 66: 2, 70: 15, 72: 12, 74: 6, 75: 1, 81: 2, 180: 1, 197: 1, 216: 6, 279: 1, 299: 4, 84: 1, 309: 4, 316: 15}
 OPENED = {61: 8, 62: 4, 64: 2, 65: 2, 82: 6, 83: 12, 235: 2721, 236: 2721}
+FREE = (59, 67, 76, 77, 85, 86, 175, 181, 196, 199, 202, 204, 208, 213, 220, 221, 223, 225, 227, 232, 237, 240, 246, 250, 251, 255, 259, 261, 268, 270, 271, 273, 281, 282, 285, 286, 290, 296, 300, 304, 305, 307, 308, 313, 314, 328, 329, 332)          # rows without a label, each with its reason in the second table of section 13.3
 SHUT = (67, 33, 35, 36); ASIA = re.compile(r"^61 · .* กรอบเอเชีย · ").search                                 # rows whose single formulas may not use the main exam, and the cells of row 61 that may not on the side of the break (ฝั่งสวน)
 barred = lambda row, name, way: int(row) in SHUT or bool(ASIA(name)) and way == "สวน"
 solo = lambda row, name: int(row) == 285 and "เข้านาทีถัดไป" not in name                                       # the tick cells: one program only
 DOCS = ["r29_worth_plan.md", "r29_math.md", "r29_before_open.md", "r29_plan.md", "r30_stronger_plan.md", "r31_exam_order.md", *("r29_second/" + x for x in ("pick_note.py", "versus_row.py", "row_answers.py", "verdict_cmp.py", "judge_s.py", "row33_note.py", "open_day.sh", "blind.py", "real_in.py", "blind_s.py", "years_blind.py"))]
-ASKED, DIM, NEVER = "คำถามถูกเลือกหลังเห็นทองปี 2012–2020 ผลนี้ไม่ใช่หลักฐานอิสระ", "ยังไม่รู้ว่าไม้ในโอกาสมีกำไรไหม", "ไม่มีไม้ในโอกาสเลย"
+ASKED, DIM, NEVER = "คำถามถูกเลือกหลังเห็นทองปี 2012–2020 หรือไม่มีหลักฐานว่าตั้งก่อนเห็น ผลนี้ไม่ใช่หลักฐานอิสระ", "ยังไม่รู้ว่าไม้ในโอกาสมีกำไรไหม", "ไม่มีไม้ในโอกาสเลย"
 SEEN, OUT, SKIPPED, ONE = "คำถามเคยเปิดกับทองปี 2012–2020 แล้ว จำนวนครั้งนับในค่าวิกฤตแล้ว", "ไม้ในโอกาสไม่มีกำไร", "ยังข้ามโอกาสที่มีกำไรจริง", "ไม้คำนวณด้วยโปรแกรมเดียว"
-LATE21 = "คำถามเคยเห็นทองปี 2021+ ใช้สิทธิ์ข้อสอบหลักไม่ได้"
+LATE21, BREAK21 = "คำถามเคยเห็นทองปี 2021+ ใช้สิทธิ์ข้อสอบหลักไม่ได้", "เข้าตามการทะลุกรอบแบบ v4 ซึ่งแบบมาจากทองปี 2021–2024 ใช้สิทธิ์ข้อสอบหลักไม่ได้"
 GROUP = "กลุ่ม 1 = กำไรไม่ได้พึ่งสูตรที่เลือกหลังเห็นผลปีเดียวกัน · กลุ่ม 2 = เหมือนกลุ่ม 1 แต่ยังไม่รู้เรื่องไม้ในโอกาส · กลุ่ม 3 = เลือกหลังเห็นผลปีเดียวกัน · กลุ่ม 4 = กำไรไม่ได้มาจากโอกาสตามนิยาม · ตัวที่ไม่คุ้มค่าเครื่องอยู่ท้ายสุดทุกกลุ่ม"
 TWICE = "ทุกตัวที่ไม่มีคำว่า \"" + ONE + "\": โปรแกรมที่สองตรวจไม้และเงินจากสัญญาณชุดเดียวกัน ไม่ได้ตรวจสัญญาณบนทองของแถวใด (บนราคาจำลองมีโปรแกรมสัญญาณแยก 83 จาก 105 แถว) · กำไรเมื่อเข้าช้าของระบบรวมคำนวณด้วยโปรแกรมเดียว"
 COUNTED = "ช่อง \"ยืนยันกำไร\" นับข้อกำไรอย่างเดียว คือโอกาสได้หนึ่งในสามคำตอบ \"ยืนยันกำไร\" รวมกัน (ไม้ในโอกาสผ่าน ยังไม่รู้ หรือไม่ผ่าน) · \"ไม่ยืนยัน\" = กำไรที่ต้นทุน $0.28 ไม่ผ่าน · ใช้กับแถวข้อสอบเสริมด้วย · r29_worth_plan.md §13.2"
@@ -58,6 +59,7 @@ class Marks:
         cell = {(int(r["row"]), r["id"]): r["same"] == "True" for r in self.T[BASE]}; got = collections.Counter(row for row, _ in cell); listed = {**CHOSEN, **OPENED}
         if {k: got[k] for k in listed} != listed: raise SystemExit(f"STOP จำนวนช่องของแถวที่ติดป้ายไม่ตรง §13.3: { {k: (got[k], n) for k, n in listed.items() if got[k] != n} }")
         if twice := [k for k in listed if all(s for (row, _), s in cell.items() if row == k)]: raise SystemExit(f"STOP แถว {twice} โค้ดติดป้าย same ครบทุกช่องแล้ว ห้ามอยู่ในตาราง §13.3")
+        if new := sorted(k for k in got if k not in listed and k not in FREE and not all(s for (row, _), s in cell.items() if row == k)): raise SystemExit(f"STOP แถว {new} ไม่มีป้ายและไม่มีเหตุที่ไม่ติดป้ายใน §13.3")
         self.at = {n: {f"สูตรเดี่ยว {r['name']} {r['way']}": r for r in x} for n, x in self.T.items()}; L = collections.defaultdict(list)
         for r in csv.DictReader(open(os.path.join(self.homes[BASE], "trades.csv"), encoding="utf-8-sig")): L[r["ระบบ"]].append((int(r["นาทีเข้า"]), int(r["นาทีออก"]), int(r["ฝั่ง"]), float(r["ก่อนต้นทุน"]), float(r["สุทธิ 0.39"]), float(r["สุทธิ 0.28"]), int(r["ช่อง"].split(" ")[0]), r["ช่อง"]))
         tally = lambda f: {k: sum(map(f, L[k])) for k in self.S}; self.chosen, self.opened, self.open21, self.left = tally(lambda x: x[6] in CHOSEN), tally(lambda x: x[6] in OPENED), tally(lambda x: x[6] in (35, 36) or bool(ASIA(x[7]))), {}; t = None
@@ -104,8 +106,17 @@ class Marks:
         r, k = self.row(name), name.split(" ")[1]; out = []
         if r and int(r["row"]) in OPENED: out.append(f"{SEEN} (ทั้งสูตร)")
         if not r and self.opened[k]: out.append(f"{SEEN} (ไม้จากช่องเหล่านี้ {part(self.opened[k], self.S[k]['n'])})")
-        if not r and self.open21[k]: out.append(f"ไม้จากแถว 35, 36 และแถว 61 กรอบเอเชียทั้งสองฝั่ง {part(self.open21[k], self.S[k]['n'])}: ข้อสอบหลักปิดช่องเหล่านี้ แต่ตัวเดินซ้ำของใบนี้ไม่ได้ปิด")
+        if not r and self.open21[k]: out.append(f"ไม้จากแถว 35, 36 และแถว 61 กรอบเอเชียทั้งสองฝั่ง {part(self.open21[k], self.S[k]['n'])}: ข้อสอบหลักปิดแถว 35, 36 และแถว 61 เฉพาะฝั่งที่เข้าไปทางทะลุ (ไฟล์ไม่บอกฝั่ง จำนวนที่ถูกปิดจริงจึงไม่เกินเลขนี้) แต่ตัวเดินซ้ำของใบนี้ไม่ได้ปิด")
         return out + ([ONE] if (solo(r["row"], r["name"]) if r else k[0] == "A") else [])
+
+    def fell(self, name):
+        """{price: sentence} where the table of another price already says this formula does not pass there"""
+        v = lambda q, k: float(q[k]) if q.get(k) not in (None, "", "nan") else None; out = {}
+        for n in self.at:
+            if n == BASE or not (q := self.at[n].get(name)): continue
+            net, late = v(q, "net"), v(q, "late1")
+            if q["real"].startswith("ไม่มีกำไร") or net is not None and net <= 0 or late is not None and late <= 0: out[n] = f"ที่ราคา{worth.spot(n)} กำไรไม่เหลือ ({q['real']} · กำไรเฉลี่ย ${net:+.2f} ต่อไม้" + (f" · เข้าช้า ${late:+.2f})" if late is not None else ")")
+        return out
 
     def of(self, name, x, z):
         """the labels of one candidate, as a dict put into its record"""
@@ -115,7 +126,7 @@ class Marks:
         if far and x["real"] == REAL: why.append("ติดป้ายที่" + " และ ".join(far))
         won = x["real"] in (REAL, SAME); dim = x["chance"] == UNK; hit = self.hits(name) if dim and won else None
         return dict(asked=ASKED + " (" + " · ".join(why) + ")" if why else "", dim=DIM + (f" (เข้า {part(*hit)} โอกาส)" if hit else "") if not hit or hit[0] else NEVER, out={n: self.lost(n, name) for n, v in ((BASE, x), *z.items()) if won and v and v.get("chance") == NO},
-                    group=4 if x["chance"] == NO else 3 if x["real"] == SAME or far or chosen and not left > 0 else 2 if dim else 1, table={n: self.at[n][name]["real"] for n in self.at if name in self.at[n]})
+                    group=4 if x["chance"] == NO else 3 if x["real"] == SAME or far or chosen and not left > 0 else 2 if dim else 1, table={n: self.at[n][name]["real"] for n in self.at if name in self.at[n]}, fell=self.fell(name))
 
 
 def sure(v, low):
@@ -126,14 +137,14 @@ def sure(v, low):
 @contextlib.contextmanager
 def rules(marks):
     """the four wrapped functions; everything is put back at the end, also after a stop"""
-    final, verdict, candidates, confirm = worth.final, G.verdict, G.candidates, G.confirm
+    final, verdict, candidates, confirm, first = worth.final, G.verdict, G.candidates, G.confirm, worth.first_line
     def wider(r, others=None, cost=None):
         m, same, O = r.get("_") or {}, r["real"] == SAME, others or {}; won = same or r["real"] == REAL; lab = lambda v: bool(v) and v.get("real") == SAME
         asked, dim, hop = same or bool(m.get("asked")) or any(map(lab, O.values())), r["chance"] == UNK, [worth.spot(n) for n, v in ((BASE, r), *O.items()) if v and v.get("skip") == NO]; out = [n for n, v in ((BASE, r), *O.items()) if v and v.get("chance") == NO]
         if not won or not (asked or dim or hop or out): return final(r, others, cost)
         gone = [n for n, v in O.items() if same and v is not None and "real" not in v and (v.get("days") or 0) >= FEW]                # the frozen code keeps no record there for a labelled formula (MB-351)
         ease = lambda v: dict(v, **({"real": REAL} if lab(v) else {}), **{k: YES for k in ("chance", "skip") if v.get(k) == NO}) if v else v
-        z = None if others is None else {n: None if n in gone else ease(v) for n, v in others.items()}; base = ease(r); f = final(dict(base, chance=YES if dim else base["chance"]), z, cost); lost = {f"ที่ราคา{worth.spot(n)} {worth.NONE}": f"ยังขาดผลที่ราคา{worth.spot(n)} ยังเลือกไม่ได้ (คำตอบในตาราง: {m.get('table', {}).get(n, 'ไม่มี')} · ไม่มีผลเข้าช้า)" for n in gone}
+        z = None if others is None else {n: None if n in gone else ease(v) for n, v in others.items()}; base = ease(r); f = final(dict(base, chance=YES if dim else base["chance"]), z, cost); fell = {f"ที่ราคา{worth.spot(n)} {worth.NONE}": m["fell"][n] for n in gone if n in m.get("fell", {})}; gone = [n for n in gone if n not in m.get("fell", {})]; f = dict(f, flip=[fell.get(x, x) for x in f["flip"]], lack=[fell.get(x, x) for x in f["lack"]]); lost = {f"ที่ราคา{worth.spot(n)} {worth.NONE}": f"ยังขาดผลที่ราคา{worth.spot(n)} ยังเลือกไม่ได้ (คำตอบในตาราง: {m.get('table', {}).get(n, 'ไม่มี')} · ไม่มีผลเข้าช้า)" for n in gone}
         lack = ([m.get("asked") or ASKED] if asked else []) + ([m.get("dim") or DIM] if dim else []) + [m.get("out", {}).get(n) or ("" if n == BASE else f"ที่ราคา{worth.spot(n)} ") + OUT for n in out] + ([f"{SKIPPED} ({', '.join(hop)})"] if hop else []) + [lost.get(x, x) for x in f["lack"]]
         return dict(f, full=False, lack=lack, gone=gone, said=("" if others is not None else worth.ALONE) + ("ขาด: " if others is None else "วินเลือกได้ แต่ยังขาด: " if f["pick"] else "ยังเลือกไม่ได้: ") + " · ".join(lack))
     def named(name, x, z):
@@ -143,13 +154,13 @@ def rules(marks):
     def grouped(out, no=None):
         no = [] if no is None else no; L = candidates(out, no)
         for y in L:
-            if (r := marks.row(y[0])) and barred(r["row"], r["name"], r["way"]): no.append(f"{y[0]}: {LATE21}")
+            if (r := marks.row(y[0])) and barred(r["row"], r["name"], r["way"]): no.append(f"{y[0]}: {LATE21 if int(r['row']) in (67, 33) else BREAK21}")
         L = [y for y in L if not ((r := marks.row(y[0])) and barred(r["row"], r["name"], r["way"]))]
         no[:] = [x + (f" · {ONE}" if x.startswith(("ระบบ A: ", "ระบบ A0: ")) or x.startswith("สูตรเดี่ยว ") and solo(x.split(" ")[1], x) else "") for x in no]
         return [(*y[:6], y[6] + "".join(f" · **{t}**" for t in marks.more(y[0])), *y[7:]) for y in sorted(L, key=lambda y: (poor(y[5]), y[5]["_"]["group"], not worth.final(y[5], y[7])["full"]))]
-    worth.final, G.verdict, G.candidates, G.confirm = wider, named, grouped, sure
+    worth.final, G.verdict, G.candidates, G.confirm, worth.first_line = wider, named, grouped, sure, lambda x, others=None, cost=None: first(x, others, worth.WIN_COST if cost is None else cost)
     try: yield
-    finally: worth.final, G.verdict, G.candidates, G.confirm = final, verdict, candidates, confirm
+    finally: worth.final, G.verdict, G.candidates, G.confirm, worth.first_line = final, verdict, candidates, confirm, first
 
 
 @contextlib.contextmanager
@@ -210,7 +221,7 @@ def after(S, picks, why, dim):
     if why: out.append((3, WORK[3] + ": " + " / ".join(f"{t} ({sum(k in v for v in why.values())} ตัว: {', '.join([n for n, v in why.items() if k in v][:3])}{' …' if sum(k in v for v in why.values()) > 3 else ''})" for k, t in CAUSE.items() if any(k in v for v in why.values()))))
     at = collections.defaultdict(list); [at[state(S[k])].append(k) for k in G.ordered(S)]
     for row in (4, 5, 6, 7, 8, 10):
-        if at[row]: out.append((row, WORK[row] + " · ระบบ " + ", ".join(k + (" (กำไรเฉลี่ย ${:+.2f} ต่อไม้ที่ต้นทุน $0.39 · ต้องใช้ข้อสอบ {:.1f} ปีเพื่อโอกาสยืนยัน 80% · โอกาสผ่านในหกปี {:.0%})".format(S[k]["net"], *ahead(S[k])) if row in (4, 5) else "") for k in at[row])))
+        if at[row]: out.append((row, WORK[row] + " · ระบบ " + ", ".join(k + (" (กำไรเฉลี่ย ${:+.2f} ต่อไม้ที่ต้นทุน $0.39 · ต้องใช้ข้อสอบ {:.1f} ปีเพื่อโอกาสยืนยัน 80% · โอกาสผ่านในหกปี {:.0%})".format(S[k]["net"], *ahead(S[k])) if row in (4, 5) else "") + (f" ({ONE})" if k[0] == "A" else "") for k in at[row])))
     if dim: out.append((9, WORK[9] + f" · {dim} บรรทัด"))
     out.sort(key=lambda y: y[0]); main_ = next((r for r, _ in out if r != 9), None)
     if main_ is None: raise SystemExit("STOP ผลนี้ไม่มีงานถัดไป")
@@ -219,10 +230,15 @@ def after(S, picks, why, dim):
 
 def follow(marks, L, no):
     """the lines of section 13.4 for a finished list"""
-    left = {x.split(": ")[0]: x for x in no}; have = {y[0] for y in L} | set(left)
-    if lost := [k for k, x in marks.S.items() if str(x.get("real")).startswith("มีกำไร") and f"ระบบ {k}" not in have]: raise SystemExit(f"STOP ระบบ {lost} มีกำไรแต่หายจากรายชื่อ")
-    why = {n: marks.why.get(n) or ({"late21"} if LATE21 in x else None) for n, x in left.items()}
-    if None in why.values() or len(left) != len(no): raise SystemExit(f"STOP มีกำไรแต่เลือกไม่ได้โดยไม่รู้เหตุ: {[n for n, v in why.items() if v is None]}")
+    rich = [f"ระบบ {k}" for k, x in marks.S.items() if str(x.get("real")).startswith("มีกำไร")] + [k for k, x in marks.at[BASE].items() if x["real"].startswith("มีกำไร")]; known = {f"ระบบ {k}" for k in marks.S} | set(marks.at[BASE]); left = {}
+    for x in no:                                                                 # the name ends at one of the ": " of the line; formula names hold ": " themselves
+        k = [x[:m.start()] for m in re.finditer(": ", x) if x[:m.start()] in known]
+        if len(k) != 1 or k[0] in left: raise SystemExit(f"STOP อ่านชื่อไม่ได้ หรือชื่อซ้ำ: {x[:200]}")
+        left[k[0]] = x
+    have = collections.Counter([*(y[0] for y in L), *left])
+    if lost := [k for k in rich if have[k] != 1] + [k for k in have if k not in rich]: raise SystemExit(f"STOP มีกำไรแต่หายจากรายชื่อ อยู่สองที่ หรืออยู่ในรายชื่อโดยไม่มีกำไร: {lost[:5]}")
+    why = {n: marks.why.get(n) or ({"late21"} if LATE21 in x or BREAK21 in x else None) for n, x in left.items()}
+    if None in why.values(): raise SystemExit(f"STOP มีกำไรแต่เลือกไม่ได้โดยไม่รู้เหตุ: {[n for n, v in why.items() if v is None]}")
     dim = sum(r["real"].startswith(worth.UNSURE) and r["net"] not in ("", "nan") and float(r["net"]) > 0 for r in marks.T[BASE]); return ["ขั้นถัดไป (ตรึงไว้ก่อนเห็นผล r29_worth_plan.md §13.4):", *(f"- {'งานหลัก' if m else 'งานเสริม'} ข้อ {r}: {t}" for r, m, t in after(marks.S, [y[5] for y in L], why, dim))]
 
 
@@ -252,9 +268,9 @@ def chance(out, m1, cost=None, times=minutes):
         for k, d in G.rounds(out).items():
             p = os.path.join(out, f"pick_{os.path.basename(d)}.json"); had = set(json.load(open(p, encoding="utf-8"))) if os.path.exists(p) else set()
             if names - had: raise SystemExit(f"STOP รอบ {k} ไม่ได้เก็บไม้ของ {sorted(names - had)}")
-        print(COUNTED); r = G.chances(out, reps); work = follow(marks, L, no)
+        work = follow(marks, L, no); print(COUNTED); r = G.chances(out, reps)
     if os.path.exists(plain): os.replace(plain, to)
-    open(to[:-3] + "_note.md", "x", encoding="utf-8").write("\n".join([COUNTED, GROUP, TWICE, *work]) + "\n"); print("\n".join(work)); return r
+    open(to[:-3] + "_note.md", "x", encoding="utf-8").write("\n".join(["ค่าเครื่องที่ใช้เรียงและพิมพ์: " + (f"${cost:g} ต่อเดือน" if cost else "ยังไม่รู้ ใช้ $15 ต่อเดือน"), COUNTED, GROUP, TWICE, *work]) + "\n"); print("\n".join(work)); return r
 
 
 def every(size=3, first=None):
@@ -300,7 +316,7 @@ def sweep(z):
     """every result that starts with one kind of system → (how many, the wrong ones, the rows reached)"""
     n, wrong, hit = 0, [], set()
     for z in every(*z):
-        a = answer(z); n += 1; rows = [r for r, _, _ in a]; head = [r for r, m, _ in a if m]; want = expected(z); text = " ".join(x for _, _, x in a); lost = [k for k, s in zip(run29.SYSTEMS, z[1] * 2) if not s["real"].startswith("มีกำไร") and not re.search(rf"ระบบ (\w+( \([^)]*\))?, )*{k}\b", text)]; hit |= {(r, m) for r, m, _ in a}
+        a = answer(z); n += 1; rows = [r for r, _, _ in a]; head = [r for r, m, _ in a if m]; want = expected(z); text = " ".join(x for _, _, x in a); lost = [k for k, s in zip(run29.SYSTEMS, z[1] * 2) if not s["real"].startswith("มีกำไร") and not re.search(rf"ระบบ (\w+( \([^)]*\))*, )*{k}\b", text)]; hit |= {(r, m) for r, m, _ in a}
         if head != [want[0]] or rows != sorted(want[1]) or lost: wrong.append((z[0], z[2:], rows, head, want, lost))
     return n, wrong[:2], hit
 
@@ -349,13 +365,16 @@ def selftest(parts=(1, 2, 3, 4), loud=True):
         with contextlib.suppress(ZeroDivisionError), rules(NS(of=None, why={})): 1 / 0
         ok("คืนฟังก์ชันเดิมเมื่อล้ม", (worth.final, G.verdict, G.candidates, G.confirm) == old)
         # 2. the table of section 13.3, its totals written from the plan
-        ok("ตาราง §13.3: ข 98 ช่อง ก 34 และ 5,442", (sum(CHOSEN.values()), sum(v for k, v in OPENED.items() if k < 235), OPENED[235] + OPENED[236]) == (98, 34, 5442) and not set(CHOSEN) & set(OPENED))
-        ok("สูตรเดี่ยวที่กันข้อสอบหลัก", [barred(*x) for x in ((35, "35 · ก", "ตาม"), (36, "36 · ก", "สวน"), (67, "", "ตาม"), (33, "", "ตาม"), (61, name61("เอเชีย"), "สวน"), (61, name61("เอเชีย"), "ตาม"), (61, name61("วันก่อน"), "สวน"), (60, "60 · กรอบเอเชีย · x", "สวน"), (84, "84 · ก", "ตาม"))] == [True] * 5 + [False] * 4)
+        ok("ตาราง §13.3: ข 118 ช่อง ก 34 และ 5,442", (sum(CHOSEN.values()), sum(v for k, v in OPENED.items() if k < 235), OPENED[235] + OPENED[236]) == (118, 34, 5442) and not set(CHOSEN) & set(OPENED))
+        import defs; firsts = {d["rows"][0] for d in defs.A + defs.B} | {235, 236}; text = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "r29_worth_plan.md"), encoding="utf-8").read().split("**แถวที่ไม่ติดป้าย และเหตุ")[1].split("\n### ")[0]; why_ = [int(x) for x in re.findall(r"^\| (\d+) \| [^|]+ \| [^|]+ \|", text, re.M)]
+        ok("ทุกแถวที่ไม่ติดป้ายมีเหตุหนึ่งบรรทัดในแผน", sorted(why_) == sorted(FREE) and len(set(FREE)) == 48 and not set(FREE) & {*CHOSEN, *OPENED} and {*FREE, *CHOSEN, *OPENED} <= firsts); ok("ปีแรกของสูตรมาจากตาราง", (Marks.first(NS(row=lambda n: dict(years="9")), "").year, Marks.first(NS(row=lambda n: None), "").year) == (2012, 2015))
+        names_ = list(dict.fromkeys(f"สูตรเดี่ยว {d['rows'][0]} · {d['sig'][:12]} {v} · x · hold 15 {w}" for d in defs.A for v in d["var"] for w in ("ตาม", "สวน"))); real_ = {n: dict(real=REAL, net="1") for n in names_}; got = follow(NS(S={k: dict(real="ไม่มีกำไร", n=600, days=300, net=-.1, se=.1, lo39=-.5, worth={}) for k in run29.SYSTEMS}, at={BASE: real_}, T={BASE: []}, why={n: {"far"} for n in names_}), [], [f"{n}: ยังเลือกไม่ได้: ที่ราคาทอง −25%: ตก" for n in names_]); ok(f"ชื่อจริงทุกชื่อจาก defs.py ({len(names_)}) อ่านได้", f"({len(names_)} ตัว" in " ".join(got) and sum(": " in n for n in names_) > 20)
+        ok("สูตรเดี่ยวที่กันข้อสอบหลัก", [barred(*x) for x in ((35, "35 · ก", "ตาม"), (36, "36 · ก", "สวน"), (67, "", "ตาม"), (33, "", "ตาม"), (61, name61("เอเชีย"), "สวน"), (61, name61("เอเชีย"), "ตาม"), (61, name61("วันก่อน"), "สวน"), (60, "60 · กรอบเอเชีย · x", "สวน"), (85, "85 · ก", "ตาม"))] == [True] * 5 + [False] * 4)
     # 3. the whole command on small folders
     t = np.concatenate([np.arange(8 * 60) + 1440 * (16436 + 7 * w + d) + 480 for w in range(60) for d in range(5)]); ALL = [(row, i) for row, m in {**CHOSEN, **OPENED}.items() for i in range(m)]; cols = ["ที่มา", *G.COLS, "late1", "late2", "sec5", "goal", "worth"]; clock = lambda m1: t; g = np.random.default_rng(4); iso = lambda m: str(np.datetime64(int(m), "m")) + ":00"
     def trades(n, mean, mark=0, gain=0., row="45 · ก"):
         """n trades, one entry an hour; the last `mark` come from `row` and carry `gain` each"""
-        at = t[30::60][np.linspace(0, len(t[30::60]) - 1, n).astype(int)] if n else []; x = g.normal(0, .5, n); x = x - x.mean() + mean + .39 if n else x; return [(int(a), int(a) + 10, 1, v + (gain if i >= n - mark else 0), v + (gain if i >= n - mark else 0) - .39, v + (gain if i >= n - mark else 0) - .28, row if i >= n - mark else "84 · ข") for i, (a, v) in enumerate(zip(at, x))]
+        at = t[30::60][np.linspace(0, len(t[30::60]) - 1, n).astype(int)] if n else []; x = g.normal(0, .5, n); x = x - x.mean() + mean + .39 if n else x; return [(int(a), int(a) + 10, 1, v + (gain if i >= n - mark else 0), v + (gain if i >= n - mark else 0) - .39, v + (gain if i >= n - mark else 0) - .28, row if i >= n - mark else "85 · ข") for i, (a, v) in enumerate(zip(at, x))]
     usual = trades(600, .4)
     def keep(d, n, L, hit, stop, two):
         """trades.csv and opps.csv of one name; the opportunities entered are losing trades → start months without enough money, counted here trade by trade"""
@@ -369,11 +388,11 @@ def selftest(parts=(1, 2, 3, 4), loud=True):
                 if cash - len(live) * (stop + .39 + price / 2000) <= 1e-9: short += 1; break
         return short
     def make(D, S, F=(), far={}, hit={}, says=None, stop=15., two=False):
-        """S = {system: (record, trades)} · F = [(row, way, n, record[, name])] · far = {(price, name): record or ''} · hit = {file or (price, file): (entered, all)}"""
+        """S = {system: (record, trades)} · F = [(row, way, n, record[, name])] · far = {(price, name): record, '' = no record, or (answer, mean) of a line without a record} · hit = {file or (price, file): (entered, all)}"""
         for n, _ in G.PRICES:
             d = os.path.join(D, n); os.makedirs(os.path.join(d, "keep")); rows = [dict(id=i, row=row, name=f"{row} · ช่อง {k}", way="ตาม", n=0, days=0, years=6, same=False, real="บอกไม่ได้ (ไม้น้อยกว่า 30 วัน)") for i, (row, k) in enumerate(ALL)]; hits = lambda f: hit.get((n, f), hit.get(f, (40, 50)))
             for i, (row, way, m, x, *name) in enumerate(F):
-                x = far.get((n, f"F{i}"), x); own = rows.pop(next(j for j, y in enumerate(rows) if y["row"] == row))["id"] if row in CHOSEN or row in OPENED else 90000 + i; x = x and dict(x, short=keep(os.path.join(d, "keep", f"{own}_{way}_39"), n, usual, hits(f"F{i}"), stop, two)); rows.append(dict(id=own, row=row, name=name[0] if name else f"{row} · สูตร {i}", way=way, n=m, days=1500, years=6, same=bool(x) and x["real"] == SAME, net=.4, lo39=.1, real=x["real"] if x else SAME, worth=json.dumps(x, ensure_ascii=False) if x else ""))
+                x = far.get((n, f"F{i}"), x); note = x if isinstance(x, tuple) else None; x = "" if note else x; own = rows.pop(next(j for j, y in enumerate(rows) if y["row"] == row))["id"] if row in CHOSEN or row in OPENED else 90000 + i; x = x and dict(x, short=keep(os.path.join(d, "keep", f"{own}_{way}_39"), n, usual, hits(f"F{i}"), stop, two)); rows.append(dict(id=own, row=row, name=name[0] if name else f"{row} · ก: สูตร {i}", way=way, n=m, days=1500, years=6, same=bool(x) and x["real"] == SAME, net=note[1] if note else .4, lo39=.1, real=x["real"] if x else note[0] if note else "บอกไม่ได้", worth=json.dumps(x, ensure_ascii=False) if x else ""))
             with open(os.path.join(d, "table.csv"), "w", encoding="utf-8-sig", newline="") as f: w = csv.DictWriter(f, cols); w.writeheader(); w.writerows(rows)
             Z = {}; lines = [("ที่มา", "ระบบ", "นาทีเข้า", "นาทีออก", "ฝั่ง", "ก่อนต้นทุน", "สุทธิ 0.39", "สุทธิ 0.28", "ช่อง")]
             for k in run29.SYSTEMS:
@@ -392,22 +411,24 @@ def selftest(parts=(1, 2, 3, 4), loud=True):
     lone = rec(skip=worth.UNSEEN); Tr = lambda *a, **k: (good, trades(600, *a, **k)); tag = lambda *a: (rec(real=SAME), trades(600, *a)); line = lambda text, name: next(x for x in text.splitlines() if f") {name}: " in x or f") {name}: " in x.replace(" · ไม่คุ้ม", "")); main_ = lambda x: [y.split("งานหลัก ข้อ ")[1].split(":")[0] for y in x.splitlines() if "- งานหลัก ข้อ" in y]
     poor_ = rec(income=[10., 20., 30.])
     if 2 in parts:
-        r, x = run({"S": tag(.4), "S0": Tr(.4, 1), "B0": Tr(.4), "A0": Tr(.01, 60, 3.)}, [(84, "ตาม", 900, lone), (45, "ตาม", 9000, lone)])
-        ok(f"ลำดับ: S0 ที่ตัดไม้แล้วยังมีกำไร กับ B0 ก่อน แล้วสูตรไม่ติดป้าย แล้ว S, A0, แถว 45 {r}", r == [("ระบบ B0", 1), ("ระบบ S0", 1), ("สูตรเดี่ยว 84 · สูตร 0 ตาม", 1), ("ระบบ S", 3), ("ระบบ A0", 3), ("สูตรเดี่ยว 45 · สูตร 1 ตาม", 3)])
-        ok("ป้ายและจำนวน", "1 จาก 600 = 0.17%" in line(x, "ระบบ S0") and "ยังมีกำไร" in line(x, "ระบบ S0") and "60 จาก 600 = 10.00%" in line(x, "ระบบ A0") and "ไม่เหลือกำไร" in line(x, "ระบบ A0") and ASKED not in line(x, "ระบบ B0") and "600 ครั้ง · ทั้งระบบมี 600 ไม้" in line(x, "ระบบ S") and "ทั้งสูตร" in line(x, "สูตรเดี่ยว 45 · สูตร 1 ตาม")); ok("คำว่าถึงเป้าครบมีเฉพาะตัวไม่ติดป้าย", all((worth.FULL in y) == (") ระบบ B0:" in y) for y in x.splitlines() if ". (กลุ่ม" in y))
-        ok("ป้ายโปรแกรมเดียวอยู่ที่ A0 เท่านั้น และหัวรายชื่อบอกขอบเขต", [ONE in y.split("]", 1)[1] for y in x.splitlines() if ". (กลุ่ม" in y] == [False] * 4 + [True, False] and "83 จาก 105" in x); ok("งานหลัก = ข้อ 1 และระบบที่ไม่มีไม้มีงานข้อ 7", main_(x) == ["1"] and any("งานเสริม ข้อ 7" in y and y.endswith("ระบบ B, A") for y in x.splitlines()))
+        r, x = run({"S": tag(.4), "S0": Tr(.4, 1), "B0": Tr(.4), "A0": Tr(.01, 60, 3.)}, [(85, "ตาม", 900, lone), (45, "ตาม", 9000, lone)])
+        ok(f"ลำดับ: S0 ที่ตัดไม้แล้วยังมีกำไร กับ B0 ก่อน แล้วสูตรไม่ติดป้าย แล้ว S, A0, แถว 45 {r}", r == [("ระบบ B0", 1), ("ระบบ S0", 1), ("สูตรเดี่ยว 85 · ก: สูตร 0 ตาม", 1), ("ระบบ S", 3), ("ระบบ A0", 3), ("สูตรเดี่ยว 45 · ก: สูตร 1 ตาม", 3)])
+        ok("ป้ายและจำนวน", "1 จาก 600 = 0.17%" in line(x, "ระบบ S0") and "ยังมีกำไร" in line(x, "ระบบ S0") and "60 จาก 600 = 10.00%" in line(x, "ระบบ A0") and "ไม่เหลือกำไร" in line(x, "ระบบ A0") and ASKED not in line(x, "ระบบ B0") and "600 ครั้ง · ทั้งระบบมี 600 ไม้" in line(x, "ระบบ S") and "ทั้งสูตร" in line(x, "สูตรเดี่ยว 45 · ก: สูตร 1 ตาม")); ok("คำว่าถึงเป้าครบมีเฉพาะตัวไม่ติดป้าย", all((worth.FULL in y) == (") ระบบ B0:" in y) for y in x.splitlines() if ". (กลุ่ม" in y))
+        ok("ป้ายโปรแกรมเดียวอยู่ที่ A0 เท่านั้น และหัวรายชื่อบอกขอบเขต", [ONE in y.split("]", 1)[1] for y in x.splitlines() if ". (กลุ่ม" in y] == [False] * 4 + [True, False] and "83 จาก 105" in x); ok("งานหลัก = ข้อ 1 และระบบที่ไม่มีไม้มีงานข้อ 7", main_(x) == ["1"] and any("งานเสริม ข้อ 7" in y and y.endswith(f"ระบบ B, A ({ONE})") for y in x.splitlines()))
         r, x = run({"B0": Tr(.4, 60, 3., row="235 · ก"), "S0": Tr(.01, 60, 3., row="235 · ก"), "S": Tr(.4, 9, 0., row=name61("เอเชีย"))}, [(82, "ตาม", 900, lone)]); ok(f"ชนิด ก: พิมพ์ป้าย ไม่ย้ายกลุ่ม ไม่ตัดไม้ {r}", {y[1] for y in r} == {1} and len(r) == 4 and all(SEEN in line(x, y[0]) and ASKED not in line(x, y[0]) for y in r) and "60 จาก 600 = 10.00%" in line(x, "ระบบ S0") and "กรอบเอเชียทั้งสองฝั่ง 9 จาก 600" in line(x, "ระบบ S"))
         half = {(low, k): rec(income=[10., 20., 30.]) for k in ("S0", "B0")}; r, x = run({"S0": Tr(.4, 1), "B0": Tr(.4)}, far=half); ok("ครบที่ฐานไม่ครบที่ราคาอื่น: S0 ไม่มีคำว่าถึงเป้าครบ", "ถึงเป้าครบ" not in line(x, "ระบบ S0"))
-        r, x = run({"S": (rec(real=SAME, chance=UNK), trades(600, .4)), "B": (rec(chance=UNK), trades(600, .4)), "A": (rec(chance=UNK), trades(600, .4))}, [(84, "ตาม", 900, good)], hit=dict(S_39=(7, 90), B_39=(0, 50), A_39=(12, 40))); ok("สองป้ายพร้อมกัน จำนวนโอกาส และไม่เข้าเลย", [y[1] for y in r] == [1, 2, 2, 3] and "เข้า 7 จาก 90" in line(x, "ระบบ S") and ASKED in line(x, "ระบบ S") and NEVER in line(x, "ระบบ B") and "เข้า 12 จาก 40" in line(x, "ระบบ A"))
-        miss = rec(chance=NO); r, x = run({"S": (rec(real=SAME, chance=NO), trades(600, .4)), "B": (good, trades(600, .4)), "S0": (miss, trades(600, .4)), "A0": (rec(chance=UNK, skip=NO), trades(600, .4))}, [(45, "ตาม", 900, miss), (84, "ตาม", 900, rec(real=SAME))], far={(high, "B"): miss}, hit={"S_39": (35, 70), "S0_39": (12, 90), (BASE, "B_39"): (5, 9), (high, "B_39"): (31, 77), "F0": (33, 44)})
-        ok(f"ไม่ผ่านที่ฐาน = กลุ่ม 4 แม้ติดป้าย · ไม่ผ่านที่ราคาอื่น = กลุ่มไม่เปลี่ยน {r}", r == [("ระบบ B", 1), ("ระบบ A0", 2), ("สูตรเดี่ยว 84 · สูตร 1 ตาม", 3), ("ระบบ S", 4), ("ระบบ S0", 4), ("สูตรเดี่ยว 45 · สูตร 0 ตาม", 4)]); ok("จำนวนโอกาสของราคานั้น", f"ที่ราคาทอง +25% {OUT} (เข้า 31 จาก 77 = 40.26% โอกาส)" in line(x, "ระบบ B") and "น้อยกว่า 30 โอกาส" not in line(x, "ระบบ B") and "เข้า 12 จาก 90 = 13.33% โอกาส · น้อยกว่า 30 โอกาส)" in line(x, "ระบบ S0") and "เข้า 35 จาก 70" in line(x, "ระบบ S") and ASKED in line(x, "ระบบ S") and SKIPPED + " (ทองปัจจุบัน, ทอง −25%, ทอง +25%)" in line(x, "ระบบ A0") and worth.FULL not in x)
+        r, x = run({"S": (rec(real=SAME, chance=UNK), trades(600, .4)), "B": (rec(chance=UNK), trades(600, .4)), "A": (rec(chance=UNK), trades(600, .4))}, [(85, "ตาม", 900, good)], hit=dict(S_39=(7, 90), B_39=(0, 50), A_39=(12, 40))); ok("สองป้ายพร้อมกัน จำนวนโอกาส และไม่เข้าเลย", [y[1] for y in r] == [1, 2, 2, 3] and "เข้า 7 จาก 90" in line(x, "ระบบ S") and ASKED in line(x, "ระบบ S") and NEVER in line(x, "ระบบ B") and "เข้า 12 จาก 40" in line(x, "ระบบ A"))
+        miss = rec(chance=NO); r, x = run({"S": (rec(real=SAME, chance=NO), trades(600, .4)), "B": (good, trades(600, .4)), "S0": (miss, trades(600, .4)), "A0": (rec(chance=UNK, skip=NO), trades(600, .4))}, [(45, "ตาม", 900, miss), (85, "ตาม", 900, rec(real=SAME))], far={(high, "B"): miss}, hit={"S_39": (35, 70), "S0_39": (12, 90), (BASE, "B_39"): (5, 9), (high, "B_39"): (31, 77), "F0": (33, 44)})
+        ok(f"ไม่ผ่านที่ฐาน = กลุ่ม 4 แม้ติดป้าย · ไม่ผ่านที่ราคาอื่น = กลุ่มไม่เปลี่ยน {r}", r == [("ระบบ B", 1), ("ระบบ A0", 2), ("สูตรเดี่ยว 85 · ก: สูตร 1 ตาม", 3), ("ระบบ S", 4), ("ระบบ S0", 4), ("สูตรเดี่ยว 45 · ก: สูตร 0 ตาม", 4)]); ok("จำนวนโอกาสของราคานั้น", f"ที่ราคาทอง +25% {OUT} (เข้า 31 จาก 77 = 40.26% โอกาส)" in line(x, "ระบบ B") and "น้อยกว่า 30 โอกาส" not in line(x, "ระบบ B") and "เข้า 12 จาก 90 = 13.33% โอกาส · น้อยกว่า 30 โอกาส)" in line(x, "ระบบ S0") and "เข้า 35 จาก 70" in line(x, "ระบบ S") and ASKED in line(x, "ระบบ S") and SKIPPED + " (ทองปัจจุบัน, ทอง −25%, ทอง +25%)" in line(x, "ระบบ A0") and worth.FULL not in x)
         def silent(D): p = os.path.join(D, BASE, "keep", "S0_39", "opps.csv"); s = open(p, encoding="utf-8").read(); open(p, "w", encoding="utf-8").write(s.replace("ถือไม้อื่น", "", 1))
         ok("ข้ามโดยไม่บอกเหตุต้องหยุด", "ไม่บอกเหตุ" in spoil(silent, {"S0": (miss, trades(600, .4))}))
     if 3 in parts:
         r, x = run({"S": (poor_, trades(600, .4)), "B": (rec(real=SAME), trades(600, .4)), "A": (rec(chance=NO), trades(600, .4)), "S0": (rec(income=[100., 200., 300.], real=SAME), trades(600, .4)), "B0": (poor_, trades(600, .4))}, hit={"A_39": (35, 70)}); ok(f"ไม่คุ้มที่ $15 อยู่ท้ายทุกกลุ่ม · ยังไม่รู้ว่าคุ้มไม่ถูกดัน {r}", [y[0] for y in r] == ["ระบบ B", "ระบบ S0", "ระบบ A", "ระบบ S", "ระบบ B0"] and " · ไม่คุ้ม)" in line(x, "ระบบ S") and " · ไม่คุ้ม)" not in line(x, "ระบบ S0")); r, x = run({"S": (poor_, trades(600, .4))}); ok("ตัวแรกไม่คุ้มและยังไม่รู้ค่าเครื่อง = ขอค่าเครื่องก่อน", main_(x) == ["0"])
         r, x = run({"S": (poor_, trades(600, .4)), "B": (rec(real=SAME), trades(600, .4))}, cost=2.); ok(f"วินให้ $2: S คุ้มหรือยังไม่รู้ จึงนำ {r}", r == [("ระบบ S", 1), ("ระบบ B", 3)] and main_(x) == ["1"]); r, x = run({"S": tag(.4)}, cost=200.); ok("ค่าเครื่องจริงกัน และคืนค่าเดิม", r == [] and "ไม่คุ้มที่ค่าเครื่องจริง" in x and worth.WIN_COST is None and main_(x) == ["3"] and CAUSE["cost"] in x)
         r, x = run({"S": tag(.4), "B": tag(.4)}, says="ไม่ช่วย"); ok("มีแต่ตัวติดป้าย และ S ไม่ช่วย = B ก่อน S", r == [("ระบบ B", 3), ("ระบบ S", 3)])
-        r, x = run({}, [(45, "ตาม", 900, rec(real=SAME)), (67, "ตาม", 900, good), (33, "สวน", 900, good), (35, "ตาม", 900, good), (61, "สวน", 900, good, name61("เอเชีย")), (61, "ตาม", 900, good, name61("เอเชีย")), (285, "ตาม", 900, rec(chance=NO, each=-.1), "285 · ต้นนาที · hold 1")], far={(low, "F0"): "", (low, "F6"): rec(each=-.1)}); ok(f"แถว 67 33 35 และ 61 กรอบเอเชียฝั่งสวนเลือกไม่ได้ ฝั่งตามเลือกได้ {r}", r == [(f"สูตรเดี่ยว {name61('เอเชีย')} ตาม", 1)] and "ยังขาดผลที่ราคาทอง −25%" in x and x.count(LATE21) == 4); ok("สูตร tick ที่เลือกไม่ได้ยังมีป้ายโปรแกรมเดียว และงานบอกครบสามเหตุ", any(y.split("] - ")[-1].startswith("สูตรเดี่ยว 285") and y.endswith(ONE) for y in x.splitlines()) and all(CAUSE[k] in x for k in ("late21", "late", "far")))
+        r, x = run({}, [(45, "ตาม", 900, rec(real=SAME)), (67, "ตาม", 900, good), (33, "สวน", 900, good), (35, "ตาม", 900, good), (61, "สวน", 900, good, name61("เอเชีย")), (61, "ตาม", 900, good, name61("เอเชีย")), (285, "ตาม", 900, rec(chance=NO, each=-.1), "285 · ต้นนาที · hold 1")], far={(low, "F0"): "", (low, "F6"): rec(each=-.1)}); ok(f"แถว 67 33 35 และ 61 กรอบเอเชียฝั่งสวนเลือกไม่ได้ ฝั่งตามเลือกได้ {r}", r == [(f"สูตรเดี่ยว {name61('เอเชีย')} ตาม", 1)] and "ยังขาดผลที่ราคาทอง −25%" in x and (x.count(LATE21), x.count(BREAK21)) == (2, 2)); ok("สูตร tick ที่เลือกไม่ได้ยังมีป้ายโปรแกรมเดียว และงานบอกครบสามเหตุ", any(y.split("] - ")[-1].startswith("สูตรเดี่ยว 285") and y.endswith(ONE) for y in x.splitlines()) and all(CAUSE[k] in x for k in ("late21", "late", "far")))
+        r, x = run({}, [(85, "ตาม", 900, rec(real=SAME)), (59, "ตาม", 900, rec(real=SAME)), (76, "ตาม", 900, rec(real=SAME))], far={(low, "F0"): ("ไม่มีกำไรทิศนี้", -.3), (high, "F1"): ("บอกไม่ได้", -.1), (low, "F2"): ("บอกไม่ได้", .2)}); w = next(y for y in x.splitlines() if "งานหลัก ข้อ 3" in y); ok("สูตรติดป้ายที่ตารางราคาอื่นบอกแล้วว่าตก = ตก ไม่ใช่ขาดผล", r == [] and CAUSE["far"] + " (2 ตัว" in w and CAUSE["late"] + " (1 ตัว" in w and "กำไรไม่เหลือ (ไม่มีกำไรทิศนี้ · กำไรเฉลี่ย $-0.30" in x)
+        r, x = run({"S": tag(.4)}, cost=2.); ok("ค่าเครื่องในบรรทัดเดียวมีค่าเดียว", "ที่ $2 ต่อเดือน" in line(x, "ระบบ S") and "$15" not in line(x, "ระบบ S"))
         # 4. capital at 1:200
         months = sum(worth.stamp(s) <= usual[-1][0] for s in worth.months(D15, D21)); text = "1:2000 เป็น 1:200: ทองปัจจุบัน {} → {} · ทอง +25% {} → {}".format; r, x = run({"B0": (good, usual)}, stop=75.); ok(f"stop $75: 1:200 ไม่พอเฉพาะที่ +25% ทุกจุดเริ่มที่มีไม้ ({months})", text(0, 0, 0, months) in line(x, "ระบบ B0")); r, x = run({"B0": (good, usual)}, stop=45., two=True); ok("สองไม้ซ้อน stop $45: 1:200 ไม่พอทั้งสองราคา", text(0, months, 0, months) in line(x, "ระบบ B0")); r, x = run({"B0": (good, usual)}, stop=99.); ok("stop $99: ทุนเคยขาด งานหลัก = ข้อ 2", text(months, months, months, months) in line(x, "ระบบ B0") and main_(x) == ["2"])
         def count(D): p = os.path.join(D, BASE, "systems.json"); j = json.load(open(p, encoding="utf-8")); j["systems"]["B0"]["worth"]["short"] = 1; json.dump(j, open(p, "w", encoding="utf-8"))
@@ -417,12 +438,12 @@ def selftest(parts=(1, 2, 3, 4), loud=True):
             """list, thin and chance see the same list in the same order; a cost given after thin does not stop chance; a round without one of the names does; result files stay as they were"""
             sha = lambda: {p: G.digest(os.path.join(a, p)) for a, _, fs in os.walk(D) for p in fs if p in ("table.csv", "trades.csv", "systems.json", "start.json")}; before = sha(); seen = []; keep_ = G.thin, G.chances, run29.limit_memory; run29.limit_memory = lambda *a: None
             def one(args, out, k, target): seen.append([y[0] for y in G.candidates(out)]); d = os.path.join(out, f"thin_{k}_01"); os.mkdir(d); open(os.path.join(d, "thin.json"), "w").write("{}"); return 0
-            def table_(out, reps): seen.append([y[0] for y in G.candidates(out)]); open(os.path.join(out, f"chance_{len(G.rounds(out))}_{reps or G.S5.REPS}.md"), "x", encoding="utf-8").write(str(G.confirm((YES, YES, NO), YES) == YES)); return 0
+            def table_(out, reps): seen.append([y[0] for y in G.candidates(out)]); open(os.path.join(out, f"chance_{len(G.rounds(out))}_{reps or G.S5.REPS}.md"), "x", encoding="utf-8").write(f"{G.confirm((YES, YES, NO), YES) == YES} " + worth.first_line(poor_)); return 0
             G.thin, G.chances = one, table_
             try:
-                with contextlib.redirect_stdout(io.StringIO()): thin([""] * 5, D, 1, "", clock); chance(D, "", None, clock); chance(D, "", 20., clock); twice = bool(stops(chance, D, "", None, clock)); notes = sorted(x for x in os.listdir(D) if x.startswith("chance_")); said = open(os.path.join(D, notes[0]), encoding="utf-8").read(), open(os.path.join(D, notes[1]), encoding="utf-8").read(); p = os.path.join(D, "pick_thin_1_01.json"); z = json.load(open(p, encoding="utf-8")); json.dump(z[1:], open(p, "w", encoding="utf-8")); return [seen[:2] == [[y[0] for y in r]] * 2, seen[2] == [y for y in seen[0] if y != "ระบบ A"], z == [y[0] for y in r], twice, len(notes) == 4, said[0] == "True" and COUNTED in said[1], bool(stops(chance, D, "", 30., clock)), before == sha()]
+                with contextlib.redirect_stdout(io.StringIO()): thin([""] * 5, D, 1, "", clock); chance(D, "", None, clock); chance(D, "", 20., clock); twice = bool(stops(chance, D, "", None, clock)); notes = sorted(x for x in os.listdir(D) if x.startswith("chance_")); said = open(os.path.join(D, notes[0]), encoding="utf-8").read(), open(os.path.join(D, notes[1]), encoding="utf-8").read(); p = os.path.join(D, "pick_thin_1_01.json"); z = json.load(open(p, encoding="utf-8")); json.dump(z[1:], open(p, "w", encoding="utf-8")); return [seen[:2] == [[y[0] for y in r]] * 2, seen[2] == [y for y in seen[0] if y != "ระบบ A"], z == [y[0] for y in r], twice, len(notes) == 4, said[0].startswith("True") and "ที่ $15 ต่อเดือน" in said[0] and COUNTED in said[1], [f"ที่ ${c} ต่อเดือน" in open(os.path.join(D, next(x for x in notes if x.endswith(e))), encoding="utf-8").read() for c, e in ((20, "rent20.md"), (15, "norent.md"))] == [True, True], bool(stops(chance, D, "", 30., clock)), before == sha()]
             finally: G.thin, G.chances, run29.limit_memory = keep_
-        got = run({"S": tag(.4), "B0": Tr(.4), "A": (poor_, trades(600, .4))}, [(84, "ตาม", 900, good)], then=both); ok(f"list thin chance รายชื่อและลำดับเดียวกัน {got}", all(got))
+        got = run({"S": tag(.4), "B0": Tr(.4), "A": (poor_, trades(600, .4))}, [(85, "ตาม", 900, good)], then=both); ok(f"list thin chance รายชื่อและลำดับเดียวกัน {got}", all(got))
         # 6. things that must stop
         def lo_(D): p = os.path.join(D, BASE, "systems.json"); j = json.load(open(p, encoding="utf-8")); j["systems"]["S0"]["lo39"] += 1e-4; json.dump(j, open(p, "w", encoding="utf-8"))
         def drop(D): p = os.path.join(D, BASE, "table.csv"); s = open(p, encoding="utf-8-sig").read().splitlines(); s.pop(next(i for i, y in enumerate(s) if ",48 · " in y)); open(p, "w", encoding="utf-8-sig").write("\n".join(s))
@@ -432,7 +453,9 @@ def selftest(parts=(1, 2, 3, 4), loud=True):
             with open(p, "w", encoding="utf-8-sig", newline="") as f: w = csv.DictWriter(f, cols); w.writeheader(); w.writerows(R_)
         def gold(D): p = os.path.join(D, "start.json"); j = json.load(open(p, encoding="utf-8")); j["fake"] = None; json.dump(j, open(p, "w", encoding="utf-8"))
         ok("หยุด: ขอบล่างไม่ตรง · ช่องหายจากตาราง · แถวที่โค้ดติดป้ายครบแล้ว", "คิดขอบล่างซ้ำ" in spoil(lo_, {"S0": Tr(.4, 1)}) and "48" in spoil(drop, {"S0": Tr(.4)}) and "[54]" in spoil(same_, {"S0": Tr(.4)}))
-        if not os.path.exists(os.path.join(G.ROOT, "Plan", "reviews", "GA-1.json")): ok("ทองจริงที่ยังไม่มีบันทึกตรวจต้องหยุด", "STOP" in spoil(gold, {"S0": Tr(.4)}))
+        if not os.path.exists(os.path.join(G.ROOT, "Plan", "reviews", "GA-1.json")): 
+            def each(D, r): gold(D); return ["ไม่มี Plan" in stops(*f) for f in ((chance, D, "", None, clock), (thin, [""] * 5, D, 1, "", clock))]
+            ok("ทองจริงที่ยังไม่มีบันทึกตรวจต้องหยุด ทั้ง list chance thin", "STOP" in spoil(gold, {"S0": Tr(.4)}) and all(run({"S0": Tr(.4)}, then=each)))
         import review_gate
         with tempfile.TemporaryDirectory() as D:
             F = {}; real_ = dict(fake=None); p = os.path.join(D, "Plan", "reviews", "GA-1.json"); os.makedirs(os.path.dirname(p))
@@ -443,7 +466,7 @@ def selftest(parts=(1, 2, 3, 4), loud=True):
     if 4 in parts:
         # 7. section 13.4
         y = dict(n=900, days=1500, se=1., worth=dict(years_=6.)); q = [round(ahead(dict(y, net=v * 3.984))[0], 2) for v in (.5, .7, .78)]; ok(f"จำนวนปีข้อสอบ {q}", np.allclose(q, [9.34, 4.76, 3.84], atol=.02)); ok("โอกาสผ่านในหกปี: กำไร 1.645 เท่าของความคลาด = 50% · 2.485 เท่า = 80%", np.allclose([ahead(dict(y, net=v))[1] for v in (1.645, 2.485)], [.5, .8], atol=1e-3)); ok("ปีที่มีสามปี ข้อสอบหกปีแม่นขึ้น", abs(ahead(dict(y, net=1.645 / 2 ** .5, worth=dict(years_=3.)))[1] - .5) < 1e-3)
-        r, x = run({"S": (rec(real="บอกไม่ได้"), trades(600, .01)), "B": (rec(real="บอกไม่ได้"), trades(20, .4)), "A": (rec(real="บอกไม่ได้"), trades(600, -.01))}); ok("ไม่มีตัวที่เลือกได้: งานหลักข้อ 5 มีจำนวนปี และ 7, 8 ตาม", r == [] and main_(x) == ["5"] and "ปีเพื่อโอกาสยืนยัน 80%" in x and "ไม่เปิดข้อสอบ" in x and [y.split("งานเสริม ข้อ ")[1].split(":")[0] for y in x.splitlines() if "- งานเสริม" in y] == ["7", "8"]); ok("มีกำไรแต่หายจากรายชื่อต้องหยุด", "หายจากรายชื่อ" in stops(follow, NS(S={"S": dict(real=REAL)}, why={}, T={BASE: []}), [], []))
+        r, x = run({"S": (rec(real="บอกไม่ได้"), trades(600, .01)), "B": (rec(real="บอกไม่ได้"), trades(20, .4)), "A": (rec(real="บอกไม่ได้"), trades(600, -.01))}); ok("ไม่มีตัวที่เลือกได้: งานหลักข้อ 5 มีจำนวนปี และ 7, 8 ตาม", r == [] and main_(x) == ["5"] and "ปีเพื่อโอกาสยืนยัน 80%" in x and "ไม่เปิดข้อสอบ" in x and [y.split("งานเสริม ข้อ ")[1].split(":")[0] for y in x.splitlines() if "- งานเสริม" in y] == ["7", "8"]); ok("มีกำไรแต่หายจากรายชื่อต้องหยุด", "หายจากรายชื่อ" in stops(follow, NS(S={"S": dict(real=REAL)}, at={BASE: {}}, why={}, T={BASE: []}), [], []))
         import apart; kinds = ("0", "0s", "4", "5", "6", "7n", "7f", "7h", "8", "10"); Z = apart.Pool(5).map(sweep, [(3, k) for k in kinds]) if loud else [sweep((2, None))]; n, wrong, hit_ = sum(z[0] for z in Z), [x for z in Z for x in z[1]], set().union(*(z[2] for z in Z))
         ok(f"งานหลังเปิดทอง {n:,} ผล: งานหลักหนึ่งข้อพอดี ทุกข้อไปถึงได้ ระบบที่ไม่มีกำไรมีงานครบ {wrong[:1]}", not wrong and {r for r, _ in hit_} == set(WORK) and (9, True) not in hit_ and {r for r, m in hit_ if m} == set(WORK) - {9})
     print(f"SELFTEST part {parts}", "FAIL" if bad else "PASS") if loud else None; return 1 if bad else 0
@@ -453,7 +476,7 @@ WRONG = [("ตัวมีป้าย ข และโอกาสไม่ผ�
          ("ล้างเหตุอื่นของราคาเดียวกัน", "else ease(v) for n, v in others.items()}", "else good_ if v and v.get(\"chance\") == NO and (good_ := dict(ease(v), each=1., late=1.)) else ease(v) for n, v in others.items()}"), ("ดันด้วย $15 เมื่อวินให้ค่าอื่น", "worth.COST if worth.WIN_COST is None else worth.WIN_COST", "worth.COST"), ("ดันแค่ท้ายกลุ่ม", "(poor(y[5]), y[5][\"_\"][\"group\"],", "(y[5][\"_\"][\"group\"], poor(y[5]),"), ("ดันตัวที่ยังไม่รู้ว่าคุ้ม", "worth.WIN_COST) == worth.NOTPAY", "worth.WIN_COST) != worth.PAYS"),
          ("thin ใส่ค่าเครื่อง", "with rent(None), rules(Marks(out, args[0], times)):", "with rent(15.), rules(Marks(out, args[0], times)):"), ("margin ที่ +25% ใช้ราคาฐาน", "t[\"worst\"] + t[\"price\"] / lev * t[\"lot\"]", "t[\"worst\"] + G.BASE / lev * t[\"lot\"]"), ("เปลี่ยนเลข 1:2000", "for lev in (worth.LEV, 200)}", "for lev in (worth.LEV, 400)}"), ("margin ไม้ซ้อนนับครั้งเดียว", "lambda t: worth.stamp(t[\"exit\"]), lambda t: t[\"pnl\"])", "lambda t: worth.stamp(t[\"entry\"]) + .5, lambda t: t[\"pnl\"])"), ("ป้ายข้ามบอกราคาผิด", "[worth.spot(n) for n, v in ((BASE, r), *O.items()) if v and v.get(\"skip\") == NO]", "[worth.spot(BASE) for n, v in ((BASE, r), *O.items()) if v and v.get(\"skip\") == NO]"),
          ("แถว 235 ย้ายกลุ่ม", "tally(lambda x: x[6] in CHOSEN)", "tally(lambda x: x[6] in CHOSEN or x[6] == 235)"), ("แถวหายจากตาราง 13.3", " 48: 4,", ""), ("แถว 35 เลือกได้", "SHUT = (67, 33, 35, 36)", "SHUT = (67, 33, 36)"), ("แถว 61 กันทั้งสองฝั่ง", "bool(ASIA(name)) and way == \"สวน\"", "bool(ASIA(name))"), ("ตารางโอกาสยังต้องผ่านข้อโอกาส", "return YES if v[1] == YES else", "return YES if v[1] == v[2] == YES else"), ("ไม่ยืนยันใช้ต้นทุน $0.39", "else NO if low == NO else UNK", "else NO if v[1] == NO else UNK"), ("นับโอกาสที่เข้าแล้วเป็นการข้าม", "part(c['entered'], c['n'])", "part(c['n'] - c['entered'], c['n'])"), ("ใช้จำนวนโอกาสของราคาฐาน", "open(self.kept(n, name, \"opps\")", "open(self.kept(BASE, name, \"opps\")"),
-         ("ไม่คืน confirm เมื่อล้ม", "finally: worth.final, G.verdict, G.candidates, G.confirm = final, verdict, candidates, confirm", "finally: worth.final, G.verdict, G.candidates = final, verdict, candidates"), ("แถว 9 บังแถว 10", "if r != 9), None)", "), None)"), ("จำนวนปีผิด", "return y * ((1.645 + .84)", "return 6.3 * ((1.645 + .84)"), ("โอกาสผ่านไม่ปรับจำนวนปี", "math.sqrt(y / 6)) - 1.645", "1) - 1.645"), ("ไม่ตัดไม้ของช่องเลือกหลังเห็นผล", "if y[6] not in CHOSEN], t)", "], t)"), ("ป้ายโปรแกรมเดียวหายเมื่อเลือกไม่ได้", "no[:] = [x + (f\" · {ONE}\" if", "no[:] = [x + (\"\" if"), ("ทุนเคยขาดแต่ให้ข้อ 1", "if picks[0][\"short\"] else", "if False else"), ("ไม่ขอค่าเครื่อง", "[(0, WORK[0])] * (worth.WIN_COST is None and poor(picks[0]))", "[]"), ("กลุ่มไม่ถูกเรียง", "y[5][\"_\"][\"group\"], not worth.final", "0, not worth.final")]
+         ("ไม่คืน confirm เมื่อล้ม", "finally: worth.final, G.verdict, G.candidates, G.confirm, worth.first_line = final, verdict, candidates, confirm, first", "finally: worth.final, G.verdict, G.candidates, worth.first_line = final, verdict, candidates, first"), ("แถว 9 บังแถว 10", "if r != 9), None)", "), None)"), ("จำนวนปีผิด", "return y * ((1.645 + .84)", "return 6.3 * ((1.645 + .84)"), ("โอกาสผ่านไม่ปรับจำนวนปี", "math.sqrt(y / 6)) - 1.645", "1) - 1.645"), ("ไม่ตัดไม้ของช่องเลือกหลังเห็นผล", "if y[6] not in CHOSEN], t)", "], t)"), ("ป้ายโปรแกรมเดียวหายเมื่อเลือกไม่ได้", "no[:] = [x + (f\" · {ONE}\" if", "no[:] = [x + (\"\" if"), ("ทุนเคยขาดแต่ให้ข้อ 1", "if picks[0][\"short\"] else", "if False else"), ("ไม่ขอค่าเครื่อง", "[(0, WORK[0])] * (worth.WIN_COST is None and poor(picks[0]))", "[]"), ("ตัดชื่อที่จุดแรก", "if x[:m.start()] in known]", "][:1]"), ("ตกที่ราคาอื่นแต่บอกว่าขาดผล", "fell=self.fell(name))", "fell={})"), ("พิมพ์ $15 เมื่อวินให้ค่าอื่น", "first(x, others, worth.WIN_COST if cost is None else cost)", "first(x, others, cost)"), ("chance ไม่ดูไฟล์ที่ตรวจ", "j = G.started(out); reviewed(j); reps =", "j = G.started(out); reps ="), ("thin ไม่ดูไฟล์ที่ตรวจ", "run29.limit_memory(G.GB); j = G.started(out); reviewed(j)", "run29.limit_memory(G.GB); j = G.started(out)"), ("ปีแรก 2015 ทุกสูตร", "datetime(2021 - int(r[\"years\"]) if r else 2015", "datetime(2015"), ("แถวใหม่ไม่มีเหตุ", " 332)          #", ")          #"), ("กลุ่มไม่ถูกเรียง", "y[5][\"_\"][\"group\"], not worth.final", "0, not worth.final")]
 
 
 def wrong(k):

@@ -115,7 +115,8 @@ after)
   versus)
     need cmp; need second
     H=$(ask "print(G.home(sys.argv[1], 'ฐาน'))") && M=$(ask "import os; print(next((d for d in G.folders(sys.argv[1], 'ฐาน') if os.path.exists(os.path.join(d, 'maths.txt')) and 'ช่องที่ปีเดียวจับกำไร' in open(os.path.join(d, 'maths.txt'), encoding='utf-8').read()), ''))") || stop "the folder of the base price cannot be found"
-    $Y $S/versus_row.py "$H" ${M:+"$M"} > "$W"; r=$?; cat "$W"; note "exit $r"; exit $r;;
+    Q=$(ls "$A"/second_*.ฐาน.d/pairs.csv 2>/dev/null | tail -1); [ -n "$Q" ] || stop "pairs.csv of the base price is missing"
+    $Y $S/versus_row.py "$H" "$Q" ${M:+"$M"} > "$W"; r=$?; cat "$W"; note "exit $r"; exit $r;;
   row33)
     need cmp; need second
     H=$(ask "print(G.home(sys.argv[1], 'ฐาน'))") || stop "the folder of the base price cannot be found"
@@ -125,7 +126,8 @@ after)
     for n in ฐาน ต่ำ25 สูง25; do D=$(ls -d "$A"/second_*."$n".d | tail -1); $Y $S/real_in.py counts "$D" "$O" "$n" >> "$W" || stop "counts at $n, see $W"; done; cat "$W"; note "counted";;
   rows)
     need cmp; need second
-    $Y $S/row_answers.py draft "$O" "$W.md" > "$W" 2>&1; r=$?; cat "$W"; note "exit $r, the draft of every register row is $W.md"; exit $r;;
+    Q=$(ls "$A"/second_*.ฐาน.d/pairs.csv 2>/dev/null | tail -1); [ -n "$Q" ] || stop "pairs.csv of the base price is missing"
+    $Y $S/row_answers.py draft "$O" "$Q" "$W.md" > "$W" 2>&1; r=$?; cat "$W"; note "exit $r, the draft of every register row is $W.md"; exit $r;;
   thin)
     case "$ROUND" in [1-5]) ;; *) stop "thin needs a round 1 to 5";; esac
     need cmp
