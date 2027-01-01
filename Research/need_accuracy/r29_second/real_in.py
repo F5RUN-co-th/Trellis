@@ -115,12 +115,16 @@ def sides(B, r, te, tx):
     return out
 
 
+LATER = {272: "2019-01-01", 275: "2019-01-01", 276: "2018-07-02", 900: "2014-07-02"}      # rows whose side came from work on overlapping years: first day after that work (the register shows the mean from there) · 900 = the made-up cells of the self-test
+
+
 def line(B, M, c, own, way, al, share, also):
     """one line of the table → (numbers, day and gross profit of each trade)"""
     dec = np.asarray(c["dec"], np.int64); first = 2013 if way == LEARNT else int(c["first"]); cut = lambda r: r["ok"] & (M.t[r["e"]] >= B.ymin(first)) & (M.t[r["e"]] < B.ymin(2021)); learnt = way == LEARNT
     if learnt: [r.update(te=M.t[r["e"]], tx=M.t[r["x"]]) for r in al]; r, k = B.learned(al, dec)
     else: r = al[way == AGAINST]; k = B.one_at_a_time(dec, r["free"], cut(r))
-    s = B.summary(M, *(r[a][k] for a in ("e", "gross", "n39", "n28")), share); s.update(row=c["row"], share=share, find=(s["crit"] + .84) * s["se"], late1=np.nan, same=bool(c.get("same")), report=bool(c.get("report")), years=2021 - first, week=s["n"] / max((int(M.t[-1]) - B.ymin(first)) / 10080, 1))
+    s = B.summary(M, *(r[a][k] for a in ("e", "gross", "n39", "n28")), share); s.update(row=c["row"], share=share, find=(s["crit"] + .84) * s["se"], late1=np.nan, apart=np.nan, same=bool(c.get("same")), report=bool(c.get("report")), years=2021 - first, week=s["n"] / max((int(M.t[-1]) - B.ymin(first)) / 10080, 1))
+    if int(c["row"]) in LATER: x = r["n39"][k][M.t[r["e"][k]] >= np.int64(np.datetime64(LATER[int(c["row"])], "m").astype(np.int64))]; s["apart"] = float(x.mean()) if len(x) else np.nan
     if s["n"] and (s["days"] >= 30 and not s["report"] and s["lo39"] > 0 or (c["name"], way) in also):                       # entered one minute later
         slow = [B.alone(M, c, own, v, late=1) for v in (1, -1)]
         if learnt: year = sides(B, al, [x["te"] for x in al], [x["tx"] for x in al]); use = [x["ok"] & np.isin(M.t[x["e"]].astype("M8[m]").astype("M8[Y]").astype(int) + 1970, [y for y, j in year.items() if j == i]) for i, x in enumerate(slow)]; q = np.concatenate([dec[u] for u in use]); free, net = (np.concatenate([x[a][u] for x, u in zip(slow, use)]) for a in ("free", "n39"))
@@ -245,7 +249,7 @@ def walk(T, slip=None, years=YEARS, many=None, keep=False):
 
 
 # ---------- comparison ----------
-UNSEEN = "id pool signals none half ruin stops nostop waited waited_max chance vol apart late2 sec5 goal worth"
+UNSEEN = "id pool signals none half ruin stops nostop waited waited_max chance vol late2 sec5 goal worth"
 NEAR = 1e-8                                                                       # dollars a trade, or the unit of the column · the two programs differ by 1e-11 on made-up prices
 num = lambda x: float(x) if x not in ("", "nan", "None", None) else np.nan
 
@@ -258,7 +262,7 @@ def table_lines(Z, R, ok):
         r, s = A[k][0], L[k]; wrong = []; few = s["days"] < 30
         for a, b in dict(row=s["row"], n=s["n"], days=s["days"], years=s["years"]).items(): wrong += [a] if int(r[a]) != int(b) else []
         for a in ("same", "report"): wrong += [a] if (r[a] == "True") != s[a] else []
-        for a in ("gross", "net", "low", "sd", "se", "crit", "lo39", "hi28", "find", "week"):
+        for a in ("gross", "net", "low", "sd", "se", "crit", "lo39", "hi28", "find", "week", "apart"):
             x, y = num(r[a]), s[a]; x = np.nan if few and a == "lo39" and x == -np.inf else x; gap = 0. if x == y or np.isnan(x) and np.isnan(y) else abs(x - y); gap = np.inf if np.isnan(gap) else gap; far[a] = max(far.get(a, 0.), gap); wrong += [a] if gap > NEAR else []
         x, y = num(r["late1"]), s["late1"]; gap = 0. if np.isnan(x) and np.isnan(y) else abs(x - y); gap = np.inf if np.isnan(gap) else gap; far["late1"] = max(far.get("late1", 0.), gap); wrong += ["late1"] if gap > NEAR else []
         head = SHORT if r["real"].startswith("บอกไม่ได้ (ไม้น้อยกว่า") else next((h for h in (ONLY, SAMEWIN, WINS, NOWIN) if r["real"].startswith(h)), OPEN if r["real"] == OPEN else "?"); wrong += ["real"] if head != s["real"] else []
@@ -320,7 +324,7 @@ def lates(U, w, C, rows, f, also):
 
 def main_side(T):
     """the small world and what the main code makes of it, written like ga1_open.one does · its own process, so that both programs need not be in memory together"""
-    import run29 as U, sig_in1, market, ga1_open as G, in1_system as I, quick
+    import run29 as U, sig_in1, market, ga1_open as G, in1_system as I, quick; U.APART[900] = 2014.5
     price = market.PRICE; Ys = [2015, 2016]; w = U.fake_world(4, effect=.15, span=1828); C = U.cells(w, names=set(sorted(sig_in1.NAMES)[11::60])); C = [c for i, c in enumerate(C) if i % 3 == 0 or c["row"] in (57, 66, 189, 299)];          # the rows whose differences are judged are all there
     [c.update(id=i) for i, c in enumerate(C)]; [c.update(same=True) for c in C[::7]]; C += special(w, len(C)); also = [("x · ไม่มีแรง", WITH), ("x · เรียนทิศ เปลี่ยนฝั่ง", LEARNT)]; fld = "ราคาจำลอง ทดสอบ"; store(w, C, os.path.join(T, "w"), price, fld, also, True); say("world", len(C))
     rows, g, N, H = U.table(w, C); f = U.Fill(w); lates(U, w, C, rows, f, also); usw, ov = U.Swing(w), U.Overlap(w, C, f); d = os.path.join(T, "out", "ฐาน"); os.makedirs(d); sy, walks = {}, ""
@@ -367,7 +371,7 @@ def selftest(slip):
             X = [dict(r) for r in R]; X = f(X) or X; bad = []; import contextlib, io
             with contextlib.redirect_stdout(io.StringIO()): table_lines(out, X, lambda t, c, more="": None if c else bad.append(t))
             return bad
-        ok("lines of the table agree", not spoilt(lambda X: None)); real = next(i for i, r in enumerate(R) if r["name"] == "x · เห็นอนาคต"); miss = [a for a in ("n", "days", "years", "week", "gross", "net", "low", "sd", "se", "crit", "lo39", "hi28", "find", "late1") if not spoilt(lambda X: X[real].update({a: str(float(X[real][a]) + 1) if a not in ("n", "days", "years") else str(int(X[real][a]) + 1)}))]; ok(f"each column changed in one line {miss}", not miss)
+        ok("lines of the table agree", not spoilt(lambda X: None)); real = next(i for i, r in enumerate(R) if r["name"] == "x · เห็นอนาคต"); miss = [a for a in ("n", "days", "years", "week", "gross", "net", "low", "sd", "se", "crit", "lo39", "hi28", "find", "late1", "apart") if not spoilt(lambda X: X[real].update({a: str(float(X[real][a]) + 1) if a not in ("n", "days", "years") else str(int(X[real][a]) + 1)}))]; ok(f"each column changed in one line {miss}", not miss)
         ok("small change, answer, label, late entry gone, number gone", all(map(spoilt, (lambda X: X[real].update(net=str(float(X[real]["net"]) + 3e-8)), lambda X: X[real].update(real=OPEN), lambda X: X[real].update(same="True"), lambda X: X[real].update(late1=""), lambda X: X[real].update(lo39=""), lambda X: X[real].update(row="1"))))); ok("a line gone, twice or new", all(map(spoilt, (lambda X: X[1:], lambda X: X + X[:1], lambda X: X + [dict(X[0], name="ใหม่")]))))
         ok("files of the main code agree", not compare(W, top, "ฐาน")); js = json.load(open(os.path.join(d, "systems.json"), encoding="utf-8")); put = lambda x: json.dump(x, open(os.path.join(d, "systems.json"), "w", encoding="utf-8"))
         def spoil(f, a):
