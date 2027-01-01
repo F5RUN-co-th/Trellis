@@ -56,14 +56,14 @@ $Y Scripts/review_gate.py check Plan/reviews/GA-1.json Scripts/ga1_open.py || ex
 $Y Scripts/ga1_open.py freeze "$@" /tmp/trlrev.ga1_now.json && cmp /tmp/trlrev.ga1_now.json Research/need_accuracy/r29/freeze.json && test ! -e $O || exit 1      # ก่อนเปิด: ต่างหรือมีโฟลเดอร์แล้ว = ห้ามเรียกบรรทัดถัดไป เพราะสิทธิ์ครั้งเดียวถูกจดก่อนตรวจ
 test "$(awk '/^MemAvailable/ {print int($2/1024)}' /proc/meminfo)" -ge 20000 || exit 1      # RAM ว่างไม่ถึง 20 GB = ไม่เปิด · งานอื่นของเราบน .19 จบและคิวหยุดครบแล้ว และไม่เริ่มงานอื่นจนทองจบ (MB-337)
 $Y Scripts/review_gate.py run Plan/reviews/GA-1.json Scripts/ga1_open.py test "$@" $O
-# --- ค หลังเปิด (ทีละบรรทัด · แทน N และ WHAT ก่อนรัน · คำนวณซ้ำด้วยโปรแกรมแยกให้ตรงก่อน thin) ---
+# --- ค หลังเปิด (ทีละบรรทัด · รันสี่บรรทัดหัวบล็อกใหม่ทุกครั้งที่เปิด ssh ใหม่ · แทน N และ WHAT ก่อนรัน · คำนวณซ้ำด้วยโปรแกรมแยกให้ตรงก่อน thin) ---
 $Y Scripts/ga1_open.py redo "$@" $O N WHAT      # N = ราคา WHAT = ตารางหลัก หรือ ข้อ,ข้อ                  # เฉพาะสิ่งที่ขาด
-for n in ฐาน:4132.477 ต่ำ25:3099.35775 สูง25:5165.59625; do (cd Research/need_accuracy/r29 && R29_PRICE=${n#*:} $Y ../r29_second/verdict_cmp.py runs $O ${n%%:*} "" slip.csv "$@"); done      # คำตัดสินคิดซ้ำด้วยโปรแกรมแยก ต้องขึ้น COMPARE SAME ทั้งสาม
+for n in ฐาน:4132.477 ต่ำ25:3099.35775 สูง25:5165.59625; do (cd Research/need_accuracy/r29 && R29_PRICE=${n#*:} $Y ../r29_second/verdict_cmp.py runs $O ${n%%:*} "" slip.csv "$@") || break; done      # คำตัดสินคิดซ้ำด้วยโปรแกรมแยก ต้องขึ้น COMPARE SAME ทั้งสาม
 $Y Research/need_accuracy/r29_second/versus_row.py $O/ฐาน                            # แถว 290 297 299 300 304 314 · 294 · 321 · สูตรที่เฉียดเส้น (ตารางหลักอยู่ redo_* ให้ใส่โฟลเดอร์นั้น และเติมโฟลเดอร์ที่มี maths.txt ของแถว 294)
 sha256sum $B/probe_de2/gate_aug03/m1_aug03.csv                                      # ต้องขึ้นต้น 5b055960 (V8-06)
 $Y Research/need_accuracy/r29_second/pick_note.py thin "$@" $O K $B/probe_de2/gate_aug03/m1_aug03.csv      # K = รอบ 1 ถึง 5
 $Y Research/need_accuracy/r29_second/pick_note.py chance $O "$M1"
-$Y Research/need_accuracy/r29_second/pick_note.py list $O "$M1"                         # รายชื่อที่วินเลือกได้ ใช้แทนของ report.md
+$Y Research/need_accuracy/r29_second/pick_note.py list $O "$M1" > $O/list_$(date +%m%d_%H%M%S).txt; cat $O/list_*.txt      # รายชื่อที่วินเลือกได้ ใช้แทนของ report.md
 ```
 
 - บรรทัด RAM ใช้ก่อน `redo` และ `thin` ด้วย · เส้น 20 GB ตั้งใหม่จาก RAM ที่ลดลงจริงเมื่อ `st165` จบ (V8-04)

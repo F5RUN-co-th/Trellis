@@ -65,7 +65,7 @@ class Marks:
     def of(self, name, x, z):
         """the labels of one candidate, as a dict put into its record"""
         r = self.at["ฐาน"].get(name); k = None if r else name.split(" ")[1]; forty = (x["n"] if int(r["row"]) in FORTY else 0) if r else self.forty[k]; left = -np.inf if r else self.left.get(k, -np.inf); far = [worth.spot(n) for n, v in z.items() if v and v.get("real") == SAME]; why = []
-        if x["real"] == SAME: why.append("ทั้งสูตร" if r else ("ครั้งที่ช่องเหล่านี้เปิด ยืด หรือสลับไม้ " if k[0] == "S" else "ไม้จากช่องเหล่านี้ ") + part(self.S[k].get("same") or 0, x["n"]))
+        if x["real"] == SAME: why.append("ทั้งสูตร" if r else f"ช่องเหล่านี้เปิด ยืด หรือสลับไม้ {self.S[k].get('same') or 0:,} ครั้ง · ทั้งระบบมี {x['n']:,} ไม้" if k[0] == "S" else "ไม้จากช่องเหล่านี้ " + part(self.S[k].get("same") or 0, x["n"]))
         if x["real"] == REAL and forty: why.append("ทั้งสูตร" if r else f"ไม้จากช่องเหล่านี้ {part(forty, x['n'])} · ตัดออกแล้วขอบล่าง " + (f"${left:+.2f} " if np.isfinite(left) else "คิดไม่ได้ ") + ("ยังมีกำไร" if left > 0 else "ไม่เหลือกำไรที่พิสูจน์ได้") + (" · ไม่ได้นับช่องที่ยืดหรือสลับไม้" if k[0] == "S" else ""))
         if far and x["real"] == REAL: why.append("ติดป้ายที่" + " และ ".join(far))
         dim = x["chance"] == UNK; hit = self.hits(name) if dim else None
@@ -90,12 +90,12 @@ def rules(marks):
     finally: worth.final, G.verdict, G.candidates = final, verdict, candidates
 
 
-def reviewed(j):
+def reviewed(j, root=None):
     """on real gold: every file used after the opening is the one that was reviewed"""
     if j["fake"] is not None: return
-    import review_gate; p = os.path.join(G.ROOT, "Plan", "reviews", "GA-1.json")
+    import review_gate; root = root or G.ROOT; p = os.path.join(root, "Plan", "reviews", "GA-1.json")
     if not os.path.exists(p): raise SystemExit("STOP ไม่มี Plan/reviews/GA-1.json")
-    last = review_gate.rounds(json.load(open(p, encoding="utf-8")))[-1]; F = {**(last.get("files") or {}), **{f: c.get("sha") if isinstance(c, dict) else None for f, c in (last.get("changed") or {}).items()}}; bad = [x for x in ("Research/need_accuracy/" + y for y in DOCS) if F.get(x) is None or not os.path.exists(os.path.join(G.ROOT, x)) or review_gate.sha(os.path.join(G.ROOT, x)) != F[x]]
+    last = review_gate.rounds(json.load(open(p, encoding="utf-8")))[-1]; F = {**(last.get("files") or {}), **{f: c.get("sha") if isinstance(c, dict) else None for f, c in (last.get("changed") or {}).items()}}; bad = [x for x in ("Research/need_accuracy/" + y for y in DOCS) if F.get(x) is None or not os.path.exists(os.path.join(root, x)) or review_gate.sha(os.path.join(root, x)) != F[x]]
     if bad: raise SystemExit(f"STOP ไฟล์ที่ใช้หลังเปิดไม่อยู่ในรายการที่ตรวจ หรือเปลี่ยนหลังตรวจ: {bad}")
 
 
@@ -117,7 +117,7 @@ def listing(out, m1, cost=None, times=minutes):
     try:
         with rules(marks): L = G.candidates(out, no); text = [f"{i}. (กลุ่ม {y[5]['_']['group']}) {y[0]}: {worth.first_line(y[5], y[7], cost)}{y[6]}" for i, y in enumerate(L, 1)]
     finally: worth.WIN_COST = None
-    head = [f"รายชื่อที่วินเลือกได้ {len(L)} ตัว · ค่าตั้งต้นคือตัวแรก · ค่าเครื่อง " + (f"${cost:g} ต่อเดือน" if cost else "ยังไม่ได้ใช้ตัดสิน"), *([GROUP] if L else [])] + text + ([] if L else nothing(marks)) + (["ตัวที่มีกำไรแต่เลือกไม่ได้ และเหตุ:", *(f"- {x}" for x in no)] if no else [])
+    head = [f"รายชื่อที่วินเลือกได้ {len(L)} ตัว · ค่าตั้งต้นคือตัวแรก · ค่าเครื่อง " + (f"${cost:g} ต่อเดือน (ใช้ลำดับนี้แทนลำดับในตาราง chance ซึ่งไม่รู้ค่าเครื่อง)" if cost else "ยังไม่ได้ใช้ตัดสิน"), *([GROUP] if L else [])] + text + ([] if L else nothing(marks)) + (["ตัวที่มีกำไรแต่เลือกไม่ได้ และเหตุ:", *(f"- {x}" for x in no)] if no else [])
     print("\n".join(f"[{j['field']}] {x}" for x in head)); return [(y[0], y[5]["_"]["group"]) for y in L]
 
 
@@ -191,7 +191,7 @@ def selftest():
     lone = rec(skip=worth.UNSEEN); mid = rec(steady=worth.MIDDLE); Tr = lambda *a: (good, trades(600, *a)); tag = lambda *a: (rec(real=SAME), trades(600, *a)); line = lambda text, name: next(x for x in text.splitlines() if f") {name}:" in x)
     r, x = run({"S": tag(.4), "S0": Tr(.4, 1), "B0": Tr(.4), "A0": Tr(.01, 60, 3.)}, [(84, "ตาม", 900, lone), (45, "ตาม", 9000, lone)]); print("   ", r)
     ok("ลำดับ: S0 ที่ตัดไม้แล้วยังมีกำไร กับ B0 ก่อน แล้วสูตรไม่ติดป้าย แล้ว S, A0, แถว 45", [y[0] for y in r] == ["ระบบ B0", "ระบบ S0", "สูตรเดี่ยว 84 · สูตร 0 ตาม", "ระบบ S", "ระบบ A0", "สูตรเดี่ยว 45 · สูตร 1 ตาม"] and [y[1] for y in r] == [1, 1, 1, 3, 3, 3])
-    ok("ป้ายและจำนวน", "1 จาก 600 = 0.17%" in line(x, "ระบบ S0") and "ยังมีกำไร" in line(x, "ระบบ S0") and "60 จาก 600 = 10.00%" in line(x, "ระบบ A0") and "ไม่เหลือกำไร" in line(x, "ระบบ A0") and ASKED not in line(x, "ระบบ B0") and "600 จาก 600" in line(x, "ระบบ S") and "ทั้งสูตร" in line(x, "สูตรเดี่ยว 45 · สูตร 1 ตาม")); ok("คำว่าถึงเป้าครบมีเฉพาะตัวไม่ติดป้าย", all((worth.FULL in y) == (") ระบบ B0:" in y) for y in x.splitlines() if "] " in y and ". (" in y))
+    ok("ป้ายและจำนวน", "1 จาก 600 = 0.17%" in line(x, "ระบบ S0") and "ยังมีกำไร" in line(x, "ระบบ S0") and "60 จาก 600 = 10.00%" in line(x, "ระบบ A0") and "ไม่เหลือกำไร" in line(x, "ระบบ A0") and ASKED not in line(x, "ระบบ B0") and "600 ครั้ง · ทั้งระบบมี 600 ไม้" in line(x, "ระบบ S") and "ทั้งสูตร" in line(x, "สูตรเดี่ยว 45 · สูตร 1 ตาม")); ok("คำว่าถึงเป้าครบมีเฉพาะตัวไม่ติดป้าย", all((worth.FULL in y) == (") ระบบ B0:" in y) for y in x.splitlines() if "] " in y and ". (" in y))
     half = {(low, k): rec(income=[10., 20., 30.]) for k in ("S0", "B0")}; r, x = run({"S0": Tr(.4, 1), "B0": Tr(.4)}, far=half); ok("ครบที่ฐานไม่ครบที่ราคาอื่น: S0 ไม่มีคำว่าถึงเป้าครบ", "ถึงเป้าครบ" not in line(x, "ระบบ S0"))
     r, x = run({"S": (rec(real=SAME, chance=UNK), trades(600, .4)), "B": (rec(chance=UNK), trades(600, .4)), "A": (rec(chance=UNK), trades(600, .4))}, [(84, "ตาม", 900, good)], hit=dict(S_39=(7, 90), B_39=(0, 50), A_39=(12, 40))); ok("สองป้ายพร้อมกัน จำนวนโอกาส และไม่เข้าเลย", [y[1] for y in r] == [1, 2, 2, 3] and "เข้า 7 จาก 90" in line(x, "ระบบ S") and ASKED in line(x, "ระบบ S") and NEVER in line(x, "ระบบ B") and "เข้า 12 จาก 40" in line(x, "ระบบ A"))
     r, x = run({"S": tag(.4), "B": tag(.4)}, says="ไม่ช่วย"); ok("มีแต่ตัวติดป้าย และ S ไม่ช่วย = B ก่อน S", r == [("ระบบ B", 3), ("ระบบ S", 3)]); r, x = run({"S": tag(.4)}, cost=200.); ok("ค่าเครื่องจริงกัน และคืนค่าเดิม", r == [] and "ไม่คุ้มที่ค่าเครื่องจริง" in x and worth.WIN_COST is None)
@@ -218,6 +218,14 @@ def selftest():
     def gold(D, r):
         p = os.path.join(D, "start.json"); j = json.load(open(p, encoding="utf-8")); j["fake"] = None; json.dump(j, open(p, "w", encoding="utf-8")); return "STOP" in stops(listing, D, "", None, clock)
     if not os.path.exists(os.path.join(G.ROOT, "Plan", "reviews", "GA-1.json")): ok("ทองจริงที่ยังไม่มีบันทึกตรวจต้องหยุด", run({"S0": Tr(.4)}, then=gold))
+    import review_gate
+    with tempfile.TemporaryDirectory() as D:
+        F = {}; real_ = dict(fake=None); p = os.path.join(D, "Plan", "reviews", "GA-1.json"); os.makedirs(os.path.dirname(p))
+        for x in DOCS: q = os.path.join(D, "Research", "need_accuracy", x); os.makedirs(os.path.dirname(q), exist_ok=True); open(q, "w").write(x); F["Research/need_accuracy/" + x] = review_gate.sha(q)
+        put = lambda *R: json.dump(dict(rounds=list(R)), open(p, "w")); first, z = list(F)[0], dict(F); none = stops(reviewed, real_, D); put(dict(files=F)); fine = stops(reviewed, real_, D); z.pop(first); put(dict(files=z)); gone = stops(reviewed, real_, D); put(dict(files=F), dict(files=z, changed={first: dict(sha=F[first])})); again = stops(reviewed, real_, D); open(q, "a").write("เปลี่ยน"); edited = stops(reviewed, real_, D)
+        ok("ด่านไฟล์หลังเปิด: ครบ = เดินต่อ ขาด เปลี่ยน หรือไม่มีบันทึก = หยุด", not fine and not again and first in gone and os.path.basename(q) in edited and "ไม่มี Plan" in none)
+    r, x = run({"B0": Tr(.4), "A0": Tr(.4)}, far={(low, "B0"): rec(real=SAME)}); ok("ฐานไม่ติดป้ายแต่ราคาอื่นติด อยู่กลุ่ม 3 หลังตัวไม่ติดป้าย", r == [("ระบบ A0", 1), ("ระบบ B0", 3)] and "ติดป้ายที่ทอง −25%" in line(x, "ระบบ B0"))
+    r, x = run({"S": Tr(.4, 1), "S0": (rec(chance=UNK), trades(600, .4, 1))}); ok("S ที่มีกำไรจริงและมีไม้ 40 ช่อง = กลุ่ม 1 · S0 แบบเดียวกันที่โอกาสยังไม่รู้ = กลุ่ม 2", r == [("ระบบ S", 1), ("ระบบ S0", 2)] and all(ASKED in line(x, k) for k in ("ระบบ S", "ระบบ S0")) and DIM in line(x, "ระบบ S0"))
     print("SELFTEST", "FAIL" if bad else "PASS"); return 1 if bad else 0
 
 

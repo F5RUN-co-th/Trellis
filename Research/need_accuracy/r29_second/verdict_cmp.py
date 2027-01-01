@@ -94,7 +94,7 @@ def runs(out, price, moved, slip, *data):
     move = lambda tr, d: [(*y[:3], y[3] + d, y[4] + d, y[5] + d, *y[6:]) for y in tr]
     for k, tr in S.items():
         old = got["systems"][k]; late, sh = old["late"][0], S[PAIR[k]]; run, r = one(M, D, k, tr, late, False, sh, own=True); a, b = old["worth"], r["worth"]                            # ค่าที่คิดใหม่ต้องเท่ากับที่การซ้อมเก็บไว้
-        check(k + " เทียบผลซ้อมที่เก็บไว้", [(x, old[x], r[x]) for x in ("n", "days", "net", "lo39", "hi28", "find") if x in r] + [("lo39", old["lo39"], r["lo39"]), ("chance", a["chance"], b["chance"])] + [(x, str(a[x]), str(json.loads(json.dumps(b[x])))) for x in ("y1", "y5", "short", "broke", "other", "steady", "full")] + [(x, a[x], b[x]) for x in ("low_closed", "low_stop", "each")] + [(g, a["group"][g]["lo"], b["group"][g]["lo"]) for g in a["group"]])
+        check(k + " เทียบผลซ้อมที่เก็บไว้", [(x, old[x], r[x]) for x in ("n", "days", "net", "lo39", "hi28", "find") if x in r] + [("กำไรจริง (ถือ same เท่ากับกำไรจริง)", word(V.REAL if old["real"] == U.SAME else old["real"]), word(r["real"])), ("lo39", old["lo39"], r["lo39"]), ("chance", a["chance"], b["chance"])] + [(x, str(a[x]), str(json.loads(json.dumps(b[x])))) for x in ("y1", "y5", "short", "broke", "other", "steady", "full")] + [(x, a[x], b[x]) for x in ("low_closed", "low_stop", "each")] + [(g, a["group"][g]["lo"], b["group"][g]["lo"]) for g in a["group"]])
         for n, q in (("39", run["file39"]), ("28", run["file28"])): old_ = table(os.path.join(src, "keep", f"{k}_{n}", "trades.csv")); far = np.abs(q - old_).max(0) if q.shape == old_.shape else np.full(9, np.inf); print(k, "ไฟล์", n, "ต่างสุดต่อช่อง", far.tolist(), flush=True); check(f"{k} ไฟล์ {n}", [("ไม้", True, bool((far <= 2e-6).all()))])                    # stop ที่เก็บไว้มีหกตำแหน่ง แย่สุดจึงปัดต่างได้หลักสุดท้าย
         say("ระบบ", k, r["real"])
         if k not in moved: continue
@@ -116,7 +116,7 @@ def runs(out, price, moved, slip, *data):
         a = json.loads(r["worth"]); d = os.path.join(src, "keep", f"{r['id']}_{r['way']}_"); f39, f28 = (table(d + x + "/trades.csv") for x in ("39", "28")); first = 2021 - int(float(r["years"])); g = f39[:, 3] + f39[:, 5]; bar = np.searchsorted(w.t, f39[:, 1]); t = np.c_[f39[:, :3], g, f39[:, 3], f28[:, 3]]
         q = J.judge(D, dict(name=r["name"], tr=t, file39=f39, file28=f28, opp=opps(d + "39/opps.csv"), late=a["late"], same=0, shadow=None, unseen=None, solo=dict(first=first, lo39=float(r["lo39"]), hi28=float(r["hi28"]), real=word(r["real"]))), own=False); n += 1
         check(f"สูตรเดี่ยว {r['name']} {r['way']}", [("n", a["n"], q["n"]), ("skip", word(a["skip"]), q["skip"]["said"]), ("chance", word(a["chance"]), q["chance"]["said"]), *money(a, q, first)], 2e-6)                # ไฟล์ไม้เก็บหกตำแหน่ง
-    say("สูตรเดี่ยว", n, "ชุด"); print("ไม่ได้เทียบ: ไม้ที่ข้ามของทุกระบบ เพราะผลไม่ได้เก็บไม้ของตัวเทียบ C จึงใช้ไม้ของระบบอื่นทดสอบการคำนวณเท่านั้น · จำนวนไม้ที่ข้ามในผล", {k: (x["worth"].get("miss") or {}).get("n", 0) for k, x in got["systems"].items()}); done()
+    say("สูตรเดี่ยว", n, "ชุด"); print("ไม่ได้เทียบ: ป้าย same และกำไรเมื่อเข้าช้า รับจากผลที่เก็บไว้ · จำนวน same", {k: x.get("same") for k, x in got["systems"].items()}); print("ไม่ได้เทียบ: ไม้ที่ข้ามของทุกระบบ เพราะผลไม่ได้เก็บไม้ของตัวเทียบ C จึงใช้ไม้ของระบบอื่นทดสอบการคำนวณเท่านั้น · จำนวนไม้ที่ข้ามในผล", {k: (x["worth"].get("miss") or {}).get("n", 0) for k, x in got["systems"].items()}); done()
 
 
 def extra(slip, *data):

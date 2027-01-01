@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [os.path.join(
 Q, MANY, SEE = 2.87, 12, .84                                                     # 12 sentences, 5% two-sided · .84 = 80% power
 LINE, ALL, LATE, MORE, WIDER = math.log(50) / 200, 428, 199, 200, 1.15           # $100 and 2% ruin · cells of row 294 · cells without 2011 · extra tests · factor for cells with a profit target
 FOLLOW, FADE = "ตาม", "สวน"
-UP, MAYBE, LESS, WORSE, DEEPER, UNKNOWN, DARK = "แรงขึ้น", "ดีกว่าช่องเทียบ แต่ยังไม่รู้ว่าช่องนี้มีแรงไหม", "ติดลบน้อยลง ไม่ใช่แรงขึ้น", "แย่ลง", "ติดลบมากขึ้น ดูคำตอบของฝั่งตรงข้าม", "บอกไม่ได้", "วัดไม่ได้ (ไม้น้อยกว่า 30 วัน)"
+UP, MAYBE, LESS, WORSE, DEEPER, UNKNOWN, DARK, ALONE = "แรงขึ้น", "ดีกว่าช่องเทียบ แต่ยังไม่รู้ว่าช่องนี้มีแรงไหม", "ติดลบน้อยลง ไม่ใช่แรงขึ้น", "แย่ลง", "ติดลบมากขึ้น ดูคำตอบของฝั่งตรงข้าม", "บอกไม่ได้", "วัดไม่ได้ (ไม้น้อยกว่า 30 วัน)", "ติดลบมากขึ้น ฝั่งสวนไม่ได้อยู่ใน 12 ประโยค"
 num = lambda r, k: float(r[k]) if r[k] not in ("", "nan", "None") else math.nan
 
 
@@ -34,10 +34,10 @@ def compare(a, b):
 
 
 def better(R):
-    P = pairs(); assert len(P) == MANY; L = ["## แถวที่ถามว่าดีขึ้นไหม", "แรง = กำไรก่อนต้นทุนเฉลี่ย ÷ ความแกว่งต่อไม้ · 12 ประโยคนี้อยู่นอกงบ 5% ของใบ ใช้เลือกระบบไม่ได้", "| ช่องที่ถาม | ฝั่ง | คำตอบ | แรง | แรงช่องเทียบ | ผลต่าง (ขอบ) | เล็กสุดที่จับได้ 80% | ต่างเป็นดอลลาร์ | ไม้ |", "|---|---|---|---|---|---|---|---|---|"]; said = []
+    P = pairs(); assert len(P) == MANY; L = ["## แถวที่ถามว่าดีขึ้นไหม", "แรง = กำไรก่อนต้นทุนเฉลี่ย ÷ ความแกว่งต่อไม้ · 12 ประโยคนี้อยู่นอกงบ 5% ของใบ ใช้เลือกระบบไม่ได้", "| ช่องที่ถาม | ฝั่ง | คำตอบ | แรง | แรงช่องเทียบ | ผลต่าง (ขอบ) | เล็กสุดที่จับได้ 80% | ต่างเป็นดอลลาร์ | ไม้ | วัน |", "|---|---|---|---|---|---|---|---|---|---|"]; said = []
     for row, name, words, way, other, its in P:
-        a, b = find(R, row, words, way), find(R, other, its, way); s, d, lo, hi, least = compare(a, b); said.append((name, way, s)); far = f" · ต่างกันไม่เกิน {max(abs(lo), abs(hi)):.3f}" if s == UNKNOWN else ""
-        L.append(f"| {name} | {way} | {s}{far} | {num(a, 'gross') / num(a, 'sd'):+.3f} | {num(b, 'gross') / num(b, 'sd'):+.3f} | {d:+.3f} ({lo:+.3f} ถึง {hi:+.3f}) | {least:.3f} | {num(a, 'gross') - num(b, 'gross'):+.2f} | {a['n']} เทียบ {b['n']} |" if s != DARK else f"| {name} | {way} | {s} | | | | | | {a['n']} เทียบ {b['n']} |")
+        a, b = find(R, row, words, way), find(R, other, its, way); s, d, lo, hi, least = compare(a, b); s = ALONE if s == DEEPER and row != 299 else s; said.append((name, way, s)); far = f" · ต่างกันไม่เกิน {max(abs(lo), abs(hi)):.3f}" if s == UNKNOWN else ""
+        L.append(f"| {name} | {way} | {s}{far} | {num(a, 'gross') / num(a, 'sd'):+.3f} | {num(b, 'gross') / num(b, 'sd'):+.3f} | {d:+.3f} ({lo:+.3f} ถึง {hi:+.3f}) | {least:.3f} | {num(a, 'gross') - num(b, 'gross'):+.2f} | {a['n']} เทียบ {b['n']} | {a['days']} เทียบ {b['days']} |" if s != DARK else f"| {name} | {way} | {s} | | | | | | {a['n']} เทียบ {b['n']} | {a['days']} เทียบ {b['days']} |")
     return L + ["- แถว 303: ยังไม่ทดสอบว่าตรวจทุกนาทีดีกว่าทุก 5 นาทีไหม ไม่มีช่องเทียบ · ตอบได้เฉพาะว่ามีกำไรไหม", "- แถว 299 ถือนานไม่เท่ากัน จึงดูจำนวนไม้และแรงคู่กัน · แถว 297: ช่องว่างเล็กยังไม่ทดสอบ"], said
 
 
@@ -85,9 +85,10 @@ def edges(R, real, same):
 
 def report(folder, maths=None):
     import run29, worth
+    if not os.path.exists(os.path.join(folder, "systems.json")): raise SystemExit("STOP โฟลเดอร์นี้ไม่มี systems.json ตารางหลักยังเขียนไม่ครบ")
     R = list(csv.DictReader(open(os.path.join(folder, "table.csv"), encoding="utf-8-sig"))); field = {r["ที่มา"] for r in R}; p = os.path.join(maths or folder, "maths.txt")
     if len(field) != 1: raise SystemExit(f"STOP ที่มาของตารางไม่ใช่ค่าเดียว: {field}")
-    L = [f"ที่มาของทุกเลข: {field.pop()} · {os.path.basename(os.path.normpath(folder))}", *better(R)[0], *year2011(open(p, encoding="utf-8").read() if os.path.exists(p) else ""), *strength(R), *edges(R, worth.REAL, run29.SAME)]; print("\n".join(L)); return 0
+    home = os.path.basename(os.path.normpath(folder)); L = [f"ที่มาของทุกเลข: {field.pop()} · {home}", *([] if home.endswith("ฐาน") else ["คำเตือน: ชื่อโฟลเดอร์ไม่ใช่ราคาฐาน กติกาให้ตอบจากราคาฐานเท่านั้น"]), *better(R)[0], *year2011(open(p, encoding="utf-8").read() if os.path.exists(p) else ""), *strength(R), *edges(R, worth.REAL, run29.SAME)]; print("\n".join(L)); return 0
 
 
 def selftest():
@@ -102,11 +103,13 @@ def selftest():
         try: f(*a); return False
         except SystemExit: return True
     ok("แถว 294: 115 จาก 229 = ได้ 114 = ไม่ได้", ": ได้ ·" in T(115, 428, 210) and ": ไม่ได้ ·" in T(114, 428, 210) and "115 จาก 229" in T(115, 428, 210) and "115 จาก 428" in T(115, 428, 210)); ok("แถว 294: จำนวนช่องผิดต้องหยุด", stops(T, 115, 427, 210) and stops(T, 115, 428, 198)); ok("แถว 294: ยังไม่มีคำตอบ", "ยังไม่มี" in year2011("")[1])
+    real = "[ราคาจำลอง seed 3 แรง 0.05] ไม่ได้ · ช่องที่ปีเดียวจับกำไร $0.39 ได้ 54 จาก 428 ช่อง (ในนั้น 221 ช่องไม้น้อยเกินคำนวณ นับว่าจับไม่ได้) · กำไรเล็กสุดที่จับได้ ค่ากลางของช่องที่คำนวณได้ $0.99"; ok("แถว 294: ประโยคที่ GA-1 เขียนจริง (ซ้อม st105 ราคาฐาน)", ": ไม่ได้ ·" in year2011(real)[1] and "54 จาก 229" in year2011(real)[1] and "อีก 22 ช่อง" in year2011(real)[1]); ok("โฟลเดอร์ที่ตารางหลักยังไม่ครบต้องหยุด", stops(report, HERE))
     ok("แถว 321: เส้นของความแกว่ง $4.7 = $0.43", abs(reach(cell(0., sd=4.7))[1] - .4321) < 1e-3); ok("แถว 321 สามคำตอบ", [reach(cell(x, sd=4.7, se=.05))[0] for x in (1.1, .9, .4)] == ["ถึง", UNKNOWN, "ไม่ถึง"])
     n = 5442 + 2867; q = stats.t.ppf(1 - .02 / n / 2, 899); more = stats.t.ppf(1 - .02 / (n + 200) / 2, 899); gap = (more - q) * .02; base = dict(crit=q, pool="I")
     ok("เฉียดที่ +200 การทดสอบ", len(near(cell(1., lo39=gap * .99, **base), .02, 2867)) == 1 and not near(cell(1., lo39=gap * 1.01, **base), .02, 2867)); ok("ค่าวิกฤตไม่ตรงสูตรต้องหยุด", stops(near, cell(1., lo39=1., crit=1., pool="I"), .02, 2867))
     wide = .15 * q * .02; t = dict(base, row=276, name="276 · ก stop 1% เป้า"); ok("สูตรมีเป้ากำไรที่ × 1.15 เฉพาะสูตรที่มีเป้า", len(near(cell(1., lo39=wide * .99, **t), .02, 2867)) == 1 and not near(cell(1., lo39=wide * 1.01, **t), .02, 2867) and not near(cell(1., lo39=wide * .99, **base), .02, 2867))
     P = pairs(); R = [dict(cell(.3), row=r, way=w, name=f"{r} ·" + " ".join(x if x.startswith((" ", "2")) else " " + x for x in y).replace("15.", "15").replace("60.", "60")) for r, y, w in dict.fromkeys(z for p in P for z in ((p[0], p[2], p[3]), (p[4], p[5], p[3])))]
+    worse = [dict(r, gross=-.9) if r["row"] in (290, 299) and " นาฬิกา" not in r["name"] else dict(r, gross=-.1) for r in R]; S = better(worse)[1]; ok("ติดลบมากขึ้น: ชี้ฝั่งตรงข้ามเฉพาะแถว 299", {x[2] for x in S if x[0].startswith("299")} == {DEEPER} and {x[2] for x in S if x[0].startswith("290")} == {ALONE})
     L, said = better(R); ok("12 ประโยค คู่ละหนึ่งบรรทัด เท่ากันทุกคู่ = บอกไม่ได้", len(said) == 12 and {x[2] for x in said} == {UNKNOWN}); ok("ช่องหายหรือซ้ำต้องหยุด", stops(better, R[1:]) and stops(better, R + R[:1]))
     g = globals(); old = g["compare"]; g["compare"] = lambda a, b: (UP if num(a, "gross") > num(b, "gross") else WORSE, 0, 0, 0, 0); ok("โค้ดผิด: เทียบดอลลาร์อย่างเดียว ต่างจากที่ควร", compare(cell(-.1), cell(-.3))[0] == UP != old(cell(-.1), cell(-.3))[0]); g["compare"] = old
     print("SELFTEST", "FAIL" if bad else "PASS"); return 1 if bad else 0
