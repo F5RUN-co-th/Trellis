@@ -23,7 +23,12 @@ def m5(path):
     x = np.loadtxt(path, delimiter=",", skiprows=1, ndmin=2); x = x[(x[:, 2] <= 5) & (x[:, 1] > 0)]; return cut(x[:, 0], np.log(x[:, 1]))            # แท่งสุดท้ายเก่ากว่า 5 นาที = ไม่มีราคา
 
 
-def pair(z, name, first): t, p = cut(z[name + "_t"] + 1, z[name + "_p"], first=first); assert (p > 0).all(); return t, np.log(p)
+LEVEL = dict(EURUSD=(.5, 2.5), USDJPY=(30, 400), XAGUSD=(3, 500))                                              # ราคาที่เป็นไปได้ ใช้ตรวจหน่วยเท่านั้น
+
+
+def pair(z, name, first):
+    """ไฟล์ของ xa1_fx.py และ sv1_fetch.py เก็บ log ราคาอยู่แล้ว ห้ามใส่ log ซ้ำ (X2-01)"""
+    t, p = cut(z[name + "_t"] + 1, z[name + "_p"], first=first); a, b = LEVEL[name]; x = np.exp(p); assert ((x > a) & (x < b)).all(), f"{name} ไม่ใช่ log ราคา"; return t, p
 
 
 def cot(old, cal):

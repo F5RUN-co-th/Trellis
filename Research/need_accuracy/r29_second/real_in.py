@@ -56,9 +56,19 @@ def proven(top):
     with open(os.path.join(d, "table.csv"), encoding="utf-8-sig") as f: return [(r["name"], r["way"]) for r in csv.DictReader(f) if r["real"] == WINS]
 
 
+def markets(other, fx, ag, folder):
+    """reads the files of the other markets itself and wants log prices in the world of the main program (X2-02): the unit is found from the size of the stored number, not from its name"""
+    z, a = np.load(fx), np.load(ag); like = dict(eurusd=(1.2, z, "EURUSD"), usdjpy=(100, z, "USDJPY"), silver=(20, a, "XAGUSD"))
+    for name, (level, f, key) in like.items():
+        t, v = f[key + "_t"].astype(np.int64) + 1, f[key + "_p"].astype(float); m = float(np.median(v)); v = v if abs(m - np.log(level)) < abs(np.log(max(m, 1e-9) / level)) else np.log(v); q, p = other[name]; i = np.searchsorted(t, q); assert np.array_equal(t[i], q) and np.array_equal(v[i], p), f"{name}: the world does not hold the log price of the file"
+    for name, key in (("spx", "SPXUSD"), ("wti", "WTIUSD"), ("brent", "BCOUSD")):
+        x = np.loadtxt(os.path.join(folder, key + "_M5.csv"), delimiter=",", skiprows=1); q, p = other[name]; i = np.searchsorted(x[:, 0], q); assert np.array_equal(x[i, 0], q) and np.allclose(np.exp(p), x[i, 1], rtol=1e-12, atol=0), f"{name}: the world does not hold the log price of the file"
+    return len(like) + 3
+
+
 def send(data, top, T):
     import run29 as U, learn as L, market, real
-    j = json.load(open(os.path.join(top, "start.json"), encoding="utf-8")); w = real.world(*data, fake=j["fake"]); say("bars", len(w.t), j["field"], "price", market.PRICE); also = proven(top) if market.PRICE != BASE else []; store(w, U.cells(w, () if j["quick"] else tuple(L.RUN)), T, market.PRICE, j["field"], also, j["quick"])
+    j = json.load(open(os.path.join(top, "start.json"), encoding="utf-8")); w = real.world(*data, fake=j["fake"]); say("other markets read again from their files, log prices agree:", markets(w.other, data[2], data[3], data[1])); say("bars", len(w.t), j["field"], "price", market.PRICE); also = proven(top) if market.PRICE != BASE else []; store(w, U.cells(w, () if j["quick"] else tuple(L.RUN)), T, market.PRICE, j["field"], also, j["quick"])
 
 
 # ---------- second program ----------
@@ -347,11 +357,24 @@ def units(ok):
     a = exits.strength([(x, w, d), (y[:900], w[:900], d[:900] + 50)]); b = f((d, x), (d[:900] + 50, y[:900])); ok("same as exits.strength", abs(a["mean"] - b[0]) < 1e-12 and abs(a["se"] - b[1]) < 1e-12 and a["days"] == b[2])
 
 
+def read_again(ok):
+    """markets() on made files: right world, log taken twice, price without log, a file of prices, one late minute, one wrong value"""
+    g = np.random.default_rng(8); q = np.arange(500) * 5 + 24000000; w = lambda x: x * np.exp(np.cumsum(g.normal(0, 1e-3, 500))); E, J, S, M = w(1.2), w(100.), w(20.), {k: w(v) for k, v in (("SPXUSD", 2000.), ("WTIUSD", 50.), ("BCOUSD", 60.))}
+    with tempfile.TemporaryDirectory() as T:
+        fx, ag, raw = (os.path.join(T, x + ".npz") for x in ("fx", "ag", "raw")); np.savez(fx, EURUSD_t=q - 1, EURUSD_p=np.log(E), USDJPY_t=q - 1, USDJPY_p=np.log(J)); np.savez(ag, XAGUSD_t=q - 1, XAGUSD_p=np.log(S)); np.savez(raw, EURUSD_t=q - 1, EURUSD_p=E, USDJPY_t=q - 1, USDJPY_p=J)
+        for k, v in M.items(): np.savetxt(os.path.join(T, k + "_M5.csv"), np.stack([q, v, 0 * v], 1), delimiter=",", header="t,p,age", fmt="%.17g")
+        cut = slice(20, 480); X = {k: (q[cut], np.log(v)[cut]) for k, v in dict(eurusd=E, usdjpy=J, silver=S, spx=M["SPXUSD"], wti=M["WTIUSD"], brent=M["BCOUSD"]).items()}
+        def good(x, f=fx):
+            try: return markets(x, f, ag, T) == 6
+            except AssertionError: return False
+        ok("other markets: right world, also from a file of prices", good(X) and good(X, raw)); ok("other markets: log twice, no log, one minute late, one wrong value are all seen", not any(good(dict(X, **{k: f(*X[k])})) for k in X for f in (lambda t, p: (t, np.log(np.abs(p))), lambda t, p: (t, np.exp(p)), lambda t, p: (t + 1, p), lambda t, p: (t, p + 1e-9 * (np.arange(len(p)) == 7)))))
+
+
 def selftest(slip):
     """two years of systems with 1/60 of the indicator channels and every third of all channels: the main code in one process, then the second program here"""
     import importlib.util, subprocess
     n = []; ok = lambda t, c: (n.append(bool(c)), print("  OK " if c else "  BAD", t, flush=True)); Ys = [2015, 2016]
-    units(ok)
+    units(ok); read_again(ok)
     with tempfile.TemporaryDirectory() as T:
         subprocess.run([sys.executable, "-B", "-X", "utf8", "-W", "ignore", os.path.abspath(__file__), "--main", T], check=True); W, top = os.path.join(T, "w"), os.path.join(T, "out"); d = os.path.join(top, "ฐาน")
         subprocess.run([sys.executable, "-B", "-X", "utf8", "-W", "ignore", "-c", f"import sys; sys.path.insert(0, {HERE!r}); import real_in; real_in.walk({W!r}, {slip!r}, {Ys!r}, keep=True)"], check=True); out = pickle.load(open(os.path.join(W, "second.pkl"), "rb")); Z = given(W)
