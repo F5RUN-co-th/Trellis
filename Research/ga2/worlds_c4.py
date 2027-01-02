@@ -9,7 +9,7 @@ import learn as L, in2_combo as I
 from sig_bars import fake
 LINE, NONE, PLANT = 4.60, range(1000, 1100), range(1000, 1020)      # line of GA-2 for 11,574 tests, two-sided (audit_math_21, 6.571)
 KINDS = {"none": (0, 0.), "k2_.15": (2, .15), "k2_.30": (2, .30), "k3_.15": (3, .15), "k3_.30": (3, .30)}
-COSTS, MIXED, FEW = (0., .02, .03, .04, .05, .08, .12), .15, 10      # cost of a trade in units of its risk · a way is clean when fewer conditions explain less than this part of it · fewer clean worlds than this = cannot say (D-01, D-02)
+COSTS, HELD, MIXED, FEW = (0., .02, .03, .04, .05, .08, .12), (1., .9, .8, .7, .6, .5, .4), .15, 10      # cost of a trade in units of its risk · a way is clean when fewer conditions explain less than this part of it · fewer clean worlds than this = cannot say (D-01, D-02)
 
 
 def plant(seed, X, y, k, size):
@@ -46,8 +46,8 @@ def judge(rows, ways):
     """A  none: |t| > 1.96 in at most 10 of 100 worlds (a correct program has 11 or more in 1.1% of cases) and |t| > 4.60 in none, and the mean t of the 100 within 0.26 of zero (D-03: a program that sees ahead moves every world the same way)
     B  the tool works: k2_.30 above the line in at least 16 of 20
     A and B -> C4 may be frozen. A fails = the way of reading finds what is not there: find the cause before gold. B fails = C4 cannot see even the large case: it is not opened with these settings
-    The words beside 'not found' on gold come from t after cost, t x (1 - cost / mean), in the clean worlds only: 80% of them above the line = that size would have been seen; fewer = gold cannot rule it out.
-    The cost to read is the smallest one listed that is not below the cost of gold in units of risk, measured without looking at a direction before the freeze. The trees of row 051 are shown, they decide nothing"""
+    The words beside 'not found' on gold come from t after stop and cost, t x sqrt(r) x (1 - cost / (r x mean)), in the clean worlds only; r = time held with the stop over the time planned (D-07: the worlds hold to the end, gold leaves at its stop): 80% of them above the line = that size would have been seen; fewer = gold cannot rule it out.
+    The cost to read is the smallest one listed that is not below the cost of gold in units of risk, measured without looking at a direction before the freeze; the r to read is the largest one listed that is not above r of gold, measured the same way. A cost above .12 or an r below .4 = cannot be ruled out. The trees of row 051 are shown, they decide nothing"""
     G = {}
     for r in rows:
         if (r["kind"], r["seed"]) in G: return 2, "no verdict: a world is there twice"
@@ -63,8 +63,8 @@ def judge(rows, ways):
         if k == "none": continue
         R = [G[k, s] for s in PLANT]
         for m in ("c4", "r51"): hit[k, m] = sum(x > LINE for x in val(R, m)); sh = [[r[m]["share"][i] for r in R if r[m]["share"][i] is not None] for i in range(3)]; text.append(f"{k} {m}: above the line {hit[k, m]} of 20 · median t {np.median(val(R, m)):+.2f} · share caught 2013, 2014, 2015-20: " + ", ".join(f"{np.mean(x):.2f}" if x else "-" for x in sh))
-        clean = [r["c4"] for r in R if ways[f"{r['seed']} {KINDS[k][0]}"] < MIXED]; net = {c: sum(x["mean"] > 0 and x["t"] * (1 - c / x["mean"]) > LINE for x in clean) for c in COSTS}; text.append(f"   clean worlds {len(clean)}; above the line after cost: " + ", ".join(f"{c:.2f}: {v}" for c, v in net.items()))
-        text.append("   beside 'not found' on gold, by cost: " + ("cannot say, too few clean worlds" if len(clean) < FEW else ", ".join(f"{c:.2f} {'would have been seen' if v >= .8 * len(clean) else 'cannot be ruled out'}" for c, v in net.items())))
+        clean = [r["c4"] for r in R if ways[f"{r['seed']} {KINDS[k][0]}"] < MIXED]; net = {h: {c: sum(x["mean"] > 0 and x["t"] * h ** .5 * (1 - c / (h * x["mean"])) > LINE for x in clean) for c in COSTS} for h in HELD}; text.append(f"   clean worlds {len(clean)}; above the line after cost: " + ", ".join(f"{c:.2f}: {v}" for c, v in net[1.].items()))
+        text += [f"   beside 'not found' on gold, held {h:.1f}, by cost: " + ("cannot say, too few clean worlds" if len(clean) < FEW else ", ".join(f"{c:.2f} {'would have been seen' if v >= .8 * len(clean) else 'cannot be ruled out'}" for c, v in net[h].items())) for h in HELD]
     b = hit["k2_.30", "c4"] >= 16; text.append(f"A {'pass' if a else 'FAIL'} · B {'pass' if b else 'FAIL'}"); text.append("C4 WORLDS " + ("PASS" if a and b else "FAIL")); return int(not (a and b)), "\n".join(text)
 
 
@@ -74,10 +74,10 @@ def load(folder): return [json.loads(l) for f in sorted(glob.glob(os.path.join(f
 def selftest():
     bad = []; ok = lambda n, c: (print("ok  " if c else "FAIL", n), None if c else bad.append(n)); one = lambda t: dict(t=t, mean=9., n=100, share=[.5, .5, .5])
     W = {f"{s} {k}": 0. for s in PLANT for k in (2, 3)}; judge_ = lambda r, w=W: judge(r, w)
-    def book(wide=5, over=0, big=20, small=20): return [dict(seed=s, kind="none", c4=one(5. if i < over else -2.5 if i < wide else .13), r51=one(9.)) for i, s in enumerate(NONE)] + [dict(seed=s, kind=k, c4=one(6. if i < (big if k == "k2_.30" else small) else 1.), r51=one(0.)) for k in KINDS if k != "none" for i, s in enumerate(PLANT)]
+    def book(wide=5, over=0, big=20, small=20): return [dict(seed=s, kind="none", c4=one(5. if i < over else -2.5 if i < wide else .13), r51=one(9.)) for i, s in enumerate(NONE)] + [dict(seed=s, kind=k, c4=one(9. if i < (big if k == "k2_.30" else small) else 1.), r51=one(0.)) for k in KINDS if k != "none" for i, s in enumerate(PLANT)]
     for n, r, want in (("all good", book(), 0), ("10 wide", book(10), 0), ("11 wide, all on the lower side", book(11), 1), ("one over the line", book(1, 1), 1), ("large case in 16", book(big=16), 0), ("large case in 15", book(big=15), 1), ("small sizes unseen do not decide", book(small=0), 0), ("one world missing", book()[:-1], 2), ("one twice", book() + book()[:1], 2), ("one more than asked", book() + [dict(book()[0], seed=5)], 2), ("a number is nan", book()[:-1] + [dict(book()[-1], c4=one(float("nan")))], 2)): c, x = judge_(r); ok(f"judge: {n} -> {want}", c == want)
-    ok("judge: words of a size seen in 15", "k3_.15 c4: above the line 15" in judge_(book(small=15))[1] and judge_(book(small=15))[1].count("cannot be ruled out") == 3 * len(COSTS))
-    line = lambda x, k: x.split(k + " c4")[1].split("\n")[3] if k + " c4" in x else ""; cut = [dict(r, c4=dict(r["c4"], t=5.7, mean=.163)) if r["kind"] == "k2_.15" else r for r in book()]; x = line(judge_(cut)[1], "k2_.15"); ok("seen before cost, not after .04", "0.00 would have been seen" in x and "0.02 would have been seen" in x and "0.04 cannot be ruled out" in x and "0.12 cannot be ruled out" in x)
+    ok("judge: words of a size seen in 15", "k3_.15 c4: above the line 15" in judge_(book(small=15))[1] and judge_(book(small=15))[1].count("cannot be ruled out") == 3 * len(COSTS) * len(HELD))
+    line = lambda x, k, h=1.: x.split(k + " c4")[1].split("\n")[3 + HELD.index(h)] if k + " c4" in x else ""; cut = [dict(r, c4=dict(r["c4"], t=5.7, mean=.163)) if r["kind"] == "k2_.15" else r for r in book()]; ok("cost .02: seen when held to the end (5.00), not when the stop leaves .7 of the time (3.93)", "0.02 would" in line(judge_(cut)[1], "k2_.15") and "0.02 cannot" in line(judge_(cut)[1], "k2_.15", .7) and "held 0.7" in line(judge_(cut)[1], "k2_.15", .7)); ok("cost counts more when held for less: r .8, mean .5, t 6.2, cost .08", "0.08 cannot" in line(judge_([dict(r, c4=dict(r["c4"], t=6.2, mean=.5)) if r["kind"] == "k2_.15" else r for r in book()])[1], "k2_.15", .8) and "0.05 would" in line(judge_([dict(r, c4=dict(r["c4"], t=6.2, mean=.5)) if r["kind"] == "k2_.15" else r for r in book()])[1], "k2_.15", .8)); x = line(judge_(cut)[1], "k2_.15"); ok("seen before cost, not after .04", "0.00 would have been seen" in x and "0.02 would have been seen" in x and "0.04 cannot be ruled out" in x and "0.12 cannot be ruled out" in x)
     neg = [dict(r, c4=dict(r["c4"], t=5.7, mean=-.1)) if r["kind"] == "k2_.15" else r for r in book()]; ok("a mean below zero is never seen", line(judge_(neg)[1], "k2_.15").count("cannot be ruled out") == len(COSTS))
     mix = {f"{s} {k}": .2 if k == 3 and s < 1007 else 0. for s in PLANT for k in (2, 3)}; part = [dict(r, c4=one(1.)) if r["kind"] == "k3_.15" and r["seed"] >= 1017 else r for r in book()]; x = judge(part, mix)[1]; ok("13 clean worlds, 10 seen: not enough, though 17 of all 20", "clean worlds 13; above the line after cost: 0.00: 10" in x and "0.00 cannot be ruled out" in line(x, "k3_.15") and "0.00 would" in line(judge_(part)[1], "k3_.15"))
     most = [dict(r, c4=one(1.)) if r["kind"] == "k3_.15" and r["seed"] >= 1018 else r for r in book()]; ok("13 clean worlds, 11 seen: enough", "0.00 would" in line(judge(most, mix)[1], "k3_.15"))
