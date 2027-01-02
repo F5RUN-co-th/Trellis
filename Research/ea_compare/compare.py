@@ -1,5 +1,6 @@
 """Does the EA make the same trades as Python? (plan.md, layer ก and its second round; criteria = r31_exam_order.md section 10)
-usage: compare.py <folder of Python> <folder of the EA> [<folder of the EA, second round: spread from ticks>]
+usage: compare.py <folder of Python> <folder of the EA> [<folder of the EA, second round: spread from ticks>] [--hand <folder of Python> <folder of the EA>]...
+--hand: the same EA and the same Python on bars made by hand, for the rules no trade of the first pair used (EC-35). Every pair must be equal; together they must use every rule.
 Each folder: head.json bars.csv signals.csv trades.csv events.csv [detail.csv] [spread.csv: minute,points] and, from Python only, rules.csv. Every csv ends with the line  #end,<number of rows>.
 exit 0 = every layer asked for passed · 1 = not passed · 2 = a file is not usable, nothing was compared · 3 = signals differ and detail.csv of the named cells and days is needed · 4 = the differences are rounding: walk Python again with accepted.csv · 5 = everything is equal, but a rule of this system was used by no trade
 No trade is ever excused because an earlier one differed (EC-05). Any row from 1 January 2021 on stops everything and no value is shown (EC-08)."""
@@ -125,8 +126,9 @@ def column(x, y, price):
     f = lambda r, c: float(r[c] or 0); move = {c: abs(f(x, c) - f(y, c)) for c in ("price_in", "price_out")}; follow = move["price_in"] / f(x, "price_in")
     for c in PRICES:
         if abs(f(x, c) - f(y, c)) > (POINT + 1e-9 if c in move else abs(f(x, c)) * (TIGHT + (follow if c in ("stop", "slip") else 0))): return c
-    for c in ("gross", "net"):
-        if abs(f(x, c) - f(y, c)) > sum(move.values()) / f(x, "price_in") * price * 1.001 + 1e-6: return c
+    gain = lambda r: int(r["side"]) * (f(r, "price_out") - f(r, "price_in")) / f(r, "price_in") * price; more = f(y, "gross") - f(x, "gross"); cost = (f(x, "half_in") + f(x, "half_out")) / f(x, "price_in") * price
+    if abs(more - (gain(y) - gain(x))) > 1e-6: return "gross"     # each side is paid by its own two prices (EC-34)
+    if abs(f(y, "net") - f(x, "net") - more) > cost * (TIGHT + follow + move["price_out"] / f(x, "price_out")) + 1e-6: return "net"
     for c in VALUES:
         if (x[c] == "") != (y[c] == "") or not near(f(x, c), f(y, c), max(abs(f(x, c)), abs(f(x, "cost")))): return c
 
@@ -136,13 +138,15 @@ def why_decision(x, y):
     r = x or y
     if r["over"] == "": return ""
     f = lambda q, c: float(q[c] or 0); size = max(abs(f(r, "cost")), abs(f(r, "buy")), abs(f(r, "sell"))); even = lambda u, v: abs(u - v) <= TIGHT * size
-    edge = any(even(f(q, "over"), 0) or even(f(q, "buy"), f(q, "sell")) or q["left"] != "" and even(f(q, "over"), f(q, "left")) for q in (x, y) if q); alike = bool(x and y) and all(even(f(x, c), f(y, c)) for c in ("buy", "sell", "cost", "over"))
+    alike = bool(x and y) and all(even(f(x, c), f(y, c)) for c in ("buy", "sell", "cost", "over")); edge = (alike or not (x and y)) and any(even(f(q, "over"), 0) or even(f(q, "buy"), f(q, "sell")) or q["left"] != "" and even(f(q, "over"), f(q, "left")) for q in (x, y) if q)
     show = lambda n, q: f"{n}: " + (" ".join(f"{c}={q[c]}" for c in ("cell", "group", *VALUES)) if q else "no trade")
     return " · NOT PASSED: " + ("no way yet to accept a decision turned by rounding" if edge else "the same numbers and another choice, the cause is not known from these files" if alike else "the EA does not calculate the same") + " · " + show("Python", x) + " · " + show("EA", y)
 
 
 def first(P, E, say, folder):
     """layer ก → (everything is equal, rules no trade used)"""
+    for n in ("accepted.csv", "ask.csv"):                        # written by this program in an earlier round (EC-37)
+        if os.path.exists(os.path.join(folder, n)): os.remove(os.path.join(folder, n))
     heads(P, E, ("const", "files", "symbols")); ok = True; price = float(P["H"]["const"]["price"])
     d = unlike(P["bars"], E["bars"], "symbol", "day"); say(f"bars: {len(P['bars'])} days, {len(d)} differ" + (f", first {d[0][0]} day {d[0][1]}" if d else "")); ok &= not d
     d = unlike(P["signals"], E["signals"], "cell", "day"); say(f"signals: {len(P['signals'])} cell-days, {len(d)} differ" + (f", first {d[0][0]} day {d[0][1]}" if d else "")); text, turned = None, 0
@@ -154,7 +158,7 @@ def first(P, E, say, folder):
         if c is None: continue
         n += 1; kinds[c] += 1
         if len(head) < 10: head.append(f"  decided at minute {q[0]}: {c}" + (f" ({x[c]} against {y[c]})" if x and y else "") + ("" if d else why_decision(x, y) if x is None or y is None or c in ("cell", "way", "signal", "side", "group", *VALUES) else ""))
-    say(f"trades: Python {len(a)}, EA {len(b)}, {n} differ {dict(kinds) if n else ''}"); [say(x) for x in head]; ok &= not n
+    net = [sum(float(r["net"]) for r in z.values()) for z in (a, b)]; say(f"trades: Python {len(a)}, EA {len(b)}, {n} differ {dict(kinds) if n else ''}"); say(f"net of all trades: Python {net[0]:+.2f}, EA {net[1]:+.2f}, difference {net[1] - net[0]:+.4f}"); [say(x) for x in head]; ok &= not n
     def num(X):                                                  # an event belongs to the trade decided at that minute, whatever number the trade has (EC-33)
         k = {r["id"]: r["decided"] for r in X["trades"]}
         if len(k) != len(X["trades"]) or any(r["id"] not in k for r in X["events"]): raise Stop("an event without its trade, or two trades with one number")
@@ -184,9 +188,17 @@ def second(P, E, F, say):
     say(f"trades: first round {len(x)}, second round {len(y)} · changed {u} and {v} · net {total(x):+.2f} against {total(y):+.2f} · the same trade with other money: {sum(x[q]['net'] != y[q]['net'] for q in both)}"); return bool(x) and bool(y) and u <= SHARE * len(x) and v <= SHARE * len(y)
 
 
-def run(py, ea, two=None, say=print):
+def run(py, ea, two=None, say=print, hand=()):
     try:
-        P, E = load(py, True), load(ea); a, none = first(P, E, say, py); say("LAYER ก " + ("NOT PASSED" if not a else f"EQUAL, NOT YET PASSED: {len(none)} rules not proven, compare bars made by hand for them" if none else "PASSED")); b = True
+        P, E = load(py, True), load(ea); a, none = first(P, E, say, py)
+        for n, (p, e) in enumerate(hand, 1):
+            say(f"bars made by hand, pair {n}:"); p2, e2 = load(p, True), load(e)
+            for k, u, v in (("ex5", E, e2), ("inputs", E, e2), ("const", P, p2)):
+                if u["H"][k] != v["H"][k]: raise Stop(f"bars made by hand, pair {n}: another {k}")
+            if [r["rule"] for r in p2["rules"] if r["present"] == "1"] != [r["rule"] for r in P["rules"] if r["present"] == "1"]: raise Stop(f"bars made by hand, pair {n}: a system with other rules")
+            b, left = first(p2, e2, say, p); a = a and b; none = [k for k in none if k in left]
+        if hand: say("rules not proven by any pair: " + (", ".join(none) or "none"))
+        say("LAYER ก " + ("NOT PASSED" if not a else f"EQUAL, NOT YET PASSED: {len(none)} rules not proven, compare bars made by hand for them" if none else "PASSED")); b = True
         if two and not a: say("LAYER ก second round: not compared, the first has not passed"); b = False
         elif two: b = second(P, E, load(two), say); say("LAYER ก second round " + ("PASSED" if b else "NOT PASSED"))
         else: say("LAYER ก second round: not compared yet")
@@ -194,4 +206,10 @@ def run(py, ea, two=None, say=print):
     except Stop as e: say(f"STOP {e}"); return e.code
 
 
-if __name__ == "__main__": sys.exit(run(*sys.argv[1:]) if len(sys.argv) in (3, 4) else (print(__doc__), 2)[1])
+def command(a):
+    k = a.index("--hand") if "--hand" in a else len(a); main, rest = a[:k], a[k:]
+    if len(main) not in (2, 3) or len(rest) % 3 or any(x != "--hand" for x in rest[::3]): print(__doc__); return 2
+    return run(*main, hand=list(zip(rest[1::3], rest[2::3])))
+
+
+if __name__ == "__main__": sys.exit(command(sys.argv[1:]))

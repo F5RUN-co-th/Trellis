@@ -1,5 +1,5 @@
 """Tests of compare.py (plan.md part 3). A small trading rule is walked on made bars; the false EA walks the same bars with one rule really wrong, so no column is edited by hand for the rules of part 3ข.
-usage: test_compare.py            every case · test_compare.py wrong      compare.py with one line changed at a time: each must be caught
+usage: test_compare.py            every case · test_compare.py wrong      compare.py with one line changed at a time: each must be caught · wrong <k> <m> = every m-th of them from k
 Made prices only. The small rule is not one of the systems of GA-1; it has one trade rule of each kind named in the plan."""
 import csv, json, math, os, random, shutil, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -115,9 +115,9 @@ def cases(loud=True, M=C):
         if not c: bad.append(t)
         if not c and not loud: raise Caught                      # a changed program is caught by its first failed case
         if loud: print("  ok  " if c else "  FAIL", t)
-    def go(p, e, f=None):
+    def go(p, e, f=None, hand=()):
         text = []
-        try: r = M.run(p, e, f, text.append)
+        try: r = M.run(p, e, f, text.append, hand)
         except Exception as x: r = f"crash {x!r}"
         return r, "\n".join(map(str, text))
     def new(): num[0] += 1; return os.path.join(T, str(num[0]))
@@ -152,7 +152,7 @@ def cases(loud=True, M=C):
         def cent(R): R[4][7] = str(float(R[4][7]) + .009); return R
         def two(R): R[4][7] = str(float(R[4][7]) + .02); return R
         def net(R): R[4][17] = str(float(R[4][17]) + .001); return R
-        ok("under one point of price passes", go(P, alter(E, "trades.csv", rows(cent)))[0] == 0); ok("two points do not", go(P, alter(E, "trades.csv", rows(two)))[0] == 1); ok("other money with the same prices does not", go(P, alter(E, "trades.csv", rows(net)))[0] == 1)
+        r, t = go(P, alter(E, "trades.csv", rows(cent))); ok("under one point of price without the money that follows does not pass", r == 1 and "'gross'" in t); ok("two points do not", go(P, alter(E, "trades.csv", rows(two)))[0] == 1); ok("other money with the same prices does not", go(P, alter(E, "trades.csv", rows(net)))[0] == 1)
         def exam(R): R[-1][11] = str(C.LAST + 5); return R
         r, t = go(P, alter(E, "trades.csv", rows(exam))); ok("one row from 2021: stop, no number shown", r == 2 and "2021" in t and len(t.splitlines()) == 1); r, t = go(P, alter(E, "bars.csv", rows(lambda R: R + [["XAU", str(C.LAST_DAY), "1", "0", "0", "1", "1"]]))); ok("one day from 2021: the same", r == 2 and len(t.splitlines()) == 1); r, t = go(P, save(new(), W, symbols=dict(XAU=dict(first=0, last=C.LAST)))); ok("a head that reaches 2021: the same, and for that reason", r == 2 and len(t.splitlines()) == 1 and "2021" in t)
         # rounding: the value of one bar lies at the line, the two sides fall on other sides of it
@@ -183,6 +183,17 @@ def cases(loud=True, M=C):
         r, t = go(P, put_(4, "nan", "events.csv")); ok("nan in an event stops", r == 2); ok("an event without a stop stops, it does not crash", go(P, put_(4, "", "events.csv"))[0] == 2)
         def less(k, v, money=0): return dict(W, T=[tuple(y + v if i in k else y - 2 * v / t[7] * PRICE * money if i == 17 else y for i, y in enumerate(t)) for t in W["T"]])
         ok("half of the cost a little too low in every trade", "'half_in'" in go(P, save(new(), less((8, 14), -.0099, 1)))[1]); ok("a stop nearly one point too far", "'stop'" in go(P, save(new(), less((9,), .0099)))[1]); r, t = go(P, save(new(), less((17,), .05))); ok("five cents more in every trade", r == 1 and "'net'" in t)
+        def paid(di, do):
+            def one(t): e, x, s = t[7], t[13], t[6]; E_, X = e + di * s, x + do * s; z = s * ((X - E_) / E_ - (x - e) / e) * PRICE; return (*t[:7], E_, t[8], t[9] * E_ / e, *t[10:13], X, t[14], t[15] * E_ / e, t[16] + z, t[17] + z, *t[18:])
+            return dict(W, T=[one(t) for t in W["T"]])
+        r, t = go(P, save(new(), paid(.005, 0))); ok("half a point in the entry price with the money that follows passes", r == 0); r, t = go(P, save(new(), paid(-.009, .009))); ok("nearly a point in favour in every trade: passes by section 10, the difference is printed", r == 0 and "difference +" in t)
+        r, t = go(P, save(new(), less((16, 17), .002))); ok("money without a price behind it, a fifth of a cent", r == 1 and "'gross'" in t)
+        old = os.path.join(P, "accepted.csv"); open(old, "w").write("old"); go(P, E); ok("a list of an earlier round is taken away", not os.path.exists(old))
+        # bars made by hand for the rules no trade used
+        part = lambda *k: dict(W, used={x: int(x not in k) for x in RULES}); a = save(new(), part("extend", "swap"), True); h1, h2 = (save(new(), part(*k), True) for k in (("swap",), ("extend",))); r, t = go(a, E, hand=[(h1, E)]); ok("one rule is still not proven", r == 5 and "by any pair: swap" in t); r, t = go(a, E, hand=[(h1, E), (h2, E)]); ok("together every rule is used: passed", r == 0 and "by any pair: none" in t and "LAYER ก PASSED" in t)
+        ok("a pair made by hand that differs is not a pass", go(a, E, hand=[(h1, E), (h2, save(new(), BASE["cap"]))])[0] == 1); r, t = go(a, E, hand=[(h1, save(new(), W, ex5="e2"))]); ok("bars made by hand with another EA file", r == 2 and "another ex5" in t); r, t = go(a, E, hand=[(h1, save(new(), W, inputs=dict(risk="x")))]); ok("or with another input", r == 2 and "another inputs" in t); r, t = go(a, E, hand=[(save(new(), W, True, const=dict(cost=.28)), E)]); ok("or with another constant", r == 2 and "another const" in t)
+        z = alter(h1, "rules.csv", lambda s: s.replace("trail,1,", "trail,0,")); r, t = go(a, E, hand=[(z, E)]); ok("or another system", r == 2 and "other rules" in t)
+        five = lambda R: [[*x[:18], str(float(x[18]) * 5), str(float(x[19]) * 5), *x[20:]] if n == 5 else x for n, x in enumerate(R)]; r, t = go(save(new(), over, True), alter(save(new(), over), "trades.csv", rows(five))); ok("votes five times as large are not rounding, also at the edge", r == 1 and "the EA does not calculate the same" in t)
         k = {str(x[0]): str(x[0] + 100) for x in W["T"]}; shift = lambda R: [[k[x[0]], *x[1:]] for x in R]; ok("trades numbered from another start", go(P, alter(alter(E, "trades.csv", rows(shift)), "events.csv", rows(shift)))[0] == 0)
         # second round
         g = random.Random(5); s1 = {b[0]: b[5] + (g.random() < .01) for b in B}; s0 = {b[0]: b[6] for b in B}; tick = dict(inputs=dict(spread_source="ticks")); BASE.setdefault("w1", walk(B, spread=s1)); BASE.setdefault("w0", walk(B, spread=s0)); r, t = go(P, E, save(new(), BASE["w1"], **tick)); ok(f"second round, one point in some minutes: {[x for x in t.splitlines() if 'changed' in x]}", r == 0 and "second round PASSED" in t)
@@ -197,7 +208,7 @@ def cases(loud=True, M=C):
 
 WRONG = [("; h ^= h >> 32\n", "\n"), ("R[-1][0] != \"#end\" or", ""), (">= LAST_DAY for c", ">= 1e9 for c"), (">= LAST for c", ">= 1e12 for c"), ("x[\"last\"] >= LAST", "False"), ("good = math.isfinite(float(r[c]))", "good = float(r[c]) is not None"), ("except ValueError: good = False", "except ValueError: good = True"), ("if a[\"H\"].get(k) != b[\"H\"].get(k): raise", "if False: raise"), ("if q in out: raise", "if False: raise"),
          ("ok &= not d\n    d = unlike(P[\"signals\"]", "d = unlike(P[\"signals\"]"), ("    ok &= not d; a, b = keyed", "    a, b = keyed"), ("if d and ok:", "if d:"), ("if turn(v) != int(v[\"out\"])", "if False"), ("elif not near(lx, ly, size, soft) or", "elif lx != ly or"), ("elif not near(lx, ly, size, soft) or", "elif"), ("(ux - lx) * (uy - ly) > 0 or not near(ux, uy, size, soft)", "(ux - lx) * (uy - ly) > 0"), ("if len(sy) > 1 or len(took) == n and not bad", "if len(sy) > 1"), ("if max(way.values()) > 1 and len(way) == 1", "if False"), ("t[6] == \"1\"", "t[6] == \"9\""), ("open(p, encoding=\"utf-8\").read() == text", "True"), ("if not found: bad.append", "if False: bad.append"),
-         ("if x[c] != y[c]: return c", "if x[c] != y[c] and c != \"why\" and c != \"plan\": return c"), ("(POINT + 1e-9 if c in move else", "(9 if c in move else"), ("abs(f(x, c)) * (TIGHT + (follow if c in (\"stop\", \"slip\") else 0))", "POINT"), ("* price * 1.001 + 1e-6: return c", "* price + .06: return c"), ("if (x[c] == \"\") != (y[c] == \"\") or not near(", "if False and not near("), ("edge = any(", "edge = not any("), ("if alike else", "if False else"), ("    say(f\"events while a trade is open: {len(a)}, {len(e)} differ\"", "    e = []; say(f\"events while a trade is open: {len(a)}, {len(e)} differ\""), ("dict(r, id=k[r[\"id\"]])", "r"),
+         ("if x[c] != y[c]: return c", "if x[c] != y[c] and c != \"why\" and c != \"plan\": return c"), ("(POINT + 1e-9 if c in move else", "(9 if c in move else"), ("abs(f(x, c)) * (TIGHT + (follow if c in (\"stop\", \"slip\") else 0))", "POINT"), ("if abs(more - (gain(y) - gain(x))) > 1e-6", "if abs(more - (gain(y) - gain(x))) > .06"), ("if abs(more - (gain(y) - gain(x))) > 1e-6", "if abs(more) > 1e-6"), ("    if abs(f(y, \"net\") - f(x, \"net\") - more) >", "    if False and abs(f(y, \"net\") - f(x, \"net\") - more) >"), ("os.remove(os.path.join(folder, n))", "None"), ("a = a and b; none", "none"), ("none = [k for k in none if k in left]", "none = left"), ("if u[\"H\"][k] != v[\"H\"][k]: raise", "if False: raise"), ("if [r[\"rule\"] for r in p2[\"rules\"]", "if False and [r[\"rule\"] for r in p2[\"rules\"]"), ("edge = (alike or not (x and y)) and any(", "edge = any("), (" {net[1] - net[0]:+.4f}", " {0:.4f}"), ("if (x[c] == \"\") != (y[c] == \"\") or not near(", "if False and not near("), ("edge = (alike or not (x and y)) and any(", "edge = not any("), ("if alike else", "if False else"), ("    say(f\"events while a trade is open: {len(a)}, {len(e)} differ\"", "    e = []; say(f\"events while a trade is open: {len(a)}, {len(e)} differ\""), ("dict(r, id=k[r[\"id\"]])", "r"),
          ("if lost: raise", "if False: raise"), ("and int(r[\"trades\"]) == 0", "and int(r[\"trades\"]) < 0"), ("if not P[\"trades\"]: say", "if False: say"), ("if f[\"signals\"] else \"\")", "if False else \"\")"), ("raise Stop(\"walk Python again\", 4)", "return True, []"), ("5 if none else 0", "0"), ("if other != [\"spread_source\"]", "if False"), ("(\"ex5\", \"const\"", "(\"const\""), ("\"symbols\", \"tester\")); i", "\"symbols\")); i"), ("abs(a[m] - b[m]) > 1)", "abs(a[m] - b[m]) > 99)"), ("    if d: return False\n    k = lambda", "    k = lambda"), ("SHARE = .01, 1e-6, 1e-4, .10", "SHARE = .01, 1e-6, 1e-4, .12"), ("if two and not a: say", "if False: say"), ("say(\"LAYER ข (real orders in the tester): not compared, this is not the whole of section 10\")", "say(\"all passed\")"), ("return 1 if not (a and b)", "return 1 if not (a or b)")]
 
 
@@ -206,11 +217,11 @@ def tried(M):
     except Caught: return True
 
 
-def wrong():
+def wrong(k=0, m=1):
     import types; s = open(os.path.join(HERE, "compare.py"), encoding="utf-8").read(); n = 0; missed = []
-    for a, b in [("", ""), *WRONG]:
+    for a, b in (todo := [("", ""), *WRONG][k::m]):
         assert not a or s.count(a) == 1, (s.count(a), a); M = types.ModuleType("m"); M.__file__ = C.__file__; exec(compile(s.replace(a, b) if a else s, "compare", "exec"), M.__dict__); r = tried(M); good = r == bool(a); n += good; missed += [] if good else [(a or "unchanged")[:90]]
-    print("WRONG", "PASS" if not missed else "FAIL", n, "of", len(WRONG) + 1); [print("   not caught:", x) for x in missed]; return bool(missed)
+    print("WRONG", "PASS" if not missed else "FAIL", n, "of", len(todo)); [print("   not caught:", x) for x in missed]; return bool(missed)
 
 
-if __name__ == "__main__": sys.exit(int(wrong() if sys.argv[1:] == ["wrong"] else bool(cases())))
+if __name__ == "__main__": sys.exit(int(wrong(*map(int, sys.argv[2:])) if sys.argv[1:2] == ["wrong"] else bool(cases())))
