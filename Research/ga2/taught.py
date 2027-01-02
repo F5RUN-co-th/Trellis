@@ -17,6 +17,11 @@ def lines(d, q, X, hold, top=.1):
     y, z = to_close(d, q) if hold == "close" else d.label(q, hold); return L.pick(q, L.walk(q, y, z, np.isfinite(X).all(1), L.ridge1(X, y)), top)
 
 
+def branches(d, q, X, hold, top=.1, leaf=152):
+    """C2, C3, the trees beside the line -> side or 0. 152 rows in a leaf = 1,000 x 14 / 92 decisions a day, as C4; no mirrored rows: all eight features turn with the price, and mirrored trees cannot see what gives the same side both ways"""
+    y, z = to_close(d, q) if hold == "close" else d.label(q, hold); Z = X.astype(np.float32); return L.pick(q, L.walk(q, y, z, np.isfinite(X).all(1), lambda tr, te, Y: tree(Z, y, tr, te, leaf)), top)
+
+
 def tree(X, y, tr, te, leaf=I.LGB["min_data_in_leaf"]):
     """the trees of GA-1, but every tree sees all columns: their share of .2 leaves one column a tree when there are fewer than eight, and then a column without a direction can never matter"""
     import lightgbm as lgb; p = dict(I.LGB, feature_fraction=1., min_data_in_leaf=leaf); return lgb.train(p, lgb.Dataset(X[tr], y[tr], params=dict(max_bin=63, verbose=-1)), I.ROUNDS).predict(X[te], num_threads=p["num_threads"])
