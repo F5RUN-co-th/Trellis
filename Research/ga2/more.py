@@ -28,6 +28,12 @@ def teach(days, train, last=None, guard=60):
     u = np.asarray(days); u = u[u < train][:-guard]; return None if not len(u) or last and len(u) < last else u[-last:] if last else u
 
 
+def since(days, train, alarm, least=250, guard=60):
+    """D4 -> how many of the newest days before the guard teach a model used from day `train` on: those after the last alarm, at least `least`, never more than there are; None = no alarm yet, all of them"""
+    if alarm is None: return None
+    u = np.asarray(days); u = u[u < train][:-guard]; return min(max(least, int((u > alarm).sum())), len(u))
+
+
 def decay(days, train, half=250, guard=60):
     """D2 -> weight of every day: one for the newest day that teaches, half of it every `half` trading days back, zero from the guard on"""
     u = np.asarray(days); n = int((u < train).sum()) - guard; k = np.arange(len(u)); return np.where(k < n, .5 ** ((n - 1 - k) / half), 0.)
@@ -47,10 +53,10 @@ def cusum(x, mean, sd, slack=.5, limit=5.):
     return -1
 
 
-def watch(n, years, model):
+def watch(n, years, model, alarms=None):
     """D4 · n days 0..n-1, years = places of the yearly trainings after day 0. model(k, d) -> daily results of the guard days of the k-th model, which is used from day d, and its daily results from day d on -> places of the alarms, places of the trainings after day 0
-    fewer than 20 guard days with a trade, or no spread of their results = no alarm until the next year"""
-    alarms, trains, d, k = [], [], 0, 0
+    fewer than 20 guard days with a trade, or no spread of their results = no alarm until the next year. `alarms` = a list of the caller, which grows while model() is asked"""
+    alarms, trains, d, k = [] if alarms is None else alarms, [], 0, 0
     for end in [*years, n]:
         while True:
             g, x = (np.array([np.nan if v is None else v for v in y], float) for y in model(k, d)); g = g[np.isfinite(g)]; a = cusum(x[:end - d], g.mean(), g.std()) if len(g) >= 20 and g.std() > 0 else -1

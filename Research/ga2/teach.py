@@ -63,15 +63,15 @@ class Daily:
 
 
 def watched(b, daily, top=.05):
-    """D4 -> signed rank of every decision, days of the alarms, days of training. Every year as the base, and again on the day after an alarm; no model that year = no watch"""
+    """D4 -> signed rank of every decision, days of the alarms, days of training. As the base until the first alarm. From then on every training (the day after an alarm, every new year) uses the days after the last alarm, at least 250; no model that year = no watch"""
     s = np.zeros(len(b.q)); days = b.days; alarms, trains = [], []; Y = first_days(days)
     for a, end in zip(Y, [*Y[1:], days[-1] + 1]):
-        use = days[(days >= a) & (days < end)]; made = []
+        use = days[(days >= a) & (days < end)]; made, al = [], []
         def model(k, d):
-            day = use[d]; m = b.model(day, end); g = days[days < day][-60:]; made.append((day, m))
+            day = use[d]; m = b.model(day, end, M.since(days, day, use[al[-1]] if al else alarms[-1] if alarms else None)); g = days[days < day][-60:]; made.append((day, m))
             if m is None: return [], np.full(len(use) - d, np.nan)
             rows, x = m; old = b.day[rows] < day; full = np.zeros(len(b.q)); full[rows] = x; r = b.rank(b.q, full); made[-1] = (day, r); new = rows[~old]; side = np.where(np.abs(r[new]) >= 1 - top - 1e-12, np.sign(r[new]), 0).astype(int); return daily(rows[old], strongest(x[old], top), g), daily(new, side, use[d:])
-        al, tr = M.watch(len(use), [], model); alarms += use[al].tolist(); trains += [int(a), *use[tr].tolist()]
+        _, tr = M.watch(len(use), [], model, al); alarms += use[al].tolist(); trains += [int(a), *use[tr].tolist()]
         for day, r in made:
             if r is not None: k = (b.day >= day) & (b.day < end); s[k] = r[k]
     return s, alarms, trains
