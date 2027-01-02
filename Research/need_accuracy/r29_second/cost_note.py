@@ -1,7 +1,7 @@
 """What Win may choose from when the true monthly cost of the machine is given after the freeze (r29_worth_plan.md 4.3).
 usage: cost_note.py <folder of the opening, all three prices> <dollars per month> | cost_note.py --selftest
 Changes no frozen file: worth.final takes the cost from worth.WIN_COST, set here in memory; everything is read from the saved tables.
-Must run where the code is the code of the opening day (ga1_open.started stops otherwise). Its order replaces the one in report.md and in the chance table, which stay at worth.COST."""
+Must run where the code is the code of the opening day (ga1_open.started stops otherwise). Not used after the opening: `open_day.sh after list <dollars>` calls pick_note.py, which holds the rules of sections 12 and 13. This file keeps the older rules, for reading only."""
 import contextlib, io, json, os, sys, tempfile
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); sys.path[:0] = [os.path.join(R, "r29"), os.path.join(R, "..", "..", "Scripts")]
 import ga1_open as G, worth

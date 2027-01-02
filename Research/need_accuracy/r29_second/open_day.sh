@@ -3,15 +3,16 @@
 #   open_day.sh power            smallest profit each row can show, for Win to see          then write ga1_told_power.txt
 #   open_day.sh freeze           writes freeze.json                                         then commit, engineer, GA-1.json, and ga1_told_open.txt
 #   open_day.sh open             every condition, then the gold result, once
-#   open_day.sh after [step]     no step = what is there and what comes next · steps: redo [<price> <part,part>] cmp second versus row33 counts rows thin <1-5> chance list (chance and list take the true cost of the machine, dollars per month, once Win has given it)
+#   open_day.sh after [step]     no step = what is there and what comes next · steps: redo [<price> <part,part>] cmp second versus row33 counts rows thin <1-5> [processes 1-4] chance list (chance and list take the true cost of the machine, dollars per month, once Win has given it)
 # Long steps are started with:  setsid -f sh open_day.sh <command> < /dev/null > <a new log file> 2>&1
 # It never repeats a step by itself and never ends a program. ga1_told_*.txt: first line "sha <sha256 of ga1_power.md or freeze.json>", then the time and the text sent to Win.
-T=/home/dev-ai/trellis-test; FLOOR=22000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960; ROOM=20000
+T=/home/dev-ai/trellis-test; FLOOR=22000; CMPRAM=8000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960; ROOM=20000; GOLDROOM=40000
+# FLOOR = free memory before a step that walks the systems; CMPRAM = before cmp, which reads one price at a time; GOLDROOM = free disk before the only opening
 [ "$OPEN_DAY" = 1 ] || exec env -i OPEN_DAY=1 HOME="$HOME" PATH="$PATH" sh "$0" "$@"          # nothing set by hand in the shell reaches the programs
 C=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 . "$T/probe_in4/env.sh" || exit 1
 export GA1_WALKS=4 WALKS=4; cd "$C" || exit 1
-P=$T/probe_r29; O=$P/ga1_gold; A=$P/ga1_after; S=Research/need_accuracy/r29_second; F=Research/need_accuracy/r29/freeze.json; Y="nice -n 19 $T/python/bin/python3.11 -B"; REH=$P/st159/full/start.json; ONCE=$T/test_once/trellis-010_card_ga1_all_open_rows
+P=$T/probe_r29; O=$P/ga1_gold; A=$P/ga1_after; S=Research/need_accuracy/r29_second; F=Research/need_accuracy/r29/freeze.json; Y="nice -n 19 $T/python/bin/python3.11 -B"; REH=$P/st193/full/start.json; ONCE=$T/test_once/trellis-010_card_ga1_all_open_rows
 CMD=$1; STEP=$2; ROUND=$3; PART=$4; DONE=$P/ga1_ram.$$.done
 set -- "$M1" "$P/dataC" "$FX" "$T/probe_sv1/real/ag.npz" "$T/probe_ct1/data/cot_gold.csv"
 say() { echo "$(date '+%F %T') $*"; }
@@ -32,7 +33,7 @@ ready() {
   [ "$OMP_NUM_THREADS$OPENBLAS_NUM_THREADS$IN2_THREADS" = 111 ] || stop "number of threads is not 1"                                            #g:threads
   for f in "$@"; do [ -r "$f" ] || stop "data not there: $f"; done                                                                             #g:data
   [ ! -e "$C/stop" ] && [ ! -e "$C/Research/need_accuracy/r29/stop" ] || stop "a stop file is in the clone"                                     #g:stopfile
-  { echo x > "$P/ga1_disk.tmp"; } 2>/dev/null && [ "$(df -Pm "$P" | awk 'NR==2 {print $4}')" -ge 5000 ] || stop "disk cannot be written or has under 5 GB"      #g:disk
+  { echo x > "$P/ga1_disk.tmp"; } 2>/dev/null && [ "$(df -Pm "$P" | awk 'NR==2 {print $4}')" -ge "${DISK:-5000}" ] || stop "disk cannot be written or has under ${DISK:-5000} MB"      #g:disk
   others > "$P/ga1_others.txt"; [ ! -s "$P/ga1_others.txt" ] || stop "other work of ours is running: $(cat "$P/ga1_others.txt")"                                                                          #g:others
   m=$(ram); [ "${m:-0}" -ge "$FLOOR" ] || stop "free memory ${m:-unknown} MB, needs $FLOOR"                                                     #g:ram
 }
@@ -72,7 +73,7 @@ open)
   N=$P/ga1_now.$$.json
   $Y Scripts/ga1_open.py freeze "$@" "$N" && cmp "$N" "$F" || stop "code, data or libraries differ from freeze.json"                            #g:freeze
   $Y $S/rehearsal_check.py data "$REH" "$F" || stop "the data are not the files of the rehearsal"                                                #g:rehearsed
-  ready "$@"
+  DISK=$GOLDROOM; ready "$@"                                                                                                                    #g:goldroom
   note "opening gold, free memory $(ram) MB"
   watched $Y Scripts/review_gate.py run Plan/reviews/GA-1.json Scripts/ga1_open.py test "$@" "$O"; note "exit $?"
   state; exit $?;;
@@ -102,7 +103,7 @@ after)
     watched $Y Scripts/ga1_open.py redo "$@" "$O" "$n" "$X"; note "exit $?"; state; exit $?;;
   cmp)
     [ ! -e "$A/cmp.ok" ] || stop "has agreed already"
-    tables; ready "$@"
+    tables; FLOOR=$CMPRAM; ready "$@"                                                                                                           #g:cmpram
     for n in ฐาน:4132.477 ต่ำ25:3099.35775 สูง25:5165.59625; do
       (cd Research/need_accuracy/r29 && export R29_PRICE=${n#*:} && watched $Y ../r29_second/verdict_cmp.py runs "$O" "${n%%:*}" "" slip.csv "$@") > "$W.${n%%:*}" 2>&1; r=$?
       [ $r = 0 ] && grep -q "^COMPARE SAME" "$W.${n%%:*}" || stop "verdicts differ at ${n%%:*}, exit $r, see $W.${n%%:*}"                       #g:cmp
@@ -130,13 +131,16 @@ after)
     (cd Research/need_accuracy/r29 && R29_PRICE=4132.477 $Y ../r29_second/row33_note.py "$H" "$@") > "$W"; r=$?; cat "$W"; note "exit $r"; exit $r;;
   counts)
     need cmp; need second
-    for n in ฐาน ต่ำ25 สูง25; do D=$(ls -d "$A"/second_*."$n".d | tail -1); $Y $S/real_in.py counts "$D" "$O" "$n" >> "$W" || stop "counts at $n, see $W"; done; cat "$W"; note "counted";;
+    for n in ฐาน ต่ำ25 สูง25; do D=$(ls -d "$A"/second_*."$n".d | tail -1); $Y $S/real_in.py counts "$D" "$O" "$n" >> "$W" || stop "counts at $n, see $W"; done
+    $Y $S/s_minus_b.py "$O" >> "$W"; r=$?; cat "$W"; [ $r = 0 ] || stop "S against B differs from the separate program, or a table is missing"     #g:sb
+    note "counted";;
   rows)
     need cmp; need second
     Q=$(ls "$A"/second_*.ฐาน.d/pairs.csv 2>/dev/null | tail -1); [ -n "$Q" ] || stop "pairs.csv of the base price is missing"
     $Y $S/row_answers.py draft "$O" "$Q" "$W.md" > "$W" 2>&1; r=$?; cat "$W"; note "exit $r, the draft of every register row is $W.md"; exit $r;;
   thin)
     case "$ROUND" in [1-5]) ;; *) stop "thin needs a round 1 to 5";; esac
+    case "$PART" in "") ;; [1-4]) export GA1_WALKS=$PART WALKS=$PART;; *) stop "thin takes 1 to 4 processes";; esac                               # fewer when the machine is shared again; the answers do not depend on it
     need cmp
     B8=$T/probe_de2/gate_aug03/m1_aug03.csv; case "$(sum "$B8")" in "$MODEL"*) ;; *) stop "model bars are not the reviewed file";; esac         #g:model
     ready "$@"

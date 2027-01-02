@@ -53,7 +53,7 @@
 | ask | ask_minutes — tick EET (ms, bid, ask) → ต่อนาที: ask open, ask high, bid open, bid high · เทียบ bid กับไฟล์ M1 เดิม · SEARCH 2012–2020 เท่านั้น |  | `Research/find/ask*` (2)<br>`Scripts/ask*` (2) |  | 159 |
 | askstop | askstop_cards — ผลของ stop ฝั่ง SHORT ที่แก้แล้วต่อใบที่ใช้ผลของ DE-1 (post-hoc บน SEARCH · ไม่คิดงบ · ไม่ตัดสินใหม่) |  | `Research/find/askstop*` (13) |  | 143 |
 | audit2 | audit2b step 1: rebuild the 17 gold features, 11 prior-day features and long/short outcome from raw M1. Imports nothing from the project. |  | `Research/find/audit2*` (18) |  |  |
-| audit3 | ผลดิบที่เก็บเพิ่มจากการตรวจทั้ง session (25 ธ.ค. 2026) |  | `Research/find/audit3_raw/` (122) |  | 16, 117, 120 |
+| audit3 | ผลดิบที่เก็บเพิ่มจากการตรวจทั้ง session (25 ธ.ค. 2026) |  | `Research/find/audit3_raw/` (122) |  | 16, 17, 117, 118, 120 |
 | brain | brain_v1_ceiling.py — TRELLIS-010D · WS-1 ขั้น D-0 (overlay regressions) + D-0.5 |  | `Scripts/brain*` (2) |  |  |
 | c6 | c6_poke_features.py — TRELLIS-010 Stage C · Card C6 infra: pre-break poke/sweep |  | `Scripts/c6*` (1) |  |  |
 | c7 | c7_tick_features.py — TRELLIS-010 Stage C · Card C7 infra v2 (แก้ตาม Engineer |  | `Scripts/c7*` (1) |  |  |
@@ -94,7 +94,7 @@
 | h0 | h0_card1_rv.py — TRELLIS-010 Stage H0 · Hypothesis Card #1 (test budget 1/40) |  | `Scripts/h0*` (10) |  |  |
 | hold | ไม่มีหัวเรื่องในไฟล์ |  | `Research/need_accuracy/hold*` (2) |  |  |
 | holdout | holdout_exness.py — TRELLIS-010 Stage 0 (E): re-derive FULL HOLDOUT บน Exness feed |  | `Scripts/holdout*` (1) | 0012 | 14, 110 |
-| host19 | host19_accept — จัดสถานะของ series บน .19 (regress/RG14 + post-B pilot/cert_v2) ตามตาราง state ที่ลงทะเบียนไว้ (Progress Log 2026-10-20 · spec §13) |  | `Scripts/host19*` (9)<br>`Scripts/host19_ref/` (2) | 0034 | 44, 153 |
+| host19 | host19_accept — จัดสถานะของ series บน .19 (regress/RG14 + post-B pilot/cert_v2) ตามตาราง state ที่ลงทะเบียนไว้ (Progress Log 2026-10-20 · spec §13) |  | `Scripts/host19*` (9)<br>`Scripts/host19_ref/` (2) |  |  |
 | jm1 | jm1_feasible — ก่อนเขียน card: ถ้าสัญญาณอ่อนกระจายอยู่ในตัวแปรรายชั่วโมงหลายตัว ตัวทำนายรวมแบบเดินหน้า (ridge · ใช้เฉพาะวันก่อนหน้า) จับได้ดีกว่าการทด… |  | `Research/find/jm1*` (1) |  | 54 |
 | jm2 | jm2_feasible — ต่อจาก jm1_feasible: ทดสอบทุกตัวแปรร่วมกันทั้งช่วง (ไม่เดินหน้า) จับสัญญาณอ่อนที่กระจายได้ดีกว่าการทดสอบทีละตัวแปรไหม |  | `Research/find/jm2*` (2) |  |  |
 | jt2 | jt2_feasible — ก่อนเขียน card JT-1: ทดสอบผลคูณทุกคู่ของตัวแปรร่วมกัน (153 คู่ รวมกำลังสอง) หลังหักตัวแปรเดี่ยว 17 ตัว ไวและรั่วเท่าไร |  | `Research/find/jt2*` (2) |  |  |
@@ -143,8 +143,8 @@
 | r25 | สายหา รอบ 11: เริ่มจากเส้นที่ต้องถึง แล้วหาหลักฐานบนทองที่ถึงเส้น (28 ธ.ค. 2026 · จดก่อนค้น) |  | `Research/need_accuracy/r25*` (1) |  | 276, 277, 278 |
 | r26 | แนวคิดจากทีม SE [M12] และผลด่านไม่ดูทิศ (28 ธ.ค. 2026) |  | `Research/need_accuracy/r26*` (26)<br>`Research/need_accuracy/r26_ruin/` (10) |  | 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 332, 333 |
 | r27 | แผน [M13]: คณิตศาสตร์ รอบวิเคราะห์เชิงลึกแยกสี่มุม (วินสั่ง 28 ธ.ค. 2026 · ครั้งที่หก) |  | `Research/need_accuracy/r27*` (7)<br>`Research/need_accuracy/r27_s2/` (10)<br>`Research/need_accuracy/r27_s3/` (22) |  | 295, 296, 299, 301, 302, 303, 304 |
-| r28 | t3 J power study - criteria, written 28 Dec 2026 before any run of j_sim.py / j_fit.py |  | `Research/need_accuracy/r28*` (1)<br>`Research/need_accuracy/r28/` (113) |  | 296, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 333 |
-| r29 | สิ่งที่แจ้งวินก่อนเปิดทอง GA-1 (คู่กับตารางกำไรเล็กสุดที่จับได้) |  | `Research/need_accuracy/r29*` (7)<br>`Research/need_accuracy/r29/` (45)<br>`Research/need_accuracy/r29_second/` (78) |  | 69, 77, 79, 168, 293, 336, 337, 338, 343, 344, 345 |
+| r28 | t3 J power study - criteria, written 28 Dec 2026 before any run of j_sim.py / j_fit.py |  | `Research/need_accuracy/r28*` (1)<br>`Research/need_accuracy/r28/` (113) |  | 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 323, 324, 325, 326, 327, 328, 329, 330, 333 |
+| r29 | สิ่งที่แจ้งวินก่อนเปิดทอง GA-1 (คู่กับตารางกำไรเล็กสุดที่จับได้) |  | `Research/need_accuracy/r29*` (7)<br>`Research/need_accuracy/r29/` (45)<br>`Research/need_accuracy/r29_second/` (83) |  | 69, 77, 79, 168, 293, 336, 337, 338, 343, 344, 345, 346 |
 | r30 | แผนออกแบบระบบที่แข็งแกร่งกว่า B (r30) |  | `Research/need_accuracy/r30*` (1) |  | 340, 341 |
 | r31 | ข้อมูลนอกทองที่สูตรของ GA-1 ใช้: มีปีข้อสอบไหม และ EA อ่านสดได้ไหม (1 ม.ค. 2027 · เงื่อนไขข้อ 10 ของ card GA-1 §3) |  | `Research/need_accuracy/r31*` (2) |  | 169, 188, 339 |
 | recount | นับช่องที่ |  | `Research/need_accuracy/recount*` (2) |  | 229, 233, 241, 253 |

@@ -66,6 +66,12 @@ def title(fs):
 def cell(x, n=150): x = re.sub(r"\s+", " ", x.replace("|", "/").replace("**", "").replace("`", "")).strip(); return x if len(x) <= n else x[:n].rstrip() + "…"
 
 
+def owners(D):
+    """→ ({file name: group}, names that more than one group holds: nobody can tell which file a text means)"""
+    at = collections.defaultdict(set); [at[os.path.basename(f)].add(g) for g, fs in D.items() for f in fs]
+    return {n: min(g) for n, g in at.items() if len(g) == 1}, sorted(n for n, g in at.items() if len(g) > 1)
+
+
 def build():
     files = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=ROOT, capture_output=True, check=True).stdout.decode("utf-8").split("\0")[:-1]
     files = sorted({f for f in files if f != OUT and os.path.exists(os.path.join(ROOT, f))}); D = collections.defaultdict(list); rest = collections.defaultdict(list)
@@ -73,7 +79,8 @@ def build():
         g = group(f)
         if g: D[g].append(f)
         else: rest["/".join(f.split("/")[:2]) + "/" if f.count("/") > 1 else (f.split("/")[0] + "/" if "/" in f else "(ชั้นบนสุด)")].append(os.path.basename(f))
-    rows = collections.defaultdict(set); owner = {os.path.basename(f): g for g, fs in D.items() for f in fs}
+    rows = collections.defaultdict(set); owner, both = owners(D)
+    if both: print(len(both), "file names are in more than one group, so a claim or register row that names them is given to none:", ", ".join(both[:10]))
     claims, lost = linked(read(LEDGER), owner); by = collections.defaultdict(set); [by[c].add(g) for g, cs in claims.items() for c in cs]
     for n, x in enumerate(read(REG).split("\n"), 1):
         if x.startswith("|"):
@@ -98,7 +105,7 @@ def build():
 
 def selftest():
     own = {"walk_x.py": "walk", "ma_x.py": "ma1"}; C, lost = linked("- `walk_x` :: EXPERIMENT=live→CLAIM-0001\n### CLAIM-0001 a\n### CLAIM-0002 b\n- **reproduce:** python Research/find/ma_x.py\n### CLAIM-0003 c\n- **supported:** ma_x.py\n## next\n", own)
-    ok = {"new folder has a group": group("Research/db2/x.py") == "db2", "its place": place("Research/db2/sub/x.py", "db2") == "Research/db2/", "older folders have none": group("Research/h0/x.py") is None and group("Research/stageb/x.py") is None,
+    ok = {"a name in two groups has no owner": owners({"a": ["x/a.py", "x/b.py"], "b": ["y/b.py"]}) == ({"a.py": "a"}, ["b.py"]), "new folder has a group": group("Research/db2/x.py") == "db2", "its place": place("Research/db2/sub/x.py", "db2") == "Research/db2/", "older folders have none": group("Research/h0/x.py") is None and group("Research/stageb/x.py") is None,
           "flat file": group("Research/find/db1_gaps.py") == "db1" and place("Research/find/db1_gaps.py", "db1") == "Research/find/db1*", "card": group("Plan/TRELLIS-010_card_DB1_x.md") == "db1", "claim by index": C["walk"] == {"0001"}, "claim by reproduce": C["ma1"] == {"0002"}, "claim without a file is told": lost == ["0003"],
           "the gate makes no claim": not linked("### CLAIM-0004 d\n- **reproduce:** python Scripts/review_gate.py run\n", {GATE: "review"})[0],
           "short claim numbers": cited("CLAIM-0025 (0029, 0036) 0.0033R 2012 10033", {"0025", "0029", "0036", "0033"}) == {"0025", "0029", "0036"}}

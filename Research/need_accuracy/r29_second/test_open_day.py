@@ -54,7 +54,7 @@ if say == "differs": print(word, "DIFFERENT 1")
 if say == "quiet": sys.exit(0)
 sys.exit(say != "same")
 '''
-NOTE = STUB + 'call()\nif sys.argv[1:2] == ["thin"]: sys.exit(conf()["thin"])\nprint("text")\n'
+NOTE = STUB + 'call()\nif NAME == "s_minus_b.py": sys.exit(conf().get("sb", 0))\nif sys.argv[1:2] == ["thin"]: call(["WALKS", os.environ.get("WALKS"), os.environ.get("GA1_WALKS")])\nif sys.argv[1:2] == ["thin"]: sys.exit(conf()["thin"])\nprint("text")\n'
 
 DATA = STUB + 'call()\nsys.exit(conf().get("data", "same") != "same" or not os.path.exists(sys.argv[2]) or open(sys.argv[3]).read() != "frozen")\n'
 
@@ -66,10 +66,10 @@ class Day:
         os.symlink(sys.executable, T + "/python/bin/python3.11"); R = "clone/Research/need_accuracy/"
         w("probe_in4/env.sh", f'B={T}; cd $B/probe_in4\nexport FAKE={T} PYTHONUTF8=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 IN2_THREADS=1\nM1=$B/m1; FX=$B/fx.npz\n')
         for p in ("fx.npz", "probe_sv1/real/ag.npz", "probe_ct1/data/cot_gold.csv", "probe_de2/gate_aug03/m1_aug03.csv"): w(p, "x")
-        w("mem", "MemAvailable: 22528000 kB\nSwapFree: 2048000 kB\n"); w("probe_r29/st159/full/start.json", "{}"); w("clone/Scripts/ga1_open.py", GA); w("clone/Scripts/review_gate.py", GATE); w("clone/Plan/reviews/GA-1.json", "{}"); w(R + "r29/freeze.json", "frozen")
-        for f, x in dict(verdict_cmp=SECOND, real_in=SECOND, pick_note=NOTE, versus_row=NOTE, row33_note=NOTE, row_answers=NOTE, rehearsal_check=DATA).items(): w(R + f"r29_second/{f}.py", x)
-        code = open(os.path.join(HERE, "open_day.sh"), encoding="utf-8").read(); old = "T=/home/dev-ai/trellis-test; FLOOR=22000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960; ROOM=20000"; assert code.count(old) == 1
-        code = code.replace(old, f"T={T}; FLOOR=22000; TICK=60; NAP=0.1; MEM=$T/mem; MODEL={hashlib.sha256(b'x').hexdigest()[:8]}; ROOM=1"); code = change(code) if change else code; w(R + "r29_second/open_day.sh", code)
+        w("mem", "MemAvailable: 22528000 kB\nSwapFree: 2048000 kB\n"); w("probe_r29/st193/full/start.json", "{}"); w("clone/Scripts/ga1_open.py", GA); w("clone/Scripts/review_gate.py", GATE); w("clone/Plan/reviews/GA-1.json", "{}"); w(R + "r29/freeze.json", "frozen")
+        for f, x in dict(verdict_cmp=SECOND, real_in=SECOND, pick_note=NOTE, versus_row=NOTE, row33_note=NOTE, row_answers=NOTE, s_minus_b=NOTE, rehearsal_check=DATA).items(): w(R + f"r29_second/{f}.py", x)
+        code = open(os.path.join(HERE, "open_day.sh"), encoding="utf-8").read(); old = "T=/home/dev-ai/trellis-test; FLOOR=22000; CMPRAM=8000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960; ROOM=20000; GOLDROOM=40000"; assert code.count(old) == 1
+        code = code.replace(old, f"T={T}; FLOOR=22000; CMPRAM=8000; TICK=60; NAP=0.1; MEM=$T/mem; MODEL={hashlib.sha256(b'x').hexdigest()[:8]}; ROOM=1; GOLDROOM=1"); code = change(code) if change else code; w(R + "r29_second/open_day.sh", code)
         w("probe_r29/ga1_power.md", "power"); s.tell("power", "probe_r29/ga1_power.md"); s.tell("open", R + "r29/freeze.json"); s.conf = {**GOOD, **conf}; w("fake.json", json.dumps(s.conf)); s.out = ""
     def tell(s, n, p): s.w(f"probe_r29/ga1_told_{n}.txt", f"sha {hashlib.sha256(open(os.path.join(s.T, p), 'rb').read()).hexdigest()}\n17:00 text\n")
     def go(s, *a, env=None, wait=True):
@@ -95,7 +95,7 @@ FAULT = {                                                                  # nam
     "once": [lambda d: os.rmdir(d.T + "/test_once")],
     "used": [lambda d: d.w("test_once/trellis-010_card_ga1_all_open_rows.log", "start\n"), lambda d: d.w("test_once/trellis-010_card_ga1_all_open_rows.out", "")],
     "check": [lambda d: d.set(check=1)],
-    "rehearsed": [lambda d: d.set(data="other"), lambda d: os.remove(d.T + "/probe_r29/st159/full/start.json")],
+    "rehearsed": [lambda d: d.set(data="other"), lambda d: os.remove(d.T + "/probe_r29/st193/full/start.json")],
     "freeze": [lambda d: d.set(frozen="other"), lambda d: d.set(frozen="fail")],
 }
 def drop(name): return lambda code: "\n".join(x for x in code.split("\n") if not x.rstrip().endswith("#g:" + name))
@@ -148,8 +148,10 @@ def main(root):
     def small():
         d = Day(root, nopairs=1); d.go("open"); d.go("after", "cmp"); d.go("after", "second"); ok("no pairs file, no comparison and no draft", [(d.go("after", x), "pairs.csv" in d.out) for x in ("versus", "rows")] == [(1, True)] * 2 and not [c for c in d.calls() if c[0] in ("versus_row.py", "row_answers.py")], d)
         d = Day(root); d.go("open"); d.go("after", "cmp"); d.go("after", "second", env=dict(WALKS="99")); ok("number of processes of the second program is the one in the script", [c[2] for c in d.calls() if c[:2] == ["real_in.py", "WALKS"]] == ["4"] * 3, d)
-        d = Day(root, lambda x: x.replace("ROOM=1\n", "ROOM=999999999\n")); d.go("open"); d.go("after", "cmp"); ok("second refused without disk", d.go("after", "second") == 1 and "disk" in d.out and not [c for c in d.calls() if c[0] == "real_in.py"], d)
-        d = Day(root, thin=1); d.go("open"); d.go("after", "cmp"); r = d.go("after", "thin", "2"); ok("thin 1 passed on and explained", r == 1 and "an answer" in d.out, d); k = len(d.calls()); ok("round 6 refused", d.go("after", "thin", "6") == 1 and d.go("after", "thin") == 1, d)
+        d = Day(root, lambda x: x.replace(" ROOM=1;", " ROOM=999999999;")); d.go("open"); d.go("after", "cmp"); ok("second refused without disk", d.go("after", "second") == 1 and "disk" in d.out and not [c for c in d.calls() if c[0] == "real_in.py"], d)
+        d = Day(root, thin=1); d.go("open"); d.go("after", "cmp"); r = d.go("after", "thin", "2"); ok("thin 1 passed on and explained", r == 1 and "an answer" in d.out, d); ok("thin takes the number of processes", [d.go("after", "thin", "3", x) for x in ("2", "5", "0", "x")][1:] == [1] * 3 and [c[2:] for c in d.calls() if c[:2] == ["pick_note.py", "WALKS"]] == [["4", "4"], ["2", "2"]], d); k = len(d.calls()); ok("round 6 refused", d.go("after", "thin", "6") == 1 and d.go("after", "thin") == 1, d)
+        e = Day(root, lambda x: x.replace("GOLDROOM=1\n", "GOLDROOM=999999999\n")); ok("gold is not opened without disk", e.go("open") == 1 and "disk" in e.out and not e.runs(), e)
+        e = Day(root, sb=1); e.go("open"); e.w("mem", "MemAvailable: 7000000 kB\n"); a = e.go("after", "cmp"); e.w("mem", "MemAvailable: 9000000 kB\n"); b = e.go("after", "cmp"); c = e.go("after", "second"); ok("cmp needs less memory than the steps that walk", (a, b, c) == (1, 0, 1), e); e.w("mem", "MemAvailable: 22528000 kB\n"); e.go("after", "second"); ok("S against B differs: counts stop", e.go("after", "counts") == 1 and "S against B" in e.out, e); e.set(sb=0); ok("counts again", e.go("after", "counts") == 0, e)
         d.w("probe_de2/gate_aug03/m1_aug03.csv", "y"); ok("other model bars refused", d.go("after", "thin", "1") == 1 and not [c for c in d.calls()[k:] if c[0] == "pick_note.py"], d); d.set(check=1); ok("changed file after opening refused", d.go("after", "second") == 1, d)
         d = Day(root, lost=[["ฐาน", "exit"], ["ฐาน", "scale"], ["สูง25", "ตารางหลัก"], ["สูง25", "exit"]]); d.go("open"); did = lambda: [c[8:] for c in d.calls() if c[:2] == ["ga1_open.py", "redo"]]
         for a in (("ฐาน", "first"), ("ฐาน", "ตารางหลัก"), ("ต่ำ25", "exit"), ("ฐาน",), ("ฐาน", "parts"), ("สูง25", "exit"), ("ฐาน", "scale,first"), ("ฐาน", "scale,scale"), ("ฐาน", ","), ("ฐาน", "*"), ("สูง25", "ตารางหลัก,exit"), ("สูง25", "exit,ตารางหลัก")): ok(f"named part refused {a}", d.go("after", "redo", *a) == 1 and not did(), d)
