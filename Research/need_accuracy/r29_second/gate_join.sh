@@ -15,6 +15,6 @@ case "$1" in
 24) T19=$(realpath "$3"); T25=$(realpath "$4"); G=$(realpath "$5")/Research/need_accuracy/r29_second/gate_sets.py; [ -r "$G" ]; . "$HOME/trellis-test/env24.sh"; cd "$HOME/trellis-test"; [ ! -e "$N" ] || { echo "STOP $N is there already"; exit 1; }; mkdir "$N" "$N/src" "$N/a" "$N/b"; cd "$N"
   tar xzf "$T19" -C a --strip-components=1; tar xzf "$T25" -C b --strip-components=1; mv a/m19_* b/m25_* src/; mv a/rep rep; for d in after4 after5 unit; do mkdir src/m24_$d; cp -p ../$d/gate/*.jsonl src/m24_$d/; done
   (cd ../join2 && sha256sum plant_*.jsonl size.json) > read.sha; $PY "$G" join src all > join.out; tail -n 1 join.out
-  set +e; $PY "$G" same all a/same191 a/st137.log a/raw192.log rep; echo "same exit $?"; $PY "$G" check all rep read.sha; r=$?; echo "check exit $r"; exit $r;;
+  set +e; $PY "$G" same all a/same191 a/st137.log a/raw192.log rep > same.out 2>&1; q=$?; cat same.out; echo "same exit $q"; $PY "$G" check all rep read.sha > check.out 2>&1; r=$?; cat check.out; echo "check exit $r"; exit $r;;
 *) echo "STOP first word is 19, 24 or 25"; exit 1;;
 esac
