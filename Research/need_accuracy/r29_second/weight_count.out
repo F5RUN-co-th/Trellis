@@ -1,0 +1,10 @@
+[simulated price · rehearsal st159 · code before the unit fix · 2 Jan 2027 · weight_count.py st159/full]
+redo_01_ต่ำ25 lines 11896
+   S B A | cells 5430 | with both ways 592 | cut 2215 left 3215 | register rows 101
+   S0 B0 A0 | cells 5287 | with both ways 587 | cut 2178 left 3109 | register rows 77
+redo_02_สูง25 lines 11235
+   S B A | cells 5261 | with both ways 429 | cut 2373 left 2888 | register rows 97
+   S0 B0 A0 | cells 5122 | with both ways 423 | cut 2323 left 2799 | register rows 75
+ฐาน lines 11869
+   S B A | cells 5431 | with both ways 577 | cut 2267 left 3164 | register rows 99
+   S0 B0 A0 | cells 5290 | with both ways 571 | cut 2218 left 3072 | register rows 76
