@@ -195,12 +195,19 @@ def ridge(X, y, Z):
     m, s = X.mean(0), X.std(0) + 1e-9; A = (X - m) / s; S = A.T @ A; return y.mean() + (Z - m) / s @ np.linalg.solve(S + max(np.trace(S) / len(S), 1e-12) * np.eye(len(S)), A.T @ (y - y.mean()))
 
 
-def yearly(day, X, y, first=2013):
-    """H1-H3 -> predictions, every year from all years before it (from 2012), nan = no model"""
+def yearly(day, X, y, first=2013, key=None, tied=()):
+    """H1-H3 -> predictions, every year from all years before it (from 2012), nan = no model
+    key = hour (H3): the target and the columns `tied` to the hour are taken as shares of the mean target of that hour in the teaching years, so that one line serves hours of different size"""
     Y = np.asarray(day).astype("M8[D]").astype("M8[Y]").astype(int) + 1970; out = np.full(len(y), np.nan); ok = np.isfinite(X).all(1)
     for v in np.unique(Y[Y >= first]):
         tr = ok & np.isfinite(y) & (Y >= 2012) & (Y < v); te = ok & (Y == v)
-        if tr.sum() > X.shape[1] + 1 and te.any(): out[te] = ridge(X[tr], y[tr], X[te])
+        if tr.sum() <= X.shape[1] + 1 or not te.any(): continue
+        L = np.ones(len(y)); Z = np.array(X, float)
+        if key is not None:
+            L[:] = np.nan
+            for k in np.unique(key[tr]): L[key == k] = y[tr & (key == k)].mean()
+            Z[:, list(tied)] /= L[:, None]; te = te & np.isfinite(L)
+        out[te] = ridge(Z[tr], y[tr] / L[tr], Z[te]) * L[te]
     return out
 
 
