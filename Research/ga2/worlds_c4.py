@@ -15,15 +15,16 @@ COSTS, HELD, MIXED, FEW = (0., .02, .03, .04, .05, .08, .12), (1., .9, .8, .7, .
 def plant(seed, X, y, k, size):
     """-> result with the way added, the way itself (a sign less its mean, so up to 2 away from 0; a share caught can pass 1). The columns are drawn from the seed; cut at the middle value of each column"""
     if not k: return y, np.zeros(len(y))
-    c = columns(seed, k); S = np.sign(X[:, c] - np.nanmedian(X[:, c], 0)); S[S == 0] = 1; w = S.prod(1); ok = np.isfinite(w); w = np.where(ok, w - w[ok].mean(), 0.); return np.clip(y + size * w, -5, 5), w
+    c = columns(seed, k, X.shape[1]); S = np.sign(X[:, c] - np.nanmedian(X[:, c], 0)); S[S == 0] = 1; w = S.prod(1); ok = np.isfinite(w); w = np.where(ok, w - w[ok].mean(), 0.); return np.clip(y + size * w, -5, 5), w
 
 
-def columns(seed, k): return np.random.default_rng([seed, k]).choice(18, k, replace=False)
+def columns(seed, k, n=18): return np.random.default_rng([seed, k]).choice(n, k, replace=False)
 
 
 def fewer(seed, X, k):
     """part of the planted way that its own columns explain with fewer conditions than k, in the prices of that world"""
-    c = columns(seed, k); S = np.sign(X[:, c] - np.nanmedian(X[:, c], 0)); S[S == 0] = 1; S = S[np.isfinite(S).all(1)]; w = S.prod(1); A = np.c_[np.ones(len(w)), np.array([S[:, list(z)].prod(1) for r in range(1, k) for z in itertools.combinations(range(k), r)]).T]; b = np.linalg.lstsq(A, w, rcond=None)[0]; return float(1 - np.var(w - A @ b) / np.var(w))
+    if k < 2: return 0.
+    c = columns(seed, k, X.shape[1]); S = np.sign(X[:, c] - np.nanmedian(X[:, c], 0)); S[S == 0] = 1; S = S[np.isfinite(S).all(1)]; w = S.prod(1); A = np.c_[np.ones(len(w)), np.array([S[:, list(z)].prod(1) for r in range(1, k) for z in itertools.combinations(range(k), r)]).T]; b = np.linalg.lstsq(A, w, rcond=None)[0]; return float(1 - np.var(w - A @ b) / np.var(w))
 
 
 def read(q, s, y, way, size):
@@ -42,7 +43,7 @@ def world(seed, kinds):
     return out
 
 
-def judge(rows, ways):
+def judge(rows, ways, kinds=KINDS, main="k2_.30", models=("c4", "r51"), none=NONE, seeds=PLANT, name="C4"):
     """A  none: |t| > 1.96 in at most 10 of 100 worlds (a correct program has 11 or more in 1.1% of cases) and |t| > 4.60 in none, and the mean t of the 100 within 0.26 of zero (D-03: a program that sees ahead moves every world the same way)
     B  the tool works: k2_.30 above the line in at least 16 of 20
     A and B -> C4 may be frozen. A fails = the way of reading finds what is not there: find the cause before gold. B fails = C4 cannot see even the large case: it is not opened with these settings
@@ -52,20 +53,20 @@ def judge(rows, ways):
     for r in rows:
         if (r["kind"], r["seed"]) in G: return 2, "no verdict: a world is there twice"
         G[r["kind"], r["seed"]] = r
-    need = [("none", s) for s in NONE] + [(k, s) for k in KINDS if k != "none" for s in PLANT]; lost = [x for x in need if x not in G]
+    need = [("none", s) for s in none] + [(k, s) for k in kinds if k != "none" for s in seeds]; lost = [x for x in need if x not in G]
     if lost or len(G) != len(need): return 2, f"no verdict: missing {len(lost)} {lost[:3]} · not asked for {len(G) - len(need) + len(lost)}"
-    if sorted(ways) != sorted(f"{s} {k}" for s in PLANT for k in (2, 3)) or not all(math.isfinite(v) for v in ways.values()): return 2, "no verdict: the share of fewer conditions is missing"
-    N = [G["none", s] for s in NONE]; text = []; val = lambda R, m: [r[m]["t"] for r in R]
-    if not all(math.isfinite(x) for r in G.values() for m in ("c4", "r51") for x in (r[m]["t"], r[m]["mean"])): return 2, "no verdict: a number is missing"
-    for m in ("c4", "r51"): v = val(N, m); text.append(f"none {m}: |t| > 1.96 in {sum(abs(x) > 1.96 for x in v)} of 100 · above the line {sum(abs(x) > LINE for x in v)} · t {min(v):+.2f} to {max(v):+.2f} · mean t {np.mean(v):+.2f}")
-    a = sum(abs(x) > 1.96 for x in val(N, "c4")) <= 10 and not any(abs(x) > LINE for x in val(N, "c4")) and abs(np.mean(val(N, "c4"))) <= .26; hit = {}
-    for k in KINDS:
+    if sorted(ways) != sorted(f"{s} {k}" for s in seeds for k in {v[0] for v in kinds.values() if v[0]}) or not all(math.isfinite(v) for v in ways.values()): return 2, "no verdict: the share of fewer conditions is missing"
+    N = [G["none", s] for s in none]; text = []; val = lambda R, m: [r[m]["t"] for r in R]
+    if not all(math.isfinite(x) for r in G.values() for m in models for x in (r[m]["t"], r[m]["mean"])): return 2, "no verdict: a number is missing"
+    for m in models: v = val(N, m); text.append(f"none {m}: |t| > 1.96 in {sum(abs(x) > 1.96 for x in v)} of 100 · above the line {sum(abs(x) > LINE for x in v)} · t {min(v):+.2f} to {max(v):+.2f} · mean t {np.mean(v):+.2f}")
+    a = sum(abs(x) > 1.96 for x in val(N, models[0])) <= 10 and not any(abs(x) > LINE for x in val(N, models[0])) and abs(np.mean(val(N, models[0]))) <= .26; hit = {}
+    for k in kinds:
         if k == "none": continue
-        R = [G[k, s] for s in PLANT]
-        for m in ("c4", "r51"): hit[k, m] = sum(x > LINE for x in val(R, m)); sh = [[r[m]["share"][i] for r in R if r[m]["share"][i] is not None] for i in range(3)]; text.append(f"{k} {m}: above the line {hit[k, m]} of 20 · median t {np.median(val(R, m)):+.2f} · share caught 2013, 2014, 2015-20: " + ", ".join(f"{np.mean(x):.2f}" if x else "-" for x in sh))
-        clean = [r["c4"] for r in R if ways[f"{r['seed']} {KINDS[k][0]}"] < MIXED]; net = {h: {c: sum(x["mean"] > 0 and x["t"] * h ** .5 * (1 - c / (h * x["mean"])) > LINE for x in clean) for c in COSTS} for h in HELD}; text.append(f"   clean worlds {len(clean)}; above the line after cost: " + ", ".join(f"{c:.2f}: {v}" for c, v in net[1.].items()))
+        R = [G[k, s] for s in seeds]
+        for m in models: hit[k, m] = sum(x > LINE for x in val(R, m)); sh = [[r[m]["share"][i] for r in R if r[m]["share"][i] is not None] for i in range(3)]; text.append(f"{k} {m}: above the line {hit[k, m]} of 20 · median t {np.median(val(R, m)):+.2f} · share caught 2013, 2014, 2015-20: " + ", ".join(f"{np.mean(x):.2f}" if x else "-" for x in sh))
+        clean = [r[models[0]] for r in R if ways[f"{r['seed']} {kinds[k][0]}"] < MIXED]; net = {h: {c: sum(x["mean"] > 0 and x["t"] * h ** .5 * (1 - c / (h * x["mean"])) > LINE for x in clean) for c in COSTS} for h in HELD}; text.append(f"   clean worlds {len(clean)}; above the line after cost: " + ", ".join(f"{c:.2f}: {v}" for c, v in net[1.].items()))
         text += [f"   beside 'not found' on gold, held {h:.1f}, by cost: " + ("cannot say, too few clean worlds" if len(clean) < FEW else ", ".join(f"{c:.2f} {'would have been seen' if v >= .8 * len(clean) else 'cannot be ruled out'}" for c, v in net[h].items())) for h in HELD]
-    b = hit["k2_.30", "c4"] >= 16; text.append(f"A {'pass' if a else 'FAIL'} · B {'pass' if b else 'FAIL'}"); text.append("C4 WORLDS " + ("PASS" if a and b else "FAIL")); return int(not (a and b)), "\n".join(text)
+    b = hit[main, models[0]] >= 16; text.append(f"A {'pass' if a else 'FAIL'} · B {'pass' if b else 'FAIL'}"); text.append(name + " WORLDS " + ("PASS" if a and b else "FAIL")); return int(not (a and b)), "\n".join(text)
 
 
 def load(folder): return [json.loads(l) for f in sorted(glob.glob(os.path.join(folder, "*.jsonl"))) for l in open(f, encoding="utf-8")]
