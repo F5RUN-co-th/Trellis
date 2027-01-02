@@ -1,0 +1,13 @@
+| set | worlds | machine that calculated | folder | code | missing | twice | repeated on .19 |
+|---|---|---|---|---|---|---|---|
+| null_O | 400 | .24 .25 | m24_unit m25_unit | a21f17b8a6bbffd1 | 0 | 0 | 20 of 20 |
+| early | 40 | .25 | m25_unit | a21f17b8a6bbffd1 | 0 | 0 | 2 of 2 |
+| jump | 60 | .25 | m25_unit | a21f17b8a6bbffd1 | 0 | 0 | 3 of 3 |
+| plant_plain | 200 | .25 | m25_queue3 | a034b0e6ebd628b9 | 0 | 0 | 3 of 3 |
+| plant_target | 200 | .25 | m25_queue3 | a034b0e6ebd628b9 | 0 | 0 | 3 of 3 |
+| plant_limit | 200 | .25 | m25_queue3 | a034b0e6ebd628b9 | 0 | 0 | 3 of 3 |
+| plant_trail | 200 | .24 .25 | m19_gate | 28c03d6d581f147f | 0 | 0 | 3 of 3 |
+| plant_flip | 200 | .24 | m19_gate | 28c03d6d581f147f | 0 | 0 | 3 of 3 |
+| null_I | 400 | .19 .24 .25 | m19_gate m19_st151 m24_after4 m25_after3 m24_after5 m25_after5 | 28c03d6d581f147f | 0 | 0 | 2 of 2 |
+GATE SETS COMPLETE
+check exit 0
