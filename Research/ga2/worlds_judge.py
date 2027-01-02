@@ -42,4 +42,6 @@ def selftest():
 
 if __name__ == "__main__":
     if sys.argv[1] == "--selftest": sys.exit(selftest())
-    G, D = read(sys.argv[1]); table(G); c, s = judge(G, D); print(s); sys.exit(c)
+    try: G, D = read(sys.argv[1])
+    except Exception as e: print("no verdict: a file cannot be read", type(e).__name__, e); sys.exit(2)
+    table(G); c, s = judge(G, D); print(s); sys.exit(c)
