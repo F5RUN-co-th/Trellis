@@ -16,8 +16,8 @@ def matrix(Z, on, w):
 
 
 def alike(D, day, block, least=30, draws=200, seed=1):
-    """D = decisions x rows, results before costs of trades of ONE holding time, nan = no trade; day = day of every decision, block = its calendar month (signals keep their side for days, so days are not independent). A pair counts by the decisions at which both trade, on at least `least` days
-    -> mean correlation, 2.5% and 97.5% of it when the months are drawn again, pairs used, pairs left out"""
+    """D = decisions x rows, results before costs of trades of ONE holding time, nan = no trade; day = day of every decision, block = its half-year (signals keep their side for days or weeks: with single days the limits held the truth in 25-90% of random worlds, with months 59-94%, with half-years 86-92%). A pair counts by the decisions at which both trade, on at least `least` days
+    -> mean correlation, 2.5% and 97.5% of it when the half-years are drawn again, pairs used, pairs left out"""
     on = np.isfinite(D); Z = np.where(on, D, 0.); u, f = np.unique(day, return_inverse=True); days = np.zeros((D.shape[1],) * 2, int)
     for k in range(len(u)): x = on[f == k].astype(float); days += (x.T @ x > 0)
     low = np.tril(np.ones_like(days, bool), -1); use = low & (days >= least); c = matrix(Z, on, np.ones(len(D))); use &= np.isfinite(c)
@@ -49,7 +49,7 @@ def selftest():
     blk = [alike(np.repeat(np.random.default_rng(s).normal(size=(200, 2)), 10, 0), np.arange(2000) // 10, np.arange(2000) // 50, draws=100)[:3] for s in range(60)]; add("days are drawn whole", 50 <= sum(a < 0 < b for _, a, b in blk) <= 60)
     def slow(s, by, n=2100, k=4):
         g = np.random.default_rng(s); w = [np.sign(np.cumprod(np.where(g.random(n) < 1 / 80, -1, 1))) for _ in "ab"]; x = np.repeat(g.normal(size=n), k) + .3 * g.normal(size=n * k); return alike(np.stack([np.repeat(v, k) * x for v in w], 1), np.arange(n * k) // k, np.arange(n * k) // k // by, draws=100)[:3]
-    hit = {by: sum(a < 0 < b for _, a, b in (slow(s, by) for s in range(60))) for by in (1, 21)}; print("   signals whose agreement fades over about 20 days: limits hold zero, days drawn", hit[1], "months drawn", hit[21], "of 60"); add("months hold zero where days do not", hit[21] >= 48 and hit[1] <= 40)
+    hit = {by: sum(a < 0 < b for _, a, b in (slow(s, by) for s in range(60))) for by in (1, 126)}; print("   signals whose agreement fades over about 20 days: limits hold zero, days drawn", hit[1], "half-years drawn", hit[126], "of 60"); add("half-years hold zero where days do not", hit[126] >= 48 and hit[1] <= 40)
     a = np.array([1., np.nan, 2.]); b = np.array([-1., 5., np.nan]); add("side", side(a, b) is b and side(b, a) is b and side(a, np.full(3, np.nan)) is a)
     print("TOGETHER", "PASS" if all(ok) else "FAIL", sum(ok), "of", len(ok)); return int(not all(ok))
 
