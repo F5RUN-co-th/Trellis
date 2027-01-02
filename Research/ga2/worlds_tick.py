@@ -52,7 +52,7 @@ def parts(cell, rows):
             for kind in kinds:
                 k = WAYS[cell][kind][0]; G = {}
                 for r in rows:
-                    if r["kind"] == kind and r["hold"] == str(h): s = r["seed"]; c = (drawn(s)[:1] if k == "o" else drawn(s)) if cell == "E1" else np.random.default_rng([s, 9]).choice(3, 2, replace=False).tolist() if k == "f" else np.sort(W.columns(s, k, 8)).tolist(); G.setdefault(tuple(c), []).append(r)
+                    if r["kind"] == kind and r["hold"] == str(h): s = r["seed"]; c = (drawn(s)[:1] if k == "o" else drawn(s)) if cell == "E1" else (np.random.default_rng([s, 9]).choice(3, 2, replace=False) + [0, 3]).tolist() if k == "f" else np.sort(W.columns(s, k, 8)).tolist(); G.setdefault(tuple(c), []).append(r)
                 for c, x in sorted(G.items()):
                     clean = [r[m] for r in x if r["fewer"] < W.MIXED]; text = f"{cell} {m} {h} {kind} {'+'.join(map(str, c))}: {sum(r[m]['t'] > W.LINE for r in x)} of {len(x)} · clean {len(clean)} · "
                     if len(clean) < W.FEW: out.append(text + "cannot say, too few clean worlds"); continue
@@ -134,6 +134,7 @@ def selftest(part, path=None):
         E = even(); ok("pairs: ten worlds each, none of the judged seeds", len(set(E)) == 60 and min(E) >= 5300 and sorted(__import__("collections").Counter(map(drawn, E)).values()) == [10] * 6)
         v = lambda s, k, h, t, mean: dict(seed=s, kind=k, hold=h, fewer=.2 if drawn(s) == (1, 4) and k[0] == "o" and s % 2 else 0., tree=dict(t=t, mean=mean)); R = [v(s, k, h, 7. if drawn(s)[0] < 2 else 4., .15) for s in E for k in WAYS["E1"] if k != "none" for h in ("15", "60")]; x = parts("E1", R).split("\n"); g = lambda n: next(l for l in x if l.startswith("E1 tree 15 " + n))
         ok("parts: t 7 and a mean of .15 are seen at .04 and not at .08", g("oe_.30 0+3").endswith("0+3: 10 of 10 · clean 10 · seen up to cost, by r: 1.0 0.05, 0.9 0.04, 0.8 0.03, 0.7 0.02, 0.6 0.00, 0.5 0.00, 0.4 never")); ok("parts: below the line before cost", "0 of 10" in g("oe_.30 2+4") and g("oe_.30 2+4").count("never") == 7); ok("parts: too few clean worlds", "cannot say" in g("oe_.30 1+4")); ok("parts: every pair, every kind, both holding times", len(x) == 2 * (2 * 3 + 2 * 6))
+        C3 = [dict(seed=s, kind=k, hold=str(h), fewer=0., line=val(9.), tree=val(9.)) for s in SEEDS["C3"][1] for k in WAYS["C3"] if k != "none" for h in HOLDS["C3"]]; a, b = np.random.default_rng([4000, 9]).choice(3, 2, replace=False); X = np.arange(1., 9.)[None]; ok("parts C3: the names are the columns that turning() takes", C.turning(4000, X)[0].tolist() == [a + 1, b + 4] and f" f2_.30 {a}+{b + 3}:" in parts("C3", C3))
         for n, bad_rows in (("one missing", R[1:]), ("one twice", R + R[:1]), ("two sets", R + [dict(r, seed=5000) for r in R if r["seed"] == R[0]["seed"]])):
             try: parts("E1", bad_rows); ok("parts stops: " + n, False)
             except SystemExit: ok("parts stops: " + n, True)
