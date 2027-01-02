@@ -134,7 +134,7 @@ def held(desk, at, px, j, stop, slip, side):
 
 def retest(desk, dec, side, level, end, life=60, delay=0):
     """A1, all breaks of one side: entry at once against a limit at the level with the same stop price. Entered late: the level, the end of the order and the planned exit do not move
-    -> kept, at once (3 results), limit (3, zero without a fill), bar of the fill or -1, stop distance of both in price, bar out and stopped of the limit"""
+    -> kept, at once (3 results), limit (3, zero without a fill), bar of the fill or -1, stop distance of both in the price of that year (x PRICE / price for dollars), bar out and stopped of the limit"""
     i, j, why = desk.open(dec, end, delay); ok = why == 0; i, j, dec, level, end = i[ok], j[ok], dec[ok], level[ok], end[ok]; O = desk.P[0]; H = end - desk.t[i]; d = distance(desk.v[i], H) * O[i]; stop = O[i] - side * d; now = np.array(desk.both(i, j, plan=H)[side][:3])
     at, px, _, _ = desk.limit(dec + delay, level, 10 ** 7, dec + life - 1, end, side); at = np.where((side * (level - stop) > 0) & (at < j), at, -1); k = np.flatnonzero(at >= 0); late = np.zeros_like(now); x, st = np.full(len(i), -1), np.zeros(len(i), bool)
     if len(k): *z, x[k], st[k] = held(desk, at[k], px[k], j[k], stop[k], desk.slide(i[k], H[k]) * O[i[k]], side); late[:, k] = z
@@ -167,13 +167,13 @@ def touch(desk, i, ok, dec, up, lo, life=60, delay=0):
 
 
 def straddle(desk, dec, hold=60, delay=0):
-    """G2 results: with the side touched first (the worse one when one bar touches both), and against it from the next bar -> (event, 3 results, bar in, bar out, stopped) twice"""
-    i, ok, up, lo = levels(desk.t, desk.P, dec); at, buy, sell = touch(desk, i, ok, dec, up, lo, delay=delay); e = np.flatnonzero(at >= 0); a = at[e]; j = np.searchsorted(desk.t, desk.t[a] + hold); ok = (j < len(desk.t)) & (desk.v[a] > 0); e, a, j = e[ok], a[ok], j[ok]; best = None
+    """G2 results: with the side touched first (the worse one when one bar touches both), and against it from the next bar. Late: the orders are sent late; against it, the touch is found as if nothing were late and only the entry waits -> (event, 3 results, bar in, bar out, stopped) twice"""
+    i, go, up, lo = levels(desk.t, desk.P, dec); at, buy, sell = touch(desk, i, go, dec, up, lo, delay=delay); e = np.flatnonzero(at >= 0); a = at[e]; j = np.searchsorted(desk.t, desk.t[a] + hold); ok = (j < len(desk.t)) & (desk.v[a] > 0); e, a, j = e[ok], a[ok], j[ok]; best = None
     for s, px in ((1, buy[e]), (-1, sell[e])):
         slip = desk.slide(a, np.full(len(a), 3)) * desk.P[0][a]; p = np.where(np.isfinite(px), px + s * slip, desk.P[0][a]); d = distance(desk.v[a], hold) * p; r = [np.where(np.isfinite(px), x, np.inf if k < 3 else 0) for k, x in enumerate(held(desk, a, p, j, p - s * d, desk.slide(a, np.full(len(a), hold)) * p, s))]
         best = r if best is None else [np.where(r[1] < best[1], y, x) for x, y in zip(best, r)]
-    one = np.isfinite(buy[e]) != np.isfinite(sell[e]); way = np.where(np.isfinite(buy[e]), -1, 1); q = desk.t[a] + 1; i2, j2, why = desk.open(q, q + hold, delay); k = one & (why == 0); R = desk.both(i2[k], j2[k], plan=(q + hold - desk.t[i2])[k]); w = way[k]; fade = [np.where(w > 0, R[1][m], R[-1][m]) for m in range(5)]
-    return (e, np.array(best[:3]), a, best[3].astype(int), best[4].astype(bool)), (e[k], np.array(fade[:3]), i2[k], fade[3].astype(int), fade[4].astype(bool))
+    at, buy, sell = touch(desk, i, go, dec, up, lo) if delay else (at, buy, sell); f = np.flatnonzero((at >= 0) & (np.isfinite(buy) != np.isfinite(sell))); way = np.where(np.isfinite(buy[f]), -1, 1); q = desk.t[at[f]] + 1; i2, j2, why = desk.open(q, q + hold, delay); k = why == 0; R = desk.both(i2[k], j2[k], plan=(q + hold - desk.t[i2])[k]); w = way[k]; fade = [np.where(w > 0, R[1][m], R[-1][m]) for m in range(5)]
+    return (e, np.array(best[:3]), a, best[3].astype(int), best[4].astype(bool)), (f[k], np.array(fade[:3]), i2[k], fade[3].astype(int), fade[4].astype(bool))
 
 
 def waiting(desk, dec, side, life=14):

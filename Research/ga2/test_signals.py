@@ -46,6 +46,7 @@ def main():
         (e, r, i, j, st), (e2, r2, *_ ) = S.straddle(D, np.array([d * DAY + h * 60 for d in np.unique(t // DAY)[3:-1] for h in (2, 10, 15)])); t_(f"orders on both sides: {len(e)} trades, against {len(e2)}", len(e) > 20 and len(e2) <= len(e) and (j > i - 1).all() and np.isfinite(r).all())
         z = g.choice(np.arange(1500, len(t) - 400), 400, replace=False); jj = z + g.integers(1, 300, 400); px = P[0][z] * (1 + g.normal(0, 2e-4, 400)); far = g.uniform(3e-4, 4e-3, 400) * px; sl = g.uniform(0, .5, 400)
         for s in (1, -1): R = S.held(D, z, px, jj, px - s * far, sl, s); w = [slow(D, *x, s) for x in zip(z.tolist(), px.tolist(), jj.tolist(), (px - s * far).tolist(), sl.tolist())]; t_(f"result of a trade = bar by bar, {int(R[4].sum())} stopped of 400", np.allclose(R[1], [x[0] for x in w], atol=1e-9) and R[3].tolist() == [x[1] for x in w])
+        w = S.opens(np.arange(5600 * 1440, 5621 * 1440)); t_("market opens: three a day on 15 working days of three weeks, none on a weekend", len(w) == 45 and len({int(x) // 1440 % 7 for x in w}) == 5)
         V = S.votes(t, P, (2, 3, 5)); F = S.follow(D, V, lambda q: (q // DAY + 1) * DAY - 10); t_(f"trend: {len(V)} votes, {len(F)} trades, never two at once, never twice in one turn", len(F) > 2 and len(F) <= sum(a[1] != b[1] for a, b in zip(V, V[1:])) + 1 and all(a[2] != b[2] for a, b in zip(F, F[1:])) and all(a[1] <= b[0] for a, b in zip(F, F[1:])))
     print("TEST", "PASS" if all(ok) else "FAIL", sum(ok), "of", len(ok)); return not all(ok)
 

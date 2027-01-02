@@ -263,7 +263,7 @@ case("B2_monday", "B2", "ทะลุวันจันทร์ เมื่อ
 
 
 # ---------------------------------------------------------------- B3  แท่ง 01:00-23:59 พัก 60 นาที
-def b3(n, gap, drop=(), yamp=.1, ystart=None, ygaps=(), allgap=None):
+def b3(n, gap, drop=(), yamp=.1, ystart=None, ygaps=(), allgap=None, after=()):
     """วัน 0..n ทะลุวันที่ n ซึ่งเปิดห่าง gap · วันอื่นห่าง .1 .4 .9 สลับ (ค่ากลาง .4)"""
     def f():
         ds, parts = weekdays("2014-01-06", n + 1), []
@@ -271,7 +271,7 @@ def b3(n, gap, drop=(), yamp=.1, ystart=None, ygaps=(), allgap=None):
             if k in drop:
                 continue
             g = gap if k == n else (.1, .4, .9)[k % 3] if allgap is None else allgap
-            s = BREAK if k == n else osc(yamp if k == n - 1 else .1, "10:00")
+            s = list(after) + BREAK if k == n else osc(yamp if k == n - 1 else .1, "10:00")
             st = ystart if k == n and ystart else "01:00"
             parts.append(day(d, s, R, start=st, opens={st: 100 + g}, gaps=ygaps if k == n - 1 else ()))
         return join(*parts)
@@ -543,6 +543,8 @@ def b3old(n, gap):
     return f
 
 
+case("B3_wild_after", "B3", "ผันผวนวัดก่อนพัก: แปดแท่งแรกหลังพักแกว่งแรง ไม่เปลี่ยนคำตอบ",
+     b3(96, .6, after=osc(.9, "01:00", 8) + [("01:08", 100.0)]), [(at(W1[96], "09:01"), 1, True)])
 case("B3_old_hours_wide", "B3", "พักอยู่หลังเที่ยงคืน ช่องว่างวัดที่ 01:00 ไม่ใช่ 00:00", b3old(96, .6), [(at(W1[96], "09:01"), 1, True)])
 case("B3_old_hours_small", "B3", "พักอยู่หลังเที่ยงคืน ช่องว่างเล็ก", b3old(96, .3), [(at(W1[96], "09:01"), 1, False)])
 case("B3_old_hours_monday", "B3", "วันจันทร์ที่มีแท่งหลังเที่ยงคืน ยังเป็นวันแรกหลังสุดสัปดาห์ = ตัด", b3old(95, .6), [])

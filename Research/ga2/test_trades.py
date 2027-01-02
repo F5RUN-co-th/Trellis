@@ -1,6 +1,8 @@
 """test_trades.py : every trade of signals.py (A1 A2 G2 G3 G4, entered at once and 1 or 2 minutes late) against a walk bar by bar written from r29_rules.md and cells.py.
 The walk after se2_g.py of the second reviewer. Shared with the code under test: volatility, slip table, half costs of trades.Desk
-python test_trades.py          python test_trades.py wrong [k m]   one fault at a time in signals.py, each has to be seen"""
+python test_trades.py          python test_trades.py wrong [k m]   one fault at a time in signals.py, each has to be seen
+python test_trades.py many a b          worlds a to b-1, one line each, stops when a file `stop_many` lies next to it
+python test_trades.py size              every signal and A1 A2 G2 G3 G4 on 3.15 million random bars: seconds, memory, counts"""
 import os, sys, types
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -47,6 +49,20 @@ def waits(D, q, end, price, s):
         k += 1
 
 
+def hits(D, i, q, end, lev):
+    """stop orders at two levels from minute q until `end` -> bar, {side touched: mid price before slip}"""
+    k = max(i, int(np.searchsorted(D.t, q)))
+    while k < len(D.t) and D.t[k] < end:
+        got = {}
+        for s, y in lev.items():
+            h = D.path.hf[k]; o = D.P[0, k]; edge = D.P[1, k] if s > 0 else D.P[2, k]
+            if s * (o - y) + h >= -1e-9: got[s] = o
+            elif s * (edge - y) + h >= -1e-9: got[s] = y - s * h
+        if got: return k, got
+        k += 1
+    return -1, {}
+
+
 def same(a, b): return np.allclose(np.array(a, float), np.array(b, float), atol=1e-7)
 
 
@@ -64,30 +80,21 @@ def check(S, seeds=range(2), N=None):
                         if dead: bad += ["A kept"] * bool(ok[m] or ok2[m]); add("A no price", 1); continue
                         if not (ok[m] and ok2[m]): bad.append("A kept"); continue
                         R = far(D, i, e - t[i]); sl = slip(D, i, e - t[i]) * O[i]; stop = O[i] * (1 - s * R); a = trade(D, i, O[i], s, e, stop, sl); b = trade(D, i, O[i], s, e, stop, sl, O[i] * (1 + s * 1.5 * R)); f = waits(D, q + late, min(q + life - 1, e - 1), L, s) if s * (L - stop) > 0 else None; f = None if f and t[f[0]] >= e else f
-                        if not (same(now[:, n], a[0]) and same(hold[:, n], a[0])): bad.append("A at once")
+                        if not (same(now[:, n], a[0]) and same(hold[:, n], a[0]) and same(d0[n], R * O[i])): bad.append("A at once")
                         if not (same(goal[:, n], b[0]) and i2[n] == i and x2[n] == b[1] and st2[n] == (b[2] > 0)): bad.append("A2")
                         if f is None: bad += ["A1 none"] * bool(at[n] >= 0 or lim[:, n].any() or x[n] >= 0)
-                        else: r = trade(D, f[0], f[1], s, e, stop, sl); bad += ["A1"] * (not (at[n] == f[0] and same(lim[:, n], r[0]) and x[n] == r[1] and st[n] == (r[2] > 0)))
+                        else: r = trade(D, f[0], f[1], s, e, stop, sl); bad += ["A1"] * (not (at[n] == f[0] and same(lim[:, n], r[0]) and x[n] == r[1] and st[n] == (r[2] > 0) and same(d1[n], s * (f[1] - stop))))
                         add("A1 filled", f is not None); add("A1 not filled", f is None and s * (L - stop) > 0); add("A1 wrong side", s * (L - stop) <= 0); add("A2 goal", b[2] == 2); n += 1
                 if life < 60: continue
                 (e1, r1, a1, x1, s1), (e2, r2, a2, x2, s2) = S.straddle(D, q2, delay=late); A, F = {}, {}
                 for m, q in enumerate(q2.tolist()):
                     i = first(D, q)
                     if i is None: continue
-                    X = .5 * D.v[i] * 60 ** .5; lev = {1: O[i] * (1 + X), -1: O[i] * (1 - X)}; k = max(i, int(np.searchsorted(t, q + late))); got = {}
-                    while k < len(t) and t[k] < q + 60 and not got:
-                        for s, y in lev.items():
-                            h = D.path.hf[k]; edge = D.P[1, k] if s > 0 else D.P[2, k]
-                            if s * (O[k] - y) + h >= -1e-9: got[s] = O[k]
-                            elif s * (edge - y) + h >= -1e-9: got[s] = y - s * h
-                        k += 1
-                    if not got: continue
-                    k -= 1; z = []
+                    X = .5 * D.v[i] * 60 ** .5; lev = {1: O[i] * (1 + X), -1: O[i] * (1 - X)}; k, got = hits(D, i, q + late, q + 60, lev); k0, got0 = hits(D, i, q, q + 60, lev); z = []
                     for s, p in got.items(): p += s * slip(D, k, 3) * O[k]; z.append(trade(D, k, p, s, t[k] + 60, p * (1 - s * far(D, k, 60)), slip(D, k, 60) * p))
-                    if None in z: continue
-                    A[m] = (k, min(z, key=lambda y: y[0][1])); add("G2 both sides", len(z) == 2); add("G2", 1)
-                    if len(z) == 1:
-                        s = -next(iter(got)); q3 = int(t[k]) + 1; i = first(D, q3 + late); j = int(np.searchsorted(t, q3 + 60))
+                    if z and None not in z: A[m] = (k, min(z, key=lambda y: y[0][1])); add("G2 both sides", len(z) == 2); add("G2", 1)
+                    if len(got0) == 1:                                                                                       # against: the touch of the order that was not late, then in at the next minute + late, out 60 minutes after the next minute
+                        s = -next(iter(got0)); q3 = int(t[k0]) + 1; i = first(D, q3 + late); j = int(np.searchsorted(t, q3 + 60))
                         if i is not None and i < j < len(t): h = q3 + 60 - t[i]; F[m] = (i, trade(D, i, O[i], s, q3 + 60, O[i] * (1 - s * far(D, i, h)), slip(D, i, h) * O[i])); add("G2 against", 1)
                 for n, W, E, R, I, J, T in (("G2", A, e1, r1, a1, x1, s1), ("G2 against", F, e2, r2, a2, x2, s2)):
                     if sorted(W) != E.tolist() or not all(W[m][0] == I[c] and same(W[m][1][0], R[:, c]) and W[m][1][1] == J[c] and (W[m][1][2] > 0) == T[c] for c, m in enumerate(E.tolist())): bad.append(n)
@@ -110,11 +117,30 @@ def check(S, seeds=range(2), N=None):
 
 WRONG = [("H = end - desk.t[i]; d = d", "H = desk.t[j] - desk.t[i]; d = d"), ("H = end[ok] - desk.t[i]", "H = desk.t[j] - desk.t[i]"), ("now = np.array(desk.both(i, j, plan=H)", "now = np.array(desk.both(i, j)"), ("dec + delay, level, 10 ** 7, dec + life - 1", "dec + delay, level, 10 ** 7, dec + delay + life - 1"), ("dec + delay, level", "dec, level"), ("dec + life - 1, end, side); at = np", "dec + life, end, side); at = np"), ("(side * (level - stop) > 0) & ", ""), ("desk.slide(i[k], H[k]) * O[i[k]]", "0 * O[i[k]]"), ("stop = O[i] - side * d;", "stop = O[i] - 2 * side * d;"),
     ("ratio=1.5", "ratio=1.2"), ("target=ratio * distance(desk.v[i], H), plan=H)", "target=ratio * distance(desk.v[i], H), dist=distance(desk.v[i], H), plan=H)"), ("i, R[3], R[4] > 0", "i, j, R[4] > 0"), ("x[k], st[k] = held", "st[k], x[k] = held"), ("px + s * slip", "px - s * slip"), ("px + s * slip", "px"), ("j, p - s * d, desk", "j, p + s * d, desk"), ("d = distance(desk.v[a], hold)", "d = distance(desk.v[a], 2 * hold)"), ("desk.slide(a, np.full(len(a), hold)) * p", "desk.slide(a, np.full(len(a), 3)) * p"), ("desk.slide(a, np.full(len(a), 3))", "desk.slide(a, np.full(len(a), hold))"),
-    ("np.where(r[1] < best[1], y, x)", "np.where(r[1] > best[1], y, x)"), ("np.isfinite(buy[e]), -1, 1)", "np.isfinite(buy[e]), 1, -1)"), ("k = one & (why == 0)", "k = why == 0"), ("q = desk.t[a] + 1;", "q = desk.t[a];"), ("desk.open(q, q + hold, delay)", "desk.open(q + delay, q + delay + hold)"), (", plan=(q + hold - desk.t[i2])[k])", ")"), ("& (desk.t[k] >= dec + delay)", ""), ("touch(desk, i, ok, dec, up, lo, delay=delay)", "touch(desk, i, ok, dec + delay, up, lo)"),
+    ("np.where(r[1] < best[1], y, x)", "np.where(r[1] > best[1], y, x)"), ("np.isfinite(buy[f]), -1, 1)", "np.isfinite(buy[f]), 1, -1)"), (" & (np.isfinite(buy) != np.isfinite(sell)))", ")"), ("touch(desk, i, go, dec, up, lo) if delay else (at, buy, sell)", "(at, buy, sell)"), ("return ok, now, late, at, d,", "return ok, now, late, at, 2 * d,"), ("side * (px - stop), np.nan)", "side * (O[i] - stop), np.nan)"), ("q = desk.t[at[f]] + 1;", "q = desk.t[at[f]];"), ("desk.open(q, q + hold, delay)", "desk.open(q + delay, q + delay + hold)"), (", plan=(q + hold - desk.t[i2])[k])", ")"), ("& (desk.t[k] >= dec + delay)", ""), ("touch(desk, i, go, dec, up, lo, delay=delay)", "touch(desk, i, go, dec + delay, up, lo)"),
     ("np.array([q + delay])", "np.array([q])"), ("j = n - 1 if z is None", "j = n - 2 if z is None"), (", plan=plan)[s]", ")[s]"), (", plan=plan)[s]", ", plan=plan)[-s]"), ("turn = [k for k in range(len(V)) if not k or V[k][1] != V[k - 1][1]]", "turn = list(range(len(V)))"), ("O[k] + side * hf[k]); return", "O[k]); return"), ("enter(desk.t, dec + life)", "enter(desk.t, dec + life + 1)"), ("q + life - 1, q + 10 ** 7", "q + life, q + 10 ** 7"), ("np.maximum(d - hf[x], 0) - slip", "np.maximum(d - hf[x], 0)"), ("O[x] - stop) <= hf[x])", "O[x] - stop) <= 0)")]
 
 
+def many(a, b):
+    bad = 0
+    for k in range(a, b):
+        if os.path.exists(os.path.join(HERE, "stop_many")): print("STOPPED at", k); return True
+        N = {}; x = check(S0, range(k, k + 1), N); bad += bool(x); print(k, "ok" if not x else "FAIL", N, sorted({*x}), flush=True)
+    print("MANY", "PASS" if not bad else "FAIL", b - a - bad, "of", b - a); return bool(bad)
+
+
+def size():
+    import time
+    z = time.time(); say = lambda *x: print(f"[{time.time() - z:6.0f}s]", *x, "| peak MB", next((int(l.split()[1]) // 1024 for l in open("/proc/self/status") if l.startswith("VmHWM")), 0), flush=True)
+    t, P, sp = prices(7, 2300); say("bars", len(t), "days", len(np.unique(t // DAY))); S = S0; B = S.breaks(t, P); say("breaks", len(B)); say("C1", len(S.structure(t, P))); say("C2", len(S.waves(t, P))); say("B1-B5", {k: (len(v), sum(x[2] for x in v)) for k, v in S.split(t, P, B).items()}); say("B6", len(S.back(t, P)))
+    D = Desk(t, P, sp, np.full(24, .36)); say("desk"); dec, side, lv = (np.array([f(b) for b in B]) for f in (lambda b: t[b[0]] + 1, lambda b: b[1], lambda b: b[2])); end = cap(dec)
+    for s in (1, -1): w = side == s; say("A1", s, int((S.retest(D, dec[w], s, lv[w], end[w])[3] >= 0).sum())); say("A2", s, int(S.target(D, dec[w], s, end[w])[0].sum()))
+    a, b = S.straddle(D, S.opens(t)); say("G2", len(a[0]), len(b[0])); V = S.votes(t, P, (21, 63, 252)); say("G3 votes", len(V), "trades", len(S.follow(D, V, cap))); q = np.arange(t[1500] // 15 * 15 + 15, t[-50], 15); say("G4", *[int(S.waiting(D, q, s)[2].sum()) for s in (1, -1)]); print("SIZE PASS"); return False
+
+
 def main():
+    if sys.argv[1:2] == ["many"]: return many(int(sys.argv[2]), int(sys.argv[3]))
+    if sys.argv[1:2] == ["size"]: return size()
     N = {}; bad = check(S0, range(3), N); print("TRADES", "PASS" if not bad else "FAIL", N, sorted({*bad}), flush=True); ok = not bad and all(N.get(k, 0) >= 5 for k in ("A1 filled", "A1 not filled", "A1 wrong side", "A2 goal", "A no price", "G2", "G2 both sides", "G2 against", "G3", "G3 stopped", "G4"))
     if not ok or sys.argv[1:2] != ["wrong"]: return not ok
     a, b = (int(x) for x in sys.argv[2:4]) if len(sys.argv) > 2 else (0, 1); src = open(S0.__file__, encoding="utf-8").read(); miss = 0; todo = WRONG[a::b]
