@@ -27,13 +27,12 @@ def gaps(t, a, f, table):
     return (f - a) / 2, K.half(t, times(np.where(f > 0, f, used)) - times(used), table, .39)
 
 
-def redo(O, half, move, more, i, x, side, gross, net, far, inside, moved):
-    """i x = bars of entry and exit · far = stop distance in dollars · inside = entered within the minute (rows 259, 285) · moved = the system may move a stop
+def redo(O, half, move, more, i, x, side, gross, net, far, inside):
+    """i x = bars of entry and exit · far = stop distance in dollars · inside = entered within the minute (rows 259, 285)
     → change of the entry (price, cost), change of the exit (price, cost), exit at the open of a minute?"""
     at_open = np.abs(side * (O[x] - O[i]) / O[i] * K.PRICE - gross) <= TOL; at_open = np.where(inside, net > -far + TOL, at_open); z = at_open & ~inside
     if (bad := z & (np.abs(gross - net - half[i] - half[x]) > TOL)).any(): stop(f"{bad.sum()} trades have another cost than these bars and this table give")
     into = np.where(inside, 0., -side * move[i] / O[i] * K.PRICE), np.where(inside, 0., -more[i]); out = np.where(at_open, side * move[x] / O[i] * K.PRICE, 0.), np.where(at_open, -more[x], 0.)
-    if moved: keep = ~(inside & (out[0] + out[1] > 0)); out = out[0] * keep, out[1] * keep            # a moved stop may look like the open of a minute: take the worse of the two
     if not all(np.isfinite(v).all() for v in (*into, *out)): stop("a trade has no first tick")
     return into, out, at_open
 
@@ -55,7 +54,9 @@ def evening(t, zone="America/New_York"):
 
 
 def width(m1, src, out):
-    t, P, _, a = K.load(m1, YEARS); yr = np.asarray(t, "M8[m]").astype("M8[Y]").astype(int) + 1970; f = np.full(len(t), np.nan); os.makedirs(out); L = []
+    """one year at a time: the loader keeps every row as a list first"""
+    if hasattr(sys.stdout, "reconfigure"): sys.stdout.reconfigure(encoding="utf-8")
+    Z = [K.load(m1, [y]) for y in YEARS]; t, P, _, a = (np.concatenate([z[k] for z in Z], -1) for k in range(4)); del Z; yr = np.asarray(t, "M8[m]").astype("M8[Y]").astype(int) + 1970; f = np.full(len(t), np.nan); os.makedirs(out); L = []
     for y in YEARS:
         z = np.load(os.path.join(src, f"ask_{y}.npz")); k = yr == y; j = np.searchsorted(z["t"], t[k]); j = np.minimum(j, len(z["t"]) - 1)
         if not (z["t"][j] == t[k]).all(): stop(f"{y}: a bar has no tick")
@@ -106,7 +107,7 @@ def listed(out, m1, folder, cost=None):
     names = [n for n, _ in P.listing(out, m1, cost)]; home = G.home(out, BASE); T = {f"สูตรเดี่ยว {r['name']} {r['way']}": r for r in G.table_of(home)}; S = json.load(open(os.path.join(home, "systems.json"), encoding="utf-8"))["systems"]
     t, B, _, a = K.load(m1); f = first(folder, t); table = hours(); half = K.half(t, K.times(t, a)[0], table, .39); move, more = gaps(t, a, f, table); wide = evening(t); print(f"\n[{j['field']}] กำไรเมื่อใช้ spread ของ tick แรกของนาทีทั้งตอนเข้าและออก (ลำดับเดียวกับรายชื่อ · ระดับต้นทุนเดียวกับผลหลัก)")
     for k, n in enumerate(names, 1):
-        r = T.get(n); x = None if r else S[n.split(" ")[1]]; i, e, side, g, net, far, ins = saved(home, n, r, x, t); I, X, o = redo(B[0], half, move, more, i, e, side, g, net, far, ins, n.startswith("ระบบ S")); print(f"{k}. " + "\n".join(story(n, t, i, e, far, net, float((r or x)["lo39"]), I, X, o, ins, wide)[0]), flush=True)
+        r = T.get(n); x = None if r else S[n.split(" ")[1]]; i, e, side, g, net, far, ins = saved(home, n, r, x, t); I, X, o = redo(B[0], half, move, more, i, e, side, g, net, far, ins); print(f"{k}. " + "\n".join(story(n, t, i, e, far, net, float((r or x)["lo39"]), I, X, o, ins, wide)[0]), flush=True)
     return 0
 
 
@@ -118,7 +119,7 @@ def rehearse(out, m1):
     home = G.home(out, BASE); t, _, _, a = K.load(m1); O = run29.path(len(t), *j["fake"])[0]; table = hours(); half = K.half(t, K.times(t, a)[0], table, .39); S = json.load(open(os.path.join(home, "systems.json"), encoding="utf-8"))["systems"]; n = bad = 0; seen = {}
     zero = gaps(t, a, a.copy(), table); twice = gaps(t, a, 2 * a, table); names = [(f"ระบบ {k}", None, x) for k, x in S.items() if x.get("n")] + [(f"สูตรเดี่ยว {r['name']} {r['way']}", r, None) for r in G.table_of(home) if os.path.exists(os.path.join(home, "keep", f"{r['id']}_{r['way']}_39", "trades.csv"))]
     for name, r, x in names:
-        i, e, side, g, net, far, ins = saved(home, name, r, x, t); moved = name.startswith("ระบบ S"); I, X, o = redo(O, half, *zero, i, e, side, g, net, far, ins, moved); same = (sum(I) + sum(X) == 0).all(); I, X, o = redo(O, half, *twice, i, e, side, g, net, far, ins, moved); n += 1; bad += not same
+        i, e, side, g, net, far, ins = saved(home, name, r, x, t); I, X, o = redo(O, half, *zero, i, e, side, g, net, far, ins); same = (sum(I) + sum(X) == 0).all(); I, X, o = redo(O, half, *twice, i, e, side, g, net, far, ins); n += 1; bad += not same
         if r is None or ins.any(): print(f"{name}: ไม้ {len(net):,} ออกที่ราคาเปิด {o.sum():,} เข้ากลางนาที {ins.sum():,} · spread เท่าเดิม = กำไรเท่าเดิม {'ใช่' if same else 'ไม่ใช่'}")
     print(f"TRY [{j['field']}] อ่านได้ {n} ตัว ต้นทุนตรงกับแท่งทุกตัว · กำไรเปลี่ยนเมื่อ spread เท่าเดิม {bad} ตัว", "FAIL" if bad or not n else "PASS"); return bad > 0 or not n
 
@@ -126,9 +127,9 @@ def rehearse(out, m1):
 # ---------- self-test ----------
 WRONG = {"side": ("-side * move[i] / O[i]", "side * move[i] / O[i]"), "mean for first": ("return (f - a) / 2, K.half(", "f = a; return (f - a) / 2, K.half("), "cost twice": ("-more[x], 0.)", "-2 * more[x], 0.)"), "next bar": ("out = np.where(at_open, side * move[x]", "x = x + 1; out = np.where(at_open, side * move[x]"),
          "exit inside the minute counted": ("np.where(at_open, -more[x], 0.)", "-more[x]"), "entry of row 285 counted": ("np.where(inside, 0., -more[i])", "-more[i]"), "machine fractions of the spread kept": ("f[k] = v / 1000", "f[k] = z[\"ao\"][j] - z[\"bo\"][j]"), "no floor": ("np.maximum(x / med, 1.)", "x / med * 1."), "usual spread of the first ticks": ("times(np.where(f > 0, f, used)) - times(used)", "K.times(t, f)[0] - times(used)"),
-         "exit divided by its own price": ("side * move[x] / O[i]", "side * move[x] / O[x]"), "moved stop taken as the open": ("    if moved: keep", "    if False: keep"), "stop of an inside entry missed": ("net > -far + TOL", "net > -1e9"), "other cost not seen": ("half[x]) > TOL)", "half[x]) > 1e9)"),
+         "exit divided by its own price": ("side * move[x] / O[i]", "side * move[x] / O[x]"), "stop of an inside entry missed": ("net > -far + TOL", "net > -1e9"), "other cost not seen": ("half[x]) > TOL)", "half[x]) > 1e9)"),
          "unknown entry called good": ("if 2 * inside.sum() > n: said", "if False: said"), "missing tick passes": ("if not all(np.isfinite(v)", "if False and not all(np.isfinite(v)"), "another opening bid passes": ("> .0051).any(): stop(", "> 1e9).any(): stop("), "a bar without a tick passes": ("if not (z[\"t\"][j] == t[k]).all()", "if False"), "other bars pass": ("if v[0] != f\"{y} {k.sum()} {stamp(t[k])}\" or", "if"), "another price passes": ("if (num(\"price\") != round(K.PRICE, 6)).any()", "if False"),
-         "files of other trades pass": ('if len(z) != n or (col("นาทีเข้า") != ent).any() or (col("ฝั่ง") != side).any() or', "if False and"), "count not compared": ("if len(q) != n:", "if False:"), "order of the steps": ("if not os.path.exists(done)", "if False"), "simulated price accepted": ("if j[\"fake\"] is not None: stop(\"simulated", "if False: stop(\"simulated")}
+         "files of other trades pass": ('if len(z) != n or (col("นาทีเข้า") != ent).any() or (col("ฝั่ง") != side).any() or', "if False and"), "count not compared": ("if len(q) != n:", "if False:"), "bars of another list of names": ("r = T.get(n); x = None", "r = T.get(names[0]); x = None"), "order of the steps": ("if not os.path.exists(done)", "if False"), "simulated price accepted": ("if j[\"fake\"] is not None: stop(\"simulated", "if False: stop(\"simulated")}
 
 
 def selftest():
@@ -139,13 +140,13 @@ def selftest():
     D = np.arange(int(np.datetime64("2012-03-05", "D").astype(int)), int(np.datetime64("2012-05-12", "D").astype(int))); D = D[(D + 3) % 7 < 5]; t = (D[:, None] * 1440 + np.arange(60, 1380)).ravel(); n = len(t); a = np.round(.4 * np.exp(g.normal(0, .25, n)), 2); c = 1500 * np.exp(np.cumsum(g.normal(0, 3e-4, n))); O = np.r_[c[0], c[:-1]]; P = np.stack([O, np.maximum(O, c) * (1 + 1e-4), np.minimum(O, c) * (1 - 1e-4), c])
     half = K.half(t, K.times(t, a)[0], table, .39); W = K.Paths(t, P, half); i = np.arange(40000, n - 700, 97); j = i + g.integers(1, 600, len(i)); f = np.round(a * np.exp(g.normal(.2, .5, n)), 2); f[t % 1440 == 65] *= 3; f[::1000] = 0; med = middle(t, a)[0]
     for side in (1, -1):
-        d = np.where(np.arange(len(i)) % 3 == 0, np.inf, .002); net, gross, x, st = W.result(i, j, d, side, 1e-5); far = np.where(np.isfinite(d), d, .01) * K.PRICE; no = np.zeros(len(i), bool); go = lambda f, ins=no, moved=False, net=net, gross=gross, side=side, x=x, far=far: redo(O, half, *gaps(t, a, f, table), i, x, np.full(len(i), side), gross, net, far, ins, moved)
+        d = np.where(np.arange(len(i)) % 3 == 0, np.inf, .002); net, gross, x, st = W.result(i, j, d, side, 1e-5); far = np.where(np.isfinite(d), d, .01) * K.PRICE; no = np.zeros(len(i), bool); go = lambda f, ins=no, net=net, gross=gross, side=side, x=x, far=far: redo(O, half, *gaps(t, a, f, table), i, x, np.full(len(i), side), gross, net, far, ins)
         I, X, o = go(a.copy()); ok(f"{side:+d}: the same spread changes nothing", near(sum(I) + sum(X), 0, 0)); I, X, o = go(f); ok(f"{side:+d}: exits at the open and within the minute both occur", 50 < o.sum() < len(o) - 50 and not (o & st).all() and o[~st].all())
         h2 = half * 0 + np.maximum(table[t // 60 % 24], .39) / 2 * np.where(np.isfinite(med), np.maximum(np.where(f > 0, f, a) / med, 1), 1); bid = O - a / 2; e1, e2 = bid[i] + f[i] / 2, bid[x] + f[x] / 2; want = side * (e2 - e1) / O[i] * K.PRICE - h2[i] - h2[x]
         ok(f"{side:+d}: exits at the open equal the trade made again at the first ticks", near((net + sum(I) + sum(X))[o], want[o], 1e-8)); ok(f"{side:+d}: a stop within the minute keeps its exit, the entry pays", near((sum(I) + sum(X))[~o], (-side * (f[i] - a[i]) / 2 / O[i] * K.PRICE - h2[i] + half[i])[~o]) and near(sum(X)[~o], 0, 0))
         Q = P + (f - a) / 2; n2, _, x2, s2 = K.Paths(t, Q, h2).result(i, j, np.full(len(i), np.inf), side); k = o & ~st; room = np.abs((gross + I[0] + X[0]) * (f[i] - a[i]) / 2 / O[i]) * 1.01 + 1e-9; ok(f"{side:+d}: the same as market.Paths on the moved prices", k.sum() > 50 and (np.abs(n2 - net - sum(I) - sum(X))[k] <= room[k]).all())
         ins = np.arange(len(i)) % 2 == 0; I, X, o = go(f, ins); ok(f"{side:+d}: an entry within the minute is not counted, its exit in time is", near((I[0] + I[1])[ins], 0, 0) and (X[1][ins & o] != 0).any() and (np.abs(sum(X)[ins & (net <= -far)]) == 0).all() and (ins & (net <= -far)).any())
-        I, M, o = go(f, ins, True); ok(f"{side:+d}: with moved stops the worse of the two is taken", near(sum(M)[ins], np.minimum(sum(X)[ins], 0)) and near(sum(M)[~ins], sum(X)[~ins])); ok(f"{side:+d}: another cost stops", halts(lambda: go(f, net=net - .01), "another cost")); nan = f.copy(); nan[i[7]] = np.nan; ok(f"{side:+d}: a missing tick stops", halts(lambda: go(nan), "no first tick"))
+        ok(f"{side:+d}: another cost stops", halts(lambda: go(f, net=net - .01), "another cost")); nan = f.copy(); nan[i[7]] = np.nan; ok(f"{side:+d}: a missing tick stops", halts(lambda: go(nan), "no first tick"))
     k = t % 1440 == 65; m = gaps(t, a, f, table)[1]; ok("a first tick that is wide every day at the same minute costs more", m[k & np.isfinite(med)].mean() > .5 * table[1] / 2); i9 = np.array([40000, 41000]); one = np.ones(2); S = lambda inside, net: story("ก", t, i9, i9 + 5, one, net, 0., (one * -.1, one * -.1), (one * 0, one * -.1), one > 0, inside, evening(t))
     L, new, said = S(one < 0, one * .5); ok("the average and the answer", near(new, .2) and said == "กำไรเฉลี่ยยังมากกว่าศูนย์"); ok("no profit left is said", "ไม่เกินศูนย์" in S(one < 0, one * .2)[2]); ok("an entry that is not known is never called good", "ขาเข้ายังไม่รู้" in S(one > 0, one * .5)[2] and "ยังมากกว่า" not in S(one > 0, one * .5)[2])
     ok("18:05 in New York is 01:05 on the server, 00:05 in the weeks between the two clock changes", np.isin([int(np.datetime64(x, "m").astype(np.int64)) for x in ("2012-03-07T01:05", "2012-03-14T00:05", "2012-04-04T01:05")], evening(t)).all()); ok("which cells enter within the minute", [within(x) for x in ("285 · ก", "285 · ก · เข้านาทีถัดไป", "259 · คำสั่งรอ: ก", "45 · ก")] == [True, False, True, False])
@@ -164,7 +165,16 @@ def selftest():
             for k in ("B_39", "c1_ตาม_39"): csv.writer(h := open(os.path.join(home, "keep", k, "trades.csv"), "w", encoding="utf-8", newline="")).writerows([["entry", "exit", "side", "pnl", "worst", "cost", "stop", "price", "lot"], *[[iso(t[p]), iso(max(t[q], t[p] + 1)), 1, f"{u:.6f}", 9, f"{w - u:.6f}", 8.264954, f"{price:.6f}", .01] for p, q, u, w in zip(i, x, net, gross)][less:]]); h.close()
             csv.writer(h := open(os.path.join(home, "trades.csv"), "w", encoding="utf-8-sig", newline="")).writerows([["ที่มา", "ระบบ", "นาทีเข้า", "นาทีออก", "ฝั่ง", "ก่อนต้นทุน", "สุทธิ 0.39", "สุทธิ 0.28", "ช่อง"], *[["x", "B", t[p], t[q], 1, w + shift, u + shift, 0, c] for p, q, u, w, c in zip(i, x, net, gross, cell)]]); h.close()
         files(); one = dict(id="c1", way="ตาม", name="45 · ก", n=len(i)); B, C = saved(home, "ระบบ B", None, dict(n=len(i)), t), saved(home, "สูตรเดี่ยว 45 · ก ตาม", one, None, t); ok("a system comes back from its two files", (B[0] == i).all() and (B[1] == x).all() and near(B[3], gross) and near(B[4], net) and B[6].sum() == sum(c[:3] == "285" for c in cell)); ok("a single formula comes back", (C[0] == i).all() and near(C[4], net, 1e-6) and not C[6].any())
-        I, X, o = redo(O, half, *gaps(t, a, f, table), C[0], C[1], *C[2:], False); I2, X2, o2 = redo(O, half, *gaps(t, a, f, table), i, x, np.ones(len(i)), gross, net, C[5], C[6], False); ok("six decimals do not change a trade", (o == o2).all() and near(sum(I) + sum(X), sum(I2) + sum(X2)))
+        I, X, o = redo(O, half, *gaps(t, a, f, table), C[0], C[1], *C[2:]); I2, X2, o2 = redo(O, half, *gaps(t, a, f, table), i, x, np.ones(len(i)), gross, net, C[5], C[6]); ok("six decimals do not change a trade", (o == o2).all() and near(sum(I) + sum(X), sum(I2) + sum(X2)))
+        try: import ga1_open as G, pick_note as N
+        except ImportError: pass                                                               # said below
+        else:                                                                                  # the whole command of the opening day, with bars of 2011 that have no first tick
+            for y in range(2011, 2021): open(os.path.join(m1, f"XAUUSD_M1_{y}.csv"), "a").write("".join(f"2011.12.30\t10:{q:02d}:00\t1500\t1501\t1499\t1500\t9\t0\t40\n" for q in range(30)) if y == 2011 else "")
+            put(f"2012 {n} {stamp(t)}", v); os.makedirs(os.path.join(T, "ga1_after")); open(os.path.join(T, "ga1_after", "second.ok"), "w").close(); json.dump(dict(systems=dict(B=dict(n=len(i), lo39=.1))), open(os.path.join(home, "systems.json"), "w"))
+            old = G.started, G.home, G.table_of, N.reviewed, N.listing; G.started, G.home, G.table_of, N.reviewed, N.listing = lambda o: dict(fake=None, field="x"), lambda o, b: home, lambda h: [dict(one, lo39="0.2")], lambda j: None, lambda *a: [("สูตรเดี่ยว 45 · ก ตาม", 1), ("ระบบ B", 1)]; h = io.StringIO(); YEARS = (2012,)
+            with contextlib.redirect_stdout(h): code = listed(os.path.join(T, "ga1_gold"), m1, T)
+            G.started, G.home, G.table_of, N.reviewed, N.listing = old; YEARS = keep; q = h.getvalue().strip().split("\n"); u, w_ = net.mean(), sum(redo(O, half, *gaps(t, a, f, table), *B)[0]) + sum(redo(O, half, *gaps(t, a, f, table), *B)[1])
+            ok("the whole command: names in the order of the list, each with its own new profit", code == 0 and len(q) == 7 and q[1].startswith("1. สูตรเดี่ยว 45 · ก ตาม:") and f"จาก ${u:+.3f} เป็น ${u + (sum(I) + sum(X)).mean():+.3f} · ขอบล่างเดิม $+0.200" in q[1] and q[4].startswith("2. ระบบ B:") and f"เป็น ${u + w_.mean():+.3f} · ขอบล่างเดิม $+0.100" in q[4] and f"เข้ากลางนาทีซึ่งขาเข้ายังไม่ได้คิด {B[6].sum():,}" in q[6])
         get = lambda: saved(home, "ระบบ B", None, dict(n=len(i)), t); files(price=4000); ok("another gold price stops", halts(get, "another gold price")); files(shift=.01); ok("files of two runs stop", halts(get, "not the same trades")); files(less=1); ok("a missing trade stops", halts(get, "in the record"))
     try: import ga1_open as G, pick_note as N
     except ImportError as e: print("skip the order of the steps:", e); bad.append("import")
