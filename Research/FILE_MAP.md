@@ -86,7 +86,7 @@
 | fade | fade_dataset.py — TRELLIS-010 v3 Step 2 · EdgeDistribution + mirror-fade kill-test |  | `Scripts/fade*` (1) | 0003 | 18, 121 |
 | fair | รื้อคำตัดสินที่อาจไม่ยุติธรรม (เริ่ม 27 ธ.ค. 2026 23:57 · วินสั่ง) |  | `Research/need_accuracy/fair*` (1) |  | 269 |
 | file | Which files belong to which piece of research: writes Research/FILE_MAP.md from the files of the repo (new ones too, ignored ones not). |  | `Scripts/file*` (1) |  |  |
-| ga2 | D4: สัญญาณเตือนไวแค่ไหน (ตัวเลขสุ่ม ไม่ใช่ทองจริง) |  | `Research/ga2/` (17) |  |  |
+| ga2 | D4: สัญญาณเตือนไวแค่ไหน (ตัวเลขสุ่ม ไม่ใช่ทองจริง) |  | `Research/ga2/` (19) |  |  |
 | gate | ด่านกระดาษ §4: C แบบถือสั้น (สวนการเคลื่อนตั้งแต่เปิดวัน ช่วง 02–05 server) |  | `Research/need_accuracy/gate*` (14)<br>`Scripts/gate*` (3) | 0007, 0008 | 33, 34, 35, 36, 87, 174, 183, 189, 190, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 224, 225, 226, 227, 228 |
 | gate1 | gate1_mi_ceiling.py — TRELLIS-010 v3 · Gate B step-1 = MI-CEILING (v2 · Engineer-FAIL-fixed) |  | `Scripts/gate1*` (1) | 0007 | 33, 34, 35, 87 |
 | gate2 | gate2_population.py — TRELLIS-010 v3 · (2) POPULATION constraint test |  | `Scripts/gate2*` (1) | 0007 | 33, 34, 35, 87 |
@@ -183,7 +183,7 @@
 | `Include/` | 4 | .gitkeep, TrellisDiag.mqh, TrellisQuant.mqh, TrellisRisk.mqh |
 | `Issue/` | 8 | .gitkeep, HEADLESS_TESTER_PROMPT_FOR_CHATGPT.md, ISSUE_2026-07-03_eod_overnight_data_holes.md, ISSUE_2026-07-08_v4exit_walk_duplicate.md, ISSUE_2026-10-26_host19_erfx_guard.md, ISSUE_2026-12-25_goal_profit_gate.md, ISSUE_2026-12-25_short_stop_annotations.md, ISSUE_2026-12-25_short_stop_ask.md |
 | `Plan/` | 20 | TRELLIS-001_design_doctrine.md, TRELLIS-002_expectancy_sim_plan.md, TRELLIS-003_EA_implementation_plan.md, TRELLIS-004_quant_edge_upgrade.md, TRELLIS-005_adaptive_win_engine.md, TRELLIS-006_positive_skew_breakout.md, TRELLIS-007_smart_exit_grid.md, TRELLIS-009_dual_asian_breakout.md, TRELLIS-010_AD4_freeze_commit_plan.md, TRELLIS-010_ARCHIVE_prereframe.md, TRELLIS-010_LEDGER.md, TRELLIS-010_brain_research_workflow.md, TRELLIS-010_continuous_tracker.md, TRELLIS-010_file_layout_plan.md, TRELLIS-010_goal_plan.md, TRELLIS-010_goal_system.md, TRELLIS-010_host19_supervisor.md, TRELLIS-010_process_fix.md, TRELLIS-010_stage_d_implementation.md, TRELLIS-010_v3_offensive_reframe.md |
-| `Plan/TRELLIS-010_tracker/` | 73 |  |
+| `Plan/TRELLIS-010_tracker/` | 74 |  |
 | `Plan/done/` | 1 | _TEMP_TRACEABILITY_PLAN.md |
 | `Plan/reviews/` | 16 | BD-1.json, DB-1.json, FL-1.json, GT-1.json, IN-1.json, IN-2.json, JT-1.json, LG-1.json, MA-1.json, MS-1.json, RR-1.json, SD-1.json, SV-1.json, TK-1.json, TM-1.json, XA-1.json |
 | `Research/` | 11 | .gitkeep, GRID_MARTINGALE_INDUSTRY_RESEARCH.md, RESEARCH_REGISTER.md, RESEARCH_REGISTER_web.md, STAGE_B_HARVEST.md, layer0_meanrev_result.json, layer0_selftest.json, layer1_null_result.json, layer2_quick.json, layer2_result.json, layer2b_bar_null.json |
