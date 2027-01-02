@@ -20,6 +20,15 @@ def every(t, P):
     B = S.breaks(t, P); q, X = S.waves(t, P); return {"A": [(int(t[b[0]]) + 1, b[1], float(b[2])) for b in B], "C1": S.structure(t, P), "C2": [(int(a), *np.round(x, 9)) for a, x in zip(q, X)], "B6": S.back(t, P, B), **S.split(t, P, B), "G3": S.votes(t, P, (2, 3, 5))}
 
 
+def slow(D, at, px, j, stop, slip, s):
+    """one trade bar by bar, written from r29_rules.md section 2: buy is stopped when the low bid <= stop, sell when the high ask >= stop"""
+    O, H, L = D.P[:3]; hf = D.path.hf; out, x = None, j
+    for k in range(at, j):
+        if k > at and (O[k] - hf[k] <= stop if s > 0 else O[k] + hf[k] >= stop): out, x = s * (O[k] - px), k; break
+        if L[k] - hf[k] <= stop if s > 0 else H[k] + hf[k] >= stop: out, x = -max(abs(px - stop) - hf[k], 0) - slip, k; break
+    return (s * (O[j] - px) if out is None else out) / px * S.PRICE - (hf[at] / O[at] + hf[x] / O[x]) * S.PRICE, x
+
+
 def main():
     import c10_ms_features as M; from sig_more import events
     for seed in range(3):
@@ -35,7 +44,9 @@ def main():
             k, a, b = S.target(D, dec[q], s, end[q]); t_("target changes some trades and not all", 0 < (np.abs(a[0] - b[0]) > 1e-9).sum() < a.shape[1])
             k, x, got = S.waiting(D, np.arange(t[1500] // 15 * 15 + 15, t[-50], 15), s); full_ = D.path.hf[1500] * 2 / P[0][1500] * 4132.477; t_(f"limit that is filled pays one spread less (mean {x[got].mean():.3f}), all {x.mean():+.3f}", got.any() and (~got).any() and abs(x[got].max() + full_) < .02)
         (e, r, i, j, st), (e2, r2, *_ ) = S.straddle(D, np.array([d * DAY + h * 60 for d in np.unique(t // DAY)[3:-1] for h in (2, 10, 15)])); t_(f"orders on both sides: {len(e)} trades, against {len(e2)}", len(e) > 20 and len(e2) <= len(e) and (j > i - 1).all() and np.isfinite(r).all())
-        V = S.votes(t, P, (2, 3, 5)); F = S.follow(D, V, lambda q: (q // DAY + 1) * DAY - 10); t_(f"trend: {len(V)} votes, {len(F)} trades, never two at once", len(F) > 2 and all(a[1] <= b[0] for a, b in zip(F, F[1:])))
+        z = g.choice(np.arange(1500, len(t) - 400), 400, replace=False); jj = z + g.integers(1, 300, 400); px = P[0][z] * (1 + g.normal(0, 2e-4, 400)); far = g.uniform(3e-4, 4e-3, 400) * px; sl = g.uniform(0, .5, 400)
+        for s in (1, -1): R = S.held(D, z, px, jj, px - s * far, sl, s); w = [slow(D, *x, s) for x in zip(z.tolist(), px.tolist(), jj.tolist(), (px - s * far).tolist(), sl.tolist())]; t_(f"result of a trade = bar by bar, {int(R[4].sum())} stopped of 400", np.allclose(R[1], [x[0] for x in w], atol=1e-9) and R[3].tolist() == [x[1] for x in w])
+        V = S.votes(t, P, (2, 3, 5)); F = S.follow(D, V, lambda q: (q // DAY + 1) * DAY - 10); t_(f"trend: {len(V)} votes, {len(F)} trades, never two at once, never twice in one turn", len(F) > 2 and len(F) <= sum(a[1] != b[1] for a, b in zip(V, V[1:])) + 1 and all(a[2] != b[2] for a, b in zip(F, F[1:])) and all(a[1] <= b[0] for a, b in zip(F, F[1:])))
     print("TEST", "PASS" if all(ok) else "FAIL", sum(ok), "of", len(ok)); return not all(ok)
 
 

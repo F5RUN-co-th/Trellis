@@ -145,20 +145,29 @@ def target(desk, dec, side, end, ratio=1.5):
     i, j, why = desk.open(dec, end); ok = why == 0; i, j = i[ok], j[ok]; d = distance(desk.v[i], desk.t[j] - desk.t[i]); return ok, np.array(desk.both(i, j)[side][:3]), np.array(desk.both(i, j, target=ratio * d)[side][:3])
 
 
-def bracket(desk, dec, width=.5, life=60):
-    """G2 orders -> bar of the order, kept, buy level, sell level, first bar that touches (or -1), mid price of the buy and of the sell before slip (nan = not touched)"""
-    i, ok = enter(desk.t, dec); O, hf = desk.P[0], desk.path.hf; x = width * desk.v[i] * 60 ** .5; ok &= x > 0; up, lo = O[i] * (1 + x), O[i] * (1 - x); n = len(i); at, buy, sell = np.full(n, -1), np.full(n, np.nan), np.full(n, np.nan)
+def opens(t):
+    """G2 -> minutes of 09:00 Tokyo, 08:00 London, 08:20 New York of every weekday"""
+    import datetime as D, clock as C
+    return np.array(sorted(C.server(z, d, h) for k in range(int(t[0] // DAY), int(t[-1] // DAY) + 1) for d in [C.E0 + D.timedelta(k)] if d.weekday() < 5 for z, h in (("Asia/Tokyo", "09:00"), ("Europe/London", "08:00"), ("America/New_York", "08:20"))))
+
+
+def levels(t, P, dec, width=.5): i, ok = enter(t, dec); x = width * vol(P)[i] * 60 ** .5; return i, ok & (x > 0), P[0, i] * (1 + x), P[0, i] * (1 - x)
+
+
+def touch(desk, i, ok, dec, up, lo, life=60):
+    """two stop orders, one cancels the other -> first bar that touches (or -1), mid price of the buy and of the sell before slip (nan = not touched)"""
+    O, hf = desk.P[0], desk.path.hf; n = len(i); at, buy, sell = np.full(n, -1), np.full(n, np.nan), np.full(n, np.nan)
     for w in range(life):
         k = np.minimum(i + w, len(desk.t) - 1); q = ok & (at < 0) & (i + w < len(desk.t)) & (desk.t[k] < dec + life)
         for s, lv, px in ((1, up, buy), (-1, lo, sell)):
             far = (desk.P[1] if s > 0 else desk.P[2])[k]; o = s * (O[k] - lv) + hf[k] >= -EPS; m = s * (far - lv) + hf[k] >= -EPS; z = q & (o | m); px[z] = np.where(o, O[k], lv - s * hf[k])[z]
         at = np.where(q & (np.isfinite(buy) | np.isfinite(sell)), k, at)
-    return i, ok, up, lo, at, buy, sell
+    return at, buy, sell
 
 
 def straddle(desk, dec, hold=60):
     """G2 results: with the side touched first (the worse one when one bar touches both), and against it from the next bar -> (event, 3 results, bar in, bar out, stopped) twice"""
-    i, ok, up, lo, at, buy, sell = bracket(desk, dec); e = np.flatnonzero(at >= 0); a = at[e]; j = np.searchsorted(desk.t, desk.t[a] + hold); ok = (j < len(desk.t)) & (desk.v[a] > 0); e, a, j = e[ok], a[ok], j[ok]; best = None
+    i, ok, up, lo = levels(desk.t, desk.P, dec); at, buy, sell = touch(desk, i, ok, dec, up, lo); e = np.flatnonzero(at >= 0); a = at[e]; j = np.searchsorted(desk.t, desk.t[a] + hold); ok = (j < len(desk.t)) & (desk.v[a] > 0); e, a, j = e[ok], a[ok], j[ok]; best = None
     for s, px in ((1, buy[e]), (-1, sell[e])):
         slip = desk.slide(a, np.full(len(a), 3)) * desk.P[0][a]; p = np.where(np.isfinite(px), px + s * slip, desk.P[0][a]); d = distance(desk.v[a], hold) * p; r = [np.where(np.isfinite(px), x, np.inf if k < 3 else 0) for k, x in enumerate(held(desk, a, p, j, p - s * d, desk.slide(a, np.full(len(a), hold)) * p, s))]
         best = r if best is None else [np.where(r[1] < best[1], y, x) for x, y in zip(best, r)]
