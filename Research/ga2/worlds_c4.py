@@ -55,13 +55,13 @@ def world(seed, kinds):
     return out
 
 
-def judge(rows, ways, kinds=KINDS, main="k2_.30", models=("c4", "r51"), none=NONE, seeds=PLANT, name="C4"):
+def judge(rows, ways, kinds=KINDS, main="k2_.30", models=("c4", "r51"), none=NONE, seeds=PLANT, name="C4", costs=COSTS):
     """A  none: |t| > 1.96 in at most 10 of 100 worlds (a correct program has 11 or more in 1.1% of cases) and |t| > 4.60 in none, and the mean t of the 100 within 0.26 of zero (D-03: a program that sees ahead moves every world the same way)
     B  the tool works: k2_.30 above the line in at least 16 of 20
     A and B -> C4 may be frozen. A fails = the way of reading finds what is not there: find the cause before gold. B fails = C4 cannot see even the large case: it is not opened with these settings
     The words beside 'not found' on gold come from t after stop and cost, t x sqrt(r) x (1 - cost / (r x mean)), in the clean worlds only; r = time held with the stop over the time planned (D-07: the worlds hold to the end, gold leaves at its stop): 80% of them above the line = that size would have been seen; fewer = gold cannot rule it out.
     The cost to read is the smallest one listed that is not below the cost of gold in units of risk, measured without looking at a direction before the freeze; the r to read is the largest one listed that is not above r of gold, measured the same way. A cost above .12 or an r below .4 = cannot be ruled out. The trees of row 051 are shown, they decide nothing"""
-    G = {}
+    G = {}; wide, lean = {100: (10, .26), 200: (17, .18)}[len(none)]      # 200 = the first 100 and 100 more, judged together, only when no cause was found for a failing A (K-04)
     for r in rows:
         if (r["kind"], r["seed"]) in G: return 2, "no verdict: a world is there twice"
         G[r["kind"], r["seed"]] = r
@@ -70,13 +70,13 @@ def judge(rows, ways, kinds=KINDS, main="k2_.30", models=("c4", "r51"), none=NON
     if sorted(ways) != sorted(f"{s} {k}" for s in seeds for k in {v[0] for v in kinds.values() if v[0]}) or not all(math.isfinite(v) for v in ways.values()): return 2, "no verdict: the share of fewer conditions is missing"
     N = [G["none", s] for s in none]; text = []; val = lambda R, m: [r[m]["t"] for r in R]
     if not all(math.isfinite(x) for r in G.values() for m in models for x in (r[m]["t"], r[m]["mean"])): return 2, "no verdict: a number is missing"
-    for m in models: v = val(N, m); text.append(f"none {m}: |t| > 1.96 in {sum(abs(x) > 1.96 for x in v)} of 100 · above the line {sum(abs(x) > LINE for x in v)} · t {min(v):+.2f} to {max(v):+.2f} · mean t {np.mean(v):+.2f}")
-    a = sum(abs(x) > 1.96 for x in val(N, models[0])) <= 10 and not any(abs(x) > LINE for x in val(N, models[0])) and abs(np.mean(val(N, models[0]))) <= .26; hit = {}
+    for m in models: v = val(N, m); text.append(f"none {m}: |t| > 1.96 in {sum(abs(x) > 1.96 for x in v)} of {len(none)} · above the line {sum(abs(x) > LINE for x in v)} · t {min(v):+.2f} to {max(v):+.2f} · mean t {np.mean(v):+.2f}")
+    a = sum(abs(x) > 1.96 for x in val(N, models[0])) <= wide and not any(abs(x) > LINE for x in val(N, models[0])) and abs(np.mean(val(N, models[0]))) <= lean; hit = {}
     for k in kinds:
         if k == "none": continue
         R = [G[k, s] for s in seeds]
         for m in models: hit[k, m] = sum(x > LINE for x in val(R, m)); sh = [[r[m]["share"][i] for r in R if r[m]["share"][i] is not None] for i in range(3)]; text.append(f"{k} {m}: above the line {hit[k, m]} of 20 · median t {np.median(val(R, m)):+.2f} · share caught 2013, 2014, 2015-20: " + ", ".join(f"{np.mean(x):.2f}" if x else "-" for x in sh))
-        clean = [r[models[0]] for r in R if ways[f"{r['seed']} {kinds[k][0]}"] < MIXED]; net = {h: {c: sum(x["mean"] > 0 and x["t"] * h ** .5 * (1 - c / (h * x["mean"])) > LINE for x in clean) for c in COSTS} for h in HELD}; text.append(f"   clean worlds {len(clean)}; above the line after cost: " + ", ".join(f"{c:.2f}: {v}" for c, v in net[1.].items()))
+        clean = [r[models[0]] for r in R if ways[f"{r['seed']} {kinds[k][0]}"] < MIXED]; net = {h: {c: sum(x["mean"] > 0 and x["t"] * h ** .5 * (1 - c / (h * x["mean"])) > LINE for x in clean) for c in costs} for h in HELD}; text.append(f"   clean worlds {len(clean)}; above the line after cost: " + ", ".join(f"{c:.2f}: {v}" for c, v in net[1.].items()))
         text += [f"   beside 'not found' on gold, held {h:.1f}, by cost: " + ("cannot say, too few clean worlds" if len(clean) < FEW else ", ".join(f"{c:.2f} {'would have been seen' if v >= .8 * len(clean) else 'cannot be ruled out'}" for c, v in net[h].items())) for h in HELD]
     b = hit[main, models[0]] >= 16; text.append(f"A {'pass' if a else 'FAIL'} · B {'pass' if b else 'FAIL'}"); text.append(name + " WORLDS " + ("PASS" if a and b else "FAIL")); return int(not (a and b)), "\n".join(text)
 

@@ -1,5 +1,6 @@
 """GA-2, the cells that read ticks: C3 (waves of every bid) and E1 (the last 3,000 ticks). Rules: cells.py. Ticks = arrays (server milliseconds, bid), in order; a tick is known when its time is before the minute of decision
-usage: ticks.py <ticks of one year> <folder of the M1 files> <out.npz>      prints counts only, no direction; refuses 2021 and later"""
+usage: ticks.py <ticks of one year> <folder of the M1 files> <out.npz>      prints counts only, no direction; refuses 2021 and later
+       ticks.py all <folder with the ticks and the M1 files> <out folder> [first year [last year]]      2012-2020, one year at a time; a year that is there is not made again"""
 import os, sys
 import numpy as np
 from signals import DAY, EPS, box
@@ -72,4 +73,9 @@ def main(tick, m1, out):
     q, X = clock_waves(ms, b, t[k], P[:, k]); v = vol(P); g = np.unique(t[k] // 15 * 15 + 15); i = np.minimum(np.searchsorted(t, g), len(t) - 1); r, Y = last_ticks(ms, b, g, v[i]); np.savez(out, c3_q=q, c3_x=X, e1_q=g[r], e1_x=Y); print(year, "ticks", len(ms), f"bars made again {same:.4%}", "C3", len(q), "E1", len(r), "of", len(g))
 
 
-if __name__ == "__main__": main(*sys.argv[1:])
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    if a[0] != "all": main(*a); sys.exit(0)
+    for y in range(int(a[3]) if len(a) > 3 else 2012, (int(a[4]) if len(a) > 4 else 2020) + 1):
+        out = os.path.join(a[2], f"ticks_{y}.npz")
+        if not os.path.exists(out): main(os.path.join(a[1], f"XAUUSD_ticks_eet_{y}.csv"), a[1], out)

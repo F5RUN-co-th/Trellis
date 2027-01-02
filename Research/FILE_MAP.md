@@ -86,7 +86,7 @@
 | fade | fade_dataset.py — TRELLIS-010 v3 Step 2 · EdgeDistribution + mirror-fade kill-test |  | `Scripts/fade*` (1) | 0003 | 18, 121 |
 | fair | รื้อคำตัดสินที่อาจไม่ยุติธรรม (เริ่ม 27 ธ.ค. 2026 23:57 · วินสั่ง) |  | `Research/need_accuracy/fair*` (1) |  | 269 |
 | file | Which files belong to which piece of research: writes Research/FILE_MAP.md from the files of the repo (new ones too, ignored ones not). |  | `Scripts/file*` (1) |  |  |
-| ga2 | D4: สัญญาณเตือนไวแค่ไหน (ตัวเลขสุ่ม ไม่ใช่ทองจริง) |  | `Research/ga2/` (60) |  | 43, 152 |
+| ga2 | D4: สัญญาณเตือนไวแค่ไหน (ตัวเลขสุ่ม ไม่ใช่ทองจริง) |  | `Research/ga2/` (61) |  | 43, 152 |
 | gate | ด่านกระดาษ §4: C แบบถือสั้น (สวนการเคลื่อนตั้งแต่เปิดวัน ช่วง 02–05 server) |  | `Research/need_accuracy/gate*` (14)<br>`Scripts/gate*` (3) | 0007, 0008 | 33, 34, 35, 36, 87, 174, 183, 189, 190, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 209, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 224, 225, 226, 227, 228 |
 | gate1 | gate1_mi_ceiling.py — TRELLIS-010 v3 · Gate B step-1 = MI-CEILING (v2 · Engineer-FAIL-fixed) |  | `Scripts/gate1*` (1) | 0007 | 33, 34, 35, 87 |
 | gate2 | gate2_population.py — TRELLIS-010 v3 · (2) POPULATION constraint test |  | `Scripts/gate2*` (1) | 0007 | 33, 34, 35, 87 |
