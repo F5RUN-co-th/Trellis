@@ -12,8 +12,8 @@ case "$1" in
   cp -p same191/*.jsonl "$N/same191/"; cp -p st137/exit.log "$N/st137.log"; cp -p raw192/exit.log "$N/raw192.log"; tar czf "$N.tgz" "$N"; sha256sum "$N.tgz";;
 25) cd "$HOME/trellis-test"; [ ! -e "$N" ] || { echo "STOP $N is there already"; exit 1; }; mkdir "$N" "$N/m25_queue3" "$N/m25_after3" "$N/m25_after5" "$N/m25_unit"
   cp -p queue3/gate/plant_*.jsonl queue3/gate/size.json "$N/m25_queue3/"; for d in after3 after5 unit; do cp -p $d/gate/*.jsonl "$N/m25_$d/"; done; tar czf "$N.tgz" "$N"; sha256sum "$N.tgz";;
-24) A=$(realpath "$3"); B=$(realpath "$4"); G=$(realpath "$5")/Research/need_accuracy/r29_second/gate_sets.py; [ -r "$G" ]; . "$HOME/trellis-test/env24.sh"; cd "$HOME/trellis-test"; [ ! -e "$N" ] || { echo "STOP $N is there already"; exit 1; }; mkdir "$N" "$N/src" "$N/a" "$N/b"; cd "$N"
-  tar xzf "$A" -C a --strip-components=1; tar xzf "$B" -C b --strip-components=1; mv a/m19_* b/m25_* src/; mv a/rep rep; for d in after4 after5 unit; do mkdir src/m24_$d; cp -p ../$d/gate/*.jsonl src/m24_$d/; done
+24) T19=$(realpath "$3"); T25=$(realpath "$4"); G=$(realpath "$5")/Research/need_accuracy/r29_second/gate_sets.py; [ -r "$G" ]; . "$HOME/trellis-test/env24.sh"; cd "$HOME/trellis-test"; [ ! -e "$N" ] || { echo "STOP $N is there already"; exit 1; }; mkdir "$N" "$N/src" "$N/a" "$N/b"; cd "$N"
+  tar xzf "$T19" -C a --strip-components=1; tar xzf "$T25" -C b --strip-components=1; mv a/m19_* b/m25_* src/; mv a/rep rep; for d in after4 after5 unit; do mkdir src/m24_$d; cp -p ../$d/gate/*.jsonl src/m24_$d/; done
   (cd ../join2 && sha256sum plant_*.jsonl size.json) > read.sha; $PY "$G" join src all > join.out; tail -n 1 join.out
   set +e; $PY "$G" same all a/same191 a/st137.log a/raw192.log rep; echo "same exit $?"; $PY "$G" check all rep read.sha; r=$?; echo "check exit $r"; exit $r;;
 *) echo "STOP first word is 19, 24 or 25"; exit 1;;
