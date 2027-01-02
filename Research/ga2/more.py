@@ -5,14 +5,14 @@ from signals import DAY, EPS, PRICE
 from market import distance
 
 
-def early(desk, i, j, side, plan, wait=30):
+def early(desk, i, j, side, plan, wait=30, dist=None):
     """D5 -> results of both (3 each), bar out and stopped of the new one. Out at the open of the first bar from minute `wait` after the entry bar when the last close before it is worse than the entry; stop distance of the planned time in both"""
-    k = np.minimum(np.searchsorted(desk.t, desk.t[i] + wait), len(desk.t) - 1); bad = (side * (desk.P[3][k - 1] - desk.P[0][i]) < 0) & (k < j); a, b = desk.both(i, j, plan=plan), desk.both(i, np.where(bad, k, j), plan=plan); z = [np.where(side > 0, x, y) for x, y in zip(a[1], a[-1])]; n = [np.where(side > 0, x, y) for x, y in zip(b[1], b[-1])]; return np.array(z[:3]), np.array(n[:3]), n[3].astype(int), n[4] > 0
+    k = np.minimum(np.searchsorted(desk.t, desk.t[i] + wait), len(desk.t) - 1); bad = (side * (desk.P[3][k - 1] - desk.P[0][i]) < 0) & (k < j); a, b = desk.both(i, j, plan=plan, dist=dist), desk.both(i, np.where(bad, k, j), plan=plan, dist=dist); z = [np.where(side > 0, x, y) for x, y in zip(a[1], a[-1])]; n = [np.where(side > 0, x, y) for x, y in zip(b[1], b[-1])]; return np.array(z[:3]), np.array(n[:3]), n[3].astype(int), n[4] > 0
 
 
-def breakeven(desk, i, j, side, plan, cost=.39):
+def breakeven(desk, i, j, side, plan, cost=.39, dist=None):
     """D6 -> the same. Once the best mid of a finished bar is one stop distance away from the entry, the stop lies at the entry plus the cost of the round from the next bar on"""
-    t, (O, H, L, _), hf = desk.t, desk.P, desk.path.hf; e = O[i]; d = distance(desk.v[i], plan); slip = desk.slide(i, plan) * e; a = desk.both(i, j, plan=plan); z = [np.where(side > 0, x, y) for x, y in zip(a[1], a[-1])]; g, x, st = z[0].copy(), z[3].astype(int), z[4] > 0; m = np.full(len(i), -1); last = np.where(st, x, j)
+    t, (O, H, L, _), hf = desk.t, desk.P, desk.path.hf; e = O[i]; d = distance(desk.v[i], plan) if dist is None else dist; slip = desk.slide(i, plan) * e; a = desk.both(i, j, plan=plan, dist=dist); z = [np.where(side > 0, x, y) for x, y in zip(a[1], a[-1])]; g, x, st = z[0].copy(), z[3].astype(int), z[4] > 0; m = np.full(len(i), -1); last = np.where(st, x, j)
     for w in range(int((last - i).max(initial=0))):
         k = np.minimum(i + w, len(t) - 1); m = np.where((m < 0) & (i + w < last) & (side * (np.where(side > 0, H[k], L[k]) - e) >= d * e - EPS), k, m)
     for s in (1, -1):
@@ -22,42 +22,95 @@ def breakeven(desk, i, j, side, plan, cost=.39):
     return np.array(z[:3]), np.array([g, g - (hf[i] / e + hf[x] / O[x]) * PRICE, g - desk.low[i] - desk.low[x]]), x, st
 
 
+# ---- D1-D4: which days teach a model, and when. Days = trading days in order; the 60 before the day of training are kept apart
+def teach(days, train, last=None, guard=60):
+    """-> the days whose results teach a model used from day `train` on, or None: all before the guard, or the `last` ones (fewer than that = no model)"""
+    u = np.asarray(days); u = u[u < train][:-guard]; return None if not len(u) or last and len(u) < last else u[-last:] if last else u
+
+
+def decay(days, train, half=250, guard=60):
+    """D2 -> weight of every day: one for the newest day that teaches, half of it every `half` trading days back, zero from the guard on"""
+    u = np.asarray(days); n = int((u < train).sum()) - guard; k = np.arange(len(u)); return np.where(k < n, .5 ** ((n - 1 - k) / half), 0.)
+
+
+def quarters(days, first, last):
+    """D3 -> first trading day of every calendar quarter in [first, last]; the model is used from that day on"""
+    u = np.asarray(days); m = u.astype("M8[D]").astype("M8[M]").astype(int) // 3; k = np.r_[True, m[1:] != m[:-1]]; k[0] = u[0] == (m[0] * 3).astype("M8[M]").astype("M8[D]").astype(int); return u[k & (u >= first) & (u <= last)]
+
+
 def cusum(x, mean, sd, slack=.5, limit=5.):
-    """D4 -> place of the first alarm in x (daily results of the days with trades), or -1: the sum of max(0, before + (mean - x) / sd - slack) passes the limit"""
+    """D4 -> place of the first alarm in x (nan = no trade that day, left out), or -1: the sum of max(0, before + (mean - x) / sd - slack) passes the limit"""
     s = 0.
     for k, v in enumerate(x):
-        s = max(0., s + (mean - v) / sd - slack)
-        if s > limit: return k
+        if np.isfinite(v): s = max(0., s + (mean - v) / sd - slack)
+        if s > limit + EPS: return k
     return -1
 
 
-def retrain(day, x, year_starts, guard):
-    """D4 -> [(day from which a model is used, why)] : every year start and the day after an alarm. guard(d) -> mean and sd of the daily results of the 60 days before d of the model that starts on d. x = daily results, one column per model is not needed: x(d, e) gives days and results of the model started on d, before day e"""
-    out = [(int(year_starts[0]), "year")]; ys = [int(y) for y in year_starts[1:]] + [int(day[-1]) + 1]
-    for y in ys:
+def watch(n, years, model):
+    """D4 · n days 0..n-1, years = places of the yearly trainings after day 0. model(k, d) -> daily results of the guard days of the k-th model, which is used from day d, and its daily results from day d on -> places of the alarms, places of the trainings after day 0
+    fewer than 20 guard days with a trade, or no spread of their results = no alarm until the next year"""
+    alarms, trains, d, k = [], [], 0, 0
+    for end in [*years, n]:
         while True:
-            d = out[-1][0]; u, r = x(d, y); mean, sd = guard(d); k = cusum(r, mean, sd) if sd > 0 else -1
-            if k < 0 or int(u[k]) + 1 >= y: break
-            out.append((int(u[k]) + 1, "alarm"))
-        if y <= day[-1]: out.append((y, "year"))
+            g, x = (np.array([np.nan if v is None else v for v in y], float) for y in model(k, d)); g = g[np.isfinite(g)]; a = cusum(x[:end - d], g.mean(), g.std()) if len(g) >= 20 and g.std() > 0 else -1
+            if a < 0: break
+            alarms.append(d + a)
+            if d + a + 1 >= end: break
+            d += a + 1; k += 1; trains.append(d)
+        if end < n: d = end; k += 1; trains.append(d)
+    return alarms, trains
+
+
+def seen(first, within=250):
+    """D4 -> share of the runs with the alarm within so many days with a trade"""
+    return float(np.mean([f is not None and f <= within for f in first]))
+
+
+def smallest(rate, need=.8):
+    """D4 -> the smallest drop from which on every larger one is seen often enough, or None"""
+    out = None
+    for d in sorted(rate, reverse=True):
+        if rate[d] < need - EPS: break
+        out = d
     return out
 
 
-def chosen(G, N, z=1.645):
-    """D7 -> mask of cells whose lower bound is above zero. G, N: days x cells, daily sums at $0.39 and numbers of trades up to the year before; the error is that of run29.weights"""
-    tot, dn = N.sum(0), (N > 0).sum(0); m = G.sum(0) / np.maximum(tot, 1); se = np.sqrt(((G - N * m) ** 2).sum(0) * dn / np.maximum(dn - 1, 1)) / np.maximum(tot, 1); return (dn > 1) & (tot > 0) & (m - z * se > EPS)
+# ---- differences
+def paired(points):
+    """A, D1-D6 · points = (day, base, new) at $0.39; "skip" = not chosen = 0, "nomodel" or "noprice" on either side = both left out -> {day: new - base}"""
+    out = {}
+    for d, a, b in points:
+        if {a, b} & {"nomodel", "noprice"}: continue
+        out[d] = out.get(d, 0.) + (0. if b == "skip" else b) - (0. if a == "skip" else a)
+    return out
+
+
+def bound(mean, se, z=1.645):
+    """D7 -> is the lower bound above zero? no error (fewer than 30 days with a trade) = no"""
+    return np.isfinite(se) & (np.asarray(mean) - z * np.nan_to_num(se) > EPS)
+
+
+def chosen(G, N):
+    """D7 -> mean at $0.39, error, mask. G, N: days x cells, daily sums at $0.39 and numbers of trades up to the year before; the error is that of run29.weights"""
+    tot, dn = N.sum(0), (N > 0).sum(0); m = G.sum(0) / np.maximum(tot, 1); se = np.where(dn >= 30, np.sqrt(((G - N * m) ** 2).sum(0) * dn / np.maximum(dn - 1, 1)) / np.maximum(tot, 1), np.nan); return m, se, bound(m, se)
 
 
 def two(day, g, one):
-    """D9 D10 -> mean of the trades in group one minus the mean of the others, its error from daily sums of both groups together, n of both"""
+    """D9 D10 -> mean of the trades in group one minus the mean of the others, its error from daily sums of both groups together; nan = a group is empty"""
     a, b = one, ~one; na, nb = int(a.sum()), int(b.sum())
-    if min(na, nb) < 2: return np.nan, np.nan, na, nb
-    ma, mb = g[a].mean(), g[b].mean(); u, f = np.unique(day, return_inverse=True); s = np.bincount(f, np.where(a, (g - ma) / na, -(g - mb) / nb)); c = len(u); return ma - mb, float(np.sqrt((s * s).sum() * c / max(c - 1, 1))), na, nb
+    if not na or not nb: return np.nan, np.nan
+    u, f = np.unique(day, return_inverse=True); s = np.bincount(f, np.where(a, (g - g[a].mean()) / na, -(g - g[b].mean()) / nb)); c = len(u); return g[a].mean() - g[b].mean(), float(np.sqrt((s * s).sum() * c / (c - 1))) if c > 1 else np.nan
 
 
 def over_news(t_in, t_out, news):
     """D10 -> does a release minute lie in [entry, planned exit]? both are known at the entry"""
     return np.searchsorted(news, t_out, "right") > np.searchsorted(news, t_in, "left")
+
+
+def may_skip(spread, spread0, jumped, jumped0):
+    """D10 -> standing aside is allowed only when the spread and the share of stops passed at the open are both higher; the loss is not a reason"""
+    return spread > spread0 and jumped > jumped0
 
 
 def interest(reports, t, P, usable):
@@ -66,6 +119,18 @@ def interest(reports, t, P, usable):
     for (a, _, x), (b, q, y), ok in zip(reports, reports[1:], usable[1:]):
         i, j = np.searchsorted(t, [a, b]) - 1
         if ok and y > x and i >= 0 and a - t[i] - 1 <= 5 and b - t[j] - 1 <= 5: s = int(np.sign(P[3, j] - P[3, i])); out += [(int(q), s)] * (s != 0)
+    return out
+
+
+def sundays(t):
+    """G6 -> [(end of the last bar before the weekend, 18:05, 19:05 New York of Sunday)] of the weeks whose last bar lies on the Friday"""
+    import datetime as D, clock as C
+    out = []
+    for k in range(int(t[0] // DAY), int(t[-1] // DAY) + 2):
+        d = C.E0 + D.timedelta(k)
+        if d.weekday() == 6:
+            a, b = (C.server("America/New_York", d, h) for h in ("18:05", "19:05")); i = np.searchsorted(t, a - DAY) - 1
+            if i >= 0 and a - t[i] - 1 < 60 * 60: out.append((int(t[i]) + 1, a, b))
     return out
 
 
@@ -80,3 +145,76 @@ def weekend(t, P, pt, px, sundays, old=360):
             if i < 0 or j <= i or a < 0 or fri - pt[a] > old or q - pt[b] > old or b <= a: continue
             gold = P[0, i + 1] if name == "18:05" else P[3, j]; s = int(np.sign(np.log(px[b] / px[a]) - np.log(gold / P[3, i]))); out[name] += [(int(q), s)] * (s != 0)
     return out
+
+
+# ---- H: size of moves, no direction. Returns are logs, from the open of the first bar at the minute to the open of the first bar 60 minutes later
+def days_of(t, full=300): u, n = np.unique(t // DAY, return_counts=True); return u[n > full]
+
+
+def span(t, P, day, a=60, b=DAY):
+    """log(high / low) of [a, b) of that server day, nan = no bar"""
+    i, j = np.searchsorted(t, (day * DAY + a, day * DAY + b)); return float(np.log(P[1, i:j].max() / P[2, i:j].min())) if j > i else np.nan
+
+
+def h1(t, P, day, days, memo=None):
+    """H1 -> [yesterday, means of 5, 20, 60 days] of the span, from the trading days before `day`; None = fewer than 60"""
+    u = days[days < day][-60:]; memo = {} if memo is None else memo
+    if len(u) < 60: return None
+    x = np.array([memo[d] if d in memo else memo.setdefault(d, span(t, P, d)) for d in u.tolist()]); return [float(x[-n:].mean()) for n in (1, 5, 20, 60)]
+
+
+def flags(days, news, kinds):
+    """H1 -> one flag per kind and server day, scheduled releases only · news = (minute, kind, scheduled)"""
+    have = {(q // DAY, k) for q, k, s in news if s}; return [[int((d, k) in have) for k in kinds] for d in days]
+
+
+def moved(t, P, q, n=60):
+    """|log return| from the open at q to the open at q + n, nan = no bar within five minutes at either end"""
+    from market import enter
+    i, a = enter(t, np.asarray(q)); j, b = enter(t, np.asarray(q) + n); return np.where(a & b, np.abs(np.log(P[0][j] / P[0][i])), np.nan)
+
+
+def rough(P, i, n):
+    """volatility per minute of the n bars before bar i"""
+    c = np.log(P[3, i - n - 1:i]); return float(np.sqrt((np.diff(c) ** 2).mean()))
+
+
+def same_hour(t, P, q, n=20, back=90):
+    """H3 -> mean |move| at the same hour of the last n days before the day of q that have one and ended before q; None = fewer"""
+    w = q - DAY * np.arange(1, back); x = moved(t, P, w); x = x[np.isfinite(x)][:n]; return float(x.mean()) if len(x) == n else None
+
+
+def news_ahead(q, news, n=60):
+    """H3 -> is a scheduled release inside [q, q + n)?"""
+    w = np.array(sorted(m for m, _, s in news if s)); q = np.asarray(q); return (np.searchsorted(w, q + n, "left") > np.searchsorted(w, q, "left")).astype(int)
+
+
+def ridge(X, y, Z):
+    """features in units of their own spread in the training rows; penalty once the mean diagonal (as learn.ridge1); the constant is not penalised -> predictions of Z"""
+    m, s = X.mean(0), X.std(0) + 1e-9; A = (X - m) / s; S = A.T @ A; return y.mean() + (Z - m) / s @ np.linalg.solve(S + max(np.trace(S) / len(S), 1e-12) * np.eye(len(S)), A.T @ (y - y.mean()))
+
+
+def yearly(day, X, y, first=2013):
+    """H1-H3 -> predictions, every year from all years before it (from 2012), nan = no model"""
+    Y = np.asarray(day).astype("M8[D]").astype("M8[Y]").astype(int) + 1970; out = np.full(len(y), np.nan); ok = np.isfinite(X).all(1)
+    for v in np.unique(Y[Y >= first]):
+        tr = ok & np.isfinite(y) & (Y >= 2012) & (Y < v); te = ok & (Y == v)
+        if tr.sum() > X.shape[1] + 1 and te.any(): out[te] = ridge(X[tr], y[tr], X[te])
+    return out
+
+
+def score(y, model, mean):
+    """mean squared error of the model minus that of the 20-day mean, better before any test?"""
+    d = float(np.mean((np.asarray(model) - y) ** 2 - (np.asarray(mean) - y) ** 2)); return d, d < -1e-15
+
+
+def hedge(gold, eur, day, n=250):
+    """H4 · gold, eur = {day: 60-minute returns, None = no price} -> beta from the n days before `day`, share of the SD of that day it takes away (negative = it adds); None = fewer days, or EURUSD did not move"""
+    def pair(d): return np.array([(a, b) for a, b in zip(gold[d], eur[d]) if a is not None and b is not None], float).reshape(-1, 2)
+    u = [d for d in sorted(gold) if d < day and d in eur][-n:]
+    if len(u) < n: return None
+    x = np.concatenate([pair(d) for d in u]); z = x - x.mean(0); v = (z[:, 1] ** 2).sum()
+    if not v > 1e-18: return None
+    b = float((z[:, 0] * z[:, 1]).sum() / v); w = pair(day); return b, float(1 - (w[:, 0] - b * w[:, 1]).std() / w[:, 0].std())
+
+HOURS = range(6, 22)
