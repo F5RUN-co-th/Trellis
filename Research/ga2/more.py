@@ -12,7 +12,7 @@ def early(desk, i, j, side, plan, wait=30, dist=None):
 
 def breakeven(desk, i, j, side, plan, cost=.39, dist=None):
     """D6 -> the same. Once the best mid of a finished bar is one stop distance away from the entry, the stop lies at the entry plus the cost of the round from the next bar on"""
-    t, (O, H, L, _), hf = desk.t, desk.P, desk.path.hf; e = O[i]; d = distance(desk.v[i], plan) if dist is None else dist; slip = desk.slide(i, plan) * e; a = desk.both(i, j, plan=plan, dist=dist); z = [np.where(side > 0, x, y) for x, y in zip(a[1], a[-1])]; g, x, st = z[0].copy(), z[3].astype(int), z[4] > 0; m = np.full(len(i), -1); last = np.where(st, x, j)
+    t, (O, H, L, _), hf = desk.t, desk.P, desk.path.hf; e = O[i]; d = distance(desk.v[i], plan) if dist is None else dist; slip = desk.slide(i, plan if dist is None else desk.like(i, dist)) * e; a = desk.both(i, j, plan=plan, dist=dist); z = [np.where(side > 0, x, y) for x, y in zip(a[1], a[-1])]; g, x, st = z[0].copy(), z[3].astype(int), z[4] > 0; m = np.full(len(i), -1); last = np.where(st, x, j)
     for w in range(int((last - i).max(initial=0))):
         k = np.minimum(i + w, len(t) - 1); m = np.where((m < 0) & (i + w < last) & (side * (np.where(side > 0, H[k], L[k]) - e) >= d * e - EPS), k, m)
     for s in (1, -1):
@@ -63,7 +63,8 @@ def watch(n, years, model):
 
 
 def seen(first, within=250):
-    """D4 -> share of the runs with the alarm within so many days with a trade"""
+    """D4 -> share of the runs with the alarm within so many days with a trade · first = on which day with a trade (from 1), None = no alarm"""
+    if any(f is not None and f < 1 for f in first): raise ValueError("no alarm is None, the first day is 1 (cusum gives -1 and counts from 0)")
     return float(np.mean([f is not None and f <= within for f in first]))
 
 
@@ -91,9 +92,9 @@ def bound(mean, se, z=1.645):
     return np.isfinite(se) & (np.asarray(mean) - z * np.nan_to_num(se) > EPS)
 
 
-def chosen(G, N):
-    """D7 -> mean at $0.39, error, mask. G, N: days x cells, daily sums at $0.39 and numbers of trades up to the year before; the error is that of run29.weights"""
-    tot, dn = N.sum(0), (N > 0).sum(0); m = G.sum(0) / np.maximum(tot, 1); se = np.where(dn >= 30, np.sqrt(((G - N * m) ** 2).sum(0) * dn / np.maximum(dn - 1, 1)) / np.maximum(tot, 1), np.nan); return m, se, bound(m, se)
+def chosen(G, NET, N):
+    """D7 -> mean at $0.39, error, mask. G, NET, N: days x cells, daily sums before costs (error, as in run29.weights), at $0.39 (mean) and numbers of trades, up to the year before"""
+    tot, dn = N.sum(0), (N > 0).sum(0); m, b = (x.sum(0) / np.maximum(tot, 1) for x in (NET, G)); se = np.where(dn >= 30, np.sqrt(((G - N * b) ** 2).sum(0) * dn / np.maximum(dn - 1, 1)) / np.maximum(tot, 1), np.nan); return m, se, bound(m, se)
 
 
 def two(day, g, one):
@@ -203,18 +204,41 @@ def yearly(day, X, y, first=2013):
     return out
 
 
-def score(y, model, mean):
-    """mean squared error of the model minus that of the 20-day mean, better before any test?"""
-    d = float(np.mean((np.asarray(model) - y) ** 2 - (np.asarray(mean) - y) ** 2)); return d, d < -1e-15
+def past(day, y, key=0):
+    """H1-H3 -> mean of the target over all years before the year of the row (from 2012), rows of the same key (H3: hour) only, nan = none"""
+    Y = np.asarray(day).astype("M8[D]").astype("M8[Y]").astype(int) + 1970; key = np.broadcast_to(key, len(y)); out = np.full(len(y), np.nan); ok = np.isfinite(y) & (Y >= 2012)
+    for v in np.unique(Y):
+        for k in np.unique(key):
+            tr = ok & (Y < v) & (key == k)
+            if tr.any(): out[(Y == v) & (key == k)] = y[tr].mean()
+    return out
+
+
+def score(y, model, *means):
+    """mean squared error of the model minus that of each thing it is compared with -> the largest of them, all below zero? Against the 20-day mean alone a constant wins when nothing can be known: that mean carries the noise of 20 values"""
+    d = max(float(np.mean((np.asarray(model) - y) ** 2 - (np.asarray(m) - y) ** 2)) for m in means); return d, d < -1e-15
+
+
+def better(day, y, model, *means):
+    """-> (difference, error from daily sums) against each of them, over the rows where all are known; the cell passes only if every one is below zero beyond the line"""
+    y, model, *means = (np.asarray(v, float) for v in (y, model, *means)); ok = np.isfinite(y + model + sum(means)); u, f = np.unique(np.asarray(day)[ok], return_inverse=True); n = np.bincount(f); out = []
+    for m in means: d = (model[ok] - y[ok]) ** 2 - (m[ok] - y[ok]) ** 2; a = d.mean(); out.append((float(a), float(np.sqrt(((np.bincount(f, d) - n * a) ** 2).sum() * len(u) / (len(u) - 1)) / len(d))))
+    return out
 
 
 def hedge(gold, eur, day, n=250):
-    """H4 · gold, eur = {day: 60-minute returns, None = no price} -> beta from the n days before `day`, share of the SD of that day it takes away (negative = it adds); None = fewer days, or EURUSD did not move"""
+    """H4 · gold, eur = {day: 60-minute returns, None = no price} -> beta from the n days before `day`, returns of gold that day, what is left of them after beta x EURUSD; None = fewer days, or EURUSD did not move"""
     def pair(d): return np.array([(a, b) for a, b in zip(gold[d], eur[d]) if a is not None and b is not None], float).reshape(-1, 2)
     u = [d for d in sorted(gold) if d < day and d in eur][-n:]
     if len(u) < n: return None
     x = np.concatenate([pair(d) for d in u]); z = x - x.mean(0); v = (z[:, 1] ** 2).sum()
     if not v > 1e-18: return None
-    b = float((z[:, 0] * z[:, 1]).sum() / v); w = pair(day); return b, float(1 - (w[:, 0] - b * w[:, 1]).std() / w[:, 0].std())
+    b = float((z[:, 0] * z[:, 1]).sum() / v); w = pair(day); return b, w[:, 0], w[:, 0] - b * w[:, 1]
+
+
+def saved(parts):
+    """H4 · parts = [(returns of gold, what is left)] of the days of one year -> share of the SD of all hours together that the pair takes away, negative = it adds"""
+    g, r = (np.concatenate([p[k] for p in parts]) for k in (0, 1)); return float(1 - r.std() / g.std())
+
 
 HOURS = range(6, 22)
