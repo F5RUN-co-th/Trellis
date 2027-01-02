@@ -144,7 +144,7 @@
 | r26 | แนวคิดจากทีม SE [M12] และผลด่านไม่ดูทิศ (28 ธ.ค. 2026) |  | `Research/need_accuracy/r26*` (26)<br>`Research/need_accuracy/r26_ruin/` (10) |  | 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 332, 333 |
 | r27 | แผน [M13]: คณิตศาสตร์ รอบวิเคราะห์เชิงลึกแยกสี่มุม (วินสั่ง 28 ธ.ค. 2026 · ครั้งที่หก) |  | `Research/need_accuracy/r27*` (7)<br>`Research/need_accuracy/r27_s2/` (10)<br>`Research/need_accuracy/r27_s3/` (22) |  | 295, 296, 299, 301, 302, 303, 304 |
 | r28 | t3 J power study - criteria, written 28 Dec 2026 before any run of j_sim.py / j_fit.py |  | `Research/need_accuracy/r28*` (1)<br>`Research/need_accuracy/r28/` (113) |  | 296, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 333 |
-| r29 | สิ่งที่แจ้งวินก่อนเปิดทอง GA-1 (คู่กับตารางกำไรเล็กสุดที่จับได้) |  | `Research/need_accuracy/r29*` (7)<br>`Research/need_accuracy/r29/` (45)<br>`Research/need_accuracy/r29_second/` (74) |  | 69, 77, 79, 168, 293, 336, 337, 338, 343, 344, 345 |
+| r29 | สิ่งที่แจ้งวินก่อนเปิดทอง GA-1 (คู่กับตารางกำไรเล็กสุดที่จับได้) |  | `Research/need_accuracy/r29*` (7)<br>`Research/need_accuracy/r29/` (45)<br>`Research/need_accuracy/r29_second/` (78) |  | 69, 77, 79, 168, 293, 336, 337, 338, 343, 344, 345 |
 | r30 | แผนออกแบบระบบที่แข็งแกร่งกว่า B (r30) |  | `Research/need_accuracy/r30*` (1) |  | 340, 341 |
 | r31 | ข้อมูลนอกทองที่สูตรของ GA-1 ใช้: มีปีข้อสอบไหม และ EA อ่านสดได้ไหม (1 ม.ค. 2027 · เงื่อนไขข้อ 10 ของ card GA-1 §3) |  | `Research/need_accuracy/r31*` (2) |  | 169, 188, 339 |
 | recount | นับช่องที่ |  | `Research/need_accuracy/recount*` (2) |  | 229, 233, 241, 253 |

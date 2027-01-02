@@ -11,7 +11,7 @@ One line per condition with its numbers. A file that cannot be read = that condi
 import csv, glob, json, os, re, subprocess, sys
 PRICES, SIX, STEPS = ("ฐาน", "ต่ำ25", "สูง25"), ("S", "B", "A", "S0", "B0", "A0"), ("ต่ำ25", "สูง25", "ฐาน", "thin"); WAS, WANT, BARS = "357dcdc4838c1f30", "a21f17b8a6bbffd1", "5b055960"      # fingerprint of the gate · first letters of the sha of the model bars of probe_s5 (same as MODEL in open_day.sh)
 KNOWN = {"Research/need_accuracy/r29/false_find.py": "3b3589c8688655df1e66ece16d72c3776bbcde0b6891d13a80566da0ade981ee", "Research/need_accuracy/r29/real.py": "1c4f5bf9e706d57a34f01b3c8cb8ccb29576b1d441758b47fed73c37f1fd72e3"}      # the only accepted differences between the three-price rehearsal and the code to be frozen, in these exact versions (plan 8.26)
-OTHERS = {70, 72, 74, 78, 81, 82, 83, 84, 90, 189, 202, 297, 250, 314, 241, 309}      # rows of table.csv that read EURUSD, USDJPY or silver, and row 255 causal · fixed before the new table was made (MA-286): every other line must not change
+OTHERS = {74, 78, 81, 82, 83, 90, 189, 202, 297, 250, 314, 241, 309}      # rows of table.csv that read EURUSD, USDJPY or silver, and row 255 causal · fixed before the new table was made (MA-286): every other line must not change · rows 70, 72, 84 read them too but use only the sign of a change, which a second log cannot turn (unit_rows.py: no signal changed)
 reads = lambda r: int(r["row"]) in OTHERS or int(r["row"]) == 255 and " causal " in r["name"]
 
 
@@ -64,7 +64,7 @@ class Files(dict):
     def __init__(s, out, log, first, clone, before=None): s.a, s.old = (out, log, first, clone), before; sys.path.insert(0, os.path.join(os.getcwd(), "Scripts")); import ga1_open as G; s.G = G
     def __missing__(s, k): s[k] = v = getattr(s, "get_" + k)(); return v
     text = staticmethod(lambda *p: open(os.path.join(*p), encoding="utf-8").read())
-    def get_ends(s): return ends(s.text(s.a[1], "exit.log"))
+    def get_ends(s): p = os.path.join(s.a[1], "exit.log"); return ends(s.text(p if os.path.exists(p) or not s.old else os.path.join(s.a[1], "base.log")))      # base.log is written when the base price ends, before the other two prices
     def get_missing(s): return [list(z) for z in s.G.missing(s.a[0])]
     def get_report(s): import io, tempfile; L = []; s.G.report(s.a[0], L.append, False, os.path.join(tempfile.mkdtemp(), "r.md")); return "\n".join(map(str, L))
     def get_systems(s): return {p: json.loads(s.text(s.G.home(s.a[0], p), "systems.json"))["systems"] for p in PRICES if s.G.home(s.a[0], p)}
@@ -81,9 +81,9 @@ class Files(dict):
     def get_memory(s): return s.text(s.a[1], "mem.log"), s.text(s.a[2], "mem.log")
     def get_peak(s): v = [[int(x) for x in re.findall(r"VmPeak:(\d+)", t)] for t in s["memory"]]; assert all(v), "mem.log ไม่มีเลข"; return sum(v, [])
     def get_free(s): v = [int(x) for t in s["memory"] for x in re.findall(r"available (\d+)", t)]; assert v, "mem.log ไม่มี RAM ว่าง"; return v
-    def get_times(s): return " ".join(re.findall(r"^(\S+ exit \S+ \d+s)", s.text(s.a[1], "exit.log"), re.M))
+    def get_times(s): return " ".join(f"{k} {v}" for k, v in s["ends"].items()) + " · วินาทีอยู่ใน log ของคิว"
     def get_marks(s):
-        ask = "import sys; sys.path.insert(0, 'Research/need_accuracy/r29'); import false_find as X; print(X.code(), X.code() in (X.OLD, X.NEW, X.LAST, X.ROW33, X.UNIT))"
+        ask = "import sys; sys.path.insert(0, 'Research/need_accuracy/r29'); import false_find as X; print(X.code(), X.code() in [getattr(X, k, None) for k in ('OLD', 'NEW', 'LAST', 'ROW33', 'UNIT')])"
         return [subprocess.run([sys.executable, "-B", "-c", ask], cwd=d, capture_output=True, text=True, check=True).stdout.split() for d in (os.getcwd(), s.a[3])]
     def get_changed(s):
         """what the opening depends on and is not the same in the clone to be frozen · started() stops when this clone is not the one that ran the rehearsal"""
