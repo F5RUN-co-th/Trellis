@@ -3,11 +3,11 @@
 #   open_day.sh power            smallest profit each row can show, for Win to see          then write ga1_told_power.txt
 #   open_day.sh freeze           writes freeze.json                                         then commit, engineer, GA-1.json, and ga1_told_open.txt
 #   open_day.sh open             every condition, then the gold result, once
-#   open_day.sh after [step]     no step = what is there and what comes next · steps: redo [<price> <part,part>] cmp second versus row33 counts rows thin <1-5> [processes 1-4] chance list (chance and list take the true cost of the machine, dollars per month, once Win has given it)
+#   open_day.sh after [step]     no step = what is there and what comes next · steps: redo [<price> <part,part>] cmp second counts versus row33 rows thin <1-5> [processes 1-4] chance list (chance and list take the true cost of the machine, dollars per month, once Win has given it)
 # Long steps are started with:  setsid -f sh open_day.sh <command> < /dev/null > <a new log file> 2>&1
 # It never repeats a step by itself and never ends a program. ga1_told_*.txt: first line "sha <sha256 of ga1_power.md or freeze.json>", then the time and the text sent to Win.
-T=/home/dev-ai/trellis-test; FLOOR=22000; CMPRAM=8000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960; ROOM=20000; GOLDROOM=40000
-# FLOOR = free memory before a step that walks the systems; CMPRAM = before cmp, which reads one price at a time; GOLDROOM = free disk before the only opening
+T=/home/dev-ai/trellis-test; FLOOR=22000; CMPRAM=8000; SECRAM=22000; TICK=60; NAP=1; MEM=/proc/meminfo; MODEL=5b055960; ROOM=20000; GOLDROOM=40000
+# FLOOR = free memory before a step that walks the systems; CMPRAM = before cmp, which reads one price at a time; SECRAM = before the second program; GOLDROOM = free disk before the only opening
 [ "$OPEN_DAY" = 1 ] || exec env -i OPEN_DAY=1 HOME="$HOME" PATH="$PATH" sh "$0" "$@"          # nothing set by hand in the shell reaches the programs
 C=$(cd "$(dirname "$0")/../../.." && pwd) || exit 1
 . "$T/probe_in4/env.sh" || exit 1
@@ -49,8 +49,8 @@ state() {
   L=$(lost) || { say "what is missing cannot be read: nothing may go on"; return 2; }
   [ -n "$L" ] && { say "missing:"; echo "$L"; say "next: open_day.sh after redo (the same part failing again = that part has no answer yet; the others can be named: after redo <price> <part,part>)"; echo "$L" | grep -q "ตารางหลัก" || say "every main table is there, so cmp and second may run now"; return 3; }
   if [ -z "$(ls "$O"/report.md "$O"/redo_*/report.md 2>/dev/null)" ]; then say "every result is there but no report.md: write it from the files with ga1_open.report(<folder>, to=<new file>)"; fi
-  for s in cmp second; do [ -e "$A/$s.ok" ] || { say "next: open_day.sh after $s"; return 0; }; done
-  say "both independent calculations agree: versus row33 counts rows thin chance list may run"
+  for s in cmp second counts; do [ -e "$A/$s.ok" ] || { say "next: open_day.sh after $s"; return 0; }; done
+  say "both independent calculations agree: versus row33 rows thin chance list may run"
 }
 tables() { L=$(lost) || stop "what is missing cannot be read"; ! echo "$L" | grep -q "ตารางหลัก" || stop "a main table is missing: after redo first"; }
 need() { [ -e "$A/$1.ok" ] || stop "$1 has not agreed yet"; }
@@ -111,7 +111,7 @@ after)
     ls "$W".* > "$A/cmp.ok"; note "three prices agree";;
   second)
     [ ! -e "$A/second.ok" ] || stop "has agreed already"
-    need cmp; ready "$@"
+    need cmp; FLOOR=$SECRAM; ready "$@"                                                                                                        #g:secram
     for n in ฐาน:4132.477 ต่ำ25:3099.35775 สูง25:5165.59625; do
       [ ! -e "$A/second.${n%%:*}.done" ] || continue                             # this price has agreed before; a stop at a later price does not repeat it
       [ "$(df -Pm "$P" | awk 'NR==2 {print $4}')" -ge "$ROOM" ] || stop "this step writes large files and needs $ROOM MB of disk before ${n%%:*}"
@@ -133,9 +133,9 @@ after)
     need cmp; need second
     for n in ฐาน ต่ำ25 สูง25; do D=$(ls -d "$A"/second_*."$n".d | tail -1); $Y $S/real_in.py counts "$D" "$O" "$n" >> "$W" || stop "counts at $n, see $W"; done
     $Y $S/s_minus_b.py "$O" >> "$W"; r=$?; cat "$W"; [ $r = 0 ] || stop "S against B differs from the separate program, or a table is missing"     #g:sb
-    note "counted";;
+    echo "$W" > "$A/counts.ok"; note "counted";;
   rows)
-    need cmp; need second
+    need cmp; need second; need counts                                                                                                         #g:rows
     Q=$(ls "$A"/second_*.ฐาน.d/pairs.csv 2>/dev/null | tail -1); [ -n "$Q" ] || stop "pairs.csv of the base price is missing"
     $Y $S/row_answers.py draft "$O" "$Q" "$W.md" > "$W" 2>&1; r=$?; cat "$W"; note "exit $r, the draft of every register row is $W.md"; exit $r;;
   thin)
@@ -146,10 +146,10 @@ after)
     ready "$@"
     watched $Y $S/pick_note.py thin "$@" "$O" "$ROUND" "$B8"; r=$?; note "exit $r"; [ $r != 1 ] || say "exit 1 = no formula or system to choose from (an answer), or STOP above"; exit $r;;
   chance)
-    need cmp; need second
+    need cmp; need second; need counts
     $Y $S/pick_note.py chance "$O" "$M1" ${ROUND:+"$ROUND"} > "$W"; r=$?; cat "$W"; note "exit $r"; exit $r;;
   list)
-    need cmp; need second                                                                                                                      #g:list
+    need cmp; need second; need counts                                                                                                         #g:list
     $Y $S/pick_note.py list "$O" "$M1" ${ROUND:+"$ROUND"} > "$W"; r=$?; cat "$W"; say "this list comes from pick_note.py, not from report.md"; note "exit $r"; exit $r;;
   *) stop "unknown step";;
   esac;;
