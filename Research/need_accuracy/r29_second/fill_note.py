@@ -1,6 +1,6 @@
 """Profit of every system Win can choose when both legs pay the spread of the first tick of the minute, not the mean of the whole minute (r29_fill_plan.md · fixed before gold is opened).
 usage: fill_note.py width <M1 folder> <folder of ask_<year>.npz> <new folder>      part A, before the opening: how wide the first tick is, and one number per bar for part B · no direction, no profit
-       fill_note.py list <folder of the opening> <M1 folder> <folder of part A> [dollars per month]      part B, after `second` has agreed: every system of the list, in its order
+       fill_note.py list <folder of the opening> <M1 folder> <folder of part A> [dollars per month, or -] [names]      part B, after `second` and `counts` have agreed: every system of the list, in its order, then the names Win orders besides the list
        fill_note.py try <folder of a rehearsal> <M1 folder>      simulated price only: every kept file is read, its bars and costs must be the ones of the run, equal spreads must change nothing
        fill_note.py --selftest [wrong]
 The recorded profit at $0.39 stays the base, so the level of cost is the one of GA-1; only the difference of the first tick is added (MB-469, MB-470).
@@ -99,14 +99,18 @@ def saved(home, name, r, x, t):
 within = lambda cell: cell.split(" ")[0] == "285" and "เข้านาทีถัดไป" not in cell or "คำสั่งรอ" in cell
 
 
-def listed(out, m1, folder, cost=None):
+def listed(out, m1, folder, cost=None, extra=()):
     import ga1_open as G, pick_note as P
-    j = G.started(out); P.reviewed(j); done = os.path.join(os.path.dirname(os.path.abspath(out)), "ga1_after", "second.ok")
+    j = G.started(out); P.reviewed(j); done = os.path.join(os.path.dirname(os.path.abspath(out)), "ga1_after")
     if j["fake"] is not None: stop("simulated price: the spread of real ticks does not belong to it")
-    if not os.path.exists(done): stop("`open_day.sh after second` has not agreed yet")
-    names = [n for n, _ in P.listing(out, m1, cost)]; home = G.home(out, BASE); T = {f"สูตรเดี่ยว {r['name']} {r['way']}": r for r in G.table_of(home)}; S = json.load(open(os.path.join(home, "systems.json"), encoding="utf-8"))["systems"]
+    for x in ("second", "counts"):
+        if not os.path.exists(os.path.join(done, x + ".ok")): stop(f"`open_day.sh after {x}` has not agreed yet")
+    names = [n for n, _ in P.listing(out, m1, cost)]; asked = [x for x in dict.fromkeys(extra) if x not in names]; home = G.home(out, BASE); T = {f"สูตรเดี่ยว {r['name']} {r['way']}": r for r in G.table_of(home)}; S = json.load(open(os.path.join(home, "systems.json"), encoding="utf-8"))["systems"]
+    lost = [x for x in asked if x not in T and x not in [f"ระบบ {k}" for k in S]]; lost = lost or [x for x in asked if x in T and not os.path.exists(os.path.join(home, "keep", f"{T[x]['id']}_{T[x]['way']}_39", "trades.csv"))]
+    if lost: stop(f"no saved trades under this name: {lost}")
     t, B, _, a = K.load(m1); f = first(folder, t); table = hours(); half = K.half(t, K.times(t, a)[0], table, .39); move, more = gaps(t, a, f, table); wide = evening(t); print(f"\n[{j['field']}] กำไรเมื่อใช้ spread ของ tick แรกของนาทีทั้งตอนเข้าและออก (ลำดับเดียวกับรายชื่อ · ระดับต้นทุนเดียวกับผลหลัก)")
-    for k, n in enumerate(names, 1):
+    for k, n in enumerate(names + asked, 1):
+        if n in asked: print(f"[{j['field']}] ตัวถัดไปไม่อยู่ในรายชื่อ คิดเพราะวินสั่งชื่อนี้")
         r = T.get(n); x = None if r else S[n.split(" ")[1]]; i, e, side, g, net, far, ins = saved(home, n, r, x, t); I, X, o = redo(B[0], half, move, more, i, e, side, g, net, far, ins); print(f"{k}. " + "\n".join(story(n, t, i, e, far, net, float((r or x)["lo39"]), I, X, o, ins, wide)[0]), flush=True)
     return 0
 
@@ -129,7 +133,7 @@ WRONG = {"side": ("-side * move[i] / O[i]", "side * move[i] / O[i]"), "mean for 
          "exit inside the minute counted": ("np.where(at_open, -more[x], 0.)", "-more[x]"), "entry of row 285 counted": ("np.where(inside, 0., -more[i])", "-more[i]"), "machine fractions of the spread kept": ("f[k] = v / 1000", "f[k] = z[\"ao\"][j] - z[\"bo\"][j]"), "no floor": ("np.maximum(x / med, 1.)", "x / med * 1."), "usual spread of the first ticks": ("times(np.where(f > 0, f, used)) - times(used)", "K.times(t, f)[0] - times(used)"),
          "exit divided by its own price": ("side * move[x] / O[i]", "side * move[x] / O[x]"), "stop of an inside entry missed": ("net > -far + TOL", "net > -1e9"), "other cost not seen": ("half[x]) > TOL)", "half[x]) > 1e9)"),
          "unknown entry called good": ("if 2 * inside.sum() > n: said", "if False: said"), "missing tick passes": ("if not all(np.isfinite(v)", "if False and not all(np.isfinite(v)"), "another opening bid passes": ("> .0051).any(): stop(", "> 1e9).any(): stop("), "a bar without a tick passes": ("if not (z[\"t\"][j] == t[k]).all()", "if False"), "other bars pass": ("if v[0] != f\"{y} {k.sum()} {stamp(t[k])}\" or", "if"), "another price passes": ("if (num(\"price\") != round(K.PRICE, 6)).any()", "if False"),
-         "files of other trades pass": ('if len(z) != n or (col("นาทีเข้า") != ent).any() or (col("ฝั่ง") != side).any() or', "if False and"), "count not compared": ("if len(q) != n:", "if False:"), "bars of another list of names": ("r = T.get(n); x = None", "r = T.get(names[0]); x = None"), "order of the steps": ("if not os.path.exists(done)", "if False"), "simulated price accepted": ("if j[\"fake\"] is not None: stop(\"simulated", "if False: stop(\"simulated")}
+         "files of other trades pass": ('if len(z) != n or (col("นาทีเข้า") != ent).any() or (col("ฝั่ง") != side).any() or', "if False and"), "count not compared": ("if len(q) != n:", "if False:"), "bars of another list of names": ("r = T.get(n); x = None", "r = T.get(names[0]); x = None"), "order of the steps": ("if not os.path.exists(os.path.join(done, x + \".ok\"))", "if False"), "counts not waited for": ("for x in (\"second\", \"counts\"):", "for x in (\"second\",):"), "ordered names left out": ("enumerate(names + asked, 1)", "enumerate(names, 1)"), "unknown ordered name": ("if lost: stop(", "if False: stop("), "simulated price accepted": ("if j[\"fake\"] is not None: stop(\"simulated", "if False: stop(\"simulated")}
 
 
 def selftest():
@@ -170,9 +174,12 @@ def selftest():
         except ImportError: pass                                                               # said below
         else:                                                                                  # the whole command of the opening day, with bars of 2011 that have no first tick
             for y in range(2011, 2021): open(os.path.join(m1, f"XAUUSD_M1_{y}.csv"), "a").write("".join(f"2011.12.30\t10:{q:02d}:00\t1500\t1501\t1499\t1500\t9\t0\t40\n" for q in range(30)) if y == 2011 else "")
-            put(f"2012 {n} {stamp(t)}", v); os.makedirs(os.path.join(T, "ga1_after")); open(os.path.join(T, "ga1_after", "second.ok"), "w").close(); json.dump(dict(systems=dict(B=dict(n=len(i), lo39=.1))), open(os.path.join(home, "systems.json"), "w"))
+            put(f"2012 {n} {stamp(t)}", v); os.makedirs(os.path.join(T, "ga1_after")); [open(os.path.join(T, "ga1_after", x + ".ok"), "w").close() for x in ("second", "counts")]; json.dump(dict(systems=dict(B=dict(n=len(i), lo39=.1))), open(os.path.join(home, "systems.json"), "w"))
             old = G.started, G.home, G.table_of, N.reviewed, N.listing; G.started, G.home, G.table_of, N.reviewed, N.listing = lambda o: dict(fake=None, field="x"), lambda o, b: home, lambda h: [dict(one, lo39="0.2")], lambda j: None, lambda *a: [("สูตรเดี่ยว 45 · ก ตาม", 1), ("ระบบ B", 1)]; h = io.StringIO(); YEARS = (2012,)
             with contextlib.redirect_stdout(h): code = listed(os.path.join(T, "ga1_gold"), m1, T)
+            N.listing = lambda *a: [("สูตรเดี่ยว 45 · ก ตาม", 1)]; h2 = io.StringIO()
+            with contextlib.redirect_stdout(h2): main(["list", os.path.join(T, "ga1_gold"), m1, T, "-", "ระบบ B", "สูตรเดี่ยว 45 · ก ตาม"])
+            q2 = h2.getvalue().strip().split("\n"); ok("a name Win orders besides the list comes after it, once, and says so", sum(y.startswith(("1. ", "2. ", "3. ")) for y in q2) == 2 and any("ไม่อยู่ในรายชื่อ" in y and q2[u + 1].startswith("2. ระบบ B:") for u, y in enumerate(q2[:-1]))); ok("a name without saved trades stops", halts(lambda: listed(os.path.join(T, "ga1_gold"), m1, T, None, ["ระบบ Z"]), "no saved trades"))
             G.started, G.home, G.table_of, N.reviewed, N.listing = old; YEARS = keep; q = h.getvalue().strip().split("\n"); u, w_ = net.mean(), sum(redo(O, half, *gaps(t, a, f, table), *B)[0]) + sum(redo(O, half, *gaps(t, a, f, table), *B)[1])
             ok("the whole command: names in the order of the list, each with its own new profit", code == 0 and len(q) == 7 and q[1].startswith("1. สูตรเดี่ยว 45 · ก ตาม:") and f"จาก ${u:+.3f} เป็น ${u + (sum(I) + sum(X)).mean():+.3f} · ขอบล่างเดิม $+0.200" in q[1] and q[4].startswith("2. ระบบ B:") and f"เป็น ${u + w_.mean():+.3f} · ขอบล่างเดิม $+0.100" in q[4] and f"เข้ากลางนาทีซึ่งขาเข้ายังไม่ได้คิด {B[6].sum():,}" in q[6])
         get = lambda: saved(home, "ระบบ B", None, dict(n=len(i)), t); files(price=4000); ok("another gold price stops", halts(get, "another gold price")); files(shift=.01); ok("files of two runs stop", halts(get, "not the same trades")); files(less=1); ok("a missing trade stops", halts(get, "in the record"))
@@ -181,7 +188,7 @@ def selftest():
     else:
         keep = G.started, N.reviewed, N.listing; N.reviewed = lambda j: None; N.listing = lambda *a: (_ for _ in ()).throw(SystemExit("STOP reached the list"))
         with tempfile.TemporaryDirectory() as T:
-            G.started = lambda o: dict(fake=[3, .05], field="x"); go = lambda: listed(os.path.join(T, "ga1_gold"), "", ""); ok("a simulated result is refused", halts(go, "simulated price")); G.started = lambda o: dict(fake=None, field="x"); ok("before `second` it stops", halts(go, "has not agreed")); os.makedirs(os.path.join(T, "ga1_after")); open(os.path.join(T, "ga1_after", "second.ok"), "w").close(); ok("after `second` it goes on", halts(go, "reached the list"))
+            G.started = lambda o: dict(fake=[3, .05], field="x"); go = lambda: listed(os.path.join(T, "ga1_gold"), "", ""); ok("a simulated result is refused", halts(go, "simulated price")); G.started = lambda o: dict(fake=None, field="x"); ok("before `second` it stops", halts(go, "has not agreed")); os.makedirs(os.path.join(T, "ga1_after")); open(os.path.join(T, "ga1_after", "second.ok"), "w").close(); ok("before `counts` it stops", halts(go, "after counts` has not agreed")); open(os.path.join(T, "ga1_after", "counts.ok"), "w").close(); ok("after both it goes on", halts(go, "reached the list"))
         G.started, N.reviewed, N.listing = keep; ok("this program is on the list the engineer vouches for", "r29_second/fill_note.py" in N.DOCS)
     print("SELFTEST", "FAIL" if bad else "PASS"); return len(bad) > 0
 
@@ -202,7 +209,7 @@ def wrong():
 def main(a):
     if a[:1] == ["--selftest"] and a[1:] in ([], ["wrong"]): return wrong() if a[1:] else selftest()
     if a[:1] == ["width"] and len(a) == 4: return width(*a[1:])
-    if a[:1] == ["list"] and len(a) in (4, 5): return listed(a[1], a[2], a[3], float(a[4]) if a[4:] else None)
+    if a[:1] == ["list"] and len(a) >= 4: return listed(a[1], a[2], a[3], float(a[4]) if a[4:] and a[4] != "-" else None, a[5:])
     if a[:1] == ["try"] and len(a) == 3: return rehearse(*a[1:])
     print(__doc__); return 2
 

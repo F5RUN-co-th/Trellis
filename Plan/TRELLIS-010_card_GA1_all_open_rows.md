@@ -44,7 +44,7 @@
 ### คำสั่งของวันเปิด
 ที่เดียวของคำสั่ง ค่า และด่านก่อนเปิด = `Research/need_accuracy/r29_second/open_day.sh` (ทดสอบด้วย `test_open_day.py`) · ห้ามเรียก `review_gate.py run` หรือ `ga1_open.py test` ตรง และห้ามพิมพ์คำสั่งจากความจำ · เริ่มด้วย `setsid -f` จาก clone ที่ตรึงบน .19
 - `open_day.sh power` → วินเห็น → `open_day.sh freeze` → commit → Engineer → `GA-1.json` → แจ้งวิน → `open_day.sh open`
-- `open_day.sh after` บอกว่ามีอะไรแล้ว ขาดอะไร ขั้นถัดไปคืออะไร · ทำทีละขั้น: `redo`, `cmp`, `second`, `counts` (ตรวจ S เทียบ B ซ้ำ ต้องผ่านก่อน `rows`, `chance`, `list`), `versus`, `row33`, `rows`, `thin 1` ถึง `thin 5`, `chance`, `list`
+- `open_day.sh after` บอกว่ามีอะไรแล้ว ขาดอะไร ขั้นถัดไปคืออะไร · ทำทีละขั้น: `redo`, `cmp`, `second`, `counts` (ตรวจ S เทียบ B ซ้ำ ต้องผ่านก่อน `rows`, `chance`, `list`), `versus`, `row33`, `rows`, `thin 1` ถึง `thin 5`, `chance`, `list` · **คำสั่งเดียวที่อยู่นอก `open_day.sh`:** หลัง `list` รัน `fill_note.py list` (วิธีใช้อยู่หัวไฟล์ · หยุดเองถ้า `second` หรือ `counts` ยังไม่ผ่าน) ก่อนวินเลือก (Y6-03)
 - ก่อน `second` ตรงครบสามราคา ห้ามเปิด `report.md`, `table.csv`, `trades.csv`, `systems.json`, `maths.txt`, log ของการเปิด และ `pick_*.json` เพราะมีชื่อสูตรหรือกำไรที่ยังไม่ได้ตรวจซ้ำ · ดูได้เฉพาะ exit และคำว่าตรงหรือไม่ตรง
 
 - เส้น RAM มีสามค่าใน `open_day.sh`: `FLOOR` ก่อนเดินระบบ · `CMPRAM` ก่อน `cmp` · `SECRAM` ก่อน `second` · ค่าตอนนี้ยังชั่วคราว (`FLOOR` 22 GB · ค่าจริง = RAM ว่างหลังซ้อมจบ ลบจุดต่ำสุดช่วงที่ราคาฐานเดินราคาเดียว บวก 4 GB · ไม่เริ่มงานอื่นของเราบนเครื่องนี้ตั้งแต่ `open` จนจบ รวมงานทดสอบ · `CMPRAM`, `SECRAM` = RAM ที่ขั้นนั้นใช้จริงตอนซ้อม บวก 4 GB) · ตั้งจากค่าที่วัดตอนซ้อม `st193` แล้วรัน `test_open_day.py` ใหม่ก่อน Engineer รอบสุดท้าย (V8-04, X5-01)
