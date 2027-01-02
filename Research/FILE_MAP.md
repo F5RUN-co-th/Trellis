@@ -187,6 +187,7 @@
 | `Plan/reviews/` | 16 | BD-1.json, DB-1.json, FL-1.json, GT-1.json, IN-1.json, IN-2.json, JT-1.json, LG-1.json, MA-1.json, MS-1.json, RR-1.json, SD-1.json, SV-1.json, TK-1.json, TM-1.json, XA-1.json |
 | `Research/` | 11 | .gitkeep, GRID_MARTINGALE_INDUSTRY_RESEARCH.md, RESEARCH_REGISTER.md, RESEARCH_REGISTER_web.md, STAGE_B_HARVEST.md, layer0_meanrev_result.json, layer0_selftest.json, layer1_null_result.json, layer2_quick.json, layer2_result.json, layer2b_bar_null.json |
 | `Research/ad4_frozen_cert/` | 39 |  |
+| `Research/ea_compare/` | 1 | plan.md |
 | `Research/h0/` | 21 | es2_tickdc_2012_2020.buildlog.txt, es2_tickdc_2012_2020.csv, es2_tickdc_2012_2020.sha256, h0_day_facts_2012_2020.csv, h0_dcfeat_2012_2020.csv, h0_dcfeat_2012_2020.sha256, h0_features_2012_2020.csv, h0_features_2012_2020.sha256, h0_msfeat_2012_2020.csv, h0_msfeat_2012_2020.sha256, h0_pokefeat_2012_2020.csv, h0_pokefeat_2012_2020.sha256, h0_tickfeat_2012_2020.csv, h0_tickfeat_2012_2020.sha256, tp1_tickfeat_2012_2020.buildlog.txt, tp1_tickfeat_2012_2020.csv, tp1_tickfeat_2012_2020.sha256, w3_run_trades.csv, w3_run_trades.sha256, w7_run_trades.csv, w7_run_trades.sha256 |
 | `Research/scan_2026-12-25/` | 4 | gmcheck.py, gmfix.py, gmoc.py, hypo.py |
 | `Research/stageb/` | 44 |  |
