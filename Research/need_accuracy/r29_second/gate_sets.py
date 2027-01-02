@@ -4,9 +4,10 @@ usage: gate_sets.py join <folder with one sub-folder per source> <new folder>   
        gate_sets.py --selftest
 Repeats are worlds made again on .19 by the same code version; each must equal the world used in every value but the time. read.sha = `sha256sum` of the files read before (join2)."""
 import collections, glob, hashlib, json, os, shutil, sys, tempfile
-OLD, NEW = "28c03d6d581f147f", "a034b0e6ebd628b9"; P = 500000; three = {P + 17, P + 77, P + 137}
+OLD, NEW, UNIT = "28c03d6d581f147f", "a034b0e6ebd628b9", "a21f17b8a6bbffd1"; P = 500000; three = {P + 17, P + 77, P + 137}
+# null_O, early and jump were made again after the unit fix (plan 8.26): worlds 0-239 of null_O on .24, the rest on .25
 # set: (first world, end, code version, {source folder: machine that calculated}, worlds repeated on .19)
-SETS = {"null_O": (0, 400, NEW, {"m24_queue3": ".24"}, set(range(15, 400, 20))), "early": (0, 40, NEW, {"m25_queue3": ".25"}, {5, 25}), "jump": (0, 60, NEW, {"m25_queue3": ".25"}, {5, 25, 45}),
+SETS = {"null_O": (0, 400, UNIT, {"m24_unit": ".24", "m25_unit": ".25"}, set(range(15, 400, 20))), "early": (0, 40, UNIT, {"m25_unit": ".25"}, {5, 25}), "jump": (0, 60, UNIT, {"m25_unit": ".25"}, {5, 25, 45}),
         "plant_plain": (P, P + 200, NEW, {"m25_queue3": ".25"}, three), "plant_target": (P, P + 200, NEW, {"m25_queue3": ".25"}, three), "plant_limit": (P, P + 200, NEW, {"m25_queue3": ".25"}, three),
         "plant_trail": (P, P + 200, OLD, {"m19_gate": ".24 .25"}, three), "plant_flip": (P, P + 200, OLD, {"m19_gate": ".24"}, three),
         "null_I": (0, 400, OLD, {"m19_gate": ".19", "m19_st151": ".19", "m24_after4": ".24", "m25_after3": ".25", "m24_after5": ".24", "m25_after5": ".25"}, {237, 377})}
@@ -63,7 +64,7 @@ def selftest():
             d = tempfile.mkdtemp(dir=T); S, R = {}, {}; put = lambda p, L: (os.makedirs(os.path.dirname(p), exist_ok=True), open(p, "w", encoding="utf-8").writelines(json.dumps(x) + "\n" for x in L))
             for k, (a, b, code, src, want) in SETS.items():
                 m = list(src); L = [dict(seed=s, code=code, v=s * 2, seconds=1) for s in range(a, b)]
-                for i, s in enumerate(m): S[s, k + "_0"] = [x for x in L if (x["seed"] // 80 if k == "null_I" else 0) in ({"m19_gate": (0,), "m19_st151": (1,), "m24_after4": (2,), "m25_after3": (4,), "m24_after5": (3,), "m25_after5": ()}[s] if k == "null_I" else (0,))]
+                for i, s in enumerate(m): S[s, k + ("_240" if (k, s) == ("null_O", "m25_unit") else "_0")] = [x for x in L if (x["seed"] // 80 if k == "null_I" else 0) in ({"m19_gate": (0,), "m19_st151": (1,), "m24_after4": (2,), "m25_after3": (4,), "m24_after5": (3,), "m25_after5": ()}[s] if k == "null_I" else (0,)) and (k != "null_O" or (x["seed"] < 240) == (s == "m24_unit"))]
                 R[k] = [dict(L[s - a], seconds=9) for s in sorted(want)]
             Z = {q: 1. for q in KINDS}; late = change(S, R, Z) if change else None
             for (s, f), L in S.items(): put(os.path.join(d, "src", s, f + ".jsonl"), L)
@@ -73,7 +74,7 @@ def selftest():
             return check(os.path.join(d, "all"), os.path.join(d, "again"), os.path.join(d, "read.sha"))
         q = ("m25_queue3", "plant_limit_0"); i = ("m19_st151", "null_I_0"); ok("everything there", build() is False); ok("one world missing", build(lambda S, R, Z: S[q].pop())); ok("one world twice", build(lambda S, R, Z: S[i].append(S["m19_gate", "null_I_0"][0]))); ok("world outside the set", build(lambda S, R, Z: S[q].append(dict(S[q][0], seed=7))))
         ok("other code", build(lambda S, R, Z: S[q][5].update(code=OLD))); ok("repeat missing", build(lambda S, R, Z: R["early"].pop())); ok("repeat differs", build(lambda S, R, Z: R["null_O"][3].update(v=-1))); ok("repeat made by other code", build(lambda S, R, Z: R["plant_limit"][0].update(code=OLD)))
-        ok("file changed after it was read", build(lambda S, R, Z: lambda d: open(os.path.join(d, "all", "jump_0@m25_queue3.jsonl"), "a").write("\n"))); ok("file from another folder is left out, its worlds are missing", build(lambda S, R, Z: S.update({("m19_gate", "plant_limit_0"): S.pop(q)})))
+        ok("file changed after it was read", build(lambda S, R, Z: lambda d: open(os.path.join(d, "all", "jump_0@m25_unit.jsonl"), "a").write("\n"))); ok("file from another folder is left out, its worlds are missing", build(lambda S, R, Z: S.update({("m19_gate", "plant_limit_0"): S.pop(q)})))
         ok("no size.json", build(lambda S, R, Z: lambda d: os.remove(os.path.join(d, "all", "size.json")))); ok("other size.json", build(lambda S, R, Z: lambda d: open(os.path.join(d, "all", "size.json"), "a").write(" "))); ok("size.json lacks a kind", build(lambda S, R, Z: Z.pop("limit") and None))
         a, b = ("m24_after4", "null_I_0"), ("m19_st151", "null_I_0"); move = lambda S, R, Z: S[b].append(S[a].pop(next(i for i, x in enumerate(S[a]) if x["seed"] == 237))); ok("world 237 made on .19", build(move)); ok("two repeats, the second differs", build(lambda S, R, Z: R["jump"].append(dict(R["jump"][0], v=-1)))); ok("a repeat outside the list differs", build(lambda S, R, Z: R["jump"].append(dict(R["jump"][0], seed=7, v=-1))))
     print("SELFTEST", "PASS" if all(n) else "FAIL", sum(n), "of", len(n)); return not all(n)
