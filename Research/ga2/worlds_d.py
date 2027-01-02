@@ -1,4 +1,4 @@
-"""worlds_d.py <same|turn|none> <first seed> <number> : D1-D4 on made-up prices of 2012-2020, real settings of the trees, before gold. Not gold: says only whether the comparison works
+"""worlds_d.py <same|turn|none> <first seed> <number> [lean] : D1-D4 on made-up prices of 2012-2020, real settings of the trees, before gold. Not gold: says only whether the comparison works
 same = the features lean the same way all nine years (no way of teaching may be found better than the base by luck) · turn = they lean the other way from 1 June 2016 (teaching on new days should be seen) · none = nothing to know
 one line per seed and cell: difference to the base per decision day at $0.39, its error, and the result of the new way alone, one trade at a time. Stops at the file stop_worlds"""
 import os, sys, time
@@ -19,10 +19,10 @@ def compare(b, dd, base, new, top=.05):
     i = T.one(b.q[r], np.where(v > 0, dd.free[1][r], dd.free[-1][r]), np.zeros(len(r), int)); g = got(pick(new))[r[i]]; c, m = per_day(b.day[r[i]], g); a = g.mean(); w = float(np.sqrt(((c - m * a) ** 2).sum() * len(c) / (len(c) - 1)) / len(g)); return (float(s.mean()), float(e), float(s.mean() / e) if e else 0.), (float(a), w, len(g))
 
 
-def main(kind, first, number):
+def main(kind, first, number, lean=.5):
     for seed in range(int(first), int(first) + int(number)):
         if os.path.exists("stop_worlds"): print("stopped by file"); return 3
-        t0 = time.time(); w = World(seed, "2012-01-02", "2021-01-01", day_of("2016-06-01") if kind == "turn" else None, 0. if kind == "none" else .5); b = T.Base(w); dd = T.Daily(w.desk, w.cap, b.q); base = b.yearly(); s4, alarms, trains = T.watched(b, dd)
+        t0 = time.time(); w = World(seed, "2012-01-02", "2021-01-01", day_of("2016-06-01") if kind == "turn" else None, 0. if kind == "none" else float(lean)); b = T.Base(w); dd = T.Daily(w.desk, w.cap, b.q); base = b.yearly(); s4, alarms, trains = T.watched(b, dd)
         for name, s in (("base", base), ("D1", b.yearly(last=250)), ("D2", b.yearly(half=250)), ("D3", b.quarterly()), ("D4", s4)): (d, e, x), (a, v, n) = compare(b, dd, base, s); print(f"{kind} seed {seed} {name} | diff {d:+.4f} error {e:.4f} t {x:+.2f} | alone {a:+.4f} error {v:.4f} trades {n}" + (f" | alarms {len(alarms)}" if name == "D4" else ""), flush=True)
         print(f"{kind} seed {seed} done {time.time() - t0:.0f} s", flush=True)
     print("WORLDS DONE"); return 0
