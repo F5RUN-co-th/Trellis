@@ -1,6 +1,6 @@
 # แผนที่ไฟล์ของโปรเจกต์
 
-สร้างด้วย `python Scripts/file_map.py` จากไฟล์ที่อยู่ใน git · ห้ามแก้ด้วยมือ · ผลวิจัยอยู่ที่ LEDGER และสมุดเท่านั้น หน้านี้บอกแค่ที่อยู่
+สร้างด้วย `python Scripts/file_map.py` จากไฟล์ใน git และไฟล์ใหม่ที่ยังไม่ `git add` · ห้ามแก้ด้วยมือ · ผลวิจัยอยู่ที่ LEDGER และสมุดเท่านั้น หน้านี้บอกแค่ที่อยู่
 
 - ชื่อกลุ่ม = คำแรกของชื่อไฟล์หรือชื่อโฟลเดอร์ เช่น `db1_gaps.py` อยู่กลุ่ม `db1`
 - แถวสมุด = เลขบรรทัดใน `RESEARCH_REGISTER.md` ที่เอ่ยชื่อไฟล์ ชื่อใบ หรือเลข CLAIM ของกลุ่ม · ว่าง = ไม่มีแถวใดเอ่ยถึง
@@ -28,17 +28,17 @@
 | fl1 | FL-1 — ค่าเงินขยับห่างจากทองในไม่กี่นาทีล่าสุด แล้วทองตามใน 15–60 นาทีไหม (DRAFT 1 · 2026-12-24 · code Scripts/fl1_fx_lead.py) | `Plan/TRELLIS-010_card_FL1_fx_lead.md` | `Research/find/fl1*` (16)<br>`Scripts/fl1*` (1) | 0041 | 78, 79, 80, 83, 171, 250, 297, 314 |
 | fx1 | FX-1 — แนวโน้มของดอลลาร์ทายทิศทองวันถัดไปได้เกินกว่าแนวโน้มของทองเองไหม (FROZEN 2026-12-23) | `Plan/TRELLIS-010_card_FX1_dollar_lead.md` | `Research/find/fx1*` (3)<br>`Scripts/fx1*` (1) | 0031 | 69, 176 |
 | ga1 | GA-1 — ทดสอบข้อค้างในสมุดทุกแถวที่ทดสอบได้กับทองจริงในครั้งเดียว (2026-12-28) | `Plan/TRELLIS-010_card_GA1_all_open_rows.md` | `Scripts/ga1*` (1) |  | 42, 46, 56, 58, 60, 61, 62, 64, 65, 68, 69, 70, 72, 74, 77, 79, 90, 122, 123, 124, 172, 175, 189, 236, 240, 241, 250, 265, 266, 297, 306, 316, 317, 319, 323, 328, 340, 341, 344, 345 |
-| gt1 | GT-1 — ทิศทองจนถึงสิ้นวันขึ้นกับตัวแปรสามตัวพร้อมกันไหม (DRAFT 3) | `Plan/TRELLIS-010_card_GT1_triples.md` | `Research/find/gt1*` (8)<br>`Scripts/gt1*` (1) | 0038 | 55 |
+| gt1 | GT-1 — ทิศทองจนถึงสิ้นวันขึ้นกับตัวแปรสามตัวพร้อมกันไหม (DRAFT 3) | `Plan/TRELLIS-010_card_GT1_triples.md` | `Research/find/gt1*` (8)<br>`Scripts/gt1*` (1) | 0038 | 55, 171 |
 | in1 | IN-1 — อินดิเคเตอร์มาตรฐานบอกทิศทองได้พอไหม (2026-12-26) | `Plan/TRELLIS-010_card_IN1_indicators.md` | `Research/find/in1*` (2)<br>`Research/need_accuracy/in1*` (5)<br>`Scripts/in1*` (3) | 0047 | 229, 230, 231, 232, 235, 236, 237, 238, 240, 266, 292, 307, 315, 316, 317, 322, 324, 328, 331 |
 | in2 | IN-2 — รวมอินดิเคเตอร์หลายตัวข้ามกรอบเวลากับสภาพตลาด บอกทิศทองถึงเส้นรอดไหม (2026-12-26) | `Plan/TRELLIS-010_card_IN2_combo.md` | `Research/find/in2*` (4)<br>`Research/need_accuracy/in2*` (1)<br>`Scripts/in2*` (1) | 0048 | 51, 52, 53, 55, 209, 232, 233, 236, 238, 265, 266, 268, 292, 322 |
-| jt1 | JT-1 — ตัวแปรรายชั่วโมงหลายตัวรวมกันบอกทิศทองจนถึงสิ้นวันได้ไหม (DRAFT 5) | `Plan/TRELLIS-010_card_JT1_joint.md` | `Research/find/jt1*` (8)<br>`Scripts/jt1*` (1) | 0037 | 53, 178 |
+| jt1 | JT-1 — ตัวแปรรายชั่วโมงหลายตัวรวมกันบอกทิศทองจนถึงสิ้นวันได้ไหม (DRAFT 5) | `Plan/TRELLIS-010_card_JT1_joint.md` | `Research/find/jt1*` (8)<br>`Scripts/jt1*` (1) | 0037 | 53, 171, 178 |
 | lg1 | LG-1 — เงินขยับห่างจากทองในไม่กี่นาทีล่าสุด แล้วทองตามใน 15–60 นาทีไหม (DRAFT 2 · 2026-12-24 · code Scripts/lg1_lead.py) | `Plan/TRELLIS-010_card_LG1_silver_lead.md` | `Research/find/lg1*` (13)<br>`Scripts/lg1*` (1) | 0040 | 81, 82 |
 | ma1 | MA-1 — คณิตศาสตร์ของราคา: สภาพของการวิ่ง อดีตที่คล้ายกัน เรียนหลายตลาด และสูตรกลายพันธุ์ บอกทิศทองถึงเส้นรอดไหม (2026-12-27) | `Plan/TRELLIS-010_card_MA1_math.md` | `Research/find/ma1*` (6)<br>`Research/need_accuracy/ma1*` (1)<br>`Research/need_accuracy/ma1_gate/` (9) | 0049 | 19, 35, 48, 51, 52, 55, 56, 103, 104, 209, 238, 240, 241, 251, 253, 254, 256, 257, 266, 292, 307, 315, 317, 318, 319, 322, 323, 326, 328, 330 |
-| ms1 | MS-1 — ทิศที่ตัวแปรรายชั่วโมงบอก ขึ้นกับสภาพตลาดหลายวันไหม (DRAFT 4 · 2026-12-23) | `Plan/TRELLIS-010_card_MS1_market_state.md` | `Research/find/ms1*` (13)<br>`Scripts/ms1*` (1) | 0036 | 56, 57, 178 |
+| ms1 | MS-1 — ทิศที่ตัวแปรรายชั่วโมงบอก ขึ้นกับสภาพตลาดหลายวันไหม (DRAFT 4 · 2026-12-23) | `Plan/TRELLIS-010_card_MS1_market_state.md` | `Research/find/ms1*` (13)<br>`Scripts/ms1*` (1) | 0036 | 56, 57, 171, 178 |
 | ms2 | MS-2 — โมเมนตัมระหว่างวันของทองอ่อนลงเมื่อความผันผวน 20 วันสูง (ทดสอบบนข้อมูลที่ไม่เคยใช้กับตัวแปรรายชั่วโมง) | `Plan/TRELLIS-010_card_MS2_vol_momentum.md` | `Research/find/ms2*` (7) |  | 57 |
 | mx1 | MX-1 — แนวโน้มของดอกเบี้ย หุ้น หรือน้ำมันทายทิศทองวันถัดไปได้เกินกว่าแนวโน้มของทองและดอลลาร์ไหม (FROZEN 2026-12-23) | `Plan/TRELLIS-010_card_MX1_macro_trend.md` | `Research/find/mx1*` (2)<br>`Scripts/mx1*` (1) | 0032 | 70, 90 |
-| nl1 | NL-1 — ทิศจนถึงสิ้นวันขึ้นกับตัวแปรสองตัวพร้อมกันไหม (FROZEN · 2026-12-22 · code b7d25cd) | `Plan/TRELLIS-010_card_NL1_pairs.md` | `Research/find/nl1*` (4)<br>`Scripts/nl1*` (1) | 0025 | 51, 178 |
-| nl2 | NL-2 — คู่ของตัวแปรทายทิศได้เฉพาะบางช่วงของวันไหม (FROZEN 2026-12-23) | `Plan/TRELLIS-010_card_NL2_windows.md` | `Research/find/nl2*` (6)<br>`Scripts/nl2*` (1) | 0029 | 52, 178 |
+| nl1 | NL-1 — ทิศจนถึงสิ้นวันขึ้นกับตัวแปรสองตัวพร้อมกันไหม (FROZEN · 2026-12-22 · code b7d25cd) | `Plan/TRELLIS-010_card_NL1_pairs.md` | `Research/find/nl1*` (4)<br>`Scripts/nl1*` (1) | 0025 | 51, 171, 178 |
+| nl2 | NL-2 — คู่ของตัวแปรทายทิศได้เฉพาะบางช่วงของวันไหม (FROZEN 2026-12-23) | `Plan/TRELLIS-010_card_NL2_windows.md` | `Research/find/nl2*` (6)<br>`Scripts/nl2*` (1) | 0029 | 52, 171, 178 |
 | nm1 | NM-1 — อดีตที่คล้ายกัน · เรียนหลายตลาด · สูตรกลายพันธุ์ บอกทิศทองถึงเส้นรอดไหม (2026-12-27) | `Plan/TRELLIS-010_card_NM1_newmath.md` |  |  |  |
 | pm1 | PM-1 — ราคาวิ่งมาอย่างไร บอกได้ไหมว่าจะไปต่อหรือกลับ ถึงเส้นรอดไหม (2026-12-27) | `Plan/TRELLIS-010_card_PM1_path.md` | `Research/need_accuracy/pm1*` (1) |  |  |
 | rr1 | RR-1 — ดอกเบี้ยที่แท้จริงต่ำ บอกว่าทองจะขึ้นวันถัดไปไหม (DRAFT 5 · 2026-12-23) | `Plan/TRELLIS-010_card_RR1_real_era.md` | `Research/find/rr1*` (15)<br>`Scripts/rr1*` (1) | 0035 | 71 |
@@ -149,13 +149,13 @@
 | r31 | ข้อมูลนอกทองที่สูตรของ GA-1 ใช้: มีปีข้อสอบไหม และ EA อ่านสดได้ไหม (1 ม.ค. 2027 · เงื่อนไขข้อ 10 ของ card GA-1 §3) |  | `Research/need_accuracy/r31*` (2) |  | 169, 188, 339 |
 | recount | นับช่องที่ |  | `Research/need_accuracy/recount*` (2) |  | 229, 233, 241, 253 |
 | register | register_find.py — ค้นสมุดงานวิจัยก่อนเริ่มงาน และตรวจว่าสมุดครบ |  | `Scripts/register*` (1) |  |  |
-| review | review_gate — ตรวจบันทึกการ review ก่อนเปิดผล (test) ของ card ฝั่งหา · บันทึกไม่ครบหรือไม่ตรงกับ code บนดิสก์ = ไม่เรียก test |  | `Scripts/review*` (1) | 0033, 0039, 0040, 0041, 0042, 0043, 0044 | 72, 75, 78, 79, 81, 82, 83, 171, 176, 178 |
+| review | review_gate — ตรวจบันทึกการ review ก่อนเปิดผล (test) ของ card ฝั่งหา · บันทึกไม่ครบหรือไม่ตรงกับ code บนดิสก์ = ไม่เรียก test |  | `Scripts/review*` (1) |  |  |
 | scan | ไม่มีหัวเรื่องในไฟล์ |  | `Research/need_accuracy/scan*` (2) |  | 46, 78, 81, 83, 171, 176 |
 | se | สรุปผลโลกจำลองผสมและโอกาสผ่านของกติกา r21 ร่าง 2 จากผลดิบของ Engineer · usage: sum22.py <ไฟล์ผลดิบ ...> |  | `Research/find/se_r20/` (12)<br>`Research/need_accuracy/se*` (8) |  | 236, 238, 243, 268 |
 | stage0 | stage0_join.py — TRELLIS-010 Stage 0.1: Sim<->Tester decomposition (rerunnable) |  | `Scripts/stage0*` (3) |  |  |
 | stageb | stageb_pipeline.py — TRELLIS-010 Stage B: Knowledge-Harvest Pipeline |  | `Scripts/stageb*` (1) |  |  |
 | step5 | step5_sim.py — โอกาสที่ระบบซึ่งผ่านขั้น 4 จะผ่านขั้น 5 (Plan/TRELLIS-010_goal_system.md §1) |  | `Scripts/step5*` (1) |  |  |
-| test | test_b_direction_decomp.py — TRELLIS-010 v3 · Test B: DIRECTION decomposition ที่ EXIT จริงของ engine |  | `Scripts/test*` (1) | 0009 | 15, 111 |
+| test | test_b_direction_decomp.py — TRELLIS-010 v3 · Test B: DIRECTION decomposition ที่ EXIT จริงของ engine |  | `Scripts/test*` (1) | 0009 | 15, 33, 35, 111 |
 | thin | thin_bars.py — ตัดแท่ง M1 แบบสุ่มให้จำนวนนาทีรายชั่วโมงเท่าอีกช่วงหนึ่ง (ชุดแท่งบางของขั้น 5 · Plan/TRELLIS-010_goal_system.md §1) |  | `Scripts/thin*` (1) |  | 187 |
 | tp1 | tp1_card.py — TRELLIS-010 · Card TP-1: tick-price direction-at-real-exit (NESTED INCREMENTAL) |  | `Scripts/tp1*` (2) | 0015 | 38, 165 |
 | tp2 | tp2_inference.py — TRELLIS-010 · Card TP-2: weak-signal inference completion (tick-price arm) |  | `Scripts/tp2*` (1) | 0016 | 38, 165 |
