@@ -1,15 +1,15 @@
-# Trellis — Aggressive Grid Scalper EA (MT5)
+# Trellis — วิจัยหา edge ด้านทิศทางของทอง (XAUUSD) เพื่อทำ EA บน MT5
 
-> โครงระแนงไม้เลื้อย — grid หลายชั้นที่ราคาไต่ผ่าน
-> โปรเจกต์แยกจาก [Gloo](../Gloo) (ICT disciplined) โดยสิ้นเชิง — คนละปรัชญา
+> โปรเจกต์แยกจาก Gloo โดยสิ้นเชิง
 
-## สถานะปัจจุบัน
-**Stage 0 — Pre-code: Expectancy Proof** (ยังไม่มี source code)
+## เริ่มอ่านที่ไหน
+- สถานะปัจจุบัน → [`.claude/status/STATUS.md`](.claude/status/STATUS.md)
+- หาไฟล์ของงานวิจัยแต่ละใบ → [`Research/FILE_MAP.md`](Research/FILE_MAP.md)
+- คำถามที่เคยถามและคำตอบ → [`Research/RESEARCH_REGISTER.md`](Research/RESEARCH_REGISTER.md)
+- ผลวิจัย → [`Plan/TRELLIS-010_LEDGER.md`](Plan/TRELLIS-010_LEDGER.md)
+- กฎการทำงาน → [`CLAUDE.md`](CLAUDE.md)
 
-เหตุผล: grid + lot scaling เป็น strategy ที่ negative-expectancy ได้ง่ายและ backtest หลอกตา
-จึง **ต้องพิสูจน์ว่า payoff สุทธิเป็นบวกก่อนลงทุนเขียน code** ไม่ใช่เขียนก่อนแล้ว optimize (= curve-fitting trap)
-
-ดูแผน + ข้อตัดสินใจทั้งหมดที่ → [`Plan/TRELLIS-001_design_doctrine.md`](Plan/TRELLIS-001_design_doctrine.md)
+# แผนเดิมแบบ grid (เลิกใช้แล้ว เก็บไว้เป็นประวัติ)
 
 ## Roadmap
 | Stage | ชื่อ | สถานะ |

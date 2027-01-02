@@ -195,6 +195,7 @@ data-artifact + เลข frozen ที่ current-frame พึ่ง (methodolo
 - `xa1_fx` :: ASSET(imported 2) :: EXPERIMENT=live→CLAIM-0033(card XA-1 · ค่าเงินระหว่างวัน → ทิศทองถึงสิ้นวัน)
 - `sv1_silver` :: EXPERIMENT=live→CLAIM-0039(card SV-1 · โลหะเงินระหว่างวัน → ทิศทองถึงสิ้นวัน · 2026-12-24)
 - `lg1_lead` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0040(card LG-1 · เงินนำทองระดับไม่กี่นาที · 18 ช่อง · 2026-12-24)
+- `file_map` :: EXPERIMENT=self-test(สร้าง Research/FILE_MAP.md จากไฟล์ใน git · ไม่มีผลวิจัย · `--check` บอกว่าแผนที่เก่าหรือไม่)
 - `fl1_fx_lead` :: ASSET(imported 1) :: EXPERIMENT=live→CLAIM-0041(card FL-1 · ค่าเงินนำทองระดับไม่กี่นาที · 36 ช่อง · 2026-12-24)
 
 ## CLAIMS
