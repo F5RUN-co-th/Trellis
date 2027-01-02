@@ -1,0 +1,48 @@
+same seed 11 base | diff +0.0000 error 0.0000 t +0.00 | alone +0.0915 error 0.1168 trades 6188
+same seed 11 D1 | diff -1.4053 error 0.5676 t -2.48 | alone -0.2404 error 0.1152 trades 6273
+same seed 11 D2 | diff -0.2629 error 0.4974 t -0.53 | alone +0.0229 error 0.1191 trades 6197
+same seed 11 D3 | diff -0.2398 error 0.3780 t -0.63 | alone +0.0363 error 0.1183 trades 6188
+same seed 11 D4 | diff -1.3643 error 0.5462 t -2.50 | alone -0.1848 error 0.1174 trades 6266 | alarms 2 2013-07-22 2015-10-07
+same seed 11 D4-D1 | diff +0.0410 error 0.4507 t +0.09
+same seed 11 done 264 s
+WORLDS DONE
+same seed 12 base | diff +0.0000 error 0.0000 t +0.00 | alone +0.1788 error 0.1166 trades 6338
+same seed 12 D1 | diff -1.4267 error 0.5523 t -2.58 | alone -0.1469 error 0.1134 trades 6258
+same seed 12 D2 | diff -1.8260 error 0.4804 t -3.80 | alone -0.2303 error 0.1192 trades 6244
+same seed 12 D3 | diff -0.2617 error 0.3651 t -0.72 | alone +0.1236 error 0.1184 trades 6292
+same seed 12 D4 | diff -0.9413 error 0.5538 t -1.70 | alone -0.0442 error 0.1182 trades 6224 | alarms 4 2014-02-05 2014-12-25 2015-01-08 2018-03-09
+same seed 12 D4-D1 | diff +0.4854 error 0.4036 t +1.20
+same seed 12 done 266 s
+WORLDS DONE
+same seed 13 base | diff +0.0000 error 0.0000 t +0.00 | alone +0.3387 error 0.1164 trades 6171
+same seed 13 D1 | diff -1.6437 error 0.5423 t -3.03 | alone -0.1214 error 0.1175 trades 6263
+same seed 13 D2 | diff -0.5746 error 0.4543 t -1.26 | alone +0.1618 error 0.1197 trades 6230
+same seed 13 D3 | diff +0.4304 error 0.3405 t +1.26 | alone +0.4285 error 0.1212 trades 6187
+same seed 13 D4 | diff -0.9773 error 0.5031 t -1.94 | alone +0.0724 error 0.1186 trades 6227 | alarms 3 2013-02-21 2015-12-25 2020-07-17
+same seed 13 D4-D1 | diff +0.6664 error 0.4048 t +1.65
+same seed 13 done 261 s
+WORLDS DONE
+same seed 14 base | diff +0.0000 error 0.0000 t +0.00 | alone -0.0240 error 0.1192 trades 6251
+same seed 14 D1 | diff -0.2263 error 0.5481 t -0.41 | alone -0.2060 error 0.1199 trades 6258
+same seed 14 D2 | diff -0.4329 error 0.4904 t -0.88 | alone -0.1972 error 0.1229 trades 6208
+same seed 14 D3 | diff +0.2858 error 0.3957 t +0.72 | alone +0.0312 error 0.1186 trades 6231
+same seed 14 D4 | diff +0.0979 error 0.5468 t +0.18 | alone -0.1281 error 0.1210 trades 6255 | alarms 6 2013-04-03 2014-07-11 2017-04-21 2018-11-26 2019-01-18 2020-06-26
+same seed 14 D4-D1 | diff +0.3242 error 0.3897 t +0.83
+same seed 14 done 266 s
+WORLDS DONE
+same seed 15 base | diff +0.0000 error 0.0000 t +0.00 | alone +0.1568 error 0.1194 trades 6217
+same seed 15 D1 | diff -1.3769 error 0.5603 t -2.46 | alone -0.2050 error 0.1200 trades 6199
+same seed 15 D2 | diff -0.4259 error 0.4830 t -0.88 | alone +0.0277 error 0.1207 trades 6174
+same seed 15 D3 | diff -0.3181 error 0.3799 t -0.84 | alone -0.0452 error 0.1191 trades 6271
+same seed 15 D4 | diff -1.4464 error 0.5687 t -2.54 | alone -0.2072 error 0.1193 trades 6197 | alarms 4 2014-01-23 2016-09-16 2019-08-30 2020-08-28
+same seed 15 D4-D1 | diff -0.0695 error 0.3996 t -0.17
+same seed 15 done 263 s
+WORLDS DONE
+same seed 16 base | diff +0.0000 error 0.0000 t +0.00 | alone +0.0831 error 0.1218 trades 6255
+same seed 16 D1 | diff -0.1651 error 0.5506 t -0.30 | alone +0.0526 error 0.1165 trades 6249
+same seed 16 D2 | diff +0.1836 error 0.4655 t +0.39 | alone +0.1167 error 0.1193 trades 6254
+same seed 16 D3 | diff +0.5917 error 0.3585 t +1.65 | alone +0.2214 error 0.1220 trades 6285
+same seed 16 D4 | diff +0.0192 error 0.3898 t +0.05 | alone +0.0867 error 0.1186 trades 6222 | alarms 3 2017-06-26 2018-01-15 2020-04-20
+same seed 16 D4-D1 | diff +0.1842 error 0.4811 t +0.38
+same seed 16 done 271 s
+WORLDS DONE
