@@ -182,12 +182,12 @@
 | `Include/` | 4 | .gitkeep, TrellisDiag.mqh, TrellisQuant.mqh, TrellisRisk.mqh |
 | `Issue/` | 8 | .gitkeep, HEADLESS_TESTER_PROMPT_FOR_CHATGPT.md, ISSUE_2026-07-03_eod_overnight_data_holes.md, ISSUE_2026-07-08_v4exit_walk_duplicate.md, ISSUE_2026-10-26_host19_erfx_guard.md, ISSUE_2026-12-25_goal_profit_gate.md, ISSUE_2026-12-25_short_stop_annotations.md, ISSUE_2026-12-25_short_stop_ask.md |
 | `Plan/` | 20 | TRELLIS-001_design_doctrine.md, TRELLIS-002_expectancy_sim_plan.md, TRELLIS-003_EA_implementation_plan.md, TRELLIS-004_quant_edge_upgrade.md, TRELLIS-005_adaptive_win_engine.md, TRELLIS-006_positive_skew_breakout.md, TRELLIS-007_smart_exit_grid.md, TRELLIS-009_dual_asian_breakout.md, TRELLIS-010_AD4_freeze_commit_plan.md, TRELLIS-010_ARCHIVE_prereframe.md, TRELLIS-010_LEDGER.md, TRELLIS-010_brain_research_workflow.md, TRELLIS-010_continuous_tracker.md, TRELLIS-010_file_layout_plan.md, TRELLIS-010_goal_plan.md, TRELLIS-010_goal_system.md, TRELLIS-010_host19_supervisor.md, TRELLIS-010_process_fix.md, TRELLIS-010_stage_d_implementation.md, TRELLIS-010_v3_offensive_reframe.md |
-| `Plan/TRELLIS-010_tracker/` | 72 |  |
+| `Plan/TRELLIS-010_tracker/` | 73 |  |
 | `Plan/done/` | 1 | _TEMP_TRACEABILITY_PLAN.md |
 | `Plan/reviews/` | 16 | BD-1.json, DB-1.json, FL-1.json, GT-1.json, IN-1.json, IN-2.json, JT-1.json, LG-1.json, MA-1.json, MS-1.json, RR-1.json, SD-1.json, SV-1.json, TK-1.json, TM-1.json, XA-1.json |
 | `Research/` | 11 | .gitkeep, GRID_MARTINGALE_INDUSTRY_RESEARCH.md, RESEARCH_REGISTER.md, RESEARCH_REGISTER_web.md, STAGE_B_HARVEST.md, layer0_meanrev_result.json, layer0_selftest.json, layer1_null_result.json, layer2_quick.json, layer2_result.json, layer2b_bar_null.json |
 | `Research/ad4_frozen_cert/` | 39 |  |
-| `Research/ea_compare/` | 1 | plan.md |
+| `Research/ea_compare/` | 3 | compare.py, plan.md, test_compare.py |
 | `Research/h0/` | 21 | es2_tickdc_2012_2020.buildlog.txt, es2_tickdc_2012_2020.csv, es2_tickdc_2012_2020.sha256, h0_day_facts_2012_2020.csv, h0_dcfeat_2012_2020.csv, h0_dcfeat_2012_2020.sha256, h0_features_2012_2020.csv, h0_features_2012_2020.sha256, h0_msfeat_2012_2020.csv, h0_msfeat_2012_2020.sha256, h0_pokefeat_2012_2020.csv, h0_pokefeat_2012_2020.sha256, h0_tickfeat_2012_2020.csv, h0_tickfeat_2012_2020.sha256, tp1_tickfeat_2012_2020.buildlog.txt, tp1_tickfeat_2012_2020.csv, tp1_tickfeat_2012_2020.sha256, w3_run_trades.csv, w3_run_trades.sha256, w7_run_trades.csv, w7_run_trades.sha256 |
 | `Research/scan_2026-12-25/` | 4 | gmcheck.py, gmfix.py, gmoc.py, hypo.py |
 | `Research/stageb/` | 44 |  |
