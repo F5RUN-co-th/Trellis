@@ -1,0 +1,130 @@
+== hold 60
+none tree: |t| > 1.96 in 2 of 100 · above the line 0 · t -1.84 to +2.33 · mean t -0.03
+none line: |t| > 1.96 in 3 of 100 · above the line 0 · t -2.10 to +2.51 · mean t +0.14
+k1_.15 tree: above the line 20 of 20 · median t +7.58 · share caught 2013, 2014, 2015-20: 0.99, 0.99, 1.00
+k1_.15 line: above the line 20 of 20 · median t +7.32 · share caught 2013, 2014, 2015-20: 0.99, 1.00, 1.00
+   clean worlds 20; above the line after cost: 0.00: 20, 0.02: 20, 0.03: 19, 0.04: 16, 0.05: 11, 0.08: 3, 0.12: 0
+   beside 'not found' on gold, held 1.0, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.9, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.8, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.7, by cost: 0.00 would have been seen, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.6, by cost: 0.00 would have been seen, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.5, by cost: 0.00 would have been seen, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.4, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+k1_.30 tree: above the line 20 of 20 · median t +14.74 · share caught 2013, 2014, 2015-20: 1.00, 1.00, 1.00
+k1_.30 line: above the line 20 of 20 · median t +13.33 · share caught 2013, 2014, 2015-20: 1.00, 1.00, 1.00
+   clean worlds 20; above the line after cost: 0.00: 20, 0.02: 20, 0.03: 20, 0.04: 20, 0.05: 20, 0.08: 20, 0.12: 20
+   beside 'not found' on gold, held 1.0, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.9, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.8, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.7, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.6, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.5, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.4, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+k2_.15 tree: above the line 20 of 20 · median t +8.22 · share caught 2013, 2014, 2015-20: 0.92, 1.03, 1.11
+k2_.15 line: above the line 0 of 20 · median t +0.43 · share caught 2013, 2014, 2015-20: -0.01, 0.02, 0.02
+   clean worlds 20; above the line after cost: 0.00: 20, 0.02: 20, 0.03: 19, 0.04: 19, 0.05: 18, 0.08: 8, 0.12: 0
+   beside 'not found' on gold, held 1.0, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.9, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.8, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.7, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.6, by cost: 0.00 would have been seen, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.5, by cost: 0.00 would have been seen, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.4, by cost: 0.00 would have been seen, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+k2_.30 tree: above the line 20 of 20 · median t +18.65 · share caught 2013, 2014, 2015-20: 1.13, 1.19, 1.24
+k2_.30 line: above the line 0 of 20 · median t +0.50 · share caught 2013, 2014, 2015-20: -0.01, 0.03, 0.02
+   clean worlds 20; above the line after cost: 0.00: 20, 0.02: 20, 0.03: 20, 0.04: 20, 0.05: 20, 0.08: 20, 0.12: 20
+   beside 'not found' on gold, held 1.0, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.9, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.8, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.7, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.6, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.5, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.4, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+f2_.15 tree: above the line 20 of 20 · median t +6.96 · share caught 2013, 2014, 2015-20: 0.76, 0.93, 0.99
+f2_.15 line: above the line 11 of 20 · median t +5.72 · share caught 2013, 2014, 2015-20: 0.48, 0.61, 0.68
+   clean worlds 20; above the line after cost: 0.00: 20, 0.02: 20, 0.03: 17, 0.04: 12, 0.05: 6, 0.08: 0, 0.12: 0
+   beside 'not found' on gold, held 1.0, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.9, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.8, by cost: 0.00 would have been seen, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.7, by cost: 0.00 would have been seen, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.6, by cost: 0.00 would have been seen, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.5, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.4, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+f2_.30 tree: above the line 20 of 20 · median t +14.62 · share caught 2013, 2014, 2015-20: 0.97, 1.00, 1.00
+f2_.30 line: above the line 18 of 20 · median t +10.48 · share caught 2013, 2014, 2015-20: 0.64, 0.68, 0.69
+   clean worlds 20; above the line after cost: 0.00: 20, 0.02: 20, 0.03: 20, 0.04: 20, 0.05: 20, 0.08: 20, 0.12: 20
+   beside 'not found' on gold, held 1.0, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.9, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.8, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.7, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.6, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.5, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.4, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+A pass · B pass
+C2 TREES WORLDS PASS
+== hold close
+none tree: |t| > 1.96 in 2 of 100 · above the line 0 · t -1.75 to +2.20 · mean t +0.20
+none line: |t| > 1.96 in 5 of 100 · above the line 0 · t -3.26 to +2.47 · mean t +0.06
+k1_.15 tree: above the line 16 of 20 · median t +5.27 · share caught 2013, 2014, 2015-20: 0.95, 0.98, 0.99
+k1_.15 line: above the line 12 of 20 · median t +4.87 · share caught 2013, 2014, 2015-20: 0.98, 1.00, 1.00
+   clean worlds 20; above the line after cost: 0.00: 16, 0.02: 10, 0.03: 4, 0.04: 4, 0.05: 2, 0.08: 0, 0.12: 0
+   beside 'not found' on gold, held 1.0, by cost: 0.00 would have been seen, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.9, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.8, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.7, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.6, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.5, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.4, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+k1_.30 tree: above the line 20 of 20 · median t +10.78 · share caught 2013, 2014, 2015-20: 1.00, 1.00, 1.00
+k1_.30 line: above the line 20 of 20 · median t +9.65 · share caught 2013, 2014, 2015-20: 1.00, 1.00, 1.00
+   clean worlds 20; above the line after cost: 0.00: 20, 0.02: 20, 0.03: 20, 0.04: 20, 0.05: 20, 0.08: 20, 0.12: 20
+   beside 'not found' on gold, held 1.0, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.9, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.8, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.7, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.6, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.5, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.4, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+k2_.15 tree: above the line 12 of 20 · median t +5.26 · share caught 2013, 2014, 2015-20: 0.78, 0.91, 1.05
+k2_.15 line: above the line 0 of 20 · median t -0.11 · share caught 2013, 2014, 2015-20: 0.02, 0.02, 0.00
+   clean worlds 20; above the line after cost: 0.00: 12, 0.02: 9, 0.03: 5, 0.04: 2, 0.05: 1, 0.08: 1, 0.12: 0
+   beside 'not found' on gold, held 1.0, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.9, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.8, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.7, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.6, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.5, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.4, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+k2_.30 tree: above the line 20 of 20 · median t +12.58 · share caught 2013, 2014, 2015-20: 1.03, 1.11, 1.20
+k2_.30 line: above the line 0 of 20 · median t -0.01 · share caught 2013, 2014, 2015-20: 0.01, 0.02, 0.00
+   clean worlds 20; above the line after cost: 0.00: 20, 0.02: 20, 0.03: 20, 0.04: 20, 0.05: 20, 0.08: 20, 0.12: 19
+   beside 'not found' on gold, held 1.0, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.9, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.8, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.7, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.6, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.5, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.4, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+f2_.15 tree: above the line 11 of 20 · median t +4.79 · share caught 2013, 2014, 2015-20: 0.64, 0.84, 0.96
+f2_.15 line: above the line 3 of 20 · median t +3.53 · share caught 2013, 2014, 2015-20: 0.51, 0.55, 0.66
+   clean worlds 20; above the line after cost: 0.00: 11, 0.02: 4, 0.03: 2, 0.04: 1, 0.05: 1, 0.08: 0, 0.12: 0
+   beside 'not found' on gold, held 1.0, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.9, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.8, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.7, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.6, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.5, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.4, by cost: 0.00 cannot be ruled out, 0.02 cannot be ruled out, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+f2_.30 tree: above the line 20 of 20 · median t +10.62 · share caught 2013, 2014, 2015-20: 0.94, 0.99, 1.00
+f2_.30 line: above the line 16 of 20 · median t +7.70 · share caught 2013, 2014, 2015-20: 0.64, 0.67, 0.70
+   clean worlds 20; above the line after cost: 0.00: 20, 0.02: 20, 0.03: 20, 0.04: 20, 0.05: 20, 0.08: 20, 0.12: 20
+   beside 'not found' on gold, held 1.0, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 would have been seen
+   beside 'not found' on gold, held 0.9, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.8, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 would have been seen, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.7, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.6, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 would have been seen, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.5, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 would have been seen, 0.04 would have been seen, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+   beside 'not found' on gold, held 0.4, by cost: 0.00 would have been seen, 0.02 would have been seen, 0.03 cannot be ruled out, 0.04 cannot be ruled out, 0.05 cannot be ruled out, 0.08 cannot be ruled out, 0.12 cannot be ruled out
+A pass · B pass
+C2 TREES WORLDS PASS
