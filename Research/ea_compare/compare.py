@@ -1,0 +1,173 @@
+"""Does the EA make the same trades as Python? (plan.md, layer ก and its second round; criteria = r31_exam_order.md section 10)
+usage: compare.py <folder of Python> <folder of the EA> [<folder of the EA, second round: spread from ticks>]
+Each folder: head.json bars.csv signals.csv trades.csv events.csv [detail.csv] [spread.csv: minute,points] and, from Python only, rules.csv. Every csv ends with the line  #end,<number of rows>.
+exit 0 = every layer asked for passed · 1 = not passed · 2 = a file is not usable, nothing was compared · 3 = signals differ and detail.csv of the named cells and days is needed · 4 = the differences are rounding: walk Python again with accepted.csv
+No trade is ever excused because an earlier one differed (EC-05). Any row from 1 January 2021 on stops everything and no value is shown (EC-08)."""
+import collections, csv, json, os, sys
+LAST_DAY = 18628; LAST = LAST_DAY * 1440                        # 1 January 2021
+POINT, TIGHT, LEARNED, SHARE = .01, 1e-6, 1e-4, .10             # section 10: one point, 1e-6 and 1e-4 of the size, 10% of the trades
+COLS = dict(bars="symbol day n first last hash hash_spread", signals="cell day n hash", trades="id cell way signal decided in side price_in half_in stop plan out why price_out half_out slip gross net buy sell cost group over left",
+            events="id minute kind cell stop until", detail="cell minute value line scale above equal below side learned state", spread="minute points", rules="rule present trades")
+DAYS, MINUTES = {"bars": ["day"], "signals": ["day"]}, {"trades": ["signal", "decided", "in", "out"], "events": ["minute"], "detail": ["minute"], "spread": ["minute"], "bars": ["first", "last"]}
+EXACT = "cell way signal decided in side plan out why group".split(); PRICES = "price_in half_in stop price_out half_out slip".split(); VALUES = "buy sell cost over left".split()
+
+
+class Stop(Exception):
+    def __init__(s, text, code=2): super().__init__(text); s.code = code
+
+
+def fold(numbers, h=14695981039346656037):
+    """64-bit hash in order, one whole number at a time; in MQL5: h = (h ^ (ulong)x) * 1099511628211; h ^= h >> 32;   without the second step two signals of one day that turn from 1 to -1 cancel each other in 4% of the days"""
+    for x in numbers: h = (h ^ (int(x) & 0xFFFFFFFFFFFFFFFF)) * 1099511628211 & 0xFFFFFFFFFFFFFFFF; h ^= h >> 32
+    return h
+
+
+def table(d, name, must=True):
+    p = os.path.join(d, name + ".csv")
+    if not os.path.exists(p):
+        if must: raise Stop(f"{name}.csv is missing in {os.path.basename(d)}")
+        return None
+    with open(p, encoding="utf-8-sig", newline="") as f: R = list(csv.reader(f))
+    want = COLS[name].split()
+    if not R or R[0] != want: raise Stop(f"{name}.csv has other columns in {os.path.basename(d)}")
+    if len(R) < 2 or R[-1][0] != "#end" or len(R[-1]) != 2 or R[-1][1] != str(len(R) - 2): raise Stop(f"{name}.csv was not written to its end in {os.path.basename(d)}")
+    if any(len(r) != len(want) for r in R[1:-1]): raise Stop(f"{name}.csv has a broken row in {os.path.basename(d)}")
+    out = [dict(zip(want, r)) for r in R[1:-1]]
+    for r in out:
+        if any(float(r[c]) >= LAST_DAY for c in DAYS.get(name, ())) or any(r[c] != "" and float(r[c]) >= LAST for c in MINUTES.get(name, ())): raise Stop("a row from 2021 or later: the exam may not be seen. No value is shown")
+    return out
+
+
+def load(d, python=False):
+    p = os.path.join(d, "head.json")
+    if not os.path.exists(p): raise Stop(f"head.json is missing in {os.path.basename(d)}")
+    with open(p, encoding="utf-8-sig") as f: H = json.load(f)
+    for k in ("const", "files", "symbols", *(() if python else ("ex5", "inputs", "tester"))):
+        if k not in H: raise Stop(f"head.json has no {k} in {os.path.basename(d)}")
+    if any(x["last"] >= LAST for x in H["symbols"].values()): raise Stop("a row from 2021 or later: the exam may not be seen. No value is shown")
+    return dict(H=H, **{k: table(d, k) for k in ("bars", "signals", "trades", "events")}, detail=table(d, "detail", False), spread=table(d, "spread", False), rules=table(d, "rules", python))
+
+
+def heads(a, b, keys):
+    for k in keys:
+        if a["H"].get(k) != b["H"].get(k): raise Stop(f"head.json differs in {k}: {sorted(x for x in {**a['H'].get(k, {}), **b['H'].get(k, {})} if a['H'].get(k, {}).get(x) != b['H'].get(k, {}).get(x)) if isinstance(a['H'].get(k), dict) else ''}")
+
+
+def keyed(rows, *k):
+    out = {}
+    for r in rows:
+        q = tuple(r[x] for x in k)
+        if q in out: raise Stop(f"the same row twice: {q}")
+        out[q] = r
+    return out
+
+
+def unlike(A, B, *k, skip=()):
+    """keys whose rows differ or exist on one side only, in order of time"""
+    a, b = keyed(A, *k), keyed(B, *k); return sorted((q for q in {**a, **b} if q not in a or q not in b or any(a[q][c] != b[q][c] for c in a[q] if c not in skip)), key=lambda q: (float(q[-1]), q))
+
+
+near = lambda a, b, size, learned=False: abs(a - b) <= (LEARNED if learned else TIGHT) * size
+turn = lambda r: int(r["above"] if float(r["value"]) > float(r["line"]) else r["below"] if float(r["value"]) < float(r["line"]) else r["equal"])
+
+
+def flips(P, E, days, say):
+    """signals that differ → the ones that are rounding; anything else is a difference"""
+    if P["detail"] is None or E["detail"] is None: raise Stop("detail.csv is needed on both sides for: " + ", ".join(f"{c} day {d}" for c, d in days[:20]) + (f" and {len(days) - 20} more" if len(days) > 20 else ""), 3)
+    def split(rows):
+        out = collections.defaultdict(dict)
+        for r in rows: out[r["cell"], str(int(float(r["minute"])) // 1440)][r["minute"]] = r
+        return out
+    a, b = split(P["detail"]), split(E["detail"]); short = [q for q in days if q not in a or q not in b]
+    if short: raise Stop("detail.csv lacks: " + ", ".join(f"{c} day {d}" for c, d in short[:20]), 3)
+    took, bad = [], []
+    for q in days:
+        found = 0
+        if set(a[q]) != set(b[q]): bad.append(f"{q[0]} day {q[1]}: the two sides did not look at the same bars"); continue
+        for m in sorted(a[q], key=float):
+            x, y = a[q][m], b[q][m]; same = {c: x[c] == y[c] for c in ("above", "equal", "below", "learned", "state")}
+            if turn(x) != int(x["side"]): raise Stop(f"Python's own detail does not give its own signal: {q[0]} minute {m}")
+            if x["side"] == y["side"]: continue
+            found += 1; vx, vy, lx, ly = (float(z) for z in (x["value"], y["value"], x["line"], y["line"]))
+            if lx != ly or not all(same.values()): bad.append(f"{q[0]} minute {m}: another line or rule ({lx} against {ly})")
+            elif turn(y) != int(y["side"]): bad.append(f"{q[0]} minute {m}: the side of the EA does not follow from its own value (such as >= for >)")
+            elif not (min(vx, vy) <= lx <= max(vx, vy)) or not near(vx, vy, float(x["scale"]), x["learned"] == "1"): bad.append(f"{q[0]} minute {m}: the values differ by more than rounding ({vx} against {vy})")
+            else: took.append((q[0], m, y["side"], x["side"], x["state"]))
+        if not found: bad.append(f"{q[0]} day {q[1]}: the signals differ but the detail does not show where")
+    for c in sorted({t[0] for t in took}):
+        way = collections.Counter("up" if int(t[2]) > int(t[3]) else "down" for t in took if t[0] == c); say(f"  rounding in {c}: {dict(way)}")
+        if max(way.values()) > 1 and len(way) == 1: bad.append(f"{c}: {sum(way.values())} changes, all in one direction: the engineer looks before they are accepted")
+        if any(t[0] == c and t[4] == "1" for t in took): bad.append(f"{c}: this formula remembers its state: the engineer looks before it is accepted")
+    return took, bad
+
+
+def column(x, y, price):
+    """first column of one trade that differs, in the order of plan 2ค.2, or None"""
+    for c in EXACT:
+        if x[c] != y[c]: return c
+    f = lambda r, c: float(r[c] or 0); gap = 0.
+    for c in PRICES:
+        d = abs(f(x, c) - f(y, c)); gap += d
+        if d > POINT + 1e-9: return c
+    for c in ("gross", "net"):                                   # money may differ only by what the allowed differences of price make
+        if abs(f(x, c) - f(y, c)) > gap / f(x, "price_in") * price + 1e-6: return c
+    for c in VALUES:
+        if (x[c] == "") != (y[c] == "") or not near(f(x, c), f(y, c), max(abs(f(x, c)), abs(f(x, "cost")))): return c
+
+
+def why_decision(x, y):
+    """a decision of a combined system that differs while every signal is the same (EC-15)"""
+    r = x or y
+    if r["over"] == "": return ""
+    f = lambda q, c: float(q[c] or 0); cost = abs(f(r, "cost")); edge = abs(f(r, "over")) <= TIGHT * cost if not (x and y) else all(near(f(x, c), f(y, c), max(abs(f(x, c)), cost)) for c in ("buy", "sell", "cost", "over"))
+    show = lambda n, q: f"{n}: " + (" ".join(f"{c}={q[c]}" for c in ("cell", "group", *VALUES)) if q else "no trade"); return (" · NOT PASSED: no way yet to accept a decision turned by rounding" if edge else " · NOT PASSED: the EA does not calculate the same") + " · " + show("Python", x) + " · " + show("EA", y)
+
+
+def first(P, E, say, to=None):
+    """layer ก → True when everything is equal"""
+    heads(P, E, ("const", "files", "symbols")); ok = True; price = float(P["H"]["const"]["price"])
+    d = unlike(P["bars"], E["bars"], "symbol", "day"); say(f"bars: {len(P['bars'])} days, {len(d)} differ" + (f", first {d[0][0]} day {d[0][1]}" if d else "")); ok &= not d
+    d = unlike(P["signals"], E["signals"], "cell", "day"); say(f"signals: {len(P['signals'])} cell-days, {len(d)} differ" + (f", first {d[0][0]} day {d[0][1]}" if d else "")); took, bad = [], []
+    if d and ok:                                                 # with other bars every later difference has that cause: it is counted, not explained
+        took, bad = flips(P, E, d, say); [say("  " + x) for x in bad]
+    ok &= not d; a, b = keyed(P["trades"], "decided"), keyed(E["trades"], "decided"); n = 0; kinds = collections.Counter(); head = []
+    for q in sorted({**a, **b}, key=lambda q: float(q[0])):
+        x, y = a.get(q), b.get(q); c = "only in Python" if y is None else "only in the EA" if x is None else column(x, y, price)
+        if c is None: continue
+        n += 1; kinds[c] += 1
+        if len(head) < 10: head.append(f"  decided at minute {q[0]}: {c}" + (f" ({x[c]} against {y[c]})" if x and y else "") + ("" if d else why_decision(x, y) if x is None or y is None or c in ("cell", "way", "signal", "side", "group", *VALUES) else ""))
+    say(f"trades: Python {len(a)}, EA {len(b)}, {n} differ {dict(kinds) if n else ''}"); [say(x) for x in head]; ok &= not n
+    num = lambda R: {(r["id"], r["minute"]): r for r in R}; a, b = num(P["events"]), num(E["events"]); g = lambda r: (r["kind"], r["cell"], r["until"]); e = sorted((q for q in {**a, **b} if q not in a or q not in b or g(a[q]) != g(b[q]) or abs(float(a[q]["stop"]) - float(b[q]["stop"])) > POINT + 1e-9), key=lambda q: float(q[1]))
+    if len(a) != len(P["events"]) or len(b) != len(E["events"]): raise Stop("the same event twice")
+    say(f"events while a trade is open: {len(a)}, {len(e)} differ" + (f", first trade {e[0][0]} minute {e[0][1]}" if e else "")); ok &= not e
+    none = [r["rule"] for r in P["rules"] if r["present"] == "1" and int(r["trades"]) == 0]; [say(f"rule not in this system: {r['rule']}") for r in P["rules"] if r["present"] != "1"]; [say(f"NOT PROVEN, no trade used it: {x}") for x in none]
+    if took and not bad:
+        if to: open(to, "w", encoding="utf-8", newline="").write("cell,minute,side\n" + "".join(f"{c},{m},{s}\n" for c, m, s, _, _ in took))
+        say(f"{len(took)} signals differ only by rounding: walk Python again with them (accepted.csv), then compare again"); raise Stop("walk Python again", 4)
+    return ok
+
+
+def second(P, E, F, say):
+    """layer ก, second round: the same EA with the spread it takes from ticks"""
+    heads(E, F, ("ex5", "const", "files", "symbols", "tester")); i, j = E["H"]["inputs"], F["H"]["inputs"]; other = sorted(k for k in {**i, **j} if i.get(k) != j.get(k))
+    if other != ["spread_source"]: raise Stop(f"the two rounds may differ only in spread_source, they differ in {other}")
+    if P["spread"] is None or F["spread"] is None: raise Stop("spread.csv is needed from Python and from the second round")
+    a, b = ({r["minute"]: int(r["points"]) for r in X["spread"]} for X in (P, F)); far = sorted((m for m in {**a, **b} if m not in a or m not in b or abs(a[m] - b[m]) > 1), key=float); say(f"spread: {len(a)} minutes, {sum(a[m] != b.get(m) for m in a)} differ, {len(far)} by more than one point" + (f", first minute {far[0]}" if far else ""))
+    if far: say("the average spread is calculated in another way: find the cause first"); return False
+    d = unlike(E["bars"], F["bars"], "symbol", "day", skip=("hash_spread",)); say(f"bars without spread: {len(d)} days differ")
+    if d: return False
+    k = lambda r: (r["in"], r["side"], r["out"], r["why"]); x, y = ({k(r): r for r in Q["trades"]} for Q in (E, F)); u, v = len(set(x) - set(y)), len(set(y) - set(x)); both = set(x) & set(y); total = lambda q: sum(float(r["net"]) for r in q.values())
+    say(f"trades: first round {len(x)}, second round {len(y)} · changed {u} and {v} · net {total(x):+.2f} against {total(y):+.2f} · the same trade with other money: {sum(x[q]['net'] != y[q]['net'] for q in both)}"); return bool(x) and bool(y) and u <= SHARE * len(x) and v <= SHARE * len(y)
+
+
+def run(py, ea, two=None, say=print):
+    try:
+        P, E = load(py, True), load(ea); a = first(P, E, say, os.path.join(py, "accepted.csv")); say("LAYER ก " + ("PASSED" if a else "NOT PASSED")); b = True
+        if two and not a: say("LAYER ก second round: not compared, the first has not passed"); b = False
+        elif two: b = second(P, E, load(two), say); say("LAYER ก second round " + ("PASSED" if b else "NOT PASSED"))
+        else: say("LAYER ก second round: not compared yet")
+        say("LAYER ข (real orders in the tester): not compared, this is not the whole of section 10"); return 0 if a and b else 1
+    except Stop as e: say(f"STOP {e}"); return e.code
+
+
+if __name__ == "__main__": sys.exit(run(*sys.argv[1:]) if len(sys.argv) in (3, 4) else (print(__doc__), 2)[1])
