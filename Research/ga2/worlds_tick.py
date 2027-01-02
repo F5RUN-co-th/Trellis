@@ -1,9 +1,10 @@
-"""worlds_tick.py run <C3|E1> <first> <last> <features.npz> <out.jsonl> | judge <C3|E1> <folder> | join <folder of ticks_*.npz> <M1 folder> <features.npz> | --selftest <judge|plant|C3|E1> [features.npz]
+"""worlds_tick.py pairs <first> <last> <features.npz> <out.jsonl> | parts <C3|E1> <folder> | run <C3|E1> <first> <last> <features.npz> <out.jsonl> | judge <C3|E1> <folder> | join <folder of ticks_*.npz> <M1 folder> <features.npz> | --selftest <judge|plant|C3|E1> [features.npz]
 C3 and E1 before the freeze of GA-2: the features are those of the real ticks of 2012-2020, the prices after them are made up (K-01): this program never reads a price of gold, only the minutes of its bars and the features. So it says what the models can see, not what gold does
 C3 (worlds 4000-4099): planted and read as worlds_c2t.py, two models judged on their own: the line, B = k1_.30, and the trees, B = k2_.30
 E1 (worlds 5000-5099): columns 0-2 turn with the price (their own sign, 0 = nothing planted), 3-4 do not (cut at the middle value of each year). o1 = one that turns; oe = one that turns times one that does not, B = oe_.30. Not planted: a way that gives the same side whether prices rise or fall, mirrored rows cannot see it
 One trade at a time with trades.one: free again at the earlier of the end of the trade and decision + holding time (K-03). A and B, 16 of 20, for every model and holding time. A fails = find the cause; none found = 100 more worlds and the 200 are judged together (K-04). B fails = find the cause, the cell is not shut by it
-Not covered: one set of features for all worlds, the made-up prices do not come from those ticks (reading ahead in the features is for test_ticks.py and same_clock), no long trend"""
+Not covered: one set of features for all worlds, the made-up prices do not come from those ticks (reading ahead in the features is for test_ticks.py and same_clock), no long trend, no volatility that goes with the features, no hard jumps (L-03)
+The 100 more worlds of K-04, fixed before any reading: 4100-4199 and 5100-5199 (L-01). pairs = E1, ten worlds for each of its six pairs of columns (the first such seeds from 5300 on), beside the 20 that are judged; parts = how many worlds are above the line by what was planted. Both only describe, they judge nothing (L-02)"""
 import json, os, sys, time, types
 import numpy as np
 import taught as T, worlds_c4 as W, worlds_c2t as C
@@ -32,9 +33,33 @@ def spread(q, w):
     yr = L.year(q - 1); return min(min((x > 0).mean(), (x < 0).mean()) if len(x) else 0. for y in np.unique(yr) for x in [w[(yr == y) & np.isfinite(w) & (w != 0)]])
 
 
+def drawn(seed): g = np.random.default_rng([seed, 9]); return int(g.integers(3)), 3 + int(g.integers(2))
+
+
+def even(n=10, first=5300):
+    """the seeds of the worlds that give each pair of E1 the same number"""
+    G = {(a, b): [] for a in range(3) for b in (3, 4)}; s = first
+    while min(map(len, G.values())) < n: k = G[drawn(s)]; k.append(s) if len(k) < n else None; s += 1
+    return [G[k][i] for i in range(n) for k in G]
+
+
+def parts(cell, rows, cost=.04):
+    """above the line before cost / after a cost of .04 held to the end, of how many worlds, by the columns that were planted"""
+    out = []
+    for m, _ in MAIN[cell]:
+        for h in HOLDS[cell]:
+            for kind, (k, size) in WAYS[cell].items():
+                G = {}
+                for r in rows:
+                    if not k or r["kind"] != kind or r["hold"] != str(h): continue
+                    s = r["seed"]; c = (drawn(s)[:1] if k == "o" else drawn(s)) if cell == "E1" else np.random.default_rng([s, 9]).choice(3, 2, replace=False).tolist() if k == "f" else np.sort(W.columns(s, k, 8)).tolist(); v = r[m]; t = v["t"]; G.setdefault(tuple(c), []).append((t > W.LINE, v["mean"] > 0 and t * (1 - cost / v["mean"]) > W.LINE))
+                if G: out.append(f"{cell} {m} {h} {kind}: " + " · ".join(f"{'+'.join(map(str, c))} {sum(a for a, _ in x)}/{sum(a for _, a in x)} of {len(x)}" for c, x in sorted(G.items())))
+    return "\n".join(out)
+
+
 def sides(seed, q, X):
     """E1 -> the sign of one column that turns with the price, and the side of one that does not, cut at the middle value of its year"""
-    g = np.random.default_rng([seed, 9]); a, b = int(g.integers(3)), 3 + int(g.integers(2)); yr = L.year(q - 1); far = np.empty(len(q))
+    a, b = drawn(seed); yr = L.year(q - 1); far = np.empty(len(q))
     for y in np.unique(yr): k = yr == y; far[k] = np.where(X[k, b] >= np.nanmedian(X[k, b]), 1., -1.)
     return np.c_[np.sign(X[:, a]), far]
 
@@ -103,6 +128,8 @@ def selftest(part, path=None):
         ok("the costs of 15 minutes are in the table of E1", "0.20 " in judge("E1", book())[1] and "0.20 " not in judge("C3", [dict(seed=s, kind=k, hold=str(h), fewer=0., line=val(.1 if k == "none" else 9.), tree=val(.1 if k == "none" else 9.)) for h in HOLDS["C3"] for k in WAYS["C3"] for s in SEEDS["C3"][k != "none"]])[1])
         more = [dict(r, seed=s) for r in book() if r["kind"] == "none" and r["hold"] == "15" for s in (r["seed"], r["seed"] + 100)]; rest = [r for r in book() if r["kind"] != "none" and r["hold"] == "15"]; ways = {f"{s} {k}": 0. for s in seeds for k in "oe"}
         for n, want in ((17, 0), (18, 1)): ok(f"200 worlds together, {n} wide", W.judge([dict(r, tree=val(-2.5 if i < n else .2)) for i, r in enumerate(more)] + rest, ways, WAYS["E1"], "oe_.30", ("tree",), range(5000, 5200), seeds)[0] == want)
+        E = even(); ok("pairs: ten worlds each, none of the judged seeds", len(set(E)) == 60 and min(E) >= 5300 and sorted(__import__("collections").Counter(map(drawn, E)).values()) == [10] * 6)
+        R = [dict(seed=s, kind="oe_.30", hold="15", tree=dict(t=9. if drawn(s)[0] < 2 else 4.7 if drawn(s)[1] == 3 else 1., mean=.2)) for s in E]; ok("parts: by hand", parts("E1", R) == "E1 tree 15 oe_.30: 0+3 10/10 of 10 · 0+4 10/10 of 10 · 1+3 10/10 of 10 · 1+4 10/10 of 10 · 2+3 10/0 of 10 · 2+4 0/0 of 10")
     if part == "plant":
         g = np.random.default_rng(3); q = np.sort(g.choice(np.arange(15340 * DAY, 18628 * DAY), 30000, replace=False)); yr = L.year(q - 1); X = np.c_[g.normal(.3, 1, (30000, 2)), g.integers(-2, 3, 30000), g.exponential(1, (30000, 2)) * (1 + (yr - 2012))[:, None]]; y = g.normal(0, 1, 30000); both = set()
         for s in range(60, 80):
@@ -132,10 +159,12 @@ if __name__ == "__main__":
     if a[0] == "--selftest": sys.exit(selftest(*a[1:]))
     if a[0] == "join": join(*a[1:]); sys.exit(0)
     if a[0] == "judge": c, x = judge(a[1], W.load(a[2])); print(x); sys.exit(c)
+    if a[0] == "parts": print(parts(a[1], W.load(a[2]))); sys.exit(0)
+    if a[0] == "pairs": a = ["pairs", "E1", *a[1:]]
     cell = a[1]; t, q, X = features(a[4], cell)
-    for s in range(int(a[2]), int(a[3])):
+    for s in (even()[int(a[2]):int(a[3])] if a[0] == "pairs" else range(int(a[2]), int(a[3]))):
         if os.path.exists("stop_worlds"): print("stopped by file"); sys.exit(3)
-        b = time.time(); r = world(cell, s, t, q, X, list(WAYS[cell]) if s in SEEDS[cell][1] else ["none"])
+        b = time.time(); r = world(cell, s, t, q, X, [k for k in WAYS[cell] if k != "none"] if a[0] == "pairs" else list(WAYS[cell]) if s in SEEDS[cell][1] else ["none"])
         with open(a[5], "a", encoding="utf-8") as f: f.writelines(json.dumps(x) + "\n" for x in r)
         print("world", s, len(r), f"{time.time() - b:.0f} s", flush=True)
     print("DONE")
