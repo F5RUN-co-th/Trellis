@@ -144,7 +144,7 @@
 | r26 | แนวคิดจากทีม SE [M12] และผลด่านไม่ดูทิศ (28 ธ.ค. 2026) |  | `Research/need_accuracy/r26*` (26)<br>`Research/need_accuracy/r26_ruin/` (10) |  | 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 332, 333 |
 | r27 | แผน [M13]: คณิตศาสตร์ รอบวิเคราะห์เชิงลึกแยกสี่มุม (วินสั่ง 28 ธ.ค. 2026 · ครั้งที่หก) |  | `Research/need_accuracy/r27*` (7)<br>`Research/need_accuracy/r27_s2/` (10)<br>`Research/need_accuracy/r27_s3/` (22) |  | 295, 296, 299, 301, 302, 303, 304 |
 | r28 | t3 J power study - criteria, written 28 Dec 2026 before any run of j_sim.py / j_fit.py |  | `Research/need_accuracy/r28*` (1)<br>`Research/need_accuracy/r28/` (113) |  | 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 323, 324, 325, 326, 327, 328, 329, 330, 333 |
-| r29 | สิ่งที่แจ้งวินก่อนเปิดทอง GA-1 (คู่กับตารางกำไรเล็กสุดที่จับได้) |  | `Research/need_accuracy/r29*` (8)<br>`Research/need_accuracy/r29/` (45)<br>`Research/need_accuracy/r29_second/` (86) |  | 69, 77, 79, 168, 293, 336, 337, 338, 343, 344, 345, 346, 347 |
+| r29 | สิ่งที่แจ้งวินก่อนเปิดทอง GA-1 (คู่กับตารางกำไรเล็กสุดที่จับได้) |  | `Research/need_accuracy/r29*` (8)<br>`Research/need_accuracy/r29/` (45)<br>`Research/need_accuracy/r29_second/` (86)<br>`Research/need_accuracy/r29_sources/` (8) |  | 69, 77, 79, 168, 293, 336, 337, 338, 343, 344, 345, 346, 347 |
 | r30 | แผนออกแบบระบบที่แข็งแกร่งกว่า B (r30) |  | `Research/need_accuracy/r30*` (1) |  | 340, 341 |
 | r31 | ข้อมูลนอกทองที่สูตรของ GA-1 ใช้: มีปีข้อสอบไหม และ EA อ่านสดได้ไหม (1 ม.ค. 2027 · เงื่อนไขข้อ 10 ของ card GA-1 §3) |  | `Research/need_accuracy/r31*` (2) |  | 169, 188, 339 |
 | recount | นับช่องที่ |  | `Research/need_accuracy/recount*` (2) |  | 229, 233, 241, 253 |
@@ -182,7 +182,7 @@
 | `Include/` | 4 | .gitkeep, TrellisDiag.mqh, TrellisQuant.mqh, TrellisRisk.mqh |
 | `Issue/` | 8 | .gitkeep, HEADLESS_TESTER_PROMPT_FOR_CHATGPT.md, ISSUE_2026-07-03_eod_overnight_data_holes.md, ISSUE_2026-07-08_v4exit_walk_duplicate.md, ISSUE_2026-10-26_host19_erfx_guard.md, ISSUE_2026-12-25_goal_profit_gate.md, ISSUE_2026-12-25_short_stop_annotations.md, ISSUE_2026-12-25_short_stop_ask.md |
 | `Plan/` | 20 | TRELLIS-001_design_doctrine.md, TRELLIS-002_expectancy_sim_plan.md, TRELLIS-003_EA_implementation_plan.md, TRELLIS-004_quant_edge_upgrade.md, TRELLIS-005_adaptive_win_engine.md, TRELLIS-006_positive_skew_breakout.md, TRELLIS-007_smart_exit_grid.md, TRELLIS-009_dual_asian_breakout.md, TRELLIS-010_AD4_freeze_commit_plan.md, TRELLIS-010_ARCHIVE_prereframe.md, TRELLIS-010_LEDGER.md, TRELLIS-010_brain_research_workflow.md, TRELLIS-010_continuous_tracker.md, TRELLIS-010_file_layout_plan.md, TRELLIS-010_goal_plan.md, TRELLIS-010_goal_system.md, TRELLIS-010_host19_supervisor.md, TRELLIS-010_process_fix.md, TRELLIS-010_stage_d_implementation.md, TRELLIS-010_v3_offensive_reframe.md |
-| `Plan/TRELLIS-010_tracker/` | 71 |  |
+| `Plan/TRELLIS-010_tracker/` | 72 |  |
 | `Plan/done/` | 1 | _TEMP_TRACEABILITY_PLAN.md |
 | `Plan/reviews/` | 16 | BD-1.json, DB-1.json, FL-1.json, GT-1.json, IN-1.json, IN-2.json, JT-1.json, LG-1.json, MA-1.json, MS-1.json, RR-1.json, SD-1.json, SV-1.json, TK-1.json, TM-1.json, XA-1.json |
 | `Research/` | 11 | .gitkeep, GRID_MARTINGALE_INDUSTRY_RESEARCH.md, RESEARCH_REGISTER.md, RESEARCH_REGISTER_web.md, STAGE_B_HARVEST.md, layer0_meanrev_result.json, layer0_selftest.json, layer1_null_result.json, layer2_quick.json, layer2_result.json, layer2b_bar_null.json |
