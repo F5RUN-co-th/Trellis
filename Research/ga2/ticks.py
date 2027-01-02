@@ -51,13 +51,25 @@ def last_ticks(ms, b, q, v, n=N):
     return np.array(row, int), np.array(out, float).reshape(len(row), 5)
 
 
+def agree(ms, b, t, P):
+    """share of the bars (bid: open, high, low, close) that the ticks of the same minute make again; ticks on another clock or with a part missing are far from one"""
+    m = ms // MIN; f = np.flatnonzero(np.r_[True, m[1:] != m[:-1]]); O = np.array([b[f], np.maximum.reduceat(b, f), np.minimum.reduceat(b, f), b[np.r_[f[1:], len(m)] - 1]]); i = np.minimum(np.searchsorted(m[f], t), len(f) - 1); return float(((m[f][i] == t) & (np.abs(O[:, i] - P[:4]) < 5e-4).all(0)).mean())
+
+
+def same_clock(year, *x, least=.999):
+    """stops the run unless ticks and bars are the same prices at the same minutes"""
+    s = agree(*x)
+    if not s >= least: raise SystemExit(f"{year}: ticks and bars do not agree, {s:.4%} of the bars")
+    return s
+
+
 def main(tick, m1, out):
     from tick_table import read
     import in1_path as Q, in2_combo as I
     from market import vol
     year = next(y for y in range(2012, 2021) if str(y) in os.path.basename(tick)); ms, b, _ = read(tick); b = np.round(b.astype(float), 3); assert (np.diff(ms) >= 0).all(), "ticks out of order"
-    t, P = Q.load(m1); P = I.mid(m1, t, P); a, z = (int(np.datetime64(f"{y}-01-01").astype("M8[D]").astype(int)) * DAY for y in (year, year + 1)); k = (t >= a) & (t < z); assert k.any() and ms[0] >= a * MIN - DAY * MIN and ms[-1] < z * MIN + DAY * MIN, "ticks and bars are of different years"
-    q, X = clock_waves(ms, b, t[k], P[:, k]); v = vol(P); g = np.unique(t[k] // 15 * 15 + 15); i = np.minimum(np.searchsorted(t, g), len(t) - 1); r, Y = last_ticks(ms, b, g, v[i]); np.savez(out, c3_q=q, c3_x=X, e1_q=g[r], e1_x=Y); print(year, "ticks", len(ms), "C3", len(q), "E1", len(r), "of", len(g))
+    t, P = Q.load(m1); a, z = (int(np.datetime64(f"{y}-01-01").astype("M8[D]").astype(int)) * DAY for y in (year, year + 1)); k = (t >= a) & (t < z); assert k.any() and ms[0] >= a * MIN - DAY * MIN and ms[-1] < z * MIN + DAY * MIN, "ticks and bars are of different years"; same = same_clock(year, ms, b, t[k], P[:, k]); P = I.mid(m1, t, P)
+    q, X = clock_waves(ms, b, t[k], P[:, k]); v = vol(P); g = np.unique(t[k] // 15 * 15 + 15); i = np.minimum(np.searchsorted(t, g), len(t) - 1); r, Y = last_ticks(ms, b, g, v[i]); np.savez(out, c3_q=q, c3_x=X, e1_q=g[r], e1_x=Y); print(year, "ticks", len(ms), f"bars made again {same:.4%}", "C3", len(q), "E1", len(r), "of", len(g))
 
 
 if __name__ == "__main__": main(*sys.argv[1:])

@@ -9,7 +9,7 @@ MIN = 60000
 def world(seed=2, days=12):
     g = np.random.default_rng(seed); ms, b = [], []; p = 1300.
     for d in range(16000, 16000 + days):
-        n = int(g.integers(9000, 16000)); w = np.sort(g.integers(0, 1425 * MIN, n)); w = w[(w < 13 * 60 * MIN) | (w > 15 * 60 * MIN)] if d % 4 == 0 else w; s = np.round(g.choice([0, 0, .05, -.05, .1, -.1, .3, -.3], len(w)) + g.normal(0, .02, len(w)), 2); x = np.round(p + np.cumsum(s), 2); p = x[-1]; ms.append(d * DAY * MIN + w); b.append(x)
+        n = int(g.integers(9000, 16000)); w = np.sort(np.r_[g.integers(0, 1425 * MIN, n), np.repeat(np.arange(0, 1425, 15) * MIN, 2)]); w = w[(w <= 13 * 60 * MIN) | (w > 15 * 60 * MIN)] if d % 4 == 0 else w; s = np.round(g.choice([0, 0, .05, -.05, .1, -.1, .3, -.3], len(w)) + g.normal(0, .02, len(w)), 2); x = np.round(p + np.cumsum(s), 2); p = x[-1]; ms.append(d * DAY * MIN + w); b.append(x)
     ms, b = np.concatenate(ms), np.concatenate(b); m = ms // MIN; t, f = np.unique(m, return_index=True); e = np.r_[f[1:], len(m)]; P = np.array([b[f], np.maximum.reduceat(b, f), np.minimum.reduceat(b, f), b[e - 1]]) + .15; return ms, b, t, P
 
 
@@ -65,10 +65,20 @@ def checks(T):
     add("longest runs", T.longest(np.array([1, 0, 1, -1, 1, 0, 0, 1, 1, -1, -1])) == (3, 2) and T.longest(np.zeros(4)) == (0, 0))
     cut = int(q[60]); k = ms >= cut * MIN; c = np.where(k, b + 7, b); R = P.copy(); R[:, t >= cut] += 7; q2, X2 = T.clock_waves(ms, c, t, R); n = q <= cut; add("C3: later ticks change nothing", np.array_equal(q2[q2 <= cut], q[n]) and np.array_equal(X2[q2 <= cut], X[n]))
     cut = int(G[r[len(r) // 2]]); c = np.where(ms >= cut * MIN, b * 2, b); r2, Y2 = T.last_ticks(ms[:60000], c[:60000], G, VV); n = G[r] <= cut; add("E1: later ticks change nothing", np.array_equal(r2, r) and np.array_equal(Y2[n], Y[n]) and not np.array_equal(Y2, Y))
+    bid = P - .15; add("bars made again", T.agree(ms, b, t, bid) == 1. and T.same_clock(0, ms, b, t, bid) == 1.)
+    add("a minute without ticks is not made again", abs(T.agree(np.array([0, 2 * MIN]), np.full(2, 1300.), np.arange(3), np.full((4, 3), 1300.)) - 2 / 3) < 1e-12)
+    def stops(f):
+        try: f()
+        except SystemExit: return True
+        return False
+    k = ms < ms[len(ms) // 3]; far = b.copy(); far[::400] += .05
+    for n, x in (("two hours early", (ms - 120 * MIN, b, t, bid)), ("one minute late", (ms + MIN, b, t, bid)), ("a third of the year", (ms[k], b[k], t, bid)), ("bars of the mid price", (ms, b, t, P)), ("one tick in 400 wrong", (ms, far, t, bid))): add(f"stops: {n}", stops(lambda: T.same_clock(0, *x)))
+    flat = P.copy(); d = t // DAY == 16001; flat[:, d] = 1300.; q3, _ = T.clock_waves(ms, b, t, flat); add("C3: a morning without range has no signal", not (q3 // DAY == 16001).any() and (q3 // DAY == 16002).any())
+    z = np.arange(4000) * 500 + (16000 * DAY + 60) * MIN; u = np.array([16000 * DAY + 60 + 40]); _, a = T.last_ticks(z, np.full(4000, 1300.), u, np.array([3e-4])); _, c = T.last_ticks(np.full(4000, z[0]), np.full(4000, 1300.), u, np.array([3e-4])); add("E1: nothing moves", a.tolist() == [[0.] * 5] and c.tolist() == [[0.] * 5])
     return out
 
 
-WRONG = [("d - EPS; hi", "d + .01; hi"), ("hi = lo = x[j]; k += j + 1", "k += j + 1"), ("hi = lo = x[j]; k += j + 1", "hi = lo = x[j]; k += j + 2"), ("hi, lo, k = H[-1], L[-1], k + len(x)", "k = k + len(x)"), ("x >= L + d", "x > L + d + 1e-6"), ("mode != 1 else", "mode == -1 else"), ("s = (m0 + 60) * MIN", "s = m0 * MIN"), ("end - 60 * MIN", "end - 600 * MIN"), ("np.searchsorted(w, end))", "np.searchsorted(w, end, \"right\")) + 1"), ("np.searchsorted(at, k))", "np.searchsorted(at, k + 5))"), ("x[k - 1] - x[at[c - 1]]", "x[k - 1] - x[at[c - 1] - 1]"), ("* side[:c]", "* -side[:c]"), ("float(m * (end - w", "float((end - w"), ("f == scales[1]", "f == scales[2]"), ("f == scales[0]", "f == scales[1]"), ("s = s[s != 0]\n", "s = s + 0\n"), ("+ 60) * MIN, m * MIN", "+ 0) * MIN, m * MIN"), ("m * MIN])", "m * MIN + MIN])"), ("j - i < n or not v[k] > 0", "j - i < n"), ("j - i < n or", "j - i < 9 or"), ("/ (n - 1), np", "/ n, np"), ("r[0] - r[1]", "r[1] - r[0]"), ("/ x[-1] / v[k]", "/ v[k]"), ("(u - d) / (u + d)", "(u - d) / (n - 1)"), ("g.sum() / a", "abs(g.sum()) / a")]
+WRONG = [("np.searchsorted(w, end))", "np.searchsorted(w, end, \"right\"))"), ("np.searchsorted(w, end - 60 * MIN))", "np.searchsorted(w, end - 60 * MIN, \"right\"))"), ("m * MIN])", "m * MIN + 1])"), ("if hi <= lo: continue", "if hi < lo: continue"), ("if u + d else 0.", ""), ("if a else 0.", ""), ("if w.mean() > 0 else 0.", ""), ("(m[f][i] == t) & ", ""), ("(np.abs(O[:, i] - P[:4]) < 5e-4).all(0)", "True"), ("least=.999", "least=.9"), ("d - EPS; hi", "d + .01; hi"), ("hi = lo = x[j]; k += j + 1", "k += j + 1"), ("hi = lo = x[j]; k += j + 1", "hi = lo = x[j]; k += j + 2"), ("hi, lo, k = H[-1], L[-1], k + len(x)", "k = k + len(x)"), ("x >= L + d", "x > L + d + 1e-6"), ("mode != 1 else", "mode == -1 else"), ("s = (m0 + 60) * MIN", "s = m0 * MIN"), ("end - 60 * MIN", "end - 600 * MIN"), ("np.searchsorted(w, end))", "np.searchsorted(w, end, \"right\")) + 1"), ("np.searchsorted(at, k))", "np.searchsorted(at, k + 5))"), ("x[k - 1] - x[at[c - 1]]", "x[k - 1] - x[at[c - 1] - 1]"), ("* side[:c]", "* -side[:c]"), ("float(m * (end - w", "float((end - w"), ("f == scales[1]", "f == scales[2]"), ("f == scales[0]", "f == scales[1]"), ("s = s[s != 0]\n", "s = s + 0\n"), ("+ 60) * MIN, m * MIN", "+ 0) * MIN, m * MIN"), ("m * MIN])", "m * MIN + MIN])"), ("j - i < n or not v[k] > 0", "j - i < n"), ("j - i < n or", "j - i < 9 or"), ("/ (n - 1), np", "/ n, np"), ("r[0] - r[1]", "r[1] - r[0]"), ("/ x[-1] / v[k]", "/ v[k]"), ("(u - d) / (u + d)", "(u - d) / (n - 1)"), ("g.sum() / a", "abs(g.sum()) / a")]
 
 
 def main():
