@@ -9,6 +9,9 @@
 - ผลวิจัย → [`Plan/TRELLIS-010_LEDGER.md`](Plan/TRELLIS-010_LEDGER.md)
 - กฎการทำงาน → [`CLAUDE.md`](CLAUDE.md)
 
+## Build
+`Ctrl+Shift+B` ใน VS Code → compile `Experts/Trellis.mq5` (v4 · ผลเก่าไว้เทียบ)
+
 # แผนเดิมแบบ grid (เลิกใช้แล้ว เก็บไว้เป็นประวัติ)
 
 ## Roadmap
@@ -30,7 +33,4 @@
 ## เอกสารสำคัญ
 - [`CLAUDE.md`](CLAUDE.md) — instructions + grid doctrine สำหรับ Claude
 - [`Plan/TRELLIS-001_design_doctrine.md`](Plan/TRELLIS-001_design_doctrine.md) — design + การวิเคราะห์ข้อเสนอ ChatGPT + ข้อตัดสินใจ
-- MQL5 reference: reuse จาก [`../Gloo/Docs`](../Gloo/Docs)
 
-## Build
-`Ctrl+Shift+B` ใน VS Code → compile `Experts/Trellis.mq5` (เมื่อมีไฟล์แล้ว)
