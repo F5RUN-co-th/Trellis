@@ -43,17 +43,20 @@ def even(n=10, first=5300):
     return [G[k][i] for i in range(n) for k in G]
 
 
-def parts(cell, rows, cost=.04):
-    """above the line before cost / after a cost of .04 held to the end, of how many worlds, by the columns that were planted"""
-    out = []
+def parts(cell, rows):
+    """by the columns that were planted: worlds above the line before cost, and for each r (time held over time planned) the highest listed cost at which 80% of the clean worlds are still above it, by the rule of worlds_c4.judge (M-01). Stops unless the worlds are exactly the judged ones or exactly those of even() (M-02)"""
+    kinds = [k for k in WAYS[cell] if k != "none"]; rows = [r for r in rows if r["kind"] != "none"]; have = sorted((r["seed"], r["kind"], r["hold"]) for r in rows); out = []
+    if have not in [sorted((s, k, str(h)) for s in S for k in kinds for h in HOLDS[cell]) for S in (SEEDS[cell][1], even())]: raise SystemExit("parts: worlds missing, twice or of two sets")
     for m, _ in MAIN[cell]:
         for h in HOLDS[cell]:
-            for kind, (k, size) in WAYS[cell].items():
-                G = {}
+            for kind in kinds:
+                k = WAYS[cell][kind][0]; G = {}
                 for r in rows:
-                    if not k or r["kind"] != kind or r["hold"] != str(h): continue
-                    s = r["seed"]; c = (drawn(s)[:1] if k == "o" else drawn(s)) if cell == "E1" else np.random.default_rng([s, 9]).choice(3, 2, replace=False).tolist() if k == "f" else np.sort(W.columns(s, k, 8)).tolist(); v = r[m]; t = v["t"]; G.setdefault(tuple(c), []).append((t > W.LINE, v["mean"] > 0 and t * (1 - cost / v["mean"]) > W.LINE))
-                if G: out.append(f"{cell} {m} {h} {kind}: " + " · ".join(f"{'+'.join(map(str, c))} {sum(a for a, _ in x)}/{sum(a for _, a in x)} of {len(x)}" for c, x in sorted(G.items())))
+                    if r["kind"] == kind and r["hold"] == str(h): s = r["seed"]; c = (drawn(s)[:1] if k == "o" else drawn(s)) if cell == "E1" else np.random.default_rng([s, 9]).choice(3, 2, replace=False).tolist() if k == "f" else np.sort(W.columns(s, k, 8)).tolist(); G.setdefault(tuple(c), []).append(r)
+                for c, x in sorted(G.items()):
+                    clean = [r[m] for r in x if r["fewer"] < W.MIXED]; text = f"{cell} {m} {h} {kind} {'+'.join(map(str, c))}: {sum(r[m]['t'] > W.LINE for r in x)} of {len(x)} · clean {len(clean)} · "
+                    if len(clean) < W.FEW: out.append(text + "cannot say, too few clean worlds"); continue
+                    top = [[c for c in COSTS[cell] if sum(W.after(v, c, r) > W.LINE for v in clean) >= .8 * len(clean)] for r in W.HELD]; out.append(text + "seen up to cost, by r: " + ", ".join(f"{r:.1f} {f'{max(t):.2f}' if t else 'never'}" for r, t in zip(W.HELD, top)))
     return "\n".join(out)
 
 
@@ -129,7 +132,11 @@ def selftest(part, path=None):
         more = [dict(r, seed=s) for r in book() if r["kind"] == "none" and r["hold"] == "15" for s in (r["seed"], r["seed"] + 100)]; rest = [r for r in book() if r["kind"] != "none" and r["hold"] == "15"]; ways = {f"{s} {k}": 0. for s in seeds for k in "oe"}
         for n, want in ((17, 0), (18, 1)): ok(f"200 worlds together, {n} wide", W.judge([dict(r, tree=val(-2.5 if i < n else .2)) for i, r in enumerate(more)] + rest, ways, WAYS["E1"], "oe_.30", ("tree",), range(5000, 5200), seeds)[0] == want)
         E = even(); ok("pairs: ten worlds each, none of the judged seeds", len(set(E)) == 60 and min(E) >= 5300 and sorted(__import__("collections").Counter(map(drawn, E)).values()) == [10] * 6)
-        R = [dict(seed=s, kind="oe_.30", hold="15", tree=dict(t=9. if drawn(s)[0] < 2 else 4.7 if drawn(s)[1] == 3 else 1., mean=.2)) for s in E]; ok("parts: by hand", parts("E1", R) == "E1 tree 15 oe_.30: 0+3 10/10 of 10 · 0+4 10/10 of 10 · 1+3 10/10 of 10 · 1+4 10/10 of 10 · 2+3 10/0 of 10 · 2+4 0/0 of 10")
+        v = lambda s, k, h, t, mean: dict(seed=s, kind=k, hold=h, fewer=.2 if drawn(s) == (1, 4) and k[0] == "o" and s % 2 else 0., tree=dict(t=t, mean=mean)); R = [v(s, k, h, 7. if drawn(s)[0] < 2 else 4., .15) for s in E for k in WAYS["E1"] if k != "none" for h in ("15", "60")]; x = parts("E1", R).split("\n"); g = lambda n: next(l for l in x if l.startswith("E1 tree 15 " + n))
+        ok("parts: t 7 and a mean of .15 are seen at .04 and not at .08", g("oe_.30 0+3").endswith("0+3: 10 of 10 · clean 10 · seen up to cost, by r: 1.0 0.05, 0.9 0.04, 0.8 0.03, 0.7 0.02, 0.6 0.00, 0.5 0.00, 0.4 never")); ok("parts: below the line before cost", "0 of 10" in g("oe_.30 2+4") and g("oe_.30 2+4").count("never") == 7); ok("parts: too few clean worlds", "cannot say" in g("oe_.30 1+4")); ok("parts: every pair, every kind, both holding times", len(x) == 2 * (2 * 3 + 2 * 6))
+        for n, bad_rows in (("one missing", R[1:]), ("one twice", R + R[:1]), ("two sets", R + [dict(r, seed=5000) for r in R if r["seed"] == R[0]["seed"]])):
+            try: parts("E1", bad_rows); ok("parts stops: " + n, False)
+            except SystemExit: ok("parts stops: " + n, True)
     if part == "plant":
         g = np.random.default_rng(3); q = np.sort(g.choice(np.arange(15340 * DAY, 18628 * DAY), 30000, replace=False)); yr = L.year(q - 1); X = np.c_[g.normal(.3, 1, (30000, 2)), g.integers(-2, 3, 30000), g.exponential(1, (30000, 2)) * (1 + (yr - 2012))[:, None]]; y = g.normal(0, 1, 30000); both = set()
         for s in range(60, 80):

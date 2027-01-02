@@ -55,6 +55,11 @@ def world(seed, kinds):
     return out
 
 
+def after(v, c, h):
+    """t once the trade pays c and is held for h of the time planned"""
+    return v["t"] * h ** .5 * (1 - c / (h * v["mean"])) if v["mean"] > 0 else -math.inf
+
+
 def judge(rows, ways, kinds=KINDS, main="k2_.30", models=("c4", "r51"), none=NONE, seeds=PLANT, name="C4", costs=COSTS):
     """A  none: |t| > 1.96 in at most 10 of 100 worlds (a correct program has 11 or more in 1.1% of cases) and |t| > 4.60 in none, and the mean t of the 100 within 0.26 of zero (D-03: a program that sees ahead moves every world the same way)
     B  the tool works: k2_.30 above the line in at least 16 of 20
@@ -76,7 +81,7 @@ def judge(rows, ways, kinds=KINDS, main="k2_.30", models=("c4", "r51"), none=NON
         if k == "none": continue
         R = [G[k, s] for s in seeds]
         for m in models: hit[k, m] = sum(x > LINE for x in val(R, m)); sh = [[r[m]["share"][i] for r in R if r[m]["share"][i] is not None] for i in range(3)]; text.append(f"{k} {m}: above the line {hit[k, m]} of 20 · median t {np.median(val(R, m)):+.2f} · share caught 2013, 2014, 2015-20: " + ", ".join(f"{np.mean(x):.2f}" if x else "-" for x in sh))
-        clean = [r[models[0]] for r in R if ways[f"{r['seed']} {kinds[k][0]}"] < MIXED]; net = {h: {c: sum(x["mean"] > 0 and x["t"] * h ** .5 * (1 - c / (h * x["mean"])) > LINE for x in clean) for c in costs} for h in HELD}; text.append(f"   clean worlds {len(clean)}; above the line after cost: " + ", ".join(f"{c:.2f}: {v}" for c, v in net[1.].items()))
+        clean = [r[models[0]] for r in R if ways[f"{r['seed']} {kinds[k][0]}"] < MIXED]; net = {h: {c: sum(after(x, c, h) > LINE for x in clean) for c in costs} for h in HELD}; text.append(f"   clean worlds {len(clean)}; above the line after cost: " + ", ".join(f"{c:.2f}: {v}" for c, v in net[1.].items()))
         text += [f"   beside 'not found' on gold, held {h:.1f}, by cost: " + ("cannot say, too few clean worlds" if len(clean) < FEW else ", ".join(f"{c:.2f} {'would have been seen' if v >= .8 * len(clean) else 'cannot be ruled out'}" for c, v in net[h].items())) for h in HELD]
     b = hit[main, models[0]] >= 16; text.append(f"A {'pass' if a else 'FAIL'} · B {'pass' if b else 'FAIL'}"); text.append(name + " WORLDS " + ("PASS" if a and b else "FAIL")); return int(not (a and b)), "\n".join(text)
 
