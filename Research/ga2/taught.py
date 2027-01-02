@@ -1,4 +1,4 @@
-"""GA-2, the learners of C2, C3 (lines) and E1 (trees with mirrored rows). Rules: cells.py (DC8, E1). The walk through the years, the ranks and the fits are those of GA-1 (learn.py)
+"""GA-2, the learners of C2, C3 (lines), C4 (trees of row 051 that can split) and E1 (trees with mirrored rows). Rules: cells.py (DC8, C4, E1). The walk through the years, the ranks and the fits are those of GA-1 (learn.py)
 d = learn.Data or anything with t, P (open high low close), cap, vol(q), label(q, h)"""
 import numpy as np
 import signals                                    # puts the folders of the older code on the path
@@ -17,9 +17,9 @@ def lines(d, q, X, hold, top=.1):
     y, z = to_close(d, q) if hold == "close" else d.label(q, hold); return L.pick(q, L.walk(q, y, z, np.isfinite(X).all(1), L.ridge1(X, y)), top)
 
 
-def tree(X, y, tr, te):
+def tree(X, y, tr, te, leaf=I.LGB["min_data_in_leaf"]):
     """the trees of GA-1, but every tree sees all columns: their share of .2 leaves one column a tree when there are fewer than eight, and then a column without a direction can never matter"""
-    import lightgbm as lgb; p = dict(I.LGB, feature_fraction=1.); return lgb.train(p, lgb.Dataset(X[tr], y[tr], params=dict(max_bin=63, verbose=-1)), I.ROUNDS).predict(X[te], num_threads=p["num_threads"])
+    import lightgbm as lgb; p = dict(I.LGB, feature_fraction=1., min_data_in_leaf=leaf); return lgb.train(p, lgb.Dataset(X[tr], y[tr], params=dict(max_bin=63, verbose=-1)), I.ROUNDS).predict(X[te], num_threads=p["num_threads"])
 
 
 def mirrored(d, q, X, hold, odd=(0, 1, 2), top=.05):
@@ -27,3 +27,8 @@ def mirrored(d, q, X, hold, odd=(0, 1, 2), top=.05):
     y, z = d.label(q, hold); R = X.copy(); R[:, list(odd)] *= -1; n = len(X); Z = np.r_[X, R].astype(np.float32); yy = np.r_[y, -y]
     def fit(tr, te, Y): s = tree(Z, yy, np.r_[tr, tr + n], np.r_[te, te + n]); return (s[:len(te)] - s[len(te):]) / 2
     return L.pick(q, L.walk(q, y, z, np.isfinite(X).all(1), fit), top)
+
+
+def several(d, top=.1, leaf=174):
+    """C4 -> decisions, side or 0, minute it ends. Row 051 of GA-1 (17 features and the hour) with 174 rows in a leaf (1,000 x 16 / 92, decisions a day) and every column in every tree"""
+    q, X, e, y = L.base54(d); X = np.c_[X, q // 60 % 24].astype(np.float32); return q, L.pick(q, L.walk(q, y, e, np.isfinite(X).all(1), lambda tr, te, Y: tree(X, y, tr, te, leaf)), top), e

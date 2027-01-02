@@ -70,6 +70,9 @@ c("F3", [71], "money", "ดอกเบี้ยที่แท้จริง�
 FULL = {178: "ระบบรวม", 179: "ทุกบรรทัดเทียบเส้น", 283: "maths.txt force exit", 294: "maths.txt first", 311: "maths.txt guard1", 321: "แถว 290 316", 333: "maths.txt scale", 340: "S − B", 341: "S − B"}
 SOME = {29: "แถว 35", 132: "แถว 35", 37: "แถว 54 51 33", 183: "แถว 62 189", 229: "แถว 235 236"}
 DARK = {34: "แถว 51", 166: "แถว 51", 171: "ระบบรวม", 182: "แถว 201 174 83", 256: "ต้นทุนที่กำไรเป็นศูนย์"}; GA1 = {**FULL, **SOME, **DARK}
+# rows that already have an address in GA-1 but whose trees cannot answer them (audit_math_21, 6.565-6.570)
+AGAIN = (51, 52, 55)
+c("C4", [*AGAIN], "money", "ใช้สองหรือสามเงื่อนไขพร้อมกันบอกทิศถึงสิ้นวันไหม", "แท่งที่ปิดก่อนนาทีตัดสินใจ", "ตัวแปร 17 ตัวของ `learn.base54` และชั่วโมง ทุกชั่วโมงตรง 06:00 ถึง 21:00 server เหมือนแถว 051 ของ GA-1 · ต้นไม้ค่าเดิม ยกเว้นสองค่า: แถวต่อกลุ่ม 174 = 1,000 × 16 ÷ 92 (จุดต่อวันของแถวนี้ ÷ จุดต่อวันที่ค่าเดิมตั้งไว้) และทุกต้นเห็นครบ 18 ตัวแปร · แรงสุด 10%", "เครื่องหมายคะแนน · วัดตามและสวน", OPEN, "ถึง 16:50 นิวยอร์ก", NORMAL, "ตาม `learn.walk` · ปีเริ่มตรึงจากจำนวนแถวสอนก่อน FREEZE", 2013, ["ถึง 16:50"], "แถว 051 ของ GA-1: แตกกิ่งไม่ได้ในปี 2013 และต้นหนึ่งเห็น 4 จาก 18 ตัวแปร · เปิดไม่ว่า 051 ออกอย่างไร · มีกำไร = โมเดลนี้มีกำไร ยังไม่รู้ว่ามาจากหลายเงื่อนไขจนกว่าเทียบผลต่างรายวันกับแถว 54", EXAM, BARS + " · " + FILES)
 WAIT = {80: "ปีที่วินยังไม่เปิด", 169: "ปีที่วินยังไม่เปิด", 184: "ปีที่วินยังไม่เปิด", 233: "ต้องมีปีที่ไม่เคยเห็น", 253: "ต้องมีปีที่ไม่เคยเห็น", 147: "ต้องมีระบบที่มีกำไรก่อน", 148: "ต้องมีระบบที่มีกำไรก่อน", 242: "ต้องมีระบบที่มีกำไรก่อน", 248: "ค่าถือข้ามคืนจากบัญชีจริง", 335: "ค่า stop out จากบัญชี demo", 198: "มีข้อมูลแต่ติดเงื่อนไขแหล่ง", 203: "GVZ จาก Cboe ยังไม่ได้อ่านเงื่อนไข",
     **{n: "ไม่พบข้อมูลฟรีในแหล่งที่ค้น" for n in (177, 206, 207, 212, 214, 215, 217, 218, 219, 222, 224, 228, 247, 260)}}
 NEVER = {22: "ตัวกรองของ grid ซึ่งรอคำสั่งวิน", 101: "ตัวกรองของ grid ซึ่งรอคำสั่งวิน", 107: "วินห้าม", 108: "วินห้าม", 190: "ถามว่าหัวข้อครบไหม", 119: "รู้อนาคต เทรดไม่ได้", 136: "ผลรวมของ v4 เมื่อข้ามไม้ · เหตุที่ใช้ข้ามอยู่ในชุด B"}
@@ -85,7 +88,7 @@ def outs():
 def check(cells, ga1, wait, never, rows):
     bad = [f"{x['id']}: {k} is empty" for x in cells for k in NEED if x[k] in (None, "") or x[k] == [] and k != "tests"]; bad += [f"{x['id']}: unknown kind" for x in cells if x["kind"] not in KIND]; ids = [x["id"] for x in cells]; bad += [f"{i}: twice" for i in {*ids} if ids.count(i) > 1]
     bad += [f"{x['id']}: {len(x['tests'])} tests for {x['kind']}" for x in cells if (len(x["tests"]) == 0) != (x["kind"] == "look") or len({*x["tests"]}) != len(x["tests"])] + [f"{x['id']}: a difference needs its own test, and a new rule its own profit" for x in cells if x["kind"] == "diff" and ("ต่าง" not in x["tests"] or not x["exam"].startswith("ไม่ใช่") and not any(k.startswith("กำไร") for k in x["tests"]))]
-    at = [r for x in cells for r in x["rows"]] + [*ga1, *wait, *never]; bad += [f"row {r}: no address" for r in rows if r not in at] + [f"row {r}: {at.count(r)} addresses" for r in {*at} if at.count(r) > 1] + [f"row {r}: not in OUT" for r in {*at} if r not in rows]
+    at = [r for x in cells for r in x["rows"]] + [*ga1, *wait, *never]; bad += [f"row {r}: no address" for r in rows if r not in at] + [f"row {r}: {at.count(r)} addresses" for r in {*at} if at.count(r) > 1] + [f"row {r}: not in OUT" for r in {*at} if r not in rows and r not in AGAIN]
     return bad
 
 
@@ -115,4 +118,4 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--selftest"]: sys.exit(int(selftest()))
     bad = check(CELLS, GA1, WAIT, NEVER, outs()); print(*bad, sep="\n")
     if bad: sys.exit(1)
-    open(os.path.join(HERE, "cells.md"), "w", encoding="utf-8", newline="\n").write(page(CELLS)); print("CELLS PASS", len(CELLS), "cells", *count(CELLS), "tests own, all ·", len({r for x in CELLS for r in x["rows"]}), "rows tested,", len(FULL), len(SOME), len(DARK), len(WAIT), len(NEVER))
+    open(os.path.join(HERE, "cells.md"), "w", encoding="utf-8", newline="\n").write(page(CELLS)); print("CELLS PASS", len(CELLS), "cells", *count(CELLS), "tests own, all ·", len({r for x in CELLS for r in x["rows"]} - {*AGAIN}), "rows tested and", len(AGAIN), "asked again,", len(FULL), len(SOME), len(DARK), len(WAIT), len(NEVER))
