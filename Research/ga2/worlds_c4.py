@@ -1,20 +1,29 @@
-"""worlds_c4.py run <first> <last> <out.jsonl> | judge <folder> | --selftest : C4 (several conditions together) on made-up prices of 2012-2020, before the freeze of GA-2. Not gold
+"""worlds_c4.py run <first> <last> <out.jsonl> | ways <out.json> | judge <folder with ways.json> | --selftest : C4 (several conditions together) on made-up prices of 2012-2020, before the freeze of GA-2. Not gold
 Every world: random prices, the 18 real columns of row 051 on them, and the result to 16:50 New York of those prices. none = nothing added · k2, k3 = the sign of two or three columns together moves the result by .15 or .30 of its risk, before cost
 Every world is also given to the trees of row 051 as GA-1 has them (1,000 rows in a leaf, a fifth of the columns in a tree), so that the two can be compared on the same prices
 Criteria, written before any world of this file was read (ga2_plan.md, C4): see judge(). A missing or double world = no verdict"""
-import glob, json, math, os, sys, time
+import glob, itertools, json, math, os, sys, time
 import numpy as np
 import taught as T
 import learn as L, in2_combo as I
 from sig_bars import fake
 LINE, NONE, PLANT = 4.60, range(1000, 1100), range(1000, 1020)      # line of GA-2 for 11,574 tests, two-sided (audit_math_21, 6.571)
 KINDS = {"none": (0, 0.), "k2_.15": (2, .15), "k2_.30": (2, .30), "k3_.15": (3, .15), "k3_.30": (3, .30)}
+COSTS, MIXED, FEW = (0., .02, .03, .04, .05, .08, .12), .15, 10      # cost of a trade in units of its risk · a way is clean when fewer conditions explain less than this part of it · fewer clean worlds than this = cannot say (D-01, D-02)
 
 
 def plant(seed, X, y, k, size):
-    """-> result with the way added, the way itself (-1 to 1, mean 0). The columns are drawn from the seed; cut at the middle value of each column"""
+    """-> result with the way added, the way itself (a sign less its mean, so up to 2 away from 0; a share caught can pass 1). The columns are drawn from the seed; cut at the middle value of each column"""
     if not k: return y, np.zeros(len(y))
-    c = np.random.default_rng([seed, k]).choice(X.shape[1], k, replace=False); S = np.sign(X[:, c] - np.nanmedian(X[:, c], 0)); S[S == 0] = 1; w = S.prod(1); ok = np.isfinite(w); w = np.where(ok, w - w[ok].mean(), 0.); return np.clip(y + size * w, -5, 5), w
+    c = columns(seed, k); S = np.sign(X[:, c] - np.nanmedian(X[:, c], 0)); S[S == 0] = 1; w = S.prod(1); ok = np.isfinite(w); w = np.where(ok, w - w[ok].mean(), 0.); return np.clip(y + size * w, -5, 5), w
+
+
+def columns(seed, k): return np.random.default_rng([seed, k]).choice(18, k, replace=False)
+
+
+def fewer(seed, X, k):
+    """part of the planted way that its own columns explain with fewer conditions than k, in the prices of that world"""
+    c = columns(seed, k); S = np.sign(X[:, c] - np.nanmedian(X[:, c], 0)); S[S == 0] = 1; S = S[np.isfinite(S).all(1)]; w = S.prod(1); A = np.c_[np.ones(len(w)), np.array([S[:, list(z)].prod(1) for r in range(1, k) for z in itertools.combinations(range(k), r)]).T]; b = np.linalg.lstsq(A, w, rcond=None)[0]; return float(1 - np.var(w - A @ b) / np.var(w))
 
 
 def read(q, s, y, way, size):
@@ -33,26 +42,29 @@ def world(seed, kinds):
     return out
 
 
-def judge(rows):
-    """A  none: |t| > 1.96 in at most 10 of 100 worlds (a correct program has 11 or more in 1.1% of cases) and |t| > 4.60 in none
+def judge(rows, ways):
+    """A  none: |t| > 1.96 in at most 10 of 100 worlds (a correct program has 11 or more in 1.1% of cases) and |t| > 4.60 in none, and the mean t of the 100 within 0.26 of zero (D-03: a program that sees ahead moves every world the same way)
     B  the tool works: k2_.30 above the line in at least 16 of 20
     A and B -> C4 may be frozen. A fails = the way of reading finds what is not there: find the cause before gold. B fails = C4 cannot see even the large case: it is not opened with these settings
-    The other three sizes decide only the words beside 'not found' on gold: 16 or more of 20 = that size would have been seen; fewer = gold cannot rule it out. The trees of row 051 are shown, they decide nothing"""
+    The words beside 'not found' on gold come from t after cost, t x (1 - cost / mean), in the clean worlds only: 80% of them above the line = that size would have been seen; fewer = gold cannot rule it out.
+    The cost to read is the smallest one listed that is not below the cost of gold in units of risk, measured without looking at a direction before the freeze. The trees of row 051 are shown, they decide nothing"""
     G = {}
     for r in rows:
         if (r["kind"], r["seed"]) in G: return 2, "no verdict: a world is there twice"
         G[r["kind"], r["seed"]] = r
     need = [("none", s) for s in NONE] + [(k, s) for k in KINDS if k != "none" for s in PLANT]; lost = [x for x in need if x not in G]
     if lost or len(G) != len(need): return 2, f"no verdict: missing {len(lost)} {lost[:3]} · not asked for {len(G) - len(need) + len(lost)}"
+    if sorted(ways) != sorted(f"{s} {k}" for s in PLANT for k in (2, 3)) or not all(math.isfinite(v) for v in ways.values()): return 2, "no verdict: the share of fewer conditions is missing"
     N = [G["none", s] for s in NONE]; text = []; val = lambda R, m: [r[m]["t"] for r in R]
     if not all(math.isfinite(x) for r in G.values() for m in ("c4", "r51") for x in (r[m]["t"], r[m]["mean"])): return 2, "no verdict: a number is missing"
     for m in ("c4", "r51"): v = val(N, m); text.append(f"none {m}: |t| > 1.96 in {sum(abs(x) > 1.96 for x in v)} of 100 · above the line {sum(abs(x) > LINE for x in v)} · t {min(v):+.2f} to {max(v):+.2f} · mean t {np.mean(v):+.2f}")
-    a = sum(abs(x) > 1.96 for x in val(N, "c4")) <= 10 and not any(abs(x) > LINE for x in val(N, "c4")); hit = {}
+    a = sum(abs(x) > 1.96 for x in val(N, "c4")) <= 10 and not any(abs(x) > LINE for x in val(N, "c4")) and abs(np.mean(val(N, "c4"))) <= .26; hit = {}
     for k in KINDS:
         if k == "none": continue
         R = [G[k, s] for s in PLANT]
         for m in ("c4", "r51"): hit[k, m] = sum(x > LINE for x in val(R, m)); sh = [[r[m]["share"][i] for r in R if r[m]["share"][i] is not None] for i in range(3)]; text.append(f"{k} {m}: above the line {hit[k, m]} of 20 · median t {np.median(val(R, m)):+.2f} · share caught 2013, 2014, 2015-20: " + ", ".join(f"{np.mean(x):.2f}" if x else "-" for x in sh))
-        text.append(f"   beside 'not found' on gold: this size {'would have been seen' if hit[k, 'c4'] >= 16 else 'cannot be ruled out'}")
+        clean = [r["c4"] for r in R if ways[f"{r['seed']} {KINDS[k][0]}"] < MIXED]; net = {c: sum(x["mean"] > 0 and x["t"] * (1 - c / x["mean"]) > LINE for x in clean) for c in COSTS}; text.append(f"   clean worlds {len(clean)}; above the line after cost: " + ", ".join(f"{c:.2f}: {v}" for c, v in net.items()))
+        text.append("   beside 'not found' on gold, by cost: " + ("cannot say, too few clean worlds" if len(clean) < FEW else ", ".join(f"{c:.2f} {'would have been seen' if v >= .8 * len(clean) else 'cannot be ruled out'}" for c, v in net.items())))
     b = hit["k2_.30", "c4"] >= 16; text.append(f"A {'pass' if a else 'FAIL'} · B {'pass' if b else 'FAIL'}"); text.append("C4 WORLDS " + ("PASS" if a and b else "FAIL")); return int(not (a and b)), "\n".join(text)
 
 
@@ -60,11 +72,18 @@ def load(folder): return [json.loads(l) for f in sorted(glob.glob(os.path.join(f
 
 
 def selftest():
-    bad = []; ok = lambda n, c: (print("ok  " if c else "FAIL", n), None if c else bad.append(n)); one = lambda t: dict(t=t, mean=.1, n=100, share=[.5, .5, .5])
-    def book(wide=5, over=0, big=20, small=20): return [dict(seed=s, kind="none", c4=one(5. if i < over else -2.5 if i < wide else .3), r51=one(9.)) for i, s in enumerate(NONE)] + [dict(seed=s, kind=k, c4=one(6. if i < (big if k == "k2_.30" else small) else 1.), r51=one(0.)) for k in KINDS if k != "none" for i, s in enumerate(PLANT)]
-    for n, r, want in (("all good", book(), 0), ("10 wide", book(10), 0), ("11 wide, all on the lower side", book(11), 1), ("one over the line", book(1, 1), 1), ("large case in 16", book(big=16), 0), ("large case in 15", book(big=15), 1), ("small sizes unseen do not decide", book(small=0), 0), ("one world missing", book()[:-1], 2), ("one twice", book() + book()[:1], 2), ("one more than asked", book() + [dict(book()[0], seed=5)], 2), ("a number is nan", book()[:-1] + [dict(book()[-1], c4=one(float("nan")))], 2)): c, x = judge(r); ok(f"judge: {n} -> {want}", c == want)
-    ok("judge: words of a size seen in 15", "k3_.15 c4: above the line 15" in judge(book(small=15))[1] and judge(book(small=15))[1].count("cannot be ruled out") == 3)
+    bad = []; ok = lambda n, c: (print("ok  " if c else "FAIL", n), None if c else bad.append(n)); one = lambda t: dict(t=t, mean=9., n=100, share=[.5, .5, .5])
+    W = {f"{s} {k}": 0. for s in PLANT for k in (2, 3)}; judge_ = lambda r, w=W: judge(r, w)
+    def book(wide=5, over=0, big=20, small=20): return [dict(seed=s, kind="none", c4=one(5. if i < over else -2.5 if i < wide else .13), r51=one(9.)) for i, s in enumerate(NONE)] + [dict(seed=s, kind=k, c4=one(6. if i < (big if k == "k2_.30" else small) else 1.), r51=one(0.)) for k in KINDS if k != "none" for i, s in enumerate(PLANT)]
+    for n, r, want in (("all good", book(), 0), ("10 wide", book(10), 0), ("11 wide, all on the lower side", book(11), 1), ("one over the line", book(1, 1), 1), ("large case in 16", book(big=16), 0), ("large case in 15", book(big=15), 1), ("small sizes unseen do not decide", book(small=0), 0), ("one world missing", book()[:-1], 2), ("one twice", book() + book()[:1], 2), ("one more than asked", book() + [dict(book()[0], seed=5)], 2), ("a number is nan", book()[:-1] + [dict(book()[-1], c4=one(float("nan")))], 2)): c, x = judge_(r); ok(f"judge: {n} -> {want}", c == want)
+    ok("judge: words of a size seen in 15", "k3_.15 c4: above the line 15" in judge_(book(small=15))[1] and judge_(book(small=15))[1].count("cannot be ruled out") == 3 * len(COSTS))
+    line = lambda x, k: x.split(k + " c4")[1].split("\n")[3] if k + " c4" in x else ""; cut = [dict(r, c4=dict(r["c4"], t=5.7, mean=.163)) if r["kind"] == "k2_.15" else r for r in book()]; x = line(judge_(cut)[1], "k2_.15"); ok("seen before cost, not after .04", "0.00 would have been seen" in x and "0.02 would have been seen" in x and "0.04 cannot be ruled out" in x and "0.12 cannot be ruled out" in x)
+    neg = [dict(r, c4=dict(r["c4"], t=5.7, mean=-.1)) if r["kind"] == "k2_.15" else r for r in book()]; ok("a mean below zero is never seen", line(judge_(neg)[1], "k2_.15").count("cannot be ruled out") == len(COSTS))
+    mix = {f"{s} {k}": .2 if k == 3 and s < 1007 else 0. for s in PLANT for k in (2, 3)}; part = [dict(r, c4=one(1.)) if r["kind"] == "k3_.15" and r["seed"] >= 1017 else r for r in book()]; x = judge(part, mix)[1]; ok("13 clean worlds, 10 seen: not enough, though 17 of all 20", "clean worlds 13; above the line after cost: 0.00: 10" in x and "0.00 cannot be ruled out" in line(x, "k3_.15") and "0.00 would" in line(judge_(part)[1], "k3_.15"))
+    most = [dict(r, c4=one(1.)) if r["kind"] == "k3_.15" and r["seed"] >= 1018 else r for r in book()]; ok("13 clean worlds, 11 seen: enough", "0.00 would" in line(judge(most, mix)[1], "k3_.15"))
+    ok("too few clean worlds: cannot say", "cannot say" in line(judge(book(), {k: .15 if k.endswith("3") and int(k[:4]) < 1011 else 0. for k in W})[1], "k3_.30")); ok("no list of ways: no verdict", judge(book(), {})[0] == 2); ok("every t moved by .3: A fails", judge_([dict(r, c4=one(.27 if r["seed"] % 2 else .33)) if r["kind"] == "none" else r for r in book()])[0] == 1)
     g = np.random.default_rng(1); X = g.normal(0, 1, (4000, 18)); y = g.normal(0, 1, 4000); X[5, :] = np.nan; z, w = plant(3, X, y, 3, .3); c = np.random.default_rng([3, 3]).choice(18, 3, replace=False); by = np.array([0. if i == 5 else float(np.prod([1 if X[i, j] >= np.nanmedian(X[:, j]) else -1 for j in c])) for i in range(4000)]); k = np.arange(4000) != 5; by[k] -= by[k].mean(); ok("the way is the sign of the three columns together, without a lean", np.allclose(w, by) and np.allclose(z, y + .3 * by) and abs(w[k].mean()) < 1e-12)
+    Y = X.copy(); c2 = columns(3, 2); Y[:, c2[1]] = Y[:, c2[0]] + g.normal(0, .3, 4000); ok("fewer conditions: nothing for columns on their own, much when one holds the other", fewer(3, X, 3) < .01 and fewer(3, X, 2) < .01); Z2 = X.copy(); c3 = columns(3, 3); Z2[:, c3[1]] = Z2[:, c3[0]] + g.normal(0, .3, 4000); ok("three conditions of which two are nearly one", fewer(3, Z2, 3) > .5); Z3 = X.copy(); Z3[:, c3[2]] = np.where(g.random(4000) < .1, -1., 0.); ok("three conditions of which one nearly always holds", fewer(3, Z3, 3) > .5)
     ok("one column alone says nothing", max(abs(np.corrcoef(np.sign(X[k, j]), w[k])[0, 1]) for j in c) < .06)
     q = np.repeat(np.arange(15800, 15900), 3) * 1440 + np.tile([360, 420, 480], 100); s = np.ones(300, int); s[::3] = 0; y = g.normal(.2, 1, 300); r = read(q, s, y, np.full(300, .5), .1); v = np.array([y[i + 1] + y[i + 2] for i in range(0, 300, 3)]); ok("t is by day, not by decision", abs(r["t"] - v.mean() / v.std(ddof=1) * 10) < 1e-9 and r["n"] == 200 and r["share"] == [.5, None, None])
     r = world(7, ["none", "k2_.30"]); r2 = world(7, ["none"]); ok("a world made again is the same", r[0] == r2[0]); ok("the planted world differs and is caught", r[1]["c4"]["share"][2] > .5 and r[1]["c4"]["t"] > r[0]["c4"]["t"] + 3); print("   ", r[1])
@@ -74,7 +93,11 @@ def selftest():
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a == ["--selftest"]: sys.exit(selftest())
-    if a[0] == "judge": c, x = judge(load(a[1])); print(x); sys.exit(c)
+    if a[0] == "judge": c, x = judge(load(a[1]), json.load(open(os.path.join(a[1], "ways.json"), encoding="utf-8"))); print(x); sys.exit(c)
+    if a[0] == "ways":      # only the columns of every world: no model, no result
+        W = {}
+        for s in PLANT: t, P, V, X0 = fake(seed=s, first=15340, n=3288); d = L.Data(t, P, V, X0); q, X, e, y = L.base54(d); W.update({f"{s} {k}": fewer(s, np.c_[X, q // 60 % 24], k) for k in (2, 3)})
+        json.dump(W, open(a[1], "w", encoding="utf-8"), indent=0); print(len(W), {k: round(v, 2) for k, v in W.items() if v >= MIXED}); sys.exit(0)
     for s in range(int(a[1]), int(a[2])):
         if os.path.exists("stop_worlds"): print("stopped by file"); sys.exit(3)
         b = time.time(); r = world(s, list(KINDS) if s in PLANT else ["none"])
