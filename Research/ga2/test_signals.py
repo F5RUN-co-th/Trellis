@@ -40,8 +40,8 @@ def main():
         t_(f"changed future, same signals up to the minute: 12 cuts {bad[:4]}", not bad)
         D = Desk(t, P, sp, np.full(24, .39)); dec = np.array([t[b[0]] + 1 for b in B]); side = np.array([b[1] for b in B]); lv = np.array([b[2] for b in B]); end = (dec // DAY + 1) * DAY - 10
         for s in (1, -1):
-            q = side == s; k, now, late, at, d0, d1 = S.retest(D, dec[q], s, lv[q], end[q]); got = at >= 0; t_(f"limit at the level: {got.sum()} of {len(got)} filled, no fill = 0, stop never further than at once", got.any() and not late[:, ~got].any() and (d1[got] <= d0[got] + 1e-9).all())
-            k, a, b = S.target(D, dec[q], s, end[q]); t_("target changes some trades and not all", 0 < (np.abs(a[0] - b[0]) > 1e-9).sum() < a.shape[1])
+            q = side == s; k, now, late, at, d0, d1, _, _ = S.retest(D, dec[q], s, lv[q], end[q]); got = at >= 0; t_(f"limit at the level: {got.sum()} of {len(got)} filled, no fill = 0, stop never further than at once", got.any() and not late[:, ~got].any() and (d1[got] <= d0[got] + 1e-9).all())
+            k, a, b = S.target(D, dec[q], s, end[q])[:3]; t_("target changes some trades and not all", 0 < (np.abs(a[0] - b[0]) > 1e-9).sum() < a.shape[1])
             k, x, got = S.waiting(D, np.arange(t[1500] // 15 * 15 + 15, t[-50], 15), s); full_ = D.path.hf[1500] * 2 / P[0][1500] * 4132.477; t_(f"limit that is filled pays one spread less (mean {x[got].mean():.3f}), all {x.mean():+.3f}", got.any() and (~got).any() and abs(x[got].max() + full_) < .02)
         (e, r, i, j, st), (e2, r2, *_ ) = S.straddle(D, np.array([d * DAY + h * 60 for d in np.unique(t // DAY)[3:-1] for h in (2, 10, 15)])); t_(f"orders on both sides: {len(e)} trades, against {len(e2)}", len(e) > 20 and len(e2) <= len(e) and (j > i - 1).all() and np.isfinite(r).all())
         z = g.choice(np.arange(1500, len(t) - 400), 400, replace=False); jj = z + g.integers(1, 300, 400); px = P[0][z] * (1 + g.normal(0, 2e-4, 400)); far = g.uniform(3e-4, 4e-3, 400) * px; sl = g.uniform(0, .5, 400)

@@ -96,7 +96,7 @@ def gaps(t, P):
     v = vol(P); out = {}
     for d in np.unique(t // DAY).tolist():
         i, j = np.searchsorted(t, (d * DAY - 120, d * DAY + 120)); z = np.diff(t[i:j]) - 1
-        if len(z) and z.max() >= 30:
+        if len(z) and z.max() >= 30 and t[i] < d * DAY:                                 # no bar the evening before = after a weekend or a holiday
             k = i + int(z.argmax()) + 1
             if v[k] > 0: out[d] = abs(P[0, k] / P[3, k - 1] - 1) / (v[k] * 60 ** .5)
     return out
@@ -132,17 +132,18 @@ def held(desk, at, px, j, stop, slip, side):
     g = np.where(st & ~gap, -np.maximum(d - hf[x], 0) - slip, side * (O[x] - px)) / px * PRICE; return g, g - (hf[at] / O[at] + hf[x] / O[x]) * PRICE, g - desk.low[at] - desk.low[x], x, st
 
 
-def retest(desk, dec, side, level, end, life=60):
-    """A1, all breaks of one side: entry at once against a limit at the level with the same stop price -> kept, at once (3), limit (3, zero without a fill), bar of the fill or -1, stop distance of both in price"""
-    i, j, why = desk.open(dec, end); ok = why == 0; i, j, dec, level, end = i[ok], j[ok], dec[ok], level[ok], end[ok]; O = desk.P[0]; H = desk.t[j] - desk.t[i]; d = distance(desk.v[i], H) * O[i]; stop = O[i] - side * d; now = np.array(desk.both(i, j)[side][:3]); at, px, _, _ = desk.limit(dec, level, 10 ** 7, dec + life - 1, end, side); late = np.zeros_like(now)
-    at = np.where(side * (level - stop) > 0, at, -1); k = np.flatnonzero((at >= 0) & (at < j)); at[(at >= j)] = -1
-    if len(k): late[:, k] = held(desk, at[k], px[k], j[k], stop[k], desk.slide(i[k], H[k]) * O[i[k]], side)[:3]
-    return ok, now, late, at, d, np.where(at >= 0, side * (px - stop), np.nan)
+def retest(desk, dec, side, level, end, life=60, delay=0):
+    """A1, all breaks of one side: entry at once against a limit at the level with the same stop price. Entered late: the level, the end of the order and the planned exit do not move
+    -> kept, at once (3 results), limit (3, zero without a fill), bar of the fill or -1, stop distance of both in price, bar out and stopped of the limit"""
+    i, j, why = desk.open(dec, end, delay); ok = why == 0; i, j, dec, level, end = i[ok], j[ok], dec[ok], level[ok], end[ok]; O = desk.P[0]; H = end - desk.t[i]; d = distance(desk.v[i], H) * O[i]; stop = O[i] - side * d; now = np.array(desk.both(i, j, plan=H)[side][:3])
+    at, px, _, _ = desk.limit(dec + delay, level, 10 ** 7, dec + life - 1, end, side); at = np.where((side * (level - stop) > 0) & (at < j), at, -1); k = np.flatnonzero(at >= 0); late = np.zeros_like(now); x, st = np.full(len(i), -1), np.zeros(len(i), bool)
+    if len(k): *z, x[k], st[k] = held(desk, at[k], px[k], j[k], stop[k], desk.slide(i[k], H[k]) * O[i[k]], side); late[:, k] = z
+    return ok, now, late, at, d, np.where(at >= 0, side * (px - stop), np.nan), x, st
 
 
-def target(desk, dec, side, end, ratio=1.5):
-    """A2: out at 1.5 x the stop distance against out at the end -> kept, to the end (3), target (3)"""
-    i, j, why = desk.open(dec, end); ok = why == 0; i, j = i[ok], j[ok]; d = distance(desk.v[i], desk.t[j] - desk.t[i]); return ok, np.array(desk.both(i, j)[side][:3]), np.array(desk.both(i, j, target=ratio * d)[side][:3])
+def target(desk, dec, side, end, ratio=1.5, delay=0):
+    """A2: out at 1.5 x the stop distance against out at the end -> kept, to the end (3 results), target (3), bar in, bar out and stopped or reached of the target"""
+    i, j, why = desk.open(dec, end, delay); ok = why == 0; i, j = i[ok], j[ok]; H = end[ok] - desk.t[i]; R = desk.both(i, j, target=ratio * distance(desk.v[i], H), plan=H)[side]; return ok, np.array(desk.both(i, j, plan=H)[side][:3]), np.array(R[:3]), i, R[3], R[4] > 0
 
 
 def opens(t):
@@ -154,24 +155,24 @@ def opens(t):
 def levels(t, P, dec, width=.5): i, ok = enter(t, dec); x = width * vol(P)[i] * 60 ** .5; return i, ok & (x > 0), P[0, i] * (1 + x), P[0, i] * (1 - x)
 
 
-def touch(desk, i, ok, dec, up, lo, life=60):
-    """two stop orders, one cancels the other -> first bar that touches (or -1), mid price of the buy and of the sell before slip (nan = not touched)"""
+def touch(desk, i, ok, dec, up, lo, life=60, delay=0):
+    """two stop orders, one cancels the other; sent late they keep their levels and their end -> first bar that touches (or -1), mid price of the buy and of the sell before slip (nan = not touched)"""
     O, hf = desk.P[0], desk.path.hf; n = len(i); at, buy, sell = np.full(n, -1), np.full(n, np.nan), np.full(n, np.nan)
     for w in range(life):
-        k = np.minimum(i + w, len(desk.t) - 1); q = ok & (at < 0) & (i + w < len(desk.t)) & (desk.t[k] < dec + life)
+        k = np.minimum(i + w, len(desk.t) - 1); q = ok & (at < 0) & (i + w < len(desk.t)) & (desk.t[k] < dec + life) & (desk.t[k] >= dec + delay)
         for s, lv, px in ((1, up, buy), (-1, lo, sell)):
             far = (desk.P[1] if s > 0 else desk.P[2])[k]; o = s * (O[k] - lv) + hf[k] >= -EPS; m = s * (far - lv) + hf[k] >= -EPS; z = q & (o | m); px[z] = np.where(o, O[k], lv - s * hf[k])[z]
         at = np.where(q & (np.isfinite(buy) | np.isfinite(sell)), k, at)
     return at, buy, sell
 
 
-def straddle(desk, dec, hold=60):
+def straddle(desk, dec, hold=60, delay=0):
     """G2 results: with the side touched first (the worse one when one bar touches both), and against it from the next bar -> (event, 3 results, bar in, bar out, stopped) twice"""
-    i, ok, up, lo = levels(desk.t, desk.P, dec); at, buy, sell = touch(desk, i, ok, dec, up, lo); e = np.flatnonzero(at >= 0); a = at[e]; j = np.searchsorted(desk.t, desk.t[a] + hold); ok = (j < len(desk.t)) & (desk.v[a] > 0); e, a, j = e[ok], a[ok], j[ok]; best = None
+    i, ok, up, lo = levels(desk.t, desk.P, dec); at, buy, sell = touch(desk, i, ok, dec, up, lo, delay=delay); e = np.flatnonzero(at >= 0); a = at[e]; j = np.searchsorted(desk.t, desk.t[a] + hold); ok = (j < len(desk.t)) & (desk.v[a] > 0); e, a, j = e[ok], a[ok], j[ok]; best = None
     for s, px in ((1, buy[e]), (-1, sell[e])):
         slip = desk.slide(a, np.full(len(a), 3)) * desk.P[0][a]; p = np.where(np.isfinite(px), px + s * slip, desk.P[0][a]); d = distance(desk.v[a], hold) * p; r = [np.where(np.isfinite(px), x, np.inf if k < 3 else 0) for k, x in enumerate(held(desk, a, p, j, p - s * d, desk.slide(a, np.full(len(a), hold)) * p, s))]
         best = r if best is None else [np.where(r[1] < best[1], y, x) for x, y in zip(best, r)]
-    one = np.isfinite(buy[e]) != np.isfinite(sell[e]); way = np.where(np.isfinite(buy[e]), -1, 1); q = desk.t[a] + 1; i2, j2, why = desk.open(q, q + hold); k = one & (why == 0); R = desk.both(i2[k], j2[k]); w = way[k]; fade = [np.where(w > 0, R[1][m], R[-1][m]) for m in range(5)]
+    one = np.isfinite(buy[e]) != np.isfinite(sell[e]); way = np.where(np.isfinite(buy[e]), -1, 1); q = desk.t[a] + 1; i2, j2, why = desk.open(q, q + hold, delay); k = one & (why == 0); R = desk.both(i2[k], j2[k], plan=(q + hold - desk.t[i2])[k]); w = way[k]; fade = [np.where(w > 0, R[1][m], R[-1][m]) for m in range(5)]
     return (e, np.array(best[:3]), a, best[3].astype(int), best[4].astype(bool)), (e[k], np.array(fade[:3]), i2[k], fade[3].astype(int), fade[4].astype(bool))
 
 
@@ -195,11 +196,11 @@ def votes(t, P, spans=(20, 60, 250)):
     return out
 
 
-def follow(desk, V, cap):
-    """one position: with the majority until it turns; stopped = wait for the turn; the last one is closed at the last bar -> [(bar in, bar out, side, 3 results, stopped)] · cap(minutes) = next 16:50 New York, used for the stop distance only"""
+def follow(desk, V, cap, delay=0):
+    """one position: with the majority until it turns; stopped = wait for the turn; the last one is closed at the last bar -> [(bar in, bar out, side, 3 results, stopped)] · cap(minutes) = next 16:50 New York, used for the stop distance only · late: in later, out at the same turn · against the majority = V with the signs turned"""
     out = []; turn = [k for k in range(len(V)) if not k or V[k][1] != V[k - 1][1]]; O = desk.P[0]; n = len(desk.t)
     for k, z in zip(turn, turn[1:] + [None]):
-        q, s = V[k]; i = int(enter(desk.t, np.array([q]))[0][0]); j = n - 1 if z is None else int(enter(desk.t, np.array([V[z][0]]))[0][0])
-        if j <= i or not desk.v[i] > 0: continue
+        q, s = V[k]; i, e = (int(x[0]) for x in enter(desk.t, np.array([q + delay]))); j = n - 1 if z is None else int(enter(desk.t, np.array([V[z][0]]))[0][0])
+        if not e or j <= i or not desk.v[i] > 0: continue
         plan = np.array([cap(np.array([q]))[0] - desk.t[i]]); r = desk.both(np.array([i]), np.array([j]), plan=plan)[s]; out.append((i, int(r[3][0]), s, (float(r[0][0]), float(r[1][0]), float(r[2][0])), bool(r[4][0])))
     return out
